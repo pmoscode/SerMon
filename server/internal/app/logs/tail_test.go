@@ -466,3 +466,32 @@ func TestTail_WithoutVisibleNodesAsksNothing(t *testing.T) {
 		t.Errorf("Tail() = %v, %d store calls, %d batches", err, len(store.calls), batches)
 	}
 }
+
+// A client that is gone gets nothing more and Loki is not asked again: with the context cancelled
+// and the next tick due, the loop must not pick the tick (select chooses at random; seen in CI).
+func TestTail_StopsAtOnceWhenTheClientIsGone(t *testing.T) {
+	const interval = time.Millisecond
+	for range 50 {
+		clk := &clock{at: now}
+		store := &tailStore{}
+		ctx, cancel := context.WithCancel(t.Context())
+		svc := logs.NewService(store, fakeDirectory{}, authz.NewPolicy(), logs.WithClock(clk.now), logs.WithTailTiming(interval, logs.TailRecheck))
+		batches, asked := 0, 0
+		err := svc.Tail(ctx, viewerOf(web), logs.Filter{}, func(logs.TailBatch) error {
+			batches++
+			clk.advance(20 * time.Second) // every round sends a heartbeat
+			cancel()
+			store.mu.Lock()
+			asked = len(store.calls)
+			store.mu.Unlock()
+			time.Sleep(5 * interval) // the next tick is due when the loop gets back to its select
+			return nil
+		}, nil)
+		store.mu.Lock()
+		after := len(store.calls)
+		store.mu.Unlock()
+		if !errors.Is(err, context.Canceled) || batches != 1 || after != asked {
+			t.Fatalf("Tail() = %v after %d batches; Loki asked %d times, %d before the client left", err, batches, after, asked)
+		}
+	}
+}

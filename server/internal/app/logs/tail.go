@@ -109,6 +109,11 @@ func (s *Service) Tail(ctx context.Context, c access.Caller, f Filter, send func
 		case <-ctx.Done():
 			return ctx.Err() //nolint:wrapcheck // cancellation by the client
 		case <-ticker.C:
+			// Both can be ready, and select picks at random: a client that is gone gets nothing
+			// more, and Loki is not asked for it.
+			if err := ctx.Err(); err != nil {
+				return err //nolint:wrapcheck // cancellation by the client
+			}
 		}
 	}
 }

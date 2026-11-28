@@ -15,6 +15,7 @@ import { switchLocale } from '#lib/i18n/locale.svelte.js';
 import { m } from '#lib/paraglide/messages.js';
 import { stepUpState } from '#lib/stores/stepup.svelte.js';
 import { rpcError, stepUpError } from '#lib/test/fakes.js';
+import { helpState } from '#lib/stores/help.svelte.js';
 import AlertsView from './AlertsView.svelte';
 
 const now = Date.now();
@@ -241,5 +242,39 @@ describe('AlertsView', () => {
 		await page.getByRole('button', { name: 'Try again' }).click();
 		await expect.element(page.getByRole('heading', { name: 'No active alerts' })).toBeVisible();
 		expect(list).toHaveBeenCalledTimes(3);
+	});
+
+	// V1-29: the rule's help next to its name – text only, the admins write their own rules – and
+	// the way to the help of the metric it watches.
+	it('explains an alert by the help of its rule and leads to its metric', async () => {
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(brute, disk));
+		vi.spyOn(alertingApi.rules, 'listAlertRules').mockResolvedValue({
+			rules: [
+				{
+					id: 'system.filesystem.full_soon',
+					yaml: 'spec:\n  type: prediction\n  metric: sermon_filesystem_utilization_ratio\n',
+					help: { de: 'Läuft voll.', en: 'Fills up.\n<img src=x onerror=alert(1)>' }
+				},
+				{
+					id: 'security.ssh.bruteforce',
+					yaml: 'spec:\n  type: event\n',
+					help: { de: 'Angriff.', en: 'An attack.' }
+				}
+			]
+		} as never);
+		const open = vi.spyOn(helpState, 'open').mockImplementation(() => {});
+		render(AlertsView);
+		await page.getByRole('button', { name: /^Pending/ }).click();
+
+		const tip = page.getByRole('button', { name: 'Help: File system full soon' });
+		await tip.click();
+		const popover = page.getByRole('dialog');
+		await expect.element(popover).toMatchTextContent(/Fills up\.\s*<img src=x onerror=alert\(1\)>/);
+		expect(document.querySelector('img[src="x"]')).toBeNull();
+		await popover.getByRole('button', { name: /^What does .* measure\?$/ }).click();
+		expect(open).toHaveBeenCalledWith('metrics/sermon_filesystem_utilization_ratio');
+		// A rule without a metric explains itself only.
+		await page.getByRole('button', { name: 'Help: SSH brute force' }).click();
+		await expect.element(page.getByText('An attack.')).toBeVisible();
 	});
 });

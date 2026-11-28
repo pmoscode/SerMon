@@ -10,6 +10,7 @@ Die aktiven Alerts der Nodes, die du sehen darfst: was feuert, was auf seine Dau
 - **Stumm** heißt: Eine Silence oder ein Wartungsfenster hält die Benachrichtigungen zurück; der Alert selbst läuft weiter und bleibt hier sichtbar.
 - **Flattert** heißt: Der Alert wechselt zu oft; seine Benachrichtigungen werden gedrosselt, bis er wieder stabil ist.
 - Werte der Hosts (Hostnamen, User-Namen, Adressen) erscheinen als Text. User und Adresse von Security-Alerts sehen nur Mitglieder, die die Security-Events sehen dürfen.
+- Das **ⓘ** neben dem Namen eines Alerts zeigt den Hilfetext seiner Regel – was der Alert bedeutet, typische Ursachen, was zu tun ist – und führt, wenn die Regel eine Metrik beobachtet, zu deren Erklärung.
 - **Untersuchen** klappt den Weg zur Ursache auf: Node öffnen, Charts und Logs um den Zeitpunkt und den **Verlauf**. Der Verlauf zeigt die Änderungen eines Alerts, die neueste zuerst; er bleibt ab Werk 90 Tage gespeichert, wenn die Organisation nichts anderes einstellt ([Aufbewahrung](help:concepts/retention)).
 - **Charts um den Zeitpunkt** öffnet die Node-Seite eine Stunde vor bis eine Stunde nach dem Auslösen, im Bereich der Regel (CPU, Speicher, Datenträger, Netzwerk, Security); **Logs** zeigt die Logs des Nodes um den Zeitpunkt, bei einem Alert einer systemd-Unit nur die Zeilen dieser Unit.
 

@@ -363,6 +363,7 @@
 	"alerts_section_resolved": "Kürzlich beendet",
 	"alert_details": "Untersuchen",
 	"alert_details_label": "{rule} auf {host} untersuchen",
+	"alert_help_metric": "Was misst „{metric}“?",
 	"alerts_stale": "Nicht aktualisiert seit {time}",
 	"alert_state_critical": "Kritisch",
 	"alert_state_warning": "Warnung",

@@ -25,6 +25,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import AlertStateBadge from './AlertStateBadge.svelte';
 	import AlertTimeline from './AlertTimeline.svelte';
+	import RuleHelpTip from './RuleHelpTip.svelte';
+	import type { RuleHelp } from '#lib/alerts/rulehelp.js';
 
 	/**
 	 * One alert with its state, values and actions. Host names, dimensions and fields come from
@@ -34,9 +36,12 @@
 		alert,
 		now,
 		onAcknowledge,
-		onSilence
+		onSilence,
+		help
 	}: {
 		alert: Alert;
+		/** The help of the alert's rule (V1-29), when the rules are loaded. */
+		help?: RuleHelp;
 		now: Date;
 		onAcknowledge: (alert: Alert) => Promise<string>;
 		/** Set when the caller may silence the alert's group: opens a prefilled silence. */
@@ -76,7 +81,11 @@
 	<div class="flex flex-wrap items-start gap-x-3 gap-y-2">
 		<AlertStateBadge state={alert.state} class="mt-0.5" />
 		<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-			<h2 class="font-medium break-words">{name}</h2>
+			<!-- Below the sections of the list (V1-27); the rule's help next to its name (V1-29). -->
+			<h3 class="flex items-start gap-1 font-medium break-words">
+				<span>{name}</span>
+				{#if help}<RuleHelpTip {name} {help} />{/if}
+			</h3>
 			<p class="text-sm text-muted-foreground">
 				{m.alert_on()}
 				<a

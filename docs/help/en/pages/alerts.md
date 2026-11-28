@@ -10,6 +10,7 @@ The active alerts of the nodes you may see: what fires, what waits for its durat
 - **Muted** means a silence or maintenance window holds back the notifications; the alert itself goes on and stays visible here.
 - **Flapping** alerts change too often; their notifications are throttled until they are stable again.
 - Values of the hosts (host names, user names, addresses) are shown as text. User and address of security alerts appear only for members who may see the security events.
+- The **ⓘ** next to an alert's name shows the help of its rule – what the alert means, typical causes, what to do – and, if the rule watches a metric, leads to its explanation.
 - **Investigate** folds out the way to the cause: open the node, charts and logs around the time and the **history**. The history shows the changes of an alert, newest first; it is kept for 90 days by default unless the organization sets another period ([retention](help:concepts/retention)).
 - **Charts around the time** opens the node page an hour before to an hour after the alert fired, in the area of its rule (CPU, memory, disks, network, security); **Logs** shows the node's logs around the time, for an alert of a systemd unit only that unit's lines.
 

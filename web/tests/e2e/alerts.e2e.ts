@@ -49,7 +49,17 @@ test.describe('alert page (mocked API)', () => {
 		const calls = await mockApi(page, {
 			...installed(true),
 			'AlertSilenceService/ListSilences': () => ({ json: {} }),
-			'AlertRuleService/ListAlertRules': () => ({ json: {} }),
+			'AlertRuleService/ListAlertRules': () => ({
+				json: {
+					rules: [
+						{
+							id: 'system.filesystem.full_soon',
+							yaml: 'spec:\n  type: prediction\n  metric: sermon_filesystem_utilization_ratio\n',
+							help: { de: 'Läuft bald voll.', en: 'The file system fills up within days.' }
+						}
+					]
+				}
+			}),
 			'AlertService/ListAlerts': () => ({
 				json: {
 					alerts: acknowledged
@@ -95,6 +105,15 @@ test.describe('alert page (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/alerts.png', fullPage: true });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+
+		// V1-29: the ⓘ of an alert explains it by its rule and leads to the help of its metric.
+		await page.getByRole('button', { name: 'Help: File system full soon' }).click();
+		const tip = page.getByRole('dialog', { name: 'Help: File system full soon' });
+		await expect(tip).toContainText('The file system fills up within days.');
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await tip.getByRole('button', { name: /^What does .* measure\?$/ }).click();
+		await expect(page.getByRole('dialog').getByRole('heading', { level: 2 }).first()).toBeVisible();
+		await page.keyboard.press('Escape');
 
 		await page.getByLabel('State').selectOption('pending');
 		await expect(page.getByText('No alert matches the filter.')).toBeVisible();

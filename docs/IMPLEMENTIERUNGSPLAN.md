@@ -6996,6 +6996,24 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Installation per Skript blieben Binaries, Dienste, Konfiguration und User liegen (Product Owner, 2026-11-28).
 - **Abhängig von:** –
 
+#### ☑ V1-29 – Hilfe der Regel an jedem aktiven Alert · W · S
+> Erledigt (2026-11-28):
+> - **ⓘ neben dem Namen** jedes Alerts der Seite Alerts: ein Popover mit dem Hilfetext seiner Regel (Bedeutung,
+>   Ursachen, was zu tun ist) und – beobachtet die Regel eine Metrik mit Hilfetext – „Was misst …?“, das die Hilfe
+>   der Metrik im Panel öffnet. Quelle: `AlertRuleService.ListAlertRules` (jedes Mitglied darf die Regeln lesen), einmal
+>   je Besuch; ohne Antwort bleibt der Alert ohne ⓘ. Kein neues Proto, keine Änderung am Server.
+> - **Fremder Text:** Regeln eigener Organisationen schreiben ihre Admins – der Hilfetext erscheint nur als Text; aus
+>   dem YAML wird nur ein eingerückter `metric:`-Name in der Form des Katalogs zum Hilfethema (`#lib/alerts/rulehelp.ts`).
+> - Das Popover lädt beim ersten Öffnen (wie `HelpTip`) und hat die Rolle `dialog` mit Namen; die Karten der Alerts
+>   haben unter den Abschnitten (V1-27) Überschriften der Ebene 3.
+> - **Texte und Hilfe:** DE + EN, Hilfe `pages/alerts`.
+> - **Tests:** Zuordnung Regel → Hilfe und Metrik (nur Katalognamen, nur eingerückt, Kommentar), Komponente (Text
+>   bleibt Text, Weg zur Metrik, Regel ohne Metrik), E2E mit axe bei offenem Popover.
+- **Ziel:** Die Regeln haben Hilfetexte, die Seite Alerts zeigt sie aber nur im Reiter Regeln; wer „Empfangs-Drops am
+  Interface“ oder „systemd-Unit fehlgeschlagen“ sieht, soll am Alert lesen können, was er bedeutet und was die Metrik
+  ist (Product Owner, 2026-11-28).
+- **Abhängig von:** V1-27
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

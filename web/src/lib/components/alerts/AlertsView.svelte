@@ -2,6 +2,8 @@
 	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { AlertsState } from '#lib/alerts/alerts.svelte.js';
+	import { ruleHelp, type RuleHelp } from '#lib/alerts/rulehelp.js';
+	import { alertingApi } from '#lib/api/alerting.js';
 	import {
 		bySection,
 		countAlerts,
@@ -29,6 +31,16 @@
 	let stateFilter = $state<Kind | ''>('');
 
 	$effect(() => alerts.start());
+
+	// The help of the rules for the ⓘ of each alert (V1-29), once per visit; without it the
+	// alerts stay as they are.
+	let help = $state.raw<Map<string, RuleHelp>>(new Map());
+	$effect(() => {
+		alertingApi.rules
+			.listAlertRules({})
+			.then((res) => (help = ruleHelp(res.rules)))
+			.catch(() => (help = new Map()));
+	});
 
 	const list = $derived(alerts.alerts);
 	const shown = $derived(filterAlerts(list, { search, group, state: stateFilter }));
@@ -166,6 +178,7 @@
 								<AlertCard
 									alert={a}
 									{now}
+									help={help.get(a.key?.ruleId ?? '')}
 									onAcknowledge={acknowledge}
 									onSilence={onSilence && coversGroups(silenceGroups, [a.groupId])
 										? onSilence

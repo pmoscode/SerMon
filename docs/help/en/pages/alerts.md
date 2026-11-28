@@ -4,11 +4,13 @@ The active alerts of the nodes you may see: what fires, what waits for its durat
 
 ## Reading this page
 
+- The list has sections: **Open – needs someone** (firing, neither acknowledged nor muted), **Being handled** (acknowledged or muted), **Pending** and **Recently resolved**; the last two are folded until you open them or filter. The navigation shows the number of open alerts.
+
 - **Critical** and **Warning** fire and notify the channels. **Pending** waits until the condition has held long enough (the rule's duration). **Resolved** ended recently and leaves the list once it stays quiet.
 - **Muted** means a silence or maintenance window holds back the notifications; the alert itself goes on and stays visible here.
 - **Flapping** alerts change too often; their notifications are throttled until they are stable again.
 - Values of the hosts (host names, user names, addresses) are shown as text. User and address of security alerts appear only for members who may see the security events.
-- **History** shows the changes of an alert, newest first; it is kept for 90 days by default unless the organization sets another period ([retention](help:concepts/retention)).
+- **Investigate** folds out the way to the cause: open the node, charts and logs around the time and the **history**. The history shows the changes of an alert, newest first; it is kept for 90 days by default unless the organization sets another period ([retention](help:concepts/retention)).
 - **Charts around the time** opens the node page an hour before to an hour after the alert fired, in the area of its rule (CPU, memory, disks, network, security); **Logs** shows the node's logs around the time, for an alert of a systemd unit only that unit's lines.
 
 ## Acknowledging

@@ -1,5 +1,5 @@
 import { expect, test } from '../e2e/fixtures';
-import { admin, call, login, ownerSQL } from './stack';
+import { admin, call, login, openNode, ownerSQL } from './stack';
 
 /**
  * Passkeys against the real server (IMPLEMENTIERUNGSPLAN M3-24) with Chromium's virtual
@@ -79,7 +79,7 @@ test('a passkey is added, signs in without a password and confirms the step-ups 
 		`UPDATE sessions SET step_up_at = now() - interval '1 hour' WHERE user_id = (SELECT id FROM users WHERE email = '${admin.email}');`
 	);
 	await page.goto('/fleet');
-	await page.getByRole('link', { name: 'db-01' }).click();
+	await openNode(page, 'db-01');
 	await page.getByRole('tab', { name: 'Updates' }).click();
 	await expect(
 		page

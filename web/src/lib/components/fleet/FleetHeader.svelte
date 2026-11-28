@@ -24,27 +24,28 @@
 		'ok',
 		...(counts.deactivated > 0 ? (['deactivated'] as const) : [])
 	]);
+	const button =
+		'flex min-w-16 flex-col items-start rounded-md px-3 py-1.5 text-left hover:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary';
 </script>
 
-<section aria-label={m.fleet_summary()} class="flex flex-wrap gap-2">
-	<button
-		type="button"
-		class="rounded-lg border px-4 py-2 text-left aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
-		aria-pressed={active === ''}
-		onclick={() => onSelect('')}
-	>
-		<span class="block text-2xl font-semibold tabular-nums">{total}</span>
+<div
+	role="group"
+	aria-label={m.fleet_summary()}
+	class="flex flex-wrap gap-1 rounded-lg border bg-background p-1"
+>
+	<button type="button" class={button} aria-pressed={active === ''} onclick={() => onSelect('')}>
+		<span class="text-xl font-semibold tabular-nums">{total}</span>
 		<span class="text-xs text-muted-foreground">{m.fleet_total()}</span>
 	</button>
 	{#each order as status (status)}
 		<button
 			type="button"
-			class="rounded-lg border px-4 py-2 text-left aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
+			class={button}
 			aria-pressed={active === status}
 			onclick={() => onSelect(active === status ? '' : status)}
 		>
-			<span class="block text-2xl font-semibold tabular-nums">{counts[status]}</span>
+			<span class="text-xl font-semibold tabular-nums">{counts[status]}</span>
 			<StatusBadge {status} />
 		</button>
 	{/each}
-</section>
+</div>

@@ -45,6 +45,42 @@
 	$effect(() => {
 		if (sessionState.current?.orgAdmin) void load();
 	});
+
+	/** The areas of the page in groups (V1-27). */
+	const areas = [
+		{
+			id: 'access',
+			label: () => m.admin_area_access(),
+			tabs: [
+				{ value: 'members', label: () => m.admin_tab_members() },
+				{ value: 'invitations', label: () => m.admin_tab_invitations() },
+				{ value: 'sso', label: () => m.admin_tab_sso() },
+				{ value: 'security', label: () => m.admin_tab_security() }
+			]
+		},
+		{
+			id: 'structure',
+			label: () => m.admin_area_structure(),
+			tabs: [
+				{ value: 'groups', label: () => m.admin_tab_groups() },
+				{ value: 'modules', label: () => m.admin_tab_modules() }
+			]
+		},
+		{
+			id: 'data',
+			label: () => m.admin_area_data(),
+			tabs: [
+				{ value: 'logs', label: () => m.admin_tab_logs() },
+				{ value: 'quotas', label: () => m.admin_tab_quotas() },
+				{ value: 'retention', label: () => m.admin_tab_retention() }
+			]
+		},
+		{
+			id: 'evidence',
+			label: () => m.admin_area_evidence(),
+			tabs: [{ value: 'audit', label: () => m.admin_tab_audit() }]
+		}
+	];
 </script>
 
 <svelte:head>
@@ -69,69 +105,80 @@
 			{failure}
 		</p>
 	{/if}
-	<Tabs.Root bind:value={tab}>
-		<Tabs.List aria-label={m.admin_title()}>
-			<Tabs.Trigger value="members">{m.admin_tab_members()}</Tabs.Trigger>
-			<Tabs.Trigger value="invitations">{m.admin_tab_invitations()}</Tabs.Trigger>
-			<Tabs.Trigger value="groups">{m.admin_tab_groups()}</Tabs.Trigger>
-			<Tabs.Trigger value="security">{m.admin_tab_security()}</Tabs.Trigger>
-			<Tabs.Trigger value="sso">{m.admin_tab_sso()}</Tabs.Trigger>
-			<Tabs.Trigger value="logs">{m.admin_tab_logs()}</Tabs.Trigger>
-			<Tabs.Trigger value="modules">{m.admin_tab_modules()}</Tabs.Trigger>
-			<Tabs.Trigger value="quotas">{m.admin_tab_quotas()}</Tabs.Trigger>
-			<Tabs.Trigger value="retention">{m.admin_tab_retention()}</Tabs.Trigger>
-			<Tabs.Trigger value="audit">{m.admin_tab_audit()}</Tabs.Trigger>
+	<!-- Ten areas in four groups, from who has access down to the evidence (V1-27). -->
+	<Tabs.Root
+		bind:value={tab}
+		orientation="vertical"
+		class="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]"
+	>
+		<Tabs.List
+			aria-label={m.admin_title()}
+			variant="line"
+			class="w-full flex-wrap items-stretch gap-0.5 lg:sticky lg:top-16"
+		>
+			{#each areas as area (area.id)}
+				<span
+					class="px-2 pt-3 pb-1 text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase first:pt-0"
+					aria-hidden="true">{area.label()}</span
+				>
+				{#each area.tabs as t (t.value)}
+					<Tabs.Trigger value={t.value} class="flex-none justify-start">{t.label()}</Tabs.Trigger>
+				{/each}
+			{/each}
 		</Tabs.List>
-		<Tabs.Content value="members" class="pt-4"
-			><MembersPanel {members} {groups} onChange={load} /></Tabs.Content
-		>
-		<Tabs.Content value="invitations" class="pt-4">
-			<InvitationsPanel {invitations} {groups} onChange={load} />
-		</Tabs.Content>
-		<Tabs.Content value="groups" class="pt-4"><GroupsPanel {groups} onChange={load} /></Tabs.Content
-		>
-		<Tabs.Content value="security" class="pt-4"><SecurityPolicyPanel /></Tabs.Content>
-		<!-- Loaded on demand like the log settings (budget). -->
-		<Tabs.Content value="sso" class="pt-4">
-			{#if tab === 'sso'}
-				{#await import('#lib/components/admin/OidcMappingsPanel.svelte')}
-					<p role="status" class="text-muted-foreground">{m.loading()}</p>
-				{:then { default: OidcMappingsPanel }}
-					<OidcMappingsPanel {groups} />
-				{/await}
-			{/if}
-		</Tabs.Content>
-		<!-- Loaded on demand: the log settings are not part of the page's first load (budget). -->
-		<Tabs.Content value="logs" class="pt-4">
-			{#if tab === 'logs'}
-				{#await import('#lib/components/logsettings/LogSettingsPanel.svelte')}
-					<p role="status" class="text-muted-foreground">{m.loading()}</p>
-				{:then { default: LogSettingsPanel }}
-					<LogSettingsPanel />
-				{/await}
-			{/if}
-		</Tabs.Content>
-		<!-- Loaded on demand like the log settings (budget). -->
-		<Tabs.Content value="modules" class="pt-4">
-			{#if tab === 'modules'}
-				{#await import('#lib/components/modules/ModuleSettingsPanel.svelte')}
-					<p role="status" class="text-muted-foreground">{m.loading()}</p>
-				{:then { default: ModuleSettingsPanel }}
-					<ModuleSettingsPanel {opening} />
-				{/await}
-			{/if}
-		</Tabs.Content>
-		<Tabs.Content value="quotas" class="pt-4"><QuotaPanel /></Tabs.Content>
-		<!-- Loaded on demand (budget, M5-30). -->
-		<Tabs.Content value="retention" class="pt-4">
-			{#if tab === 'retention'}
-				{#await import('#lib/components/admin/RetentionPanel.svelte')}
-					<p role="status" class="text-muted-foreground">{m.loading()}</p>
-				{:then { default: RetentionPanel }}
-					<RetentionPanel />
-				{/await}
-			{/if}
-		</Tabs.Content>
-		<Tabs.Content value="audit" class="pt-4"><AuditPanel {members} /></Tabs.Content>
+		<div class="min-w-0">
+			<Tabs.Content value="members" class="pt-0"
+				><MembersPanel {members} {groups} onChange={load} /></Tabs.Content
+			>
+			<Tabs.Content value="invitations" class="pt-0">
+				<InvitationsPanel {invitations} {groups} onChange={load} />
+			</Tabs.Content>
+			<Tabs.Content value="groups" class="pt-0"
+				><GroupsPanel {groups} onChange={load} /></Tabs.Content
+			>
+			<Tabs.Content value="security" class="pt-0"><SecurityPolicyPanel /></Tabs.Content>
+			<!-- Loaded on demand like the log settings (budget). -->
+			<Tabs.Content value="sso" class="pt-0">
+				{#if tab === 'sso'}
+					{#await import('#lib/components/admin/OidcMappingsPanel.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: OidcMappingsPanel }}
+						<OidcMappingsPanel {groups} />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<!-- Loaded on demand: the log settings are not part of the page's first load (budget). -->
+			<Tabs.Content value="logs" class="pt-0">
+				{#if tab === 'logs'}
+					{#await import('#lib/components/logsettings/LogSettingsPanel.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: LogSettingsPanel }}
+						<LogSettingsPanel />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<!-- Loaded on demand like the log settings (budget). -->
+			<Tabs.Content value="modules" class="pt-0">
+				{#if tab === 'modules'}
+					{#await import('#lib/components/modules/ModuleSettingsPanel.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: ModuleSettingsPanel }}
+						<ModuleSettingsPanel {opening} />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<Tabs.Content value="quotas" class="pt-0"><QuotaPanel /></Tabs.Content>
+			<!-- Loaded on demand (budget, M5-30). -->
+			<Tabs.Content value="retention" class="pt-0">
+				{#if tab === 'retention'}
+					{#await import('#lib/components/admin/RetentionPanel.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: RetentionPanel }}
+						<RetentionPanel />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<Tabs.Content value="audit" class="pt-0"><AuditPanel {members} /></Tabs.Content>
+		</div>
 	</Tabs.Root>
 {/if}

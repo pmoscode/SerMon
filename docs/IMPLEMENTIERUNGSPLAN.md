@@ -6938,6 +6938,44 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   nicht mehr an; Tenant-Isolations- und Step-up-Tabellen, Rollen-Matrix; Demo-Tests ohne SQL für den Gruppenwechsel.
 - **Abhängig von:** –
 
+#### ☑ V1-27 – UI vom Überblick zu den Details · W · M
+> Erledigt (2026-11-28, KONZEPT §16, §17):
+> - **Navigation:** links in Abschnitten Überwachen (Flotte, Alerts mit Zahl der offenen) · Auswerten (Dashboards,
+>   Kapazität, Heatmap, Vergleich, Anomalien – vorher Reiter über der Flotte) · Ereignisse (Logs, Security, Updates) ·
+>   Verwalten; unter `lg` als Menü (`#lib/navigation/sections.ts`). Die Kopfzeile behält Suche, Hilfe und Konto.
+> - **Befehlspalette (Strg/⌘+K)** statt des Platzhalters aus M1-28: Seiten, Nodes (Name, Gruppe, System) und Aktionen
+>   (Node hinzufügen, Hilfe der Seite, Design); lädt beim ersten Öffnen, Hostnamen als Text
+>   (`#lib/navigation/commands.ts`, `CommandPalette.svelte`).
+> - **Offene Alerts in der UI** (`#lib/alerts/open.svelte.ts`, `attention.ts`): feuernd, weder quittiert noch stumm.
+>   Sie heben den Status eines Nodes (Ampel aus den Kennzahlen) an – vorher zeigte die Flotte einen Node mit
+>   SSH-Brute-Force als „OK“ (KONZEPT §16 sah die Ampel aus Alerts vor). Geladen nach dem ersten Paint (Budget), alle
+>   30 s, nach einem Org-Wechsel sofort; die Alert-Seite aktualisiert die Zahl mit.
+> - **Flotte:** Lagebild in einem Satz mit Zählern je Status und Links (offene Alerts, Security-Updates, Neustarts,
+>   Anomalie-Rate); „Braucht Aufmerksamkeit“ mit Grund je Node (die fünf schlimmsten, Rest auf Klick; ausgeblendet,
+>   solange ein Filter gilt); alle Nodes nach Gruppen, einklappbar (gemerkt wie die Ansicht). Kacheln mit Gauges, Uptime und
+>   Sparkline, ohne Netzwerk (Tabelle, Node-Seite); Modul-Vorschläge eingeklappt in einer Zeile mit den Hosts.
+> - **Node-Seite:** Reiter „Übersicht“ zuerst (Befund mit Weg zum Reiter, vier Kerncharts), Reiter gruppiert, Systemdetails
+>   zum Aufklappen, Tags in der Kopfzeile, Zeitraum und „Was war ungewöhnlich?“ nur bei Reitern mit Charts. Die
+>   Reiter CPU, Speicher, Datenträger und Netzwerk laden beim Öffnen (`NodeResources.svelte`); `?tab=overview`.
+> - **Alerts:** Abschnitte Offen · In Bearbeitung · Ausstehend · Kürzlich beendet (die letzten beiden eingeklappt,
+>   außer beim Filtern); je Alert Quittieren und Stummschalten sichtbar, „Untersuchen“ klappt Node, Charts, Logs und
+>   Verlauf auf.
+> - **Organisation:** zehn Reiter senkrecht in Zugang · Struktur · Daten · Nachweis.
+> - **Gefunden:** Der Zähler der Navigation las sich für Screenreader „3open alerts“ (Leerzeichen im `sr-only`
+>   abgeschnitten); getönte Hintergründe und `opacity-60` an Null-Zählern verfehlten den Kontrast (axe) – jetzt
+>   Kartenhintergrund mit farbigem Rand.
+> - **Budget:** Flotte 163,7 KiB, Node-Seite 189,4 KiB (wie vorher, dank der Ressourcen-Reiter auf Abruf), Login
+>   116,0 KiB. **Abweichung:** `check:size` steigt von 520 auf 540 KiB (jetzt 529,9 KiB unter macOS): Palette (3,5 KiB),
+>   Lagebild, Übersicht und Abschnitte sind neuer Umfang, keine Abhängigkeit.
+> - **Texte und Hilfe:** DE + EN; Hilfe `pages/fleet`, `pages/node`, `pages/alerts`, `pages/admin`, Handbuch §3 und §4.
+> - **Tests:** Navigation, Palette (Ranking, Tastatur, Aktionen, Ausfall der Nodes), Aufmerksamkeit (Gründe, Anheben,
+>   quittiert/stumm/offline/deaktiviert), Abschnitte der Alerts, Gruppen der Flotte; Komponenten (Seitenleiste,
+>   Palette, Lagebild, Aufmerksamkeit, Übersicht des Nodes, eingeklappte Vorschläge und Alerts); E2E mit axe (Flotte
+>   mit offenem Alert, Übersicht des Nodes), Demo-Tests auf die neue Struktur.
+- **Ziel:** Die UI ist funktional, aber nicht intuitiv (Product Owner, 2026-11-28): mehr Gruppierung, oben das
+  Wichtige, die Details auf Abruf.
+- **Abhängig von:** –
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

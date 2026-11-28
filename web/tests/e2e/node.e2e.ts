@@ -114,11 +114,28 @@ test.describe('node detail (mocked API)', () => {
 		await page.goto(`/nodes/${nodeId}`);
 
 		await expect(page.getByRole('heading', { level: 1, name: 'web-01' })).toBeVisible();
-		await expect(page.getByText('debian 13 · Kernel 6.12.0 · amd64')).toBeVisible();
+		await expect(page.getByText(/debian\s+13\s+·\s+amd64\s+·\s+Contact/)).toBeVisible();
+		// V1-27: the overview first – findings and four charts; the details fold out.
+		await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		// The fullest file system is at 91 %: a finding, with the way to its tab.
+		const findings = page.getByRole('region', { name: 'Findings' });
+		await expect(findings).toContainText(/Disk\s*91\s?%/);
+		await expect(page.getByRole('figure', { name: 'Network' })).toBeVisible();
+		await page.screenshot({ path: 'test-results/node-overview.png', fullPage: true });
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.getByRole('button', { name: 'System details' }).click();
+		await expect(page.getByText('6.12.0', { exact: true })).toBeVisible();
+
+		await findings.getByRole('button', { name: 'Details' }).click();
+		await expect(page.getByRole('tab', { name: 'Disks' })).toHaveAttribute('aria-selected', 'true');
+		await page.getByRole('tab', { name: 'CPU', exact: true }).click();
 		await expect(page.getByRole('figure', { name: 'CPU by mode' })).toBeVisible();
-		await expect(page.locator('canvas').first()).toBeVisible();
-		await expect(page.getByText(/^user: minimum/)).toBeAttached();
-		await expect(page.getByText(/^idle: minimum/)).toHaveCount(0);
+		await expect(page.getByRole('figure', { name: 'CPU by mode' }).locator('canvas')).toBeVisible();
+		await expect(page.getByRole('tabpanel').getByText(/^user: minimum/)).toBeAttached();
+		await expect(page.getByRole('tabpanel').getByText(/^idle: minimum/)).toHaveCount(0);
 		// The anomaly band of the CPU chart and the learning phase (M4-25); the load chart has none.
 		await expect(page.getByText('still learning (day 3/7)')).toBeVisible();
 		await expect(
@@ -179,7 +196,11 @@ test.describe('node detail (mocked API)', () => {
 			})
 		});
 		await page.goto(`/nodes/${nodeId}`);
-		await expect(page.getByText('Locked (see Identity)')).toBeVisible();
+		// In the header and, with the way to it, among the findings of the overview (V1-27).
+		await expect(page.getByText('Locked (see Identity)', { exact: true })).toBeVisible();
+		await expect(page.getByRole('region', { name: 'Findings' })).toContainText(
+			'Locked (see Identity)'
+		);
 		await page.getByRole('tab', { name: 'Identity' }).click();
 		await expect(page.getByRole('tab', { name: 'Identity' })).toHaveAttribute(
 			'aria-selected',

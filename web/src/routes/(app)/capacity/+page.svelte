@@ -5,7 +5,6 @@
 	import { capacityApi } from '#lib/api/capacity.js';
 	import type { GetCapacityResponse } from '#lib/api/gen/sermon/web/v1/capacity_pb.js';
 	import { topBy, trendOf, type NodeTrends, type TrendKey } from '#lib/capacity/trend.js';
-	import FleetNav from '#lib/components/fleet/FleetNav.svelte';
 	import Sparkline from '#lib/components/fleet/Sparkline.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -84,8 +83,6 @@
 <svelte:head>
 	<title>{m.capacity_title()} · SerMon</title>
 </svelte:head>
-
-<FleetNav />
 
 <div class="flex flex-col gap-8 pt-4">
 	<div class="flex flex-wrap items-baseline gap-2">

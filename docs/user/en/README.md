@@ -63,10 +63,16 @@ role usually is; ask an admin of your organization.
 
 ## 3. Fleet
 
-The start page **Fleet** lists all nodes you may see with their state (online means: contact within the last
-60 seconds) and the key figures, as tiles or a table. The search (names and tags) and the filters by group and tag
-narrow the list; a click opens the node. The tabs above the list lead to capacity, heatmap, comparison, anomalies and
-dashboards. At the top, SerMon suggests modules when agents have found matching services.
+The start page **Fleet** reads from top to bottom: first the **situation** in one sentence (“All good” or how many
+nodes have findings) with the counters per state and links to open alerts, security updates and pending reboots;
+below it **Needs attention** with every node that stands out and why (figure above its threshold, offline since, open
+alerts); last **All nodes**, by group (foldable) as tiles or a table. An open alert raises the state of its node. The
+search (names and tags) and the filters by group and tag narrow the list; a click opens the node. Module suggestions
+are folded into one line.
+
+The navigation on the left orders the pages into **Monitor** (fleet, alerts with the number of open alerts),
+**Analyze** (dashboards, capacity, heatmap, compare, anomalies), **Events** (logs, security, updates) and **Manage**.
+**Ctrl+K** (⌘K) opens the command palette: type a page, a node (name, group, system) or an action and press Enter.
 
 - [Fleet](../../help/en/pages/fleet.md)
 - [Tags](../../help/en/concepts/tags.md)
@@ -77,9 +83,11 @@ dashboards. At the top, SerMon suggests modules when agents have found matching 
 
 ## 4. The node page
 
-The node page shows everything about a server: host facts, charts by area (CPU, memory, disks, network), the file
-systems with a forecast of when they are full, and tabs for processes (live), logs, security, updates, modules and
-identity. All charts share the time range at the top; dragging zooms, a double click resets. Every chart has an ⓘ
+The node page shows everything about a server, from the overview down to the details: at the top name, state and key
+figures (the system details such as kernel and agent version fold out), then the **Overview** tab with the findings
+(figures above their thresholds, open alerts, a lock – each with the way to its tab) and four charts. The other tabs
+are grouped: resources (CPU, memory, disks with the file systems and their forecast, network), activity (processes
+live, logs, security), maintenance (updates, modules) and identity. All charts share the time range at the top; dragging zooms, a double click resets. Every chart has an ⓘ
 explaining its metric and typical causes.
 
 - [Node](../../help/en/pages/node.md)

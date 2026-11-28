@@ -41,5 +41,7 @@ describe('links from alerts into the node page', () => {
 				new URLSearchParams('from=2026-11-24T10:00:00Z&to=2026-11-24T09:00:00Z&tab=logs')
 			)
 		).toEqual({ tab: 'logs' });
+		// V1-27: the overview is the first tab.
+		expect(parseNodeView(new URLSearchParams('tab=overview'))).toEqual({ tab: 'overview' });
 	});
 });

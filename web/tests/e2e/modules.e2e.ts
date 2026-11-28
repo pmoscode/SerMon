@@ -103,6 +103,8 @@ test('suggests a module in the fleet and sets it up for the group after the step
 	const confirmed = { done: false };
 	await mockApi(page, moduleApi(saved, confirmed));
 	await page.goto('/fleet');
+	// V1-27: a suggestion is no problem – folded to one line until opened.
+	await page.getByRole('button', { name: 'Show', exact: true }).click();
 	const hint = page.getByTestId('fleet-module-hint');
 	await expect(hint).toContainText(
 		'Test module (simulate) detected on web-01 – enable the module?'
@@ -164,6 +166,7 @@ test('dismisses a suggestion for the group and shows it again', async ({ page })
 		})
 	});
 	await page.goto('/fleet');
+	await page.getByRole('button', { name: 'Show', exact: true }).click();
 	await page
 		.getByRole('button', {
 			name: 'Dismiss the Test module (simulate) suggestion for the group of web-01'

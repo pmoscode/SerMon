@@ -1,8 +1,11 @@
 # Node
 
-Alles zu einem Server: Kopfzeile mit Host-Fakten und aktuellen Kennzahlen, darunter Charts nach Bereichen (CPU, Speicher, Datenträger, Netzwerk, Prozesse, Logs, Security, Identität).
+Alles zu einem Server, vom Überblick zu den Details: Kopfzeile mit Status und Kennzahlen, der Reiter Übersicht mit dem Befund und vier Charts, dahinter die Bereiche im Einzelnen.
 
 ## So liest du die Seite
+
+- **Übersicht** nennt, was auffällt – Kennzahlen über der Schwelle, offene Alerts, eine Sperre – jeweils mit dem Weg zum passenden Reiter, und zeigt CPU, Speicher, Netzwerk und Datenträger. Ohne Befund steht dort „Keine Auffälligkeiten“.
+- Die Reiter sind gruppiert: Ressourcen (CPU, Speicher, Datenträger, Netzwerk), Aktivität (Prozesse, Logs, Security), Pflege (Updates, Module) und Identität. **Systemdetails** unter den Kennzahlen klappt Kernel, CPUs, Arbeitsspeicher, Uptime, Agent-Version und Aufnahme auf.
 
 - Alle Charts zeigen denselben Zeitraum und folgen gemeinsam dem Mauszeiger. Ziehen zoomt, Doppelklick setzt zurück – mehr unter [Charts und Zeitraum](help:concepts/charts).
 - Jeder Chart hat ein ⓘ mit Erklärung der Metrik.

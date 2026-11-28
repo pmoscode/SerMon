@@ -63,7 +63,8 @@ test.describe('compare (mocked API)', () => {
 		await page.goto(`/compare?node=${web01}&node=${db01}`);
 
 		await expect(page.getByRole('heading', { level: 1, name: 'Compare' })).toBeVisible();
-		const views = page.getByRole('navigation', { name: 'Views of the fleet' });
+		// V1-27: each view of the fleet is an item of the main navigation.
+		const views = page.getByRole('navigation', { name: 'Main navigation' });
 		await expect(views.getByRole('link', { name: 'Compare' })).toHaveAttribute(
 			'aria-current',
 			'page'
@@ -109,7 +110,7 @@ test.describe('compare (mocked API)', () => {
 			'NodeService/ListFilesystems': () => ({ json: {} })
 		});
 		await page.goto(`/nodes/${web01}`);
-		await page.getByRole('link', { name: 'Compare' }).click();
+		await page.locator('#content').getByRole('link', { name: 'Compare' }).click();
 		await expect(page).toHaveURL(new RegExp(`/compare\\?node=${web01}$`));
 		await expect(page.getByRole('list', { name: 'Compared nodes' })).toContainText('web-01');
 	});

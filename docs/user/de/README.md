@@ -63,11 +63,17 @@ Exporten. Fehlt dir ein Knopf, fehlt dir meist die Rolle; frag einen Admin deine
 
 ## 3. Flotte
 
-Die Startseite **Flotte** listet alle Nodes, die du sehen darfst, mit Status (online heißt: Kontakt in den letzten
-60 Sekunden) und den wichtigsten Kennzahlen, als Kacheln oder Tabelle. Die Suche (Name und Tags) und die Filter nach
-Gruppe und Tag grenzen die Liste ein; ein Klick öffnet den Node. Die Reiter über der Liste führen zu Kapazität,
-Heatmap, Vergleich, Anomalien und Dashboards. Oben schlägt SerMon Module vor, wenn Agents passende Dienste gefunden
-haben.
+Die Startseite **Flotte** liest sich von oben nach unten: zuerst das **Lagebild** in einem Satz („Alles in Ordnung“
+oder wie viele Nodes einen Befund haben) mit den Zählern je Status und Links zu offenen Alerts, Security-Updates und
+nötigen Neustarts; darunter **Braucht Aufmerksamkeit** mit jedem auffälligen Node und dem Grund (Kennzahl über der
+Schwelle, offline seit, offene Alerts); zuletzt **Alle Nodes**, nach Gruppen geordnet (einklappbar) als Kacheln oder
+Tabelle. Ein offener Alert hebt den Status seines Nodes an. Die Suche (Name und Tags) und die Filter nach Gruppe und
+Tag grenzen die Liste ein; ein Klick öffnet den Node. Vorschläge für Module stehen eingeklappt in einer Zeile.
+
+Die Navigation links ordnet die Seiten in **Überwachen** (Flotte, Alerts mit der Zahl offener Alerts),
+**Auswerten** (Dashboards, Kapazität, Heatmap, Vergleich, Anomalien), **Ereignisse** (Logs, Security, Updates) und
+**Verwalten**. **Strg+K** (⌘K) öffnet die Befehlspalette: Seite, Node (Name, Gruppe, System) oder Aktion eintippen
+und mit Enter springen.
 
 - [Flotte](../../help/de/pages/fleet.md)
 - [Tags](../../help/de/concepts/tags.md)
@@ -78,9 +84,11 @@ haben.
 
 ## 4. Die Node-Seite
 
-Die Node-Seite zeigt alles zu einem Server: Host-Fakten, Charts nach Bereichen (CPU, Speicher, Datenträger, Netzwerk),
-die Dateisysteme mit Prognose, wann sie voll sind, und Reiter für Prozesse (live), Logs, Security, Updates, Module und
-Identität. Alle Charts teilen sich den Zeitraum oben; Ziehen zoomt, Doppelklick setzt zurück. Jeder Chart hat ein ⓘ
+Die Node-Seite zeigt alles zu einem Server, vom Überblick zu den Details: oben Name, Status und Kennzahlen (die
+Systemdetails wie Kernel und Agent-Version klappen auf), dann der Reiter **Übersicht** mit dem Befund (Kennzahlen über
+der Schwelle, offene Alerts, Sperre – je mit dem Weg zum passenden Reiter) und vier Charts. Die übrigen Reiter sind
+gruppiert: Ressourcen (CPU, Speicher, Datenträger mit den Dateisystemen und ihrer Prognose, Netzwerk), Aktivität
+(Prozesse live, Logs, Security), Pflege (Updates, Module) und Identität. Alle Charts teilen sich den Zeitraum oben; Ziehen zoomt, Doppelklick setzt zurück. Jeder Chart hat ein ⓘ
 mit der Erklärung seiner Metrik und typischen Ursachen.
 
 - [Node](../../help/de/pages/node.md)

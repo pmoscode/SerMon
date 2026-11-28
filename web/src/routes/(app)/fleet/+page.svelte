@@ -1,28 +1,41 @@
 <script lang="ts">
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import Server from '@lucide/svelte/icons/server';
 	import Plus from '@lucide/svelte/icons/plus';
-	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
 	import Table from '@lucide/svelte/icons/table';
-	import Activity from '@lucide/svelte/icons/activity';
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
+	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
+	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
+	import { attention } from '#lib/alerts/attention.js';
 	import { fleetRate, loadRates } from '#lib/anomalies/fleet.js';
+	import FleetAttention from '#lib/components/fleet/FleetAttention.svelte';
 	import FleetHeader from '#lib/components/fleet/FleetHeader.svelte';
-	import FleetNav from '#lib/components/fleet/FleetNav.svelte';
+	import FleetSituation from '#lib/components/fleet/FleetSituation.svelte';
 	import NodeTable from '#lib/components/fleet/NodeTable.svelte';
 	import NodeTile from '#lib/components/fleet/NodeTile.svelte';
+	import StatusBadge from '#lib/components/fleet/StatusBadge.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { FleetState } from '#lib/fleet/fleet.svelte.js';
-	import { countByStatus, filterNodes, groupsOf, tagsOf, type Status } from '#lib/fleet/status.js';
+	import {
+		assess,
+		byGroup,
+		countByStatus,
+		filterNodes,
+		groupsOf,
+		tagsOf,
+		type Status
+	} from '#lib/fleet/status.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
 
 	const VIEW_KEY = 'sermon-fleet-view';
+	const COLLAPSED_KEY = 'sermon-fleet-collapsed';
 	type View = 'tiles' | 'table';
 
 	const fleet = new FleetState();
@@ -31,6 +44,8 @@
 	let status = $state<Status | ''>('');
 	let tag = $state('');
 	let view = $state<View>(readView());
+	// Groups folded away (V1-27), kept like the view.
+	let collapsed = $state<string[]>(readCollapsed());
 
 	function readView(): View {
 		try {
@@ -40,18 +55,55 @@
 		}
 	}
 
-	function setView(next: View) {
-		view = next;
+	function readCollapsed(): string[] {
 		try {
-			localStorage.setItem(VIEW_KEY, next);
+			const value: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+			return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [];
+		} catch {
+			return [];
+		}
+	}
+
+	function remember(key: string, value: string) {
+		try {
+			localStorage.setItem(key, value);
 		} catch {
 			// Storage blocked: the choice lasts for this page only.
 		}
 	}
 
+	function setView(next: View) {
+		view = next;
+		remember(VIEW_KEY, next);
+	}
+
+	function toggleGroup(id: string) {
+		collapsed = collapsed.includes(id) ? collapsed.filter((c) => c !== id) : [...collapsed, id];
+		remember(COLLAPSED_KEY, JSON.stringify(collapsed));
+	}
+
 	$effect(() => fleet.start());
 
-	// The fleet's anomaly rate (M4-25), every minute, in the header.
+	// The open alerts (V1-27) raise the status of their nodes; they load after the first paint.
+	type Open = (typeof import('#lib/alerts/live.js'))['openAlerts'];
+	let openAlerts = $state<Open | undefined>();
+	const alerts = $derived<Alert[]>(openAlerts?.alerts ?? []);
+	const alertsLoaded = $derived(openAlerts?.loaded ?? false);
+	$effect(() => {
+		let stop: (() => void) | undefined;
+		let gone = false;
+		void import('#lib/alerts/live.js').then((mod) => {
+			if (gone) return;
+			stop = mod.openAlerts.use();
+			openAlerts = mod.openAlerts;
+		});
+		return () => {
+			gone = true;
+			stop?.();
+		};
+	});
+
+	// The fleet's anomaly rate (M4-25), every minute, in the situation.
 	let anomalyRate = $state<number | undefined>();
 	$effect(() => {
 		const run = () => {
@@ -84,10 +136,17 @@
 	);
 
 	const nodes = $derived(fleet.summary?.nodes ?? []);
-	const shown = $derived(filterNodes(nodes, { search, group, status, tag }));
-	const counts = $derived(countByStatus(nodes));
-	// Nodes with security updates (M4-15), in the header with a link to the updates.
+	const needs = $derived(attention(nodes, alerts));
+	const raised = $derived(new Map(needs.map((a) => [a.node.nodeId, a.status])));
+	const statusOf = (n: NodeSummary): Status => raised.get(n.nodeId) ?? assess(n).status;
+	const shown = $derived(filterNodes(nodes, { search, group, status, tag }, statusOf));
+	const counts = $derived(countByStatus(nodes, statusOf));
+	const filtered = $derived(search !== '' || group !== '' || status !== '' || tag !== '');
+	const sections = $derived(byGroup(shown));
+	const openCount = $derived(needs.reduce((sum, a) => sum + a.alerts.length, 0));
+	// Nodes with security updates (M4-15) and a pending reboot, in the situation.
 	const securityNodes = $derived(nodes.filter((n) => n.securityUpdates > 0).length);
+	const rebootNodes = $derived(nodes.filter((n) => n.rebootRequired).length);
 	const groups = $derived(groupsOf(nodes));
 	const tags = $derived(tagsOf(nodes));
 	const now = $derived(new Date(fleet.updatedAt ?? Date.now()));
@@ -99,25 +158,22 @@
 		status = '';
 		tag = '';
 	}
+
+	const select =
+		'h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 </script>
 
 <svelte:head>
 	<title>{m.fleet_title()} · SerMon</title>
 </svelte:head>
 
-<FleetNav />
-
 <div class="mb-6 flex flex-wrap items-center gap-2">
 	<h1 class="text-2xl font-semibold tracking-tight">{m.fleet_title()}</h1>
 	<HelpTip topic="pages/fleet" />
-	{#if securityNodes > 0}
-		<a
-			href={resolve('/(app)/updates')}
-			class="inline-flex items-center gap-1 rounded-md border border-red-600/40 px-2 py-0.5 text-sm text-red-700 hover:underline dark:text-red-400"
-		>
-			<ShieldAlert class="size-4" aria-hidden="true" />
-			{m.fleet_security_nodes({ count: securityNodes })}
-		</a>
+	{#if fleet.stale && fleet.updatedAt}
+		<p role="status" class="text-xs text-amber-700 dark:text-amber-400">
+			{m.fleet_stale({ time: timeFormat.format(fleet.updatedAt) })}
+		</p>
 	{/if}
 	{#if (sessionState.current?.enrollGroupIds.length ?? 0) > 0}
 		<Button href={resolve('/(app)/nodes/add')} size="sm" class="ml-auto">
@@ -144,109 +200,161 @@
 		<p class="max-w-md text-sm text-muted-foreground">{m.fleet_empty_text()}</p>
 	</section>
 {:else}
-	<div class="flex flex-col gap-4">
-		<FleetHeader total={nodes.length} {counts} active={status} onSelect={(s) => (status = s)} />
+	<div class="flex flex-col gap-6">
+		<!-- 1. The situation: all well, or how many need attention, and what else is pending. -->
+		<FleetSituation
+			total={nodes.length}
+			attention={needs.length}
+			worst={needs[0]?.status}
+			openAlerts={alertsLoaded ? openCount : undefined}
+			{securityNodes}
+			{rebootNodes}
+			anomalyRate={anomalyRate === undefined ? undefined : percent.format(anomalyRate)}
+		>
+			{#snippet counters()}
+				<FleetHeader total={nodes.length} {counts} active={status} onSelect={(s) => (status = s)} />
+			{/snippet}
+		</FleetSituation>
+
+		<!-- 2. What needs attention, each with why. -->
+		{#if needs.length > 0 && !filtered}
+			<FleetAttention items={needs} {now} />
+		{/if}
+
 		{#if ModuleHints}
 			<ModuleHints />
 		{/if}
-		{#if anomalyRate !== undefined}
-			<a
-				href={resolve('/(app)/anomalies')}
-				class="inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-2 hover:underline"
-			>
-				<Activity class="size-4" aria-hidden="true" />
-				{m.anomalies_fleet_rate({ rate: percent.format(anomalyRate) })}
-			</a>
-		{/if}
 
-		<div class="flex flex-wrap items-end gap-3" role="search" aria-label={m.fleet_filter()}>
-			<div class="flex flex-col gap-1">
-				<Label for="fleet-search">{m.fleet_search()}</Label>
-				<Input
-					id="fleet-search"
-					type="search"
-					class="w-64"
-					bind:value={search}
-					placeholder={m.fleet_search_hint()}
-				/>
-			</div>
-			{#if groups.length > 1}
-				<div class="flex flex-col gap-1">
-					<Label for="fleet-group">{m.fleet_group()}</Label>
-					<select
-						id="fleet-group"
-						class="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-						bind:value={group}
-					>
-						<option value="">{m.fleet_group_all()}</option>
-						{#each groups as g (g.id)}
-							<option value={g.id}>{g.name}</option>
-						{/each}
-					</select>
-				</div>
-			{/if}
-			{#if tags.length > 0}
-				<div class="flex flex-col gap-1">
-					<Label for="fleet-tag">{m.fleet_tag()}</Label>
-					<select
-						id="fleet-tag"
-						class="h-9 rounded-md border border-input bg-background px-2 font-mono text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-						bind:value={tag}
-					>
-						<option value="">{m.fleet_tag_all()}</option>
-						{#each tags as pair (pair)}
-							<option value={pair}>{pair}</option>
-						{/each}
-					</select>
-				</div>
-			{/if}
-			<div class="ml-auto flex items-center gap-2">
-				{#if fleet.stale && fleet.updatedAt}
-					<p role="status" class="text-xs text-amber-700 dark:text-amber-400">
-						{m.fleet_stale({ time: timeFormat.format(fleet.updatedAt) })}
-					</p>
-				{/if}
-				<div role="group" aria-label={m.fleet_view()} class="inline-flex gap-1">
-					<Button
-						variant={view === 'tiles' ? 'secondary' : 'ghost'}
-						size="icon-sm"
-						aria-pressed={view === 'tiles'}
-						aria-label={m.fleet_view_tiles()}
-						title={m.fleet_view_tiles()}
-						onclick={() => setView('tiles')}
-					>
-						<LayoutGrid aria-hidden="true" />
-					</Button>
-					<Button
-						variant={view === 'table' ? 'secondary' : 'ghost'}
-						size="icon-sm"
-						aria-pressed={view === 'table'}
-						aria-label={m.fleet_view_table()}
-						title={m.fleet_view_table()}
-						onclick={() => setView('table')}
-					>
-						<Table aria-hidden="true" />
-					</Button>
+		<!-- 3. All nodes, by group; the details are one click away (node page, table). -->
+		<section aria-labelledby="fleet-all" class="flex flex-col gap-3">
+			<div class="flex flex-wrap items-end gap-3">
+				<h2 id="fleet-all" class="mr-auto self-center text-sm font-semibold">
+					{m.fleet_all_title()}
+				</h2>
+				<div class="flex flex-wrap items-end gap-3" role="search" aria-label={m.fleet_filter()}>
+					<div class="flex flex-col gap-1">
+						<Label for="fleet-search" class="text-xs">{m.fleet_search()}</Label>
+						<Input
+							id="fleet-search"
+							type="search"
+							class="w-56"
+							bind:value={search}
+							placeholder={m.fleet_search_hint()}
+						/>
+					</div>
+					{#if groups.length > 1}
+						<div class="flex flex-col gap-1">
+							<Label for="fleet-group" class="text-xs">{m.fleet_group()}</Label>
+							<select id="fleet-group" class={select} bind:value={group}>
+								<option value="">{m.fleet_group_all()}</option>
+								{#each groups as g (g.id)}
+									<option value={g.id}>{g.name}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					{#if tags.length > 0}
+						<div class="flex flex-col gap-1">
+							<Label for="fleet-tag" class="text-xs">{m.fleet_tag()}</Label>
+							<select id="fleet-tag" class="{select} font-mono" bind:value={tag}>
+								<option value="">{m.fleet_tag_all()}</option>
+								{#each tags as pair (pair)}
+									<option value={pair}>{pair}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
+					<div role="group" aria-label={m.fleet_view()} class="inline-flex gap-1">
+						<Button
+							variant={view === 'tiles' ? 'secondary' : 'ghost'}
+							size="icon-sm"
+							aria-pressed={view === 'tiles'}
+							aria-label={m.fleet_view_tiles()}
+							title={m.fleet_view_tiles()}
+							onclick={() => setView('tiles')}
+						>
+							<LayoutGrid aria-hidden="true" />
+						</Button>
+						<Button
+							variant={view === 'table' ? 'secondary' : 'ghost'}
+							size="icon-sm"
+							aria-pressed={view === 'table'}
+							aria-label={m.fleet_view_table()}
+							title={m.fleet_view_table()}
+							onclick={() => setView('table')}
+						>
+							<Table aria-hidden="true" />
+						</Button>
+					</div>
 				</div>
 			</div>
-		</div>
 
-		<p class="sr-only" role="status">
-			{m.fleet_shown({ shown: String(shown.length), total: String(nodes.length) })}
-		</p>
-		{#if shown.length === 0}
-			<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
-				<p>{m.fleet_no_match()}</p>
-				<Button variant="outline" onclick={resetFilter}>{m.fleet_reset_filter()}</Button>
-			</div>
-		{:else if view === 'tiles'}
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-				{#each shown as node (node.nodeId)}
-					<NodeTile {node} sparkline={fleet.sparklines[node.nodeId]} {now} />
+			<p class="sr-only" role="status">
+				{m.fleet_shown({ shown: String(shown.length), total: String(nodes.length) })}
+			</p>
+			{#if shown.length === 0}
+				<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
+					<p>{m.fleet_no_match()}</p>
+					<Button variant="outline" onclick={resetFilter}>{m.fleet_reset_filter()}</Button>
+				</div>
+			{:else if view === 'table'}
+				<NodeTable nodes={shown} sparklines={fleet.sparklines} {now} {statusOf} />
+			{:else if sections.length === 1}
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+					{#each shown as node (node.nodeId)}
+						<NodeTile
+							{node}
+							status={statusOf(node)}
+							sparkline={fleet.sparklines[node.nodeId]}
+							{now}
+						/>
+					{/each}
+				</div>
+			{:else}
+				{#each sections as g (g.id)}
+					{@const open = !collapsed.includes(g.id) || filtered}
+					{@const problems = g.nodes.filter((n) => statusOf(n) !== 'ok')}
+					<div class="flex flex-col gap-2">
+						<h3>
+							<button
+								type="button"
+								class="flex w-full items-center gap-2 rounded-md py-1 text-left text-sm hover:text-foreground"
+								aria-expanded={open}
+								aria-controls="fleet-group-{g.id}"
+								disabled={filtered}
+								onclick={() => toggleGroup(g.id)}
+							>
+								<ChevronDown
+									class={['size-4 transition-transform', !open && '-rotate-90']}
+									aria-hidden="true"
+								/>
+								<span class="font-medium">{g.name}</span>
+								<span class="text-muted-foreground">({g.nodes.length})</span>
+								{#if problems.length > 0}
+									<StatusBadge status={statusOf(problems[0])} />
+								{/if}
+								<span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+							</button>
+						</h3>
+						{#if open}
+							<div
+								id="fleet-group-{g.id}"
+								class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+							>
+								{#each g.nodes as node (node.nodeId)}
+									<NodeTile
+										{node}
+										status={statusOf(node)}
+										sparkline={fleet.sparklines[node.nodeId]}
+										{now}
+										level={4}
+									/>
+								{/each}
+							</div>
+						{/if}
+					</div>
 				{/each}
-			</div>
-		{:else}
-			<NodeTable nodes={shown} sparklines={fleet.sparklines} {now} />
-		{/if}
+			{/if}
+		</section>
 	</div>
 {/if}

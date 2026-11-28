@@ -66,14 +66,14 @@ test.describe('anomalies (mocked API)', () => {
 
 		await expect(page.getByRole('heading', { level: 1, name: 'Anomalies' })).toBeVisible();
 		// A view of the fleet (M4-25): its sub-navigation, "Fleet" stays the current item on top.
-		const views = page.getByRole('navigation', { name: 'Views of the fleet' });
+		// V1-27: each view of the fleet is an item of the main navigation.
+		const views = page.getByRole('navigation', { name: 'Main navigation' });
 		await expect(views.getByRole('link', { name: 'Anomalies' })).toHaveAttribute(
 			'aria-current',
 			'page'
 		);
-		await expect(page.getByRole('link', { name: 'Fleet', exact: true })).toHaveAttribute(
-			'aria-current',
-			'page'
+		await expect(page.getByRole('link', { name: 'Fleet', exact: true })).not.toHaveAttribute(
+			'aria-current'
 		);
 		const rows = page.getByRole('table', { name: 'Nodes by anomaly rate' }).getByRole('row');
 		// The highest first; app-01 has no rate (learning).

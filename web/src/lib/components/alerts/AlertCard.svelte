@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import ChartLine from '@lucide/svelte/icons/chart-line';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CheckCheck from '@lucide/svelte/icons/check-check';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
@@ -173,49 +174,55 @@
 				{m.alert_silence()}
 			</Button>
 		{/if}
-		<Button
-			size="sm"
-			variant="outline"
-			aria-expanded={open}
-			aria-controls={historyId}
-			aria-label={m.alert_history_label({ rule: name, host: alert.hostname })}
-			onclick={() => (open = !open)}
-		>
-			{m.alert_history()}
-		</Button>
+		<!-- V1-27: acting first; the way to the cause (history, node, charts, logs) folds out. -->
 		<Button
 			size="sm"
 			variant="ghost"
-			href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}
+			aria-expanded={open}
+			aria-controls={historyId}
+			aria-label={m.alert_details_label({ rule: name, host: alert.hostname })}
+			onclick={() => (open = !open)}
 		>
-			{m.alert_open_node()}
+			{m.alert_details()}
+			<ChevronDown class={['transition-transform', open && 'rotate-180']} aria-hidden="true" />
 		</Button>
-		{#if fired && alert.key?.nodeId}
-			<Button
-				size="sm"
-				variant="ghost"
-				href={`${resolve('/(app)/nodes/[id]', { id: alert.key.nodeId })}${chartsQuery(fired.getTime(), now.getTime(), alert.labels.category)}`}
-			>
-				<ChartLine aria-hidden="true" />
-				{m.alert_charts_link()}
-			</Button>
-		{/if}
-		{#if since && alert.key?.nodeId}
-			<Button
-				size="sm"
-				variant="ghost"
-				href={`${resolve('/(app)/logs')}${alertLogsQuery(alert.key.nodeId, since.getTime(), now.getTime(), alert.dimensionLabels.unit)}`}
-			>
-				<ScrollText aria-hidden="true" />
-				{m.alert_logs_link()}
-			</Button>
-		{/if}
 		{#if error}
 			<p role="alert" class="text-sm text-destructive">{error}</p>
 		{/if}
 	</div>
 
 	<div id={historyId}>
+		{#if open}
+			<div class="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+				<Button
+					size="sm"
+					variant="outline"
+					href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}
+				>
+					{m.alert_open_node()}
+				</Button>
+				{#if fired && alert.key?.nodeId}
+					<Button
+						size="sm"
+						variant="outline"
+						href={`${resolve('/(app)/nodes/[id]', { id: alert.key.nodeId })}${chartsQuery(fired.getTime(), now.getTime(), alert.labels.category)}`}
+					>
+						<ChartLine aria-hidden="true" />
+						{m.alert_charts_link()}
+					</Button>
+				{/if}
+				{#if since && alert.key?.nodeId}
+					<Button
+						size="sm"
+						variant="outline"
+						href={`${resolve('/(app)/logs')}${alertLogsQuery(alert.key.nodeId, since.getTime(), now.getTime(), alert.dimensionLabels.unit)}`}
+					>
+						<ScrollText aria-hidden="true" />
+						{m.alert_logs_link()}
+					</Button>
+				{/if}
+			</div>
+		{/if}
 		{#if open && alert.key}
 			<AlertTimeline
 				alertKey={alert.key}

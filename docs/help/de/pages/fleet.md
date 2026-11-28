@@ -4,8 +4,10 @@ Die Übersicht aller Server, die du in deinen Node-Gruppen sehen darfst – mit 
 
 ## So liest du die Seite
 
+- Von oben nach unten: das **Lagebild** in einem Satz mit den Zählern je Status (ein Klick filtert) und dem, was sonst offen ist (Alerts, Security-Updates, Neustarts); dann **Braucht Aufmerksamkeit** mit dem Grund je Node; zuletzt **Alle Nodes** nach Gruppen, jede Gruppe einklappbar.
+- Der Status kommt aus den Kennzahlen (Warnung ab 80 %, kritisch ab 90 %) und wird von offenen Alerts des Nodes angehoben: ein kritischer Alert macht ihn kritisch. Quittierte und stummgeschaltete Alerts zählen nicht.
 - **Online** heißt: Der Agent hat sich in den letzten 60 Sekunden gemeldet. Ein Server ohne Kontakt erscheint als **offline**, auch wenn er nur das Netz verloren hat.
-- Die Kennzahlen zeigen den letzten Wert der vergangenen Minute: [CPU-Auslastung](help:figures/cpu_busy), [Arbeitsspeicher](help:figures/memory_used), [vollstes Dateisystem](help:figures/filesystem_max_used), [Load pro CPU](help:figures/load_per_cpu), [Uptime](help:figures/uptime) und [Netzwerk](help:figures/network).
+- Die Kennzahlen zeigen den letzten Wert der vergangenen Minute: [CPU-Auslastung](help:figures/cpu_busy), [Arbeitsspeicher](help:figures/memory_used) und [vollstes Dateisystem](help:figures/filesystem_max_used), [Uptime](help:figures/uptime) und der CPU-Verlauf der letzten 15 Minuten auf den Kacheln; [Load pro CPU](help:figures/load_per_cpu) und [Netzwerk](help:figures/network) zusätzlich in der Tabelle.
 - Fehlt eine Kennzahl, hat der Agent sie noch nicht geliefert, etwa kurz nach dem Start.
 - [Tags](help:concepts/tags) wie `env=prod` stehen unter dem Namen; der Filter **Tag** zeigt nur Server mit diesem Paar, die Suche findet Tags ebenfalls.
 

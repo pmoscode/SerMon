@@ -65,6 +65,7 @@ test('a failed service leads from its alert into the redacted logs; the dashboar
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 	// From the alert into the logs of the node around its time: the line, redacted.
+	await alert.getByRole('button', { name: /^Investigate / }).click();
 	await alert.getByRole('link', { name: 'Logs around this time' }).click();
 	// Only the unit's lines (M4-28): the node's other lines can't push it out of the first 200.
 	await expect(page).toHaveURL(/\/logs\?.*node=.*&unit=e2e-migrate-/);

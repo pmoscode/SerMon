@@ -84,7 +84,11 @@ test.describe('alert page (mocked API)', () => {
 		await expect(cards.first()).toContainText('SSH brute force');
 		await expect(cards.first()).toContainText('Muted');
 		await expect(cards.nth(1)).toContainText('Acknowledged by Bob');
-		await page.getByRole('button', { name: 'History of SSH brute force on web-01' }).click();
+		// V1-27: by section, the way to the cause folds out.
+		await expect(
+			page.getByRole('heading', { name: 'Being handled (acknowledged or muted) (2)' })
+		).toBeVisible();
+		await page.getByRole('button', { name: 'Investigate SSH brute force on web-01' }).click();
 		await expect(
 			page.getByRole('region', { name: 'History of SSH brute force on web-01' })
 		).toContainText('OK → Critical');
@@ -253,9 +257,11 @@ test.describe('rule editor (mocked API)', () => {
 				}
 			}),
 			'NodeService/ListFilesystems': () => ({ json: {} }),
-			'MetricsService/QueryMetrics': () => ({ json: {} })
+			'MetricsService/QueryMetrics': () => ({ json: {} }),
+			'AlertService/GetAlertHistory': () => ({ json: {} })
 		});
 		await page.goto('/alerts');
+		await page.getByRole('button', { name: /^Investigate .* on db-01$/ }).click();
 		await page.getByRole('link', { name: 'Charts around the time' }).click();
 		await expect(page).toHaveURL(/\/nodes\/.*\?from=.*&to=.*&tab=disk/);
 		await expect(page.getByRole('tab', { name: 'Disks' })).toHaveAttribute('aria-selected', 'true');

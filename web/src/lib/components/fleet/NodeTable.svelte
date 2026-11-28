@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
-	import { assess } from '#lib/fleet/status.js';
+	import { assess, type StatusOf } from '#lib/fleet/status.js';
 	import { formatAgo, formatDuration, formatPercent, formatValue } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -15,8 +15,15 @@
 	let {
 		nodes,
 		sparklines,
-		now
-	}: { nodes: NodeSummary[]; sparklines: Record<string, number[]>; now: Date } = $props();
+		now,
+		statusOf = (n: NodeSummary) => assess(n).status
+	}: {
+		nodes: NodeSummary[];
+		sparklines: Record<string, number[]>;
+		now: Date;
+		/** The status raised by open alerts (V1-27). */
+		statusOf?: StatusOf;
+	} = $props();
 	const locale = $derived(localeState.current);
 	const percent = (v: number | undefined) => (v === undefined ? '–' : formatPercent(v, locale));
 </script>
@@ -75,7 +82,7 @@
 						<TagList tags={node.tags} class="mt-1 font-normal" />
 						<UpdateBadges {node} class="mt-1 font-normal" />
 					</th>
-					<td class="px-3 py-2"><StatusBadge status={assess(node).status} /></td>
+					<td class="px-3 py-2"><StatusBadge status={statusOf(node)} /></td>
 					{#if node.online}
 						<td class="px-3 py-2 text-right font-mono tabular-nums">{percent(f?.cpuBusyRatio)}</td>
 						<td class="px-3 py-2 text-right font-mono tabular-nums"

@@ -120,7 +120,8 @@ test.describe('dashboards (mocked API)', () => {
 		await mockApi(page, dashboardApi({}));
 		await page.goto('/dashboards');
 		await expect(page.getByRole('heading', { level: 1, name: 'Dashboards' })).toBeVisible();
-		const views = page.getByRole('navigation', { name: 'Views of the fleet' });
+		// V1-27: each view of the fleet is an item of the main navigation.
+		const views = page.getByRole('navigation', { name: 'Main navigation' });
 		await expect(views.getByRole('link', { name: 'Dashboards' })).toHaveAttribute(
 			'aria-current',
 			'page'

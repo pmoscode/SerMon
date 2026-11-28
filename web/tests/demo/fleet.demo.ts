@@ -9,6 +9,7 @@ import {
 	execAsync,
 	invitationLink,
 	login,
+	openNode,
 	ownerSQL,
 	publishAgentRepo,
 	publishBeta,
@@ -376,10 +377,10 @@ test('a fresh installation monitors seven hosts within two minutes, packages ins
 	await page.screenshot({ path: 'test-results/demo-fleet.png', fullPage: true });
 
 	// The node detail shows host facts and charts.
-	await page.getByRole('link', { name: 'web-01' }).click();
+	await openNode(page, 'web-01');
 	await expect(page.getByRole('heading', { level: 1, name: 'web-01' })).toBeVisible();
 	const nodeURL = new URL(page.url()).pathname;
-	await expect(page.getByText(/debian\s+12\s+·\s+Kernel/)).toBeVisible();
+	await expect(page.getByText(/debian\s+12\s+·\s+\S+\s+·\s+Contact/)).toBeVisible();
 	const cpu = page.getByRole('figure', { name: 'CPU by mode' });
 	await expect(cpu.locator('canvas').first()).toBeVisible();
 	// The 1-hour range comes from the database: the first 10-s windows arrive after ~20 s.
@@ -407,7 +408,7 @@ test('a fresh installation monitors seven hosts within two minutes, packages ins
 	await page.screenshot({ path: 'test-results/demo-unverified.png', fullPage: true });
 	// Its node page names the source (M2-31): /var/log/messages, readable with --grant-log-access.
 	await page.goto('/fleet');
-	await page.getByRole('link', { name: 'edge-01' }).click();
+	await openNode(page, 'edge-01');
 	await expect(page.getByRole('status').filter({ hasText: 'not verified' })).toBeVisible();
 	// The security dashboard (M3-17) with the real data: the forged address on top, marked as
 	// unverified, the events of the node in its tab and the CSV of the filter.

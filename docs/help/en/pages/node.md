@@ -1,8 +1,11 @@
 # Node
 
-Everything about one server: a header with host facts and current key figures, below it charts by area (CPU, memory, disks, network, processes, logs, security, identity).
+Everything about one server, from the overview down to the details: a header with state and key figures, the Overview tab with the findings and four charts, behind it each area in detail.
 
 ## Reading this page
+
+- **Overview** names what stands out – figures above their thresholds, open alerts, a lock – each with the way to its tab, and shows CPU, memory, network and disks. Without findings it says “Nothing unusual”.
+- The tabs are grouped: resources (CPU, memory, disks, network), activity (processes, logs, security), maintenance (updates, modules) and identity. **System details** below the key figures folds out kernel, CPUs, memory, uptime, agent version and enrollment.
 
 - All charts show the same time range and follow the mouse pointer together. Dragging zooms, a double-click resets – more in [Charts and time range](help:concepts/charts).
 - Every chart has an ⓘ explaining the metric.

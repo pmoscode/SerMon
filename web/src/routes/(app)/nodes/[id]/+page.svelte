@@ -9,6 +9,7 @@
 	import type { Unit } from '#lib/format/format.js';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import NodeFacts from '#lib/components/node/NodeFacts.svelte';
+	import NodeOverview from '#lib/components/node/NodeOverview.svelte';
 	import NodeTags from '#lib/components/node/NodeTags.svelte';
 	import SecuritySourceNotice from '#lib/components/node/SecuritySourceNotice.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
@@ -21,6 +22,9 @@
 	import { NodeState } from '#lib/node/node.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { timeRange } from '#lib/stores/timerange.svelte.js';
+	import { localeState } from '#lib/i18n/locale.svelte.js';
+	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
+	import { assess, type Status } from '#lib/fleet/status.js';
 
 	/** Charts follow the time range; in live mode it moves on every 10 s. */
 	const LIVE_INTERVAL = 10_000;
@@ -32,8 +36,7 @@
 	// A link from an alert (M3-19) names the range of the charts and the area to open.
 	const linked = parseNodeView(page.url.searchParams);
 	if (linked.range) timeRange.zoom(linked.range.from, linked.range.to);
-	let bits = $state(false);
-	let tab = $state<string>(linked.tab ?? 'cpu');
+	let tab = $state<string>(linked.tab ?? 'overview');
 	// The filter of the logs tab, from its first opening (the module loads with the tab).
 	let logFilter = $state<LogFilter | undefined>();
 	// The filter of the security tab, from its first opening (the module loads with the tab).
@@ -57,20 +60,68 @@
 		return () => clearInterval(timer);
 	});
 
+	// The node's open alerts (V1-27): its status and the findings of the overview. Loaded after
+	// the first paint like the count in the navigation (budget).
+	type Lazy = typeof import('#lib/alerts/live.js');
+	let lazy = $state<Lazy | undefined>();
+	const alerts = $derived<Alert[]>(
+		lazy?.openAlerts.open.filter((a) => a.key?.nodeId === nodeState.id) ?? []
+	);
+	const raised = $derived.by((): Status | undefined => {
+		const node = nodeState.node;
+		if (!lazy || !node) return undefined;
+		const figures = assess({
+			online: node.online,
+			figures: node.figures,
+			deactivated: node.deactivatedAt !== undefined
+		});
+		return lazy.raise(figures.status, alerts);
+	});
+	const ruleName = $derived(
+		lazy ? (a: Alert) => lazy!.ruleName(a, localeState.current) : undefined
+	);
+	$effect(() => {
+		let stop: (() => void) | undefined;
+		let gone = false;
+		const timer = setTimeout(() => {
+			void import('#lib/alerts/live.js').then((mod) => {
+				if (gone) return;
+				stop = mod.openAlerts.use();
+				lazy = mod;
+			});
+		}, 1500);
+		return () => {
+			gone = true;
+			clearTimeout(timer);
+			stop?.();
+		};
+	});
+
+	/** The tabs with charts: they get the time range (V1-27). */
+	const CHART_TABS = new Set([
+		'overview',
+		'cpu',
+		'memory',
+		'disk',
+		'network',
+		'updates',
+		'modules'
+	]);
+
 	const id = $derived(nodeState.id);
 	const now = $derived(new Date(nodeState.updatedAt));
-	const notIdle = (labels: Record<string, string>) => labels.mode === 'idle';
-	const onlySome = { kind: 'some' };
 </script>
 
 <svelte:head>
 	<title>{nodeState.node ? displayText(nodeState.node.hostname) : m.node_title()} · SerMon</title>
 </svelte:head>
 
-<Button href={resolve('/(app)/fleet')} variant="ghost" size="sm" class="mb-3">
-	<ArrowLeft aria-hidden="true" />
-	{m.node_back()}
-</Button>
+<nav aria-label={m.node_breadcrumb()} class="mb-3 text-sm text-muted-foreground">
+	<a href={resolve('/(app)/fleet')} class="inline-flex items-center gap-1 hover:text-foreground">
+		<ArrowLeft class="size-4" aria-hidden="true" />
+		{m.node_back()}
+	</a>
+</nav>
 
 {#if nodeState.status === 'loading'}
 	<p role="status" class="text-muted-foreground">{m.loading()}</p>
@@ -86,218 +137,103 @@
 	</div>
 {:else}
 	<div class="flex flex-col gap-6">
-		<NodeFacts node={nodeState.node} {now} />
-		<SecuritySourceNotice node={nodeState.node} />
-		<NodeTags node={nodeState.node} onchange={() => void nodeState.load()} />
-
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<TimeRangePicker />
-			{#if anomalies.learningDay > 0}
-				<span class="inline-flex items-center gap-1 text-sm text-muted-foreground">
-					{m.anomaly_learning({ day: anomalies.learningDay })}
-					<HelpTip topic="concepts/anomalies" />
-				</span>
-			{/if}
-		</div>
-		<div class="flex flex-col items-start gap-2">
-			<div class="flex flex-wrap gap-2">
-				<Button variant="outline" size="sm" onclick={checkUnusual}>
-					{m.unusual_title()}
-				</Button>
+		<NodeFacts node={nodeState.node} {now} status={raised}>
+			{#snippet actions()}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() with the query of the comparison -->
 				<Button variant="outline" size="sm" href={`${resolve('/(app)/compare')}?node=${id}`}>
 					{m.node_compare()}
 				</Button>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-			</div>
-			{#if Unusual && checked}
-				<Unusual nodeId={id} range={checked} auto />
-			{/if}
-		</div>
+			{/snippet}
+			{#snippet tags()}
+				<NodeTags node={nodeState.node!} onchange={() => void nodeState.load()} />
+			{/snippet}
+		</NodeFacts>
+		<SecuritySourceNotice node={nodeState.node} />
 
 		<Tabs.Root bind:value={tab}>
-			<Tabs.List aria-label={m.node_areas()}>
+			<!-- From the overview down to the details: resources, activity, maintenance, settings (V1-27). -->
+			<Tabs.List aria-label={m.node_areas()} class="h-auto flex-wrap justify-start">
+				<Tabs.Trigger value="overview">{m.node_tab_overview()}</Tabs.Trigger>
+				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 				<Tabs.Trigger value="cpu">{m.node_tab_cpu()}</Tabs.Trigger>
 				<Tabs.Trigger value="memory">{m.node_tab_memory()}</Tabs.Trigger>
 				<Tabs.Trigger value="disk">{m.node_tab_disk()}</Tabs.Trigger>
 				<Tabs.Trigger value="network">{m.node_tab_network()}</Tabs.Trigger>
+				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 				<Tabs.Trigger value="processes">{m.node_tab_processes()}</Tabs.Trigger>
 				<Tabs.Trigger value="logs">{m.node_tab_logs()}</Tabs.Trigger>
 				<Tabs.Trigger value="security">{m.node_tab_security()}</Tabs.Trigger>
+				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 				<Tabs.Trigger value="updates">{m.node_tab_updates()}</Tabs.Trigger>
 				<Tabs.Trigger value="modules">{m.node_tab_modules()}</Tabs.Trigger>
+				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 				<Tabs.Trigger value="identity">{m.node_tab_identity()}</Tabs.Trigger>
 			</Tabs.List>
 
-			<Tabs.Content value="cpu" class="grid gap-6 pt-4 lg:grid-cols-2">
-				<MetricChart
-					nodeId={id}
-					title={m.chart_cpu_modes()}
-					unit="ratio_ppm"
-					queries={[{ metric: 'sermon_cpu_utilization_ratio', skip: notIdle }]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_load()}
-					unit="load"
-					queries={[{ metric: 'sermon_load_average_per_cpu' }]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_pressure()}
-					unit="ratio_ppm"
-					queries={[{ metric: 'sermon_pressure_stall_ratio', labels: onlySome }]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_processes()}
-					unit="count"
-					queries={[
-						{ metric: 'sermon_processes_running', label: m.chart_running() },
-						{ metric: 'sermon_processes_blocked', label: m.chart_blocked() }
-					]}
-				/>
-			</Tabs.Content>
-
-			<Tabs.Content value="memory" class="grid gap-6 pt-4 lg:grid-cols-2">
-				<MetricChart
-					nodeId={id}
-					title={m.chart_memory()}
-					unit="bytes"
-					queries={[
-						{ metric: 'sermon_memory_used_bytes', label: m.chart_used() },
-						{ metric: 'sermon_memory_cached_bytes', label: m.chart_cached() },
-						{ metric: 'sermon_memory_buffers_bytes', label: m.chart_buffers() },
-						{ metric: 'sermon_memory_available_bytes', label: m.chart_available() }
-					]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_swap()}
-					unit="bytes"
-					queries={[{ metric: 'sermon_swap_used_bytes', label: m.chart_used() }]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_faults()}
-					unit="per_second"
-					queries={[{ metric: 'sermon_memory_major_faults_per_second' }]}
-				/>
-				<MetricChart
-					nodeId={id}
-					title={m.chart_oom()}
-					unit="per_second"
-					queries={[{ metric: 'sermon_memory_oom_kills_per_second' }]}
-				/>
-			</Tabs.Content>
-
-			<Tabs.Content value="disk" class="flex flex-col gap-6 pt-4">
-				<section aria-labelledby="fs-title" class="flex flex-col gap-2">
-					<h2 id="fs-title" class="text-lg font-medium">{m.node_filesystems()}</h2>
-					{#if nodeState.filesystems.length === 0}
-						<p class="text-sm text-muted-foreground">{m.node_fs_none()}</p>
-					{:else}
-						<!-- Loaded on demand: the tab's table is not part of the page's first load (budget). -->
-						{#await import('#lib/components/node/FilesystemTable.svelte')}
-							<p role="status" class="text-sm text-muted-foreground">{m.loading()}</p>
-						{:then { default: FilesystemTable }}
-							<FilesystemTable filesystems={nodeState.filesystems} {now} />
-						{/await}
+			{#if CHART_TABS.has(tab)}
+				<!-- The time range of the charts, only where there are charts. -->
+				<div class="flex flex-col gap-2 pt-4">
+					<div class="flex flex-wrap items-center gap-2">
+						<TimeRangePicker />
+						<Button variant="outline" size="sm" onclick={checkUnusual}>
+							{m.unusual_title()}
+						</Button>
+						{#if anomalies.learningDay > 0}
+							<span class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground">
+								{m.anomaly_learning({ day: anomalies.learningDay })}
+								<HelpTip topic="concepts/anomalies" />
+							</span>
+						{/if}
+					</div>
+					{#if Unusual && checked}
+						<Unusual nodeId={id} range={checked} auto />
 					{/if}
-				</section>
-				<div class="grid gap-6 lg:grid-cols-2">
-					<MetricChart
-						nodeId={id}
-						title={m.chart_disk_throughput()}
-						unit="bytes_per_second"
-						queries={[
-							{ metric: 'sermon_disk_read_bytes_per_second', label: m.chart_read() },
-							{ metric: 'sermon_disk_write_bytes_per_second', label: m.chart_write() }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_disk_iops()}
-						unit="per_second"
-						queries={[
-							{ metric: 'sermon_disk_reads_per_second', label: m.chart_read() },
-							{ metric: 'sermon_disk_writes_per_second', label: m.chart_write() }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_disk_latency()}
-						unit="seconds"
-						queries={[{ metric: 'sermon_disk_await_seconds' }]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_disk_busy()}
-						unit="ratio_ppm"
-						queries={[{ metric: 'sermon_disk_busy_ratio' }]}
-					/>
 				</div>
+			{/if}
+
+			<Tabs.Content value="overview" class="pt-4">
+				<NodeOverview node={nodeState.node} {now} {alerts} {ruleName} onTab={(t) => (tab = t)} />
 			</Tabs.Content>
 
-			<Tabs.Content value="network" class="flex flex-col gap-4 pt-4">
-				<label class="flex items-center gap-2 self-end text-sm">
-					<input type="checkbox" bind:checked={bits} class="size-4 accent-primary" />
-					{m.chart_bits()}
-				</label>
-				<div class="grid gap-6 lg:grid-cols-2">
-					<MetricChart
-						nodeId={id}
-						title={m.chart_network()}
-						unit="bytes_per_second"
-						{bits}
-						queries={[
-							{ metric: 'sermon_network_receive_bytes_per_second', label: '↓' },
-							{ metric: 'sermon_network_transmit_bytes_per_second', label: '↑' }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_packets()}
-						unit="per_second"
-						queries={[
-							{ metric: 'sermon_network_receive_packets_per_second', label: '↓' },
-							{ metric: 'sermon_network_transmit_packets_per_second', label: '↑' }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_network_errors()}
-						unit="per_second"
-						queries={[
-							{ metric: 'sermon_network_receive_errors_per_second', label: m.chart_errors_in() },
-							{ metric: 'sermon_network_transmit_errors_per_second', label: m.chart_errors_out() },
-							{ metric: 'sermon_network_receive_drops_per_second', label: m.chart_drops_in() },
-							{ metric: 'sermon_network_transmit_drops_per_second', label: m.chart_drops_out() }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_tcp()}
-						unit="count"
-						queries={[
-							{ metric: 'sermon_tcp_established', label: 'ESTABLISHED' },
-							{ metric: 'sermon_tcp_time_wait', label: 'TIME-WAIT' }
-						]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_retransmits()}
-						unit="per_second"
-						queries={[{ metric: 'sermon_tcp_retransmits_per_second' }]}
-					/>
-					<MetricChart
-						nodeId={id}
-						title={m.chart_conntrack()}
-						unit="ratio_ppm"
-						queries={[{ metric: 'sermon_conntrack_utilization_ratio' }]}
-					/>
-				</div>
+			<!-- The resource areas load when their tab opens (V1-27, budget). -->
+			<Tabs.Content value="cpu" class="pt-4">
+				{#if tab === 'cpu'}
+					{#await import('#lib/components/node/NodeResources.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: NodeResources }}
+						<NodeResources nodeId={id} area="cpu" filesystems={nodeState.filesystems} {now} />
+					{/await}
+				{/if}
 			</Tabs.Content>
+			<Tabs.Content value="memory" class="pt-4">
+				{#if tab === 'memory'}
+					{#await import('#lib/components/node/NodeResources.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: NodeResources }}
+						<NodeResources nodeId={id} area="memory" filesystems={nodeState.filesystems} {now} />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<Tabs.Content value="disk" class="pt-4">
+				{#if tab === 'disk'}
+					{#await import('#lib/components/node/NodeResources.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: NodeResources }}
+						<NodeResources nodeId={id} area="disk" filesystems={nodeState.filesystems} {now} />
+					{/await}
+				{/if}
+			</Tabs.Content>
+			<Tabs.Content value="network" class="pt-4">
+				{#if tab === 'network'}
+					{#await import('#lib/components/node/NodeResources.svelte')}
+						<p role="status" class="text-muted-foreground">{m.loading()}</p>
+					{:then { default: NodeResources }}
+						<NodeResources nodeId={id} area="network" filesystems={nodeState.filesystems} {now} />
+					{/await}
+				{/if}
+			</Tabs.Content>
+
 			<!-- Loaded and streamed only while open: the agent sends processes only on demand (KONZEPT §9). -->
 			<Tabs.Content value="processes" class="pt-4">
 				{#if tab === 'processes'}

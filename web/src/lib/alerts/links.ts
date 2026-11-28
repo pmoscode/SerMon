@@ -8,6 +8,7 @@ export const CHART_WINDOW = 3600_000;
 
 /** The areas (tabs) of the node page a link may open. */
 export const nodeTabs = [
+	'overview',
 	'cpu',
 	'memory',
 	'disk',

@@ -1324,14 +1324,17 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 
 ### Fest eingebaute Dashboards (v1)
 
-1. **Fleet-Übersicht (Startseite)**
-    - Kachel-Raster aller sichtbaren Nodes: Ampel (Alerts), CPU/Mem/Disk als Mini-Gauges, Sparkline der letzten 15 min,
-      Uptime, Badges für Updates und Reboot
-    - Kopfzeile: Nodes online/offline, aktive Alerts nach Severity, Nodes mit Security-Updates, Anomalie-Rate der Fleet
-    - Umschaltbar zwischen Kachel- und Tabellenansicht; gruppiert nach Gruppe/Tag; Filter und Suche
-2. **Node-Übersicht:** Kopfzeile (Host-Fakten, Uptime, Agent-Version), Kerncharts, aktive Alerts, letzte Events
-   (Reboots, Logins, Updates), Tabs: CPU · Memory · Disk · Netzwerk · Prozesse (Live) · Logs · Security · Updates ·
-   Module.
+1. **Fleet-Übersicht (Startseite)**, von oben nach unten (V1-27):
+    - Lagebild in einem Satz („Alles in Ordnung“ / „Nodes mit Befund: n“) mit Zählern je Status als Filter und Links zu
+      offenen Alerts, Nodes mit Security-Updates, nötigen Neustarts und der Anomalie-Rate der Fleet
+    - „Braucht Aufmerksamkeit“: jeder auffällige Node mit Grund (Kennzahl über der Schwelle, offline seit, offene Alerts)
+    - Kachel-Raster aller sichtbaren Nodes, gruppiert nach Gruppe (einklappbar): Ampel (Kennzahlen, angehoben durch
+      offene Alerts), CPU/Mem/Disk als Mini-Gauges, Uptime und Sparkline der letzten 15 min, Badges für Updates und
+      Reboot
+    - Umschaltbar zwischen Kachel- und Tabellenansicht; Filter und Suche
+2. **Node-Übersicht:** Kopfzeile (Name, Status, Kennzahlen; Host-Fakten, Uptime, Agent-Version zum Aufklappen), Reiter
+   „Übersicht“ mit Befund (Kennzahlen, aktive Alerts, Sperre) und Kerncharts, danach gruppierte Tabs: CPU · Memory ·
+   Disk · Netzwerk | Prozesse (Live) · Logs · Security | Updates · Module | Identität.
 3. **Alerts:** aktive Alerts (gruppiert, filterbar, quittierbar), Timeline/Historie, Statistik („lauteste Regeln“,
    MTTA/MTTR).
     - Statistik (M3-19): Reiter „Statistik“ für 7 oder 30 Tage aus `alert_history`. Eine Auslösung beginnt beim
@@ -1397,8 +1400,10 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 
 ## 17. UI/UX und Hilfe
 
-- **Layout:** Linke Navigation (Übersicht · Nodes · Alerts · Logs · Security · Updates · Dashboards · Einstellungen),
-  Org-Switcher, globale Suche bzw. **Command-Palette (Ctrl/⌘+K)** für Nodes, Seiten und Aktionen.
+- **Layout:** Linke Navigation in Abschnitten vom Überblick zu den Details (V1-27): Überwachen (Flotte, Alerts mit
+  Zahl der offenen) · Auswerten (Dashboards, Kapazität, Heatmap, Vergleich, Anomalien) · Ereignisse (Logs, Security,
+  Updates) · Verwalten (Benachrichtigungen, Organisation, Instanz); Org-Switcher, globale Suche bzw. **Command-Palette
+  (Ctrl/⌘+K)** für Nodes, Seiten und Aktionen. Unter `lg` klappt die Navigation aus einem Menü.
 - **Zeit:** Globaler Zeitbereich-Picker (Presets + absolut), Live-Modus mit Auto-Refresh; alle Charts einer Seite sind
   **synchronisiert** (Crosshair, Zoom).
 - **Design:** Light/Dark/System, klare Typografie, Statusfarben **nicht nur über Farbe** (zusätzlich Icon oder Text),

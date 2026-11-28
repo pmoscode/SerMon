@@ -9,8 +9,10 @@ import {
 	fieldValue,
 	filterAlerts,
 	groupsOf,
+	bySection,
 	kindOf,
 	ruleName,
+	sectionOf,
 	unverifiedSource
 } from './view.js';
 
@@ -84,5 +86,29 @@ describe('alert view', () => {
 		expect(alertValue('seconds', 90, 'en')).toBe(formatDuration(90, 'en'));
 		expect(alertValue('bytes_per_second', 2048, 'en')).toBe(formatBytes(2048, 'en') + '/s');
 		expect(alertValue('', 1234.5, 'en')).toBe('1,235');
+	});
+});
+
+// V1-27: the page shows what needs someone first, then what is handled, then the rest.
+describe('alert sections', () => {
+	it('sorts each alert into one section', () => {
+		expect(sectionOf(alert({ state: AlertState.CRITICAL }))).toBe('open');
+		expect(sectionOf(alert({ state: AlertState.WARNING, acknowledgedBy: 'bob' }))).toBe('handled');
+		expect(sectionOf(alert({ state: AlertState.WARNING, muted: true }))).toBe('handled');
+		expect(sectionOf(alert({ state: AlertState.PENDING }))).toBe('pending');
+		expect(sectionOf(alert({ state: AlertState.RESOLVED }))).toBe('resolved');
+	});
+
+	it('groups the alerts in the order of the sections, leaving out empty ones', () => {
+		const list = [
+			alert({ state: AlertState.PENDING }),
+			alert({ state: AlertState.CRITICAL }),
+			alert({ state: AlertState.WARNING, muted: true })
+		];
+		expect(bySection(list).map((s) => [s.section, s.alerts.length])).toEqual([
+			['open', 1],
+			['handled', 1],
+			['pending', 1]
+		]);
 	});
 });

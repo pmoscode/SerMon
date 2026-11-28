@@ -51,7 +51,9 @@ export function installed(loggedIn: boolean): Record<string, Handler> {
 		// The anomaly band of the node pages (M4-25): none, the node learnt.
 		'AnomalyService/GetNodeAnomalies': () => ({ json: {} }),
 		// The fleet's suggested modules (M5-07): none.
-		'ModuleService/ListModuleHints': () => ({ json: {} })
+		'ModuleService/ListModuleHints': () => ({ json: {} }),
+		// The open alerts of the navigation and the fleet (V1-27): none.
+		'AlertService/ListAlerts': () => ({ json: {} })
 	};
 }
 

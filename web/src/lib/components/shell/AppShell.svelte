@@ -1,15 +1,9 @@
 <script lang="ts">
-	import Bell from '@lucide/svelte/icons/bell';
-	import Building2 from '@lucide/svelte/icons/building-2';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
-	import Megaphone from '@lucide/svelte/icons/megaphone';
-	import PackageCheck from '@lucide/svelte/icons/package-check';
-	import ScrollText from '@lucide/svelte/icons/scroll-text';
+	import Menu from '@lucide/svelte/icons/menu';
 	import Search from '@lucide/svelte/icons/search';
-	import Server from '@lucide/svelte/icons/server';
-	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
-	import Users from '@lucide/svelte/icons/users';
-	import type { Snippet } from 'svelte';
+	import X from '@lucide/svelte/icons/x';
+	import { untrack, type Component, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import HelpPanel from '#lib/components/help/HelpPanel.svelte';
@@ -22,48 +16,10 @@
 	import OrgSwitcher from './OrgSwitcher.svelte';
 	import AccountMenu from './AccountMenu.svelte';
 	import InstanceHealth from './InstanceHealth.svelte';
+	import SideNav from './SideNav.svelte';
 
 	let { children, onLogout }: { children: Snippet; onLogout: () => void } = $props();
 
-	const nav = $derived([
-		// The fleet's dashboards (anomalies, M4-25) are part of it.
-		{
-			href: resolve('/(app)/fleet'),
-			icon: Server,
-			label: () => m.nav_fleet(),
-			also: [
-				resolve('/(app)/capacity'),
-				resolve('/(app)/heatmap'),
-				resolve('/(app)/anomalies'),
-				resolve('/(app)/dashboards')
-			]
-		},
-		{ href: resolve('/(app)/alerts'), icon: Bell, label: () => m.nav_alerts() },
-		{ href: resolve('/(app)/logs'), icon: ScrollText, label: () => m.nav_logs() },
-		{ href: resolve('/(app)/security'), icon: ShieldAlert, label: () => m.nav_security_events() },
-		{ href: resolve('/(app)/updates'), icon: PackageCheck, label: () => m.nav_updates() },
-		...(sessionState.current?.orgAdmin
-			? [
-					{
-						href: resolve('/(app)/notifications'),
-						icon: Megaphone,
-						label: () => m.nav_notifications()
-					},
-					{ href: resolve('/(app)/admin'), icon: Users, label: () => m.nav_admin() }
-				]
-			: []),
-		...(sessionState.current?.superadmin
-			? [
-					// The pages of the instance (V1-19): one item, the pages link each other.
-					{
-						href: resolve('/(app)/organizations'),
-						icon: Building2,
-						label: () => m.nav_organizations(),
-						also: [resolve('/(app)/agent-ca')]
-					}
-				]
-			: [])
-	]);
 	// The step-up dialog (passkeys, provider) loads when a sensitive action asks for it first and
 	// stays for the next ones: it is not part of the first load of every page (M5-24).
 	let stepUpWanted = $state(false);
@@ -71,11 +27,64 @@
 		if (stepUpState.open) stepUpWanted = true;
 	});
 
+	// The open alerts for the count in the navigation (V1-27), after the first paint (budget).
+	type Open = (typeof import('#lib/alerts/live.js'))['openAlerts'];
+	let openAlerts = $state<Open | undefined>();
+	const openCount = $derived(openAlerts?.open.length ?? 0);
+	$effect(() => {
+		let stop: (() => void) | undefined;
+		let gone = false;
+		const timer = setTimeout(() => {
+			void import('#lib/alerts/live.js').then((mod) => {
+				if (gone) return;
+				stop = mod.openAlerts.use();
+				openAlerts = mod.openAlerts;
+			});
+		}, 1500);
+		return () => {
+			gone = true;
+			clearTimeout(timer);
+			stop?.();
+		};
+	});
+
+	// Another organization: its alerts at once, not after the next refresh.
+	$effect(() => {
+		void sessionState.current?.activeOrganizationId;
+		untrack(() => {
+			if (openAlerts) {
+				openAlerts.alerts = [];
+				void openAlerts.load();
+			}
+		});
+	});
+
+	// The command palette (Ctrl/⌘+K, V1-27) loads on its first opening.
+	type Palette = Component<{ open: boolean; helpTopic?: string }, object, 'open'>;
+	let Palette = $state<Palette | undefined>();
+	let paletteOpen = $state(false);
+	async function openPalette() {
+		Palette ??= (await import('./CommandPalette.svelte')).default as Palette;
+		paletteOpen = true;
+	}
+
+	// The navigation as a panel below lg (tablet, phone).
+	let menuOpen = $derived.by(() => {
+		void page.url.pathname;
+		return false;
+	});
+
 	const name = $derived(sessionState.current?.displayName || sessionState.current?.email || '');
 	const helpTopic = $derived(page.route.id ? pageHelp[page.route.id] : undefined);
+	const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-	/** "?" opens the help of the page (KONZEPT §17), except while typing. */
+	/** "?" opens the help of the page (KONZEPT §17), Ctrl/⌘+K the palette; "?" not while typing. */
 	function onKeydown(event: KeyboardEvent) {
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			void openPalette();
+			return;
+		}
 		if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey || !helpTopic) return;
 		const target = event.target as HTMLElement | null;
 		if (
@@ -96,56 +105,75 @@
 	{m.shell_skip_to_content()}
 </a>
 
-<div class="flex min-h-screen flex-col">
-	<header class="border-b">
-		<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-			<a href={resolve('/(app)/fleet')} class="font-semibold tracking-tight">SerMon</a>
-			<nav aria-label={m.shell_navigation()} class="flex gap-1">
-				{#each nav as item (item.href)}
-					{@const current = [item.href, ...('also' in item ? (item.also ?? []) : [])].some((h) =>
-						page.url.pathname.startsWith(h)
-					)}
-					<Button
-						href={item.href}
-						variant={current ? 'secondary' : 'ghost'}
-						size="sm"
-						aria-current={current ? 'page' : undefined}
-					>
-						<item.icon aria-hidden="true" />
-						{item.label()}
-					</Button>
-				{/each}
-			</nav>
-			<OrgSwitcher />
-			<div class="ml-auto flex flex-wrap items-center gap-2">
-				<Button variant="outline" size="sm" disabled title={m.command_palette_soon()}>
-					<Search aria-hidden="true" />
-					<span class="sr-only">{m.command_palette()}</span>
-					<kbd class="font-mono text-xs text-muted-foreground">⌘K</kbd>
+<div class="min-h-screen lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
+	<aside
+		class="sticky top-0 hidden h-screen flex-col gap-4 overflow-y-auto border-r bg-muted/30 px-3 py-4 lg:flex"
+	>
+		<a href={resolve('/(app)/fleet')} class="px-2 text-lg font-semibold tracking-tight">SerMon</a>
+		<div class="px-2"><OrgSwitcher /></div>
+		<SideNav badges={{ alerts: openCount }} />
+	</aside>
+
+	<div class="flex min-w-0 flex-col">
+		<header class="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+			<div class="flex items-center gap-2 px-4 py-2">
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					class="lg:hidden"
+					aria-expanded={menuOpen}
+					aria-controls="mobile-nav"
+					aria-label={m.shell_menu()}
+					onclick={() => (menuOpen = !menuOpen)}
+				>
+					{#if menuOpen}<X aria-hidden="true" />{:else}<Menu aria-hidden="true" />{/if}
 				</Button>
-				{#if helpTopic}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label={m.help_page()}
-						title="{m.help_page()} (?)"
-						aria-keyshortcuts="?"
-						onclick={() => helpState.open(helpTopic)}
-					>
-						<CircleQuestionMark aria-hidden="true" />
-					</Button>
-				{/if}
-				<AccountMenu {name} {onLogout} />
+				<a href={resolve('/(app)/fleet')} class="font-semibold tracking-tight lg:hidden">SerMon</a>
+				<Button
+					variant="outline"
+					size="sm"
+					class="ml-auto w-full max-w-xs justify-start text-muted-foreground sm:ml-0"
+					aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
+					onclick={openPalette}
+				>
+					<Search aria-hidden="true" />
+					<span class="truncate">{m.command_open()}</span>
+					<kbd class="ml-auto hidden font-mono text-xs sm:inline">{mac ? '⌘' : 'Ctrl'} K</kbd>
+				</Button>
+				<div class="flex items-center gap-1 sm:ml-auto">
+					{#if helpTopic}
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label={m.help_page()}
+							title="{m.help_page()} (?)"
+							aria-keyshortcuts="?"
+							onclick={() => helpState.open(helpTopic)}
+						>
+							<CircleQuestionMark aria-hidden="true" />
+						</Button>
+					{/if}
+					<AccountMenu {name} {onLogout} />
+				</div>
 			</div>
-		</div>
-	</header>
-	<InstanceHealth />
-	<main id="content" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-		{@render children()}
-	</main>
+			{#if menuOpen}
+				<div id="mobile-nav" class="flex flex-col gap-4 border-t px-4 py-4 lg:hidden">
+					<OrgSwitcher id="org-switcher-mobile" />
+					<SideNav badges={{ alerts: openCount }} onNavigate={() => (menuOpen = false)} />
+				</div>
+			{/if}
+		</header>
+		<InstanceHealth />
+		<main id="content" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">
+			{@render children()}
+		</main>
+	</div>
 </div>
 
 <HelpPanel />
+{#if Palette}
+	<Palette bind:open={paletteOpen} {helpTopic} />
+{/if}
 {#if stepUpWanted}
 	{#await import('#lib/components/auth/StepUpDialog.svelte') then { default: StepUpDialog }}
 		<StepUpDialog />

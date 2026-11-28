@@ -2,6 +2,8 @@
 
 Verwaltung der Organisation für Admins aller Gruppen: Mitglieder und ihre Rollen, Einladungen, Node-Gruppen, die Pflicht zur Zwei-Faktor-Anmeldung und das Audit-Log.
 
+Die Bereiche stehen links in vier Gruppen: **Zugang** (Mitglieder, Einladungen, SSO-Gruppen, Sicherheit), **Struktur** (Gruppen, Module), **Daten** (Logs, Kontingente, Aufbewahrung) und **Nachweis** (Audit-Log).
+
 ## Rollen
 
 - **Betrachter** sehen Nodes, Metriken und (sofern erlaubt) Logs.

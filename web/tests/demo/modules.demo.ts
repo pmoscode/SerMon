@@ -109,6 +109,8 @@ test('nginx is suggested, enabled with the step-up, delivers metrics and alerts 
 	// to the group's form with the agent's proposal; saving asks for the password again.
 	ageStepUp(admin.email);
 	await page.goto('/fleet');
+	// V1-27: the suggestions fold to one line until opened.
+	await page.getByRole('button', { name: 'Show', exact: true }).click({ timeout: 30_000 });
 	const hint = page
 		.getByTestId('fleet-module-hint')
 		.filter({ hasText: 'nginx web server detected on web-01 – enable the module?' });

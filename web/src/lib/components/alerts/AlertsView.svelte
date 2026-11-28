@@ -1,7 +1,15 @@
 <script lang="ts">
 	import BellRing from '@lucide/svelte/icons/bell-ring';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { AlertsState } from '#lib/alerts/alerts.svelte.js';
-	import { countAlerts, filterAlerts, groupsOf, type Kind } from '#lib/alerts/view.js';
+	import {
+		bySection,
+		countAlerts,
+		filterAlerts,
+		groupsOf,
+		type Kind,
+		type Section
+	} from '#lib/alerts/view.js';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -28,6 +36,19 @@
 	const groups = $derived(groupsOf(list));
 	const now = $derived(new Date(alerts.updatedAt ?? Date.now()));
 	const timeFormat = $derived(new Intl.DateTimeFormat(localeState.current, { timeStyle: 'short' }));
+
+	// V1-27: what needs someone first; pending and resolved folded until opened or filtered.
+	const sections = $derived(bySection(shown));
+	const filtered = $derived(search !== '' || group !== '' || stateFilter !== '');
+	let unfolded = $state<Section[]>(['open', 'handled']);
+	const toggle = (s: Section) =>
+		(unfolded = unfolded.includes(s) ? unfolded.filter((u) => u !== s) : [...unfolded, s]);
+	const sectionTitle: Record<Section, () => string> = {
+		open: () => m.alerts_section_open(),
+		handled: () => m.alerts_section_handled(),
+		pending: () => m.alerts_section_pending(),
+		resolved: () => m.alerts_section_resolved()
+	};
 
 	function reset() {
 		search = '';
@@ -118,18 +139,43 @@
 				<Button variant="outline" onclick={reset}>{m.alerts_reset_filter()}</Button>
 			</div>
 		{:else}
-			<div class="flex flex-col gap-3">
-				{#each shown as a (`${a.key?.ruleId}|${a.key?.nodeId}|${a.key?.dimension}`)}
-					<AlertCard
-						alert={a}
-						{now}
-						onAcknowledge={acknowledge}
-						onSilence={onSilence && coversGroups(silenceGroups, [a.groupId])
-							? onSilence
-							: undefined}
-					/>
-				{/each}
-			</div>
+			{#each sections as sec (sec.section)}
+				{@const open = filtered || unfolded.includes(sec.section)}
+				<section class="flex flex-col gap-3" aria-labelledby="alerts-{sec.section}">
+					<h2 id="alerts-{sec.section}">
+						<button
+							type="button"
+							class="flex w-full items-center gap-2 text-left text-sm font-semibold disabled:cursor-default"
+							aria-expanded={open}
+							aria-controls="alerts-list-{sec.section}"
+							disabled={filtered}
+							onclick={() => toggle(sec.section)}
+						>
+							<ChevronDown
+								class={['size-4 transition-transform', !open && '-rotate-90']}
+								aria-hidden="true"
+							/>
+							{sectionTitle[sec.section]()}
+							<span class="font-normal text-muted-foreground">({sec.alerts.length})</span>
+							<span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+						</button>
+					</h2>
+					{#if open}
+						<div id="alerts-list-{sec.section}" class="flex flex-col gap-3">
+							{#each sec.alerts as a (`${a.key?.ruleId}|${a.key?.nodeId}|${a.key?.dimension}`)}
+								<AlertCard
+									alert={a}
+									{now}
+									onAcknowledge={acknowledge}
+									onSilence={onSilence && coversGroups(silenceGroups, [a.groupId])
+										? onSilence
+										: undefined}
+								/>
+							{/each}
+						</div>
+					{/if}
+				</section>
+			{/each}
 		{/if}
 	</div>
 {/if}

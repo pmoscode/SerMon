@@ -5,7 +5,7 @@ import {
 	NodeSummarySchema,
 	type NodeSummary
 } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
-import { assess, countByStatus, filterNodes, groupsOf, tagsOf } from './status.js';
+import { assess, byGroup, countByStatus, filterNodes, groupsOf, tagsOf } from './status.js';
 
 function node(
 	hostname: string,
@@ -121,6 +121,17 @@ describe('filterNodes', () => {
 		expect(tagsOf(tagged)).toEqual(['env=prod', 'env=staging', 'role=web']);
 	});
 
+	// V1-27: an open alert raises a node's status; filter, order and counts follow it.
+	it('takes the status from a given function', () => {
+		const raised = (n: NodeSummary) => (n.hostname === 'web-02' ? 'critical' : assess(n).status);
+		expect(
+			filterNodes(nodes, { search: '', group: '', status: 'critical', tag: '' }, raised).map(
+				(n) => n.hostname
+			)
+		).toEqual(['web-01', 'web-02']);
+		expect(countByStatus(nodes, raised)).toMatchObject({ ok: 0, critical: 2 });
+	});
+
 	it('counts and lists groups', () => {
 		expect(countByStatus(nodes)).toEqual({
 			ok: 1,
@@ -132,6 +143,20 @@ describe('filterNodes', () => {
 		expect(groupsOf(nodes)).toEqual([
 			{ id: 'g2', name: 'db' },
 			{ id: 'g1', name: 'web' }
+		]);
+	});
+});
+
+describe('byGroup', () => {
+	it('splits the nodes by group, groups by name, keeping the order inside', () => {
+		const list = [
+			node('web-02', true, 0.95),
+			node('db-01', true, 0.1, undefined, undefined, 'g2'),
+			node('web-01', true, 0.1)
+		];
+		expect(byGroup(list).map((g) => [g.name, g.nodes.map((n) => n.hostname)])).toEqual([
+			['db', ['db-01']],
+			['web', ['web-02', 'web-01']]
 		]);
 	});
 });

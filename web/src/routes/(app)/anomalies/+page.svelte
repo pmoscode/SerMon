@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { fleetRate, loadRates, type NodeRate } from '#lib/anomalies/fleet.js';
 	import UnusualPanel from '#lib/components/anomalies/UnusualPanel.svelte';
-	import FleetNav from '#lib/components/fleet/FleetNav.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { FleetState } from '#lib/fleet/fleet.svelte.js';
@@ -65,8 +64,6 @@
 <svelte:head>
 	<title>{m.anomalies_title()} · SerMon</title>
 </svelte:head>
-
-<FleetNav />
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-baseline gap-3">

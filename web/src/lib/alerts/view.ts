@@ -144,3 +144,24 @@ export function stateName(state: AlertState): string {
 			return m.alert_state_ok();
 	}
 }
+
+/** The sections of the alert page (V1-27), in their order. */
+export const sections = ['open', 'handled', 'pending', 'resolved'] as const;
+export type Section = (typeof sections)[number];
+
+/**
+ * Firing and nobody on it (open), firing but acknowledged or muted (handled), waiting for its
+ * duration (pending), ended recently (resolved).
+ */
+export function sectionOf(a: Alert): Section {
+	const kind = kindOf(a);
+	if (kind === 'firing') return a.acknowledgedBy || a.muted ? 'handled' : 'open';
+	return kind;
+}
+
+/** The alerts per section, keeping their order; empty sections left out. */
+export function bySection(list: Alert[]): { section: Section; alerts: Alert[] }[] {
+	return sections
+		.map((section) => ({ section, alerts: list.filter((a) => sectionOf(a) === section) }))
+		.filter((s) => s.alerts.length > 0);
+}

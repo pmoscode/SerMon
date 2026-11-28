@@ -2,6 +2,8 @@
 
 Administration of the organization for admins of all groups: members and their roles, invitations, node groups, required two-factor authentication and the audit log.
 
+The areas are on the left in four groups: **Access** (members, invitations, SSO groups, security), **Structure** (groups, modules), **Data** (logs, quotas, retention) and **Evidence** (audit log).
+
 ## Roles
 
 - **Viewers** see nodes, metrics and (if allowed) logs.

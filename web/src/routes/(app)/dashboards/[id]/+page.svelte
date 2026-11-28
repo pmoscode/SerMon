@@ -20,7 +20,6 @@
 	import DashboardGrid from '#lib/components/dashboards/DashboardGrid.svelte';
 	import WidgetView from '#lib/components/dashboards/WidgetView.svelte';
 	import { kindLabel, type CatalogMetric } from '#lib/components/dashboards/labels.js';
-	import FleetNav from '#lib/components/fleet/FleetNav.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -260,8 +259,6 @@
 <svelte:head>
 	<title>{displayText(spec?.title || m.dashboards_title())} · SerMon</title>
 </svelte:head>
-
-<FleetNav />
 
 {#if status === 'loading'}
 	<p role="status" class="pt-4 text-muted-foreground">{m.loading()}</p>

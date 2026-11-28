@@ -196,6 +196,18 @@ export async function login(page: Page, email: string) {
 	await expect(page).toHaveURL('/fleet');
 }
 
+/**
+ * Opens a node from the fleet by its tile (V1-27): the list of what needs attention names hosts,
+ * too.
+ */
+export async function openNode(page: Page, host: string) {
+	await page
+		.getByRole('article')
+		.filter({ hasText: host })
+		.getByRole('link', { name: host, exact: true })
+		.click();
+}
+
 /** A Connect call with the cookies of the page (the server checks the origin). */
 export async function call<T>(
 	request: APIRequestContext,

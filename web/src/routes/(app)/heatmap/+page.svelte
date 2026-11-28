@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { heatmapApi } from '#lib/api/heatmap.js';
 	import { HeatmapKind, type GetHeatmapResponse } from '#lib/api/gen/sermon/web/v1/heatmap_pb.js';
-	import FleetNav from '#lib/components/fleet/FleetNav.svelte';
 	import HeatmapGrid from '#lib/components/heatmap/HeatmapGrid.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -102,8 +101,6 @@
 <svelte:head>
 	<title>{m.heatmap_title()} · SerMon</title>
 </svelte:head>
-
-<FleetNav />
 
 <div class="flex flex-col gap-4 pt-4">
 	<div class="flex flex-wrap items-baseline gap-2">

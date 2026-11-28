@@ -56,7 +56,8 @@ test.describe('heatmap (mocked API)', () => {
 		await page.goto('/heatmap');
 
 		await expect(page.getByRole('heading', { level: 1, name: 'Heatmap' })).toBeVisible();
-		const views = page.getByRole('navigation', { name: 'Views of the fleet' });
+		// V1-27: each view of the fleet is an item of the main navigation.
+		const views = page.getByRole('navigation', { name: 'Main navigation' });
 		await expect(views.getByRole('link', { name: 'Heatmap' })).toHaveAttribute(
 			'aria-current',
 			'page'

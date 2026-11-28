@@ -72,6 +72,10 @@ describe('AlertsView', () => {
 	it('leads to the charts of the node around the firing, in the area of the rule (M3-19)', async () => {
 		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(brute, disk));
 		render(AlertsView);
+		// V1-27: the pending section and each card's way to the cause fold out.
+		await page.getByRole('button', { name: /^Pending/ }).click();
+		await page.getByRole('button', { name: 'Investigate SSH brute force on web-01' }).click();
+		await page.getByRole('button', { name: /^Investigate .* on db-01$/ }).click();
 		const links = page.getByRole('link', { name: 'Charts around the time' });
 		await expect.element(links.first()).toBeVisible();
 		const href = new URL(links.first().element().getAttribute('href')!, 'http://x');
@@ -90,6 +94,11 @@ describe('AlertsView', () => {
 
 		const cards = page.getByRole('article');
 		await expect.element(cards.first()).toMatchTextContent('SSH brute force');
+		// V1-27: firing first; pending folded until opened.
+		expect(cards.elements()).toHaveLength(1);
+		const pending = page.getByRole('button', { name: /^Pending/ });
+		await expect.element(pending).toHaveAttribute('aria-expanded', 'false');
+		await pending.click();
 		expect(cards.elements()).toHaveLength(2);
 		await expect.element(cards.first()).toMatchTextContent('Critical');
 		await expect.element(cards.first()).toMatchTextContent('Muted');
@@ -140,7 +149,8 @@ describe('AlertsView', () => {
 		await page.getByLabelText('Search').fill('nothing like this');
 		await expect.element(page.getByText(m.alerts_no_match())).toBeVisible();
 		await page.getByRole('button', { name: 'Reset filter' }).click();
-		expect(page.getByRole('article').elements()).toHaveLength(2);
+		// Without a filter the pending section is folded again.
+		expect(page.getByRole('article').elements()).toHaveLength(1);
 	});
 
 	it('acknowledges after the step-up and reloads', async () => {
@@ -202,7 +212,7 @@ describe('AlertsView', () => {
 		} as never);
 		render(AlertsView);
 
-		const toggle = page.getByRole('button', { name: 'History of SSH brute force on web-01' });
+		const toggle = page.getByRole('button', { name: 'Investigate SSH brute force on web-01' });
 		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
 		expect(history).not.toHaveBeenCalled();
 		await toggle.click();

@@ -66,8 +66,18 @@ test.describe('fleet overview (mocked API)', () => {
 
 		const tiles = page.getByRole('article');
 		await expect(tiles).toHaveCount(3);
-		await expect(tiles.first()).toContainText('web-02');
-		await expect(tiles.first()).toContainText('Critical');
+		await expect(tiles.filter({ hasText: 'web-02' })).toContainText('Critical');
+		// V1-27: the situation first, then what needs attention and why, then the nodes by group.
+		await expect(page.getByRole('heading', { name: 'Nodes with findings: 2' })).toBeVisible();
+		const attention = page.getByTestId('fleet-attention');
+		await expect(attention).toHaveCount(2);
+		await expect(attention.first()).toContainText(/web-02[\s\S]*CPU\s*93\s?%/);
+		await expect(attention.nth(1)).toContainText(/db-01[\s\S]*Last seen 10 minutes ago/);
+		await expect(page.getByRole('heading', { name: /^db \(1\)/ })).toBeVisible();
+		await page.getByRole('button', { name: /^db/ }).click();
+		await expect(tiles).toHaveCount(2);
+		await page.getByRole('button', { name: /^db/ }).click();
+		await expect(tiles).toHaveCount(3);
 		await expect(page.getByRole('article').filter({ hasText: 'db-01' })).toContainText(
 			'Last seen 10 minutes ago'
 		);
@@ -75,9 +85,10 @@ test.describe('fleet overview (mocked API)', () => {
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
 
-		await page.getByRole('button', { name: /Offline/ }).click();
+		const summary = page.getByRole('group', { name: 'Summary' });
+		await summary.getByRole('button', { name: /Offline/ }).click();
 		await expect(tiles).toHaveCount(1);
-		await page.getByRole('button', { name: /Nodes/ }).click();
+		await summary.getByRole('button', { name: /Nodes/ }).click();
 		await page.getByLabel('Search').fill('web-01');
 		await expect(tiles).toHaveCount(1);
 		await page.getByLabel('Search').fill('');
@@ -91,6 +102,8 @@ test.describe('fleet overview (mocked API)', () => {
 		await page.getByLabel('Tag', { exact: true }).selectOption('env=prod');
 		await expect(tiles).toHaveCount(1);
 		await expect(tiles.first()).toContainText('web-01');
+		// A filter hides the list of what needs attention: the nodes shown are what was asked for.
+		await expect(page.getByTestId('fleet-attention')).toHaveCount(0);
 		await page.getByLabel('Tag', { exact: true }).selectOption('role=web');
 		await expect(tiles).toHaveCount(2);
 		await page.getByLabel('Tag', { exact: true }).selectOption('');
@@ -107,6 +120,31 @@ test.describe('fleet overview (mocked API)', () => {
 
 		await page.reload();
 		await expect(page.getByRole('table')).toBeVisible();
+	});
+
+	// V1-27: an open alert raises its node, a handled one doesn't; the count is in the navigation.
+	test('raises a node by its open alerts', async ({ page }) => {
+		const alert = (nodeId: string, extra: object = {}) => ({
+			key: { ruleId: 'security.ssh.bruteforce', nodeId, dimension: '' },
+			state: 'ALERT_STATE_CRITICAL',
+			ruleName: { de: 'SSH-Brute-Force', en: 'SSH brute force' },
+			...extra
+		});
+		await mockApi(page, {
+			...fleetApi,
+			'AlertService/ListAlerts': () => ({
+				json: { alerts: [alert(nodes[0].nodeId), alert(nodes[1].nodeId, { muted: true })] }
+			})
+		});
+		await page.goto('/fleet');
+
+		await expect(page.getByRole('article').filter({ hasText: 'web-01' })).toContainText('Critical');
+		await expect(page.getByTestId('fleet-attention').first()).toContainText(
+			/web-01[\s\S]*SSH brute force/
+		);
+		await expect(page.getByRole('link', { name: 'Open alerts: 1' })).toBeVisible();
+		await expect(page.getByRole('link', { name: /^Alerts\s*1\s+open alerts$/ })).toBeVisible();
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 	});
 
 	test('explains the empty fleet', async ({ page }) => {

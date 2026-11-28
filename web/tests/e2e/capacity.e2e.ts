@@ -83,14 +83,14 @@ test.describe('capacity (mocked API)', () => {
 		await page.goto('/capacity');
 
 		await expect(page.getByRole('heading', { level: 1, name: 'Capacity' })).toBeVisible();
-		const views = page.getByRole('navigation', { name: 'Views of the fleet' });
+		// V1-27: each view of the fleet is an item of the main navigation.
+		const views = page.getByRole('navigation', { name: 'Main navigation' });
 		await expect(views.getByRole('link', { name: 'Capacity' })).toHaveAttribute(
 			'aria-current',
 			'page'
 		);
-		await expect(page.getByRole('link', { name: 'Fleet', exact: true })).toHaveAttribute(
-			'aria-current',
-			'page'
+		await expect(page.getByRole('link', { name: 'Fleet', exact: true })).not.toHaveAttribute(
+			'aria-current'
 		);
 
 		const fs = page.getByRole('table', { name: 'File systems by forecast' }).getByRole('row');

@@ -3,6 +3,7 @@ import { alertingApi } from '#lib/api/alerting.js';
 import type { Alert, AlertHistoryEntry, AlertKey } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 import { m } from '#lib/paraglide/messages.js';
 import { needsStepUp, withStepUp } from '#lib/stores/stepup.svelte.js';
+import { openAlerts } from './open.svelte.js';
 
 /** How often the list refreshes (the engine evaluates every 10 s). */
 export const REFRESH_INTERVAL = 15_000;
@@ -18,6 +19,8 @@ export class AlertsState {
 	async load(): Promise<void> {
 		try {
 			this.alerts = (await alertingApi.alerts.listAlerts({})).alerts;
+			// The count in the navigation follows at once (an acknowledgement, V1-27).
+			openAlerts.alerts = this.alerts;
 			this.status = 'ready';
 			this.stale = false;
 			this.updatedAt = Date.now();

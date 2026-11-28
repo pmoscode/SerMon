@@ -51,8 +51,15 @@ export const severity: Record<Status, number> = {
 	deactivated: 4
 };
 
+/** The status of a node; the fleet page raises it by open alerts (V1-27). */
+export type StatusOf = (n: NodeSummary) => Status;
+const byFigures: StatusOf = (n) => assess(n).status;
+
 /** Counts per status for the header. */
-export function countByStatus(nodes: NodeSummary[]): Record<Status, number> {
+export function countByStatus(
+	nodes: NodeSummary[],
+	statusOf: StatusOf = byFigures
+): Record<Status, number> {
 	const counts: Record<Status, number> = {
 		ok: 0,
 		warning: 0,
@@ -60,7 +67,7 @@ export function countByStatus(nodes: NodeSummary[]): Record<Status, number> {
 		offline: 0,
 		deactivated: 0
 	};
-	for (const node of nodes) counts[assess(node).status]++;
+	for (const node of nodes) counts[statusOf(node)]++;
 	return counts;
 }
 
@@ -78,11 +85,15 @@ function hasTag(n: NodeSummary, pair: string): boolean {
 }
 
 /** Nodes matching the filter, problems first, then by host name. */
-export function filterNodes(nodes: NodeSummary[], filter: FleetFilter): NodeSummary[] {
+export function filterNodes(
+	nodes: NodeSummary[],
+	filter: FleetFilter,
+	statusOf: StatusOf = byFigures
+): NodeSummary[] {
 	const search = filter.search.trim().toLowerCase();
 	return nodes
 		.filter((n) => !filter.group || n.groupId === filter.group)
-		.filter((n) => !filter.status || assess(n).status === filter.status)
+		.filter((n) => !filter.status || statusOf(n) === filter.status)
 		.filter((n) => !filter.tag || hasTag(n, filter.tag))
 		.filter(
 			(n) =>
@@ -94,8 +105,7 @@ export function filterNodes(nodes: NodeSummary[], filter: FleetFilter): NodeSumm
 		)
 		.sort(
 			(a, b) =>
-				severity[assess(a).status] - severity[assess(b).status] ||
-				a.hostname.localeCompare(b.hostname)
+				severity[statusOf(a)] - severity[statusOf(b)] || a.hostname.localeCompare(b.hostname)
 		);
 }
 
@@ -105,6 +115,19 @@ export function groupsOf(nodes: NodeSummary[]): { id: string; name: string }[] {
 	return [...groups]
 		.map(([id, name]) => ({ id, name }))
 		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The nodes per group (V1-27), groups by name; the order of the nodes stays. */
+export function byGroup(
+	nodes: NodeSummary[]
+): { id: string; name: string; nodes: NodeSummary[] }[] {
+	const groups = new Map<string, { id: string; name: string; nodes: NodeSummary[] }>();
+	for (const n of nodes) {
+		const g = groups.get(n.groupId) ?? { id: n.groupId, name: n.groupName, nodes: [] };
+		g.nodes.push(n);
+		groups.set(n.groupId, g);
+	}
+	return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The key=value pairs that occur, sorted (M2-29). */

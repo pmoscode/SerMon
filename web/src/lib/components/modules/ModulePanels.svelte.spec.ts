@@ -309,6 +309,12 @@ describe('FleetModuleHints', () => {
 			})
 		);
 		render(FleetModuleHints);
+		// V1-27: folded to one line naming the hosts until opened.
+		const show = page.getByRole('button', { name: 'Show' });
+		await expect.element(show).toHaveAttribute('aria-expanded', 'false');
+		expect(page.getByTestId('fleet-module-hint').elements()).toHaveLength(0);
+		await expect.element(page.getByText('web-01⟨U+202E⟩')).toBeVisible();
+		await show.click();
 		await expect.element(page.getByTestId('fleet-module-hint')).toBeVisible();
 		expect(page.getByTestId('fleet-module-hint').element().textContent).toContain(
 			'SMART detected on web-01⟨U+202E⟩ – enable the module?'
@@ -335,6 +341,7 @@ describe('FleetModuleHints', () => {
 			.mockRejectedValueOnce(new ConnectError('down', Code.Unavailable))
 			.mockResolvedValue({} as never);
 		render(FleetModuleHints);
+		await page.getByRole('button', { name: 'Show' }).click();
 		const button = page.getByRole('button', {
 			name: 'Dismiss the SMART suggestion for the group of web-01'
 		});
@@ -366,6 +373,7 @@ describe('FleetModuleHints', () => {
 			})
 		);
 		render(FleetModuleHints);
+		await page.getByRole('button', { name: 'Show' }).click();
 		await expect.element(page.getByTestId('fleet-module-hint')).toBeVisible();
 		expect(page.getByRole('button', { name: /^Dismiss/ }).elements()).toHaveLength(0);
 	});

@@ -79,8 +79,9 @@ Alle Löschjobs laufen stündlich; die Fristen stehen in der [Referenz](configur
 - **Node löschen** (Admins der Gruppe, mit Hostname und erneuter Bestätigung): Der Node wird sofort deaktiviert, seine
   Zertifikate widerrufen. Nach `SERMON_NODE_DELETION_GRACE` (ab Werk 7 Tage) löscht der Server seine Logs, Metriken,
   Anomalien, Events, Alerts und Login-Quellen; bis dahin lässt sich das Löschen abbrechen
-  ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). Auf dem Host danach `sermon-agent uninstall --yes` bzw.
-  das Paket entfernen.
+  ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). Auf dem Host danach den Agent entfernen:
+  `curl -fsSL https://SERVER/install.sh | sudo sh -s -- --uninstall` zeigt, was entfernt wird, mit `--yes` geschieht es
+  (Pakete, Dienste, Konfiguration, Daten, Paketquelle, User `sermon`; [Härtung](hardening.md)).
 - **Organisation löschen** (Superadmin, Seite „Organisationen“): „Zum Löschen vormerken“ sperrt sie sofort – Mitglieder
   abgemeldet, Agents getrennt, Tokens und Einladungen ungültig – und löscht sie nach `SERMON_ORG_DELETION_GRACE` (ab
   Werk 30 Tage) mit allen Daten und den Konten ohne weitere Mitgliedschaft. Die Admins bekommen Mails beim Sperren,

@@ -77,8 +77,9 @@ All deletion jobs run hourly; the periods are in the [reference](configuration.m
 - **Delete a node** (admins of the group, with the host name and a renewed confirmation): the node is deactivated at
   once and its certificates revoked. After `SERMON_NODE_DELETION_GRACE` (7 days by default) the server deletes its
   logs, metrics, anomalies, events, alerts and sign-in sources; until then the deletion can be cancelled
-  ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). On the host afterwards run `sermon-agent uninstall --yes`
-  or remove the package.
+  ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). On the host, remove the agent afterwards:
+  `curl -fsSL https://SERVER/install.sh | sudo sh -s -- --uninstall` lists what goes, `--yes` removes it (packages,
+  services, configuration, data, package repository, user `sermon`; [hardening](hardening.md)).
 - **Delete an organization** (superadmin, page "Organizations"): "schedule deletion" locks it at once – members signed
   out, agents disconnected, tokens and invitations void – and deletes it after `SERMON_ORG_DELETION_GRACE` (30 days by
   default) with all its data and the accounts without another membership. The admins get mails when it is locked,

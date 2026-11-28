@@ -77,8 +77,7 @@ const packageHosts = [
 		// The versions of agent and helper, one per line; release as the package manager writes it.
 		versions: "dpkg-query -W -f='${Version}\\n' sermon-agent sermon-helper",
 		release: '1',
-		refused: 'apt cannot read the repository',
-		remove: 'apt-get remove -y -qq sermon-agent'
+		refused: 'apt cannot read the repository'
 	},
 	{
 		service: 'pkg-rockylinux-9',
@@ -86,8 +85,7 @@ const packageHosts = [
 		init: 'systemd',
 		versions: "rpm -q --qf '%{VERSION}-%{RELEASE}\\n' sermon-agent sermon-helper",
 		release: '1',
-		refused: 'dnf cannot install',
-		remove: 'dnf remove -y -q sermon-agent'
+		refused: 'dnf cannot install'
 	},
 	{
 		service: 'pkg-alpine-3-22',
@@ -95,8 +93,7 @@ const packageHosts = [
 		init: 'openrc',
 		versions: "apk info -e -v sermon-agent sermon-helper | sed 's/^sermon-[a-z]*-//'",
 		release: 'r1',
-		refused: 'apk cannot read the repository',
-		remove: 'apk del -q sermon-agent sermon-helper'
+		refused: 'apk cannot read the repository'
 	}
 ] as const;
 /** Trusts Caddy's CA system-wide: update-ca-certificates (Debian, Ubuntu, Alpine) or update-ca-trust (RHEL, Fedora). */
@@ -832,20 +829,31 @@ test('a fresh installation monitors seven hosts within two minutes, packages ins
 	console.log(
 		`the package manager updated the agent to 0.0.2 after ${Math.round((Date.now() - upgradeStarted) / 1000)} s`
 	);
+	// install.sh --uninstall (V1-28): without --yes it only lists what it would remove; with it the
+	// package manager removes the packages (their scripts stop the services), then the script removes
+	// configuration, data, the repository with its keys and the user sermon.
+	const uninstall = `curl -fsSL --proto '=https' ${inside}/install.sh | sh -s -- --uninstall`;
+	const listed = exec(packageHosts[0].service, `(${uninstall}) 2>&1 || echo "exit=$?"`);
+	expect(listed).toContain('/etc/sermon');
+	expect(listed).toContain('/etc/apt/sources.list.d/sermon.sources');
+	expect(listed).toMatch(/nothing removed – confirm with --yes[\s\S]*exit=1/);
+	expect(serviceState(packageHosts[0])).toBe('running');
 	for (const host of packageHosts) {
-		exec(host.service, `${host.remove} 2>&1`);
+		const removed = exec(host.service, `(${uninstall} --yes) 2>&1`);
+		expect(removed, host.service).toContain('delete the node in SerMon');
 		expect(
 			exec(host.service, "grep -ls '[s]ermon-agent' /proc/[0-9]*/cmdline | wc -l").trim()
 		).toBe('0');
 		expect(
 			exec(
 				host.service,
-				'for p in /usr/bin/sermon-agent /var/lib/sermon-agent /usr/bin/sermon-helper /var/lib/sermon-helper /run/sermon/helper.sock; do test ! -e $p || echo $p; done'
-			).trim()
+				'for p in /usr/bin/sermon-agent /var/lib/sermon-agent /usr/bin/sermon-helper /var/lib/sermon-helper /run/sermon/helper.sock /etc/sermon /etc/apt/sources.list.d/sermon.sources /etc/yum.repos.d/sermon.repo /usr/share/keyrings/sermon-archive-keyring.asc /etc/pki/rpm-gpg/RPM-GPG-KEY-sermon; do test ! -e $p || echo $p; done; ls /etc/apk/keys/sermon-* 2>/dev/null; grep -s sermon.test /etc/apk/repositories; id sermon 2>/dev/null; true'
+			).trim(),
+			host.service
 		).toBe('');
 	}
 	console.log(
-		`packages installed, reporting and removed after ${Math.round((Date.now() - started) / 1000)} s`
+		`packages installed, reporting and uninstalled after ${Math.round((Date.now() - started) / 1000)} s`
 	);
 
 	// Tenant isolation: the superadmin creates Org B; its admin sees none of Alpha's nodes. In

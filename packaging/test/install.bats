@@ -622,3 +622,171 @@ repo_server() {
 	grep -q '^error_logger="logger -t sermon-agent -p daemon.err"$' packaging/openrc/sermon-agent
 	grep -q '^supervisor="supervise-daemon"$' packaging/openrc/sermon-agent
 }
+
+# --- --uninstall (V1-28) ------------------------------------------------------------------------
+
+# uninstall_host prepares a host under $SERMON_INSTALL_ROOT as install.sh leaves it (INIT: systemd
+# or openrc; how: script or a package manager apt, dnf, apk) and fakes the tools: every call lands
+# in $TMP/calls. getent knows the system user sermon (uid 998) unless SERMON_UID says otherwise.
+uninstall_host() {
+	init=$1 how=$2
+	r=$SERMON_INSTALL_ROOT
+	mkdir -p "$TMP/fake" "$r/etc/sermon" "$r/var/lib/sermon-agent/identity" "$r/var/lib/sermon-helper" \
+		"$r/usr/local/bin" "$r/var/log"
+	echo 'url = "https://sermon.example.com"' >"$r/etc/sermon/agent.toml"
+	echo 'allow_smart = true' >"$r/etc/sermon/helper.toml"
+	echo key >"$r/var/lib/sermon-agent/identity/key.pem"
+	echo sig >"$r/var/lib/sermon-helper/agent.minisig"
+	case $init in
+	systemd)
+		mkdir -p "$r/run/systemd/system" "$r/etc/systemd/system"
+		[ "$how" != script ] || touch "$r/etc/systemd/system/sermon-agent.service" \
+			"$r/etc/systemd/system/sermon-helper.service" "$r/etc/systemd/system/sermon-helper.socket"
+		;;
+	openrc)
+		mkdir -p "$r/sbin" "$r/etc/init.d"
+		touch "$r/sbin/openrc-run" && chmod +x "$r/sbin/openrc-run"
+		[ "$how" != script ] || touch "$r/etc/init.d/sermon-agent" "$r/etc/init.d/sermon-helper"
+		;;
+	esac
+	[ "$how" != script ] || touch "$r/usr/local/bin/sermon-agent" "$r/usr/local/bin/sermon-helper"
+	for tool in systemctl rc-service rc-update userdel groupdel deluser delgroup apt-get dnf apk chgrp; do
+		printf '#!/bin/sh\necho "%s $*" >>%s/calls\n' "$tool" "$TMP" >"$TMP/fake/$tool"
+		chmod 0755 "$TMP/fake/$tool"
+	done
+	cat >"$TMP/fake/getent" <<GETENT
+#!/bin/sh
+case "\$1 \$2" in
+"passwd sermon") echo "sermon:x:\${SERMON_UID:-998}:998::/var/lib/sermon-agent:\${SERMON_SHELL:-/usr/sbin/nologin}" ;;
+"group sermon") echo "sermon:x:998:" ;;
+*) exit 2 ;;
+esac
+GETENT
+	# The package database: only the manager of the installation knows the packages.
+	printf '#!/bin/sh\n[ "%s" = apt ] && echo "install ok installed"\n' "$how" >"$TMP/fake/dpkg-query"
+	printf '#!/bin/sh\n[ "%s" = dnf ]\n' "$how" >"$TMP/fake/rpm"
+	printf '#!/bin/sh\nif [ "$1" = info ]; then [ "%s" = apk ]; else echo "apk $*" >>%s/calls; fi\n' "$how" "$TMP" >"$TMP/fake/apk"
+	chmod 0755 "$TMP/fake/getent" "$TMP/fake/dpkg-query" "$TMP/fake/rpm" "$TMP/fake/apk"
+}
+
+# remaining lists what is left of the agent under the root.
+remaining() {
+	(cd "$SERMON_INSTALL_ROOT" && find etc/sermon var/lib/sermon-agent var/lib/sermon-helper usr/local/bin \
+		etc/systemd/system etc/init.d -mindepth 1 2>/dev/null | sort)
+}
+
+@test "--uninstall needs no server or token, takes only --yes" {
+	unset SERMON_ENROLLMENT_TOKEN
+	parse_args --uninstall
+	[ -n "$UNINSTALL" ] && [ -z "$YES" ]
+	parse_args --uninstall --yes
+	[ -n "$UNINSTALL" ] && [ -n "$YES" ]
+	run parse_args --uninstall --server https://sermon.example.com
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"--uninstall takes no other options than --yes"* ]]
+	run parse_args --server https://sermon.example.com --token-file <(echo sme_x) --yes
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"--yes belongs to --uninstall"* ]]
+}
+
+@test "--uninstall without --yes only says what it would remove" {
+	uninstall_host systemd script
+	before=$(remaining)
+	PATH="$TMP/fake:$PATH" run uninstall
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"/usr/local/bin/sermon-agent"* ]]
+	[[ "$output" == *"/var/lib/sermon-agent"* ]]
+	[[ "$output" == *"/etc/sermon"* ]]
+	[[ "$output" == *"the user sermon"* ]]
+	[[ "$output" == *"nothing removed – confirm with --yes"* ]]
+	[ "$(remaining)" = "$before" ]
+	[ ! -e "$TMP/calls" ]
+}
+
+@test "--uninstall --yes removes an installation of the script under systemd" {
+	uninstall_host systemd script
+	YES=1 PATH="$TMP/fake:$PATH" run uninstall
+	[ "$status" -eq 0 ]
+	grep -qx 'systemctl disable --now sermon-agent.service sermon-helper.socket sermon-helper.service' "$TMP/calls"
+	grep -qx 'systemctl daemon-reload' "$TMP/calls"
+	grep -qx 'userdel sermon' "$TMP/calls"
+	! grep -q 'apt-get\|dnf\|apk ' "$TMP/calls"
+	[ -z "$(remaining)" ]
+	[ ! -e "$SERMON_INSTALL_ROOT/etc/sermon" ] && [ ! -e "$SERMON_INSTALL_ROOT/var/lib/sermon-agent" ]
+	# The server still knows the node: the script says where to delete it.
+	[[ "$output" == *"delete the node in SerMon"* ]]
+}
+
+@test "--uninstall --yes removes an installation of the script under OpenRC and its log access" {
+	uninstall_host openrc script
+	r=$SERMON_INSTALL_ROOT
+	mkdir -p "$r/etc/conf.d"
+	printf 'SYSLOGD_OPTS="-t"\n' >"$r/etc/conf.d/syslog"
+	# As --grant-log-access left it: busybox syslogd with the block of install.sh.
+	echo 'command="/sbin/syslogd"' >"$r/etc/init.d/syslog"
+	grant_log_access
+	grep -q 'SerMon: --grant-log-access' "$r/etc/conf.d/syslog"
+	touch "$r/var/log/messages"
+	YES=1 PATH="$TMP/fake:$PATH" run uninstall
+	[ "$status" -eq 0 ]
+	grep -qx 'rc-service sermon-agent stop' "$TMP/calls"
+	grep -qx 'rc-update del sermon-agent default' "$TMP/calls"
+	grep -qx 'rc-service sermon-helper stop' "$TMP/calls"
+	grep -qx 'rc-update del sermon-helper default' "$TMP/calls"
+	# The syslog configuration is as before, syslogd writes with wheel again.
+	[ "$(cat "$r/etc/conf.d/syslog")" = 'SYSLOGD_OPTS="-t"' ]
+	grep -qx 'rc-service syslog restart' "$TMP/calls"
+	grep -q "^chgrp wheel $r/var/log/messages" "$TMP/calls"
+	[ ! -e "$r/etc/init.d/sermon-agent" ] && [ ! -e "$r/etc/init.d/sermon-helper" ]
+	[ -e "$r/etc/init.d/syslog" ]
+	[ -z "$(remaining | grep -v '^etc/init.d/syslog$')" ]
+}
+
+@test "--uninstall --yes removes the packages and the repository of --repo" {
+	for how in apt dnf apk; do
+		rm -rf "$SERMON_INSTALL_ROOT" "$TMP/calls"
+		mkdir -p "$SERMON_INSTALL_ROOT/etc"
+		uninstall_host systemd "$how"
+		r=$SERMON_INSTALL_ROOT
+		mkdir -p "$r/etc/apt/sources.list.d" "$r/etc/apt/preferences.d" "$r/etc/yum.repos.d" "$r/etc/apk/keys"
+		touch "$r/etc/apt/sources.list.d/sermon.sources" "$r/etc/apt/preferences.d/sermon" \
+			"$r/etc/yum.repos.d/sermon.repo" "$r/etc/apk/keys/sermon-0123456789abcdef.rsa.pub" \
+			"$r/etc/apk/keys/alpine-devel.rsa.pub" "$r/etc/apt/sources.list.d/debian.sources"
+		# Another server's SerMon repository is not ours: only the line of agent.toml's server goes.
+		printf 'https://dl-cdn.alpinelinux.org/alpine/v3.22/main\nhttps://sermon.example.com/repo/apk\nhttps://other.example.org/repo/apk\n' >"$r/etc/apk/repositories"
+		YES=1 PATH="$TMP/fake:$PATH" run uninstall
+		[ "$status" -eq 0 ] || { echo "$how: $output"; return 1; }
+		case $how in
+		apt) grep -q '^apt-get purge -y -qq sermon-agent sermon-helper$' "$TMP/calls" ;;
+		dnf) grep -q '^dnf remove -y -q sermon-agent sermon-helper$' "$TMP/calls" ;;
+		apk) grep -q '^apk del -q sermon-agent sermon-helper$' "$TMP/calls" ;;
+		esac
+		[ ! -e "$r/etc/apt/sources.list.d/sermon.sources" ] && [ ! -e "$r/etc/apt/preferences.d/sermon" ]
+		[ ! -e "$r/etc/yum.repos.d/sermon.repo" ] && [ ! -e "$r/etc/apk/keys/sermon-0123456789abcdef.rsa.pub" ]
+		# Other sources and keys of the host stay.
+		[ -e "$r/etc/apk/keys/alpine-devel.rsa.pub" ] && [ -e "$r/etc/apt/sources.list.d/debian.sources" ]
+		[ "$(cat "$r/etc/apk/repositories")" = "$(printf 'https://dl-cdn.alpinelinux.org/alpine/v3.22/main\nhttps://other.example.org/repo/apk')" ]
+		[ ! -e "$r/etc/sermon" ] && [ ! -e "$r/var/lib/sermon-agent" ] && [ ! -e "$r/var/lib/sermon-helper" ]
+		grep -qx 'userdel sermon' "$TMP/calls"
+	done
+}
+
+# A person's account named sermon would lose its files: only the system account goes (as install.sh
+# refuses to take such an account, check_system_user).
+@test "--uninstall keeps a user sermon that is no system account" {
+	uninstall_host systemd script
+	SERMON_UID=1000 SERMON_SHELL=/bin/bash YES=1 PATH="$TMP/fake:$PATH" run uninstall
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"keeping the user sermon"* ]]
+	! grep -q 'userdel\|deluser' "$TMP/calls"
+}
+
+@test "--uninstall on a host without the agent has nothing to do" {
+	mkdir -p "$TMP/fake" "$SERMON_INSTALL_ROOT/run/systemd/system"
+	for tool in dpkg-query rpm apk getent; do
+		printf '#!/bin/sh\nexit 1\n' >"$TMP/fake/$tool" && chmod 0755 "$TMP/fake/$tool"
+	done
+	PATH="$TMP/fake:$PATH" run uninstall
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"no SerMon agent found"* ]]
+}

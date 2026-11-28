@@ -12,7 +12,8 @@
 # missing signature aborts. The root helper (ADR 0035) takes updates and reboots for the agent as
 # root; /etc/sermon/helper.toml says what this host allows, --no-helper leaves it out entirely.
 # With --repo the packages come from the server's signed package repository instead (apt, dnf or
-# apk, ADR 0036): the package manager keeps them up to date.
+# apk, ADR 0036): the package manager keeps them up to date. --uninstall removes all of it again
+# (V1-28): it lists what it would remove, and removes it with --yes.
 # Read it before you run it: https://<server>/install.sh
 set -eu
 
@@ -47,6 +48,7 @@ usage() {
 usage: install.sh --server URL [--token-file FILE] [--ca-fingerprint sha256:…] [--agent-url URL] [--force]
                   [--repo] [--grant-log-access]
                   [--no-helper | --no-remote-updates --allow-remote-reboot --no-self-update --no-smart]
+       install.sh --uninstall [--yes]
 
   --server URL           public HTTPS address of sermon-server (as in the browser)
   --token-file FILE      file with the enrollment token from the UI (or SERMON_ENROLLMENT_TOKEN)
@@ -63,6 +65,9 @@ usage: install.sh --server URL [--token-file FILE] [--ca-fingerprint sha256:…]
   --no-self-update       the helper doesn't replace the agent with a new signed version
   --no-smart             the helper reads no SMART data of the disks (module smart)
                          Without these flags an existing /etc/sermon/helper.toml stays as it is.
+  --uninstall            remove agent, helper, their configuration, data, services, the package
+                         repository and the user sermon from this host; lists it only, without --yes
+  --yes                  confirm --uninstall (the host has to be enrolled again afterwards)
 USAGE
 }
 
@@ -554,6 +559,178 @@ start_pre() {
 CONF
 }
 
+# --- uninstall (V1-28) -------------------------------------------------------------------------
+
+# The files of an installation by this script, and the repository of --repo, below the root.
+SCRIPT_FILES='usr/local/bin/sermon-agent usr/local/bin/sermon-helper
+etc/systemd/system/sermon-agent.service etc/systemd/system/sermon-helper.service
+etc/systemd/system/sermon-helper.socket etc/init.d/sermon-agent etc/init.d/sermon-helper'
+REPO_FILES='etc/apt/sources.list.d/sermon.sources etc/apt/preferences.d/sermon etc/yum.repos.d/sermon.repo
+usr/share/keyrings/sermon-archive-keyring.asc etc/pki/rpm-gpg/RPM-GPG-KEY-sermon'
+# Configuration, identity and buffered data; the packages keep the configuration and the user.
+DATA_DIRS='etc/sermon var/lib/sermon-agent var/lib/sermon-helper run/sermon'
+SYSLOG_CONF=etc/conf.d/syslog
+
+# package_installed MANAGER NAME reports whether the package manager installed the package NAME.
+package_installed() {
+	case $1 in
+	apt) dpkg-query -W -f='${Status}' "$2" 2>/dev/null | grep -q 'ok installed' ;;
+	dnf) rpm -q "$2" >/dev/null 2>&1 ;;
+	apk) apk info -e "$2" >/dev/null 2>&1 ;;
+	*) return 1 ;;
+	esac
+}
+
+# agent_package_manager prints apt, dnf or apk if a package manager installed the agent.
+agent_package_manager() {
+	for manager in apt dnf apk; do
+		tool=$manager
+		[ "$manager" != apt ] || tool=dpkg-query
+		[ "$manager" != dnf ] || tool=rpm
+		if command -v "$tool" >/dev/null 2>&1 && package_installed "$manager" sermon-agent; then
+			echo "$manager"
+			return 0
+		fi
+	done
+}
+
+# agent_packages MANAGER prints the SerMon packages the manager installed.
+agent_packages() {
+	for name in sermon-agent sermon-helper; do
+		! package_installed "$1" "$name" || printf '%s ' "$name"
+	done
+}
+
+# uninstall_paths prints the files and directories of the agent that exist, below the root.
+uninstall_paths() {
+	for path in $SCRIPT_FILES $REPO_FILES $DATA_DIRS; do
+		[ ! -e "$ROOT/$path" ] || echo "/$path"
+	done
+	for key in "$ROOT"/etc/apk/keys/sermon-*.rsa.pub; do
+		[ ! -e "$key" ] || echo "${key#"$ROOT"}"
+	done
+	apk_repo=$(sermon_apk_repo)
+	[ -z "$apk_repo" ] || ! grep -qxF "$apk_repo" "$ROOT/etc/apk/repositories" 2>/dev/null ||
+		echo "the line $apk_repo of /etc/apk/repositories"
+	! grep -q 'SerMon: --grant-log-access' "$ROOT/$SYSLOG_CONF" 2>/dev/null || echo "the --grant-log-access part of /$SYSLOG_CONF"
+}
+
+# sermon_apk_repo prints the line --repo added to /etc/apk/repositories: the server of agent.toml
+# with /repo/apk, nothing without agent.toml. Only that exact line goes, never another source.
+sermon_apk_repo() {
+	url=$(sed -n 's/^url = "\(https:\/\/[^"]*\)"$/\1/p' "$ROOT$CONFIG_DIR/agent.toml" 2>/dev/null | head -n 1)
+	[ -z "$url" ] || echo "${url%/}/repo/apk"
+}
+
+# system_user reports whether sermon is a system account without login, as install.sh creates it:
+# never a person's account of that name (see check_system_user).
+system_user() {
+	entry=$(getent passwd sermon) || return 1
+	uid=$(printf '%s\n' "$entry" | cut -d: -f3)
+	case $(printf '%s\n' "$entry" | cut -d: -f7) in
+	*/nologin | */false) [ "$uid" -gt 0 ] && [ "$uid" -lt 1000 ] ;;
+	*) return 1 ;;
+	esac
+}
+
+# stop_services INIT stops and disables agent and helper.
+stop_services() {
+	case $1 in
+	systemd)
+		systemctl disable --now sermon-agent.service sermon-helper.socket sermon-helper.service >/dev/null 2>&1 || true
+		;;
+	openrc)
+		for service in sermon-agent sermon-helper; do
+			rc-service "$service" stop >/dev/null 2>&1 || true
+			rc-update del "$service" default >/dev/null 2>&1 || true
+		done
+		;;
+	esac
+}
+
+# remove_packages MANAGER removes the SerMon packages with their configuration.
+remove_packages() {
+	packages=$(agent_packages "$1")
+	[ -n "$packages" ] || return 0
+	# shellcheck disable=SC2086 # one word per package
+	case $1 in
+	apt) DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq $packages >/dev/null || die "apt cannot remove $packages" ;;
+	dnf) dnf remove -y -q $packages >/dev/null || die "dnf cannot remove $packages" ;;
+	apk) apk del -q $packages || die "apk cannot remove $packages" ;;
+	esac
+	say "removed the packages $packages"
+}
+
+# revert_log_access takes back --grant-log-access: syslogd writes with wheel again.
+revert_log_access() {
+	conf="$ROOT/$SYSLOG_CONF"
+	grep -q 'SerMon: --grant-log-access' "$conf" 2>/dev/null || return 0
+	# The block from its comment to the closing brace of start_pre, as grant_log_access wrote it.
+	awk '/^# SerMon: --grant-log-access/ { skip = 1 } !skip { print } skip && /^}$/ { skip = 0 }' "$conf" >"$conf.sermon"
+	cat "$conf.sermon" >"$conf"
+	rm -f "$conf.sermon"
+	rc-service syslog restart >/dev/null 2>&1 || true
+	for file in "$ROOT"/var/log/messages*; do
+		[ ! -f "$file" ] || chgrp wheel "$file"
+	done
+	say "syslogd writes with the group wheel again"
+}
+
+# remove_user removes the system user sermon and its group.
+remove_user() {
+	getent passwd sermon >/dev/null 2>&1 || return 0
+	if ! system_user; then
+		say "keeping the user sermon: it is no system account without login"
+		return 0
+	fi
+	if command -v userdel >/dev/null 2>&1; then userdel sermon; else deluser sermon; fi
+	if getent group sermon >/dev/null 2>&1; then
+		if command -v groupdel >/dev/null 2>&1; then groupdel sermon 2>/dev/null || true; else delgroup sermon 2>/dev/null || true; fi
+	fi
+}
+
+# uninstall removes what install.sh and the packages put on this host – without --yes it only
+# lists it. The node stays on the server until someone deletes it there.
+uninstall() {
+	init=$( (detect_init) 2>/dev/null) || init=none
+	manager=$(agent_package_manager)
+	apk_repo=$(sermon_apk_repo)
+	paths=$(uninstall_paths)
+	user=''
+	! system_user || user=1
+	if [ -z "$manager" ] && [ -z "$paths" ] && [ -z "$user" ]; then
+		say "no SerMon agent found on this host – nothing to remove"
+		return 0
+	fi
+	say "removing the SerMon agent from this host:"
+	[ -z "$manager" ] || say "  the packages $(agent_packages "$manager")($manager)"
+	[ "$init" = none ] || say "  the services sermon-agent and sermon-helper ($init)"
+	printf '%s\n' "$paths" | while read -r path; do
+		[ -z "$path" ] || say "  $path"
+	done
+	[ -z "$user" ] || say "  the user sermon"
+	[ -n "${YES:-}" ] || die "nothing removed – confirm with --yes (the host has to be enrolled again afterwards)"
+
+	stop_services "$init"
+	[ -z "$manager" ] || remove_packages "$manager"
+	revert_log_access
+	for path in $SCRIPT_FILES $REPO_FILES $DATA_DIRS; do
+		# Fixed relative paths of this script: never empty, never absolute.
+		case $path in '' | /* | *..*) die "refusing to remove '$path'" ;; esac
+		# shellcheck disable=SC2115 # $path is one of the constants above, checked
+		rm -rf -- "$ROOT/$path"
+	done
+	rm -f "$ROOT"/etc/apk/keys/sermon-*.rsa.pub
+	if [ -n "$apk_repo" ] && [ -f "$ROOT/etc/apk/repositories" ]; then
+		grep -vxF "$apk_repo" "$ROOT/etc/apk/repositories" >"$ROOT/etc/apk/repositories.sermon" || true
+		cat "$ROOT/etc/apk/repositories.sermon" >"$ROOT/etc/apk/repositories"
+		rm -f "$ROOT/etc/apk/repositories.sermon"
+	fi
+	remove_user
+	[ "$init" != systemd ] || systemctl daemon-reload
+	say "done – delete the node in SerMon too, if not done yet (node page → Identity → Delete …)"
+}
+
 # parse_args ARG… sets SERVER, TOKEN, FINGERPRINT, AGENT_URL, FORCE, GRANT_LOG_ACCESS and the
 # helper's NO_HELPER, REMOTE_UPDATES, REMOTE_REBOOT, SELF_UPDATE, SMART and HELPER_FLAGS and checks
 # them.
@@ -566,6 +743,8 @@ parse_args() {
 	REPO=''
 	GRANT_LOG_ACCESS=''
 	NO_HELPER=''
+	UNINSTALL='' YES=''
+	others=''
 	# Empty: not given, helper.toml keeps its value (or the default of a new file).
 	REMOTE_UPDATES='' REMOTE_REBOOT='' SELF_UPDATE='' SMART='' HELPER_FLAGS=''
 	while [ $# -gt 0 ]; do
@@ -589,11 +768,19 @@ parse_args() {
 		--allow-remote-reboot) REMOTE_REBOOT=true HELPER_FLAGS=1 ;;
 		--no-self-update) SELF_UPDATE=false HELPER_FLAGS=1 ;;
 		--no-smart) SMART=false HELPER_FLAGS=1 ;;
+		--uninstall) UNINSTALL=1 ;;
+		--yes) YES=1 ;;
 		-h | --help) usage && exit 0 ;;
 		*) usage && die "unknown argument $1" ;;
 		esac
+		case $1 in --uninstall | --yes) ;; *) others=1 ;; esac
 		shift
 	done
+	if [ -n "$UNINSTALL" ]; then
+		[ -z "$others" ] || die "--uninstall takes no other options than --yes"
+		return 0
+	fi
+	[ -z "$YES" ] || die "--yes belongs to --uninstall"
 	[ -n "$SERVER" ] || { usage; die "--server is required"; }
 	case $SERVER in https://*) ;; *) die "--server must be an https:// URL" ;; esac
 	SERVER=${SERVER%/}
@@ -610,6 +797,10 @@ parse_args() {
 main() {
 	parse_args "$@"
 	[ "$(id -u)" = 0 ] || die "please run as root (sudo)"
+	if [ -n "$UNINSTALL" ]; then
+		uninstall
+		return 0
+	fi
 
 	arch=$(detect_arch)
 	distro=$(detect_distro)

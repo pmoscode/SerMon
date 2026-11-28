@@ -110,7 +110,8 @@ ihn die Mitglieder der neuen Gruppe mit seiner Historie, und sein Agent bekommt 
 Zugangsdaten der neuen Gruppe.
 
 Admins einer Gruppe deaktivieren einen Node (er sendet nichts mehr, seine Daten bleiben) oder löschen ihn (seine Daten
-werden nach einer Frist gelöscht, die sich bis dahin abbrechen lässt).
+werden nach einer Frist gelöscht, die sich bis dahin abbrechen lässt). Den Agent selbst entfernt auf dem Host
+`install.sh --uninstall --yes` (ohne `--yes` nur die Liste, was entfernt würde).
 
 - [Node hinzufügen](../../help/de/pages/add_node.md)
 - [In eine andere Gruppe verschieben](../../help/de/concepts/node-move.md)

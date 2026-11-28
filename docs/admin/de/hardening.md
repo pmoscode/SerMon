@@ -104,6 +104,8 @@ geprüft über `SO_PEERCRED`; T38, T39). Was der Host erlaubt, steht in `/etc/se
 | `--allow-remote-reboot` | `allow_remote_reboot = true` |
 | `--no-self-update` | `allow_self_update = false` |
 | `--no-smart` | `allow_smart = false` |
+| `--uninstall` | Agent vom Host entfernen (V1-28): Pakete über den Paketmanager bzw. Binaries, Units und Init-Skripte des Skripts, dazu `/etc/sermon`, `/var/lib/sermon-agent`, `/var/lib/sermon-helper`, die Paketquelle mit ihren Schlüsseln, `--grant-log-access` und den User `sermon` (nur ein Systemkonto ohne Login, T133). Ohne `--yes` zeigt es nur, was es entfernen würde. Den Node auf dem Server löscht es nicht. |
+| `--yes` | Bestätigt `--uninstall`. |
 
 Ohne Schalter für den Helper bleibt eine vorhandene `helper.toml` unverändert. Das Skript installiert nur Binaries, die
 mit dem eingebauten Release-Schlüssel und für genau die Version des Servers signiert sind (T48). Es bleibt `curl | sh`:

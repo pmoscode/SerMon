@@ -6976,6 +6976,26 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Wichtige, die Details auf Abruf.
 - **Abhängig von:** –
 
+#### ☑ V1-28 – Agent mit `install.sh --uninstall` entfernen · A · S 🔒
+> Erledigt (2026-11-28, KONZEPT §6, Threat Model T133):
+> - **`install.sh --uninstall [--yes]`:** ohne `--yes` nur die Liste (Pakete, Dienste, Dateien, User), Exit-Code 1;
+>   mit `--yes` stoppt und deaktiviert es Agent und Helper (systemd, OpenRC), entfernt die Pakete über ihren
+>   Paketmanager (`apt-get purge`, `dnf remove`, `apk del`) bzw. Binaries, Units und Init-Skripte des Skripts, dann
+>   `/etc/sermon`, `/var/lib/sermon-agent`, `/var/lib/sermon-helper`, `/run/sermon`, die Paketquelle von `--repo` mit
+>   ihren Schlüsseln (apk: genau die Zeile des Servers aus `agent.toml`), nimmt `--grant-log-access` zurück (Block in
+>   `/etc/conf.d/syslog`, Gruppe `wheel`) und löscht den User `sermon` – nur ein Systemkonto ohne Login. Zum Schluss
+>   der Hinweis, den Node in SerMon zu löschen; der Server wird nicht angefasst. Keine anderen Optionen daneben.
+> - **Gefunden (shellcheck):** Ein Schutz `${ROOT:?}` gegen leere Pfade hätte auf echten Hosts (leeres `ROOT`)
+>   abgebrochen; jetzt sind die Pfade feste relative Konstanten, geprüft vor dem Löschen.
+> - **Doku:** Admin-Doku Härtung (Optionen) und Betrieb (Löschen) DE + EN, Hilfe `concepts/node-lifecycle`,
+>   Handbuch §5, KONZEPT §6.
+> - **Tests:** bats (nur Liste ohne `--yes`, Skript unter systemd und OpenRC mit `--grant-log-access`, Pakete mit
+>   apt, dnf und apk samt Quelle und Schlüsseln, fremde Quellen und Schlüssel bleiben, fremder User bleibt, Host ohne
+>   Agent, Optionen); Demo: die drei Paket-Hosts mit `--uninstall` statt des Paketmanagers, danach nichts mehr da.
+- **Ziel:** Ein Node lässt sich in SerMon löschen, der Agent aber nur von Hand vom Host entfernen; nach einer
+  Installation per Skript blieben Binaries, Dienste, Konfiguration und User liegen (Product Owner, 2026-11-28).
+- **Abhängig von:** –
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

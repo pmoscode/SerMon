@@ -390,7 +390,9 @@ Grenze. Metriken und das Audit-Log folgen der Instanz.
     dahin lässt es sich abbrechen. Beides nur für Admins der Gruppe mit Step-up und Audit, Löschen mit dem Hostnamen.
 - Re-Enrollment (z. B. nach Neuinstallation) erkennt die `machine-id` und bietet in der UI „bestehenden Node übernehmen“
   an. Das geschieht nie automatisch.
-- Deinstallation: `sermon-agent uninstall` bzw. Paket entfernen; optional mit Abmeldung beim Server.
+- Deinstallation: `install.sh --uninstall --yes` (V1-28) entfernt Pakete bzw. Binaries, Dienste, Konfiguration, Daten,
+  Paketquelle und den Systemuser `sermon`; ohne `--yes` nur die Liste. `sermon-agent uninstall --yes` löscht nur
+  Identität und Puffer. Der Node auf dem Server wird dort gelöscht (Node löschen).
 
 ### Schlüsselrotation (angelehnt an Komodo, verschärft)
 

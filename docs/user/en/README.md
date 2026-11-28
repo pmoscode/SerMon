@@ -107,7 +107,8 @@ Admins of the old and the new group move a node into another group on the Identi
 group see it with its history, and its agent gets the new group's configuration, modules and credentials at once.
 
 Admins of a group deactivate a node (it sends nothing anymore, its data stays) or delete it (its data is deleted after
-a grace period, until then the deletion can be cancelled).
+a grace period, until then the deletion can be cancelled). On the host, `install.sh --uninstall --yes` removes the
+agent itself (without `--yes` it only lists what it would remove).
 
 - [Add node](../../help/en/pages/add_node.md)
 - [Moving to another group](../../help/en/concepts/node-move.md)

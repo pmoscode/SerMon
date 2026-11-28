@@ -104,6 +104,8 @@ with `SO_PEERCRED`; T38, T39). What the host allows is in `/etc/sermon/helper.to
 | `--allow-remote-reboot` | `allow_remote_reboot = true` |
 | `--no-self-update` | `allow_self_update = false` |
 | `--no-smart` | `allow_smart = false` |
+| `--uninstall` | Remove the agent from the host (V1-28): the packages through the package manager or the script's binaries, units and init scripts, plus `/etc/sermon`, `/var/lib/sermon-agent`, `/var/lib/sermon-helper`, the package repository with its keys, `--grant-log-access` and the user `sermon` (only a system account without login, T133). Without `--yes` it only lists what it would remove. It does not delete the node on the server. |
+| `--yes` | Confirms `--uninstall`. |
 
 Without flags of the helper an existing `helper.toml` stays as it is. The script installs only binaries signed with
 the embedded release key and for exactly the server's version (T48). It remains `curl | sh`: whoever takes over the

@@ -6602,7 +6602,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Orgs ohne eigene Einstellung nur noch 90 Tage statt eines Jahres, Älteres geht beim ersten Lauf
   (`SERMON_EVENT_RETENTION`, V1-22); das Log-Histogramm über lange Zeiträume zählt erst ab dem Update, über die Tage
   davor zeigt es bis zu 14 Tage lang weniger Zeilen, als Loki hat (V1-24).
-- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-25 (V1-24 vor dem Release: Product Owner, 2026-11-27)
+- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26 (V1-24 vor dem Release: Product Owner, 2026-11-27)
 
 #### ◐ V1-18 – Performance-Nachweis im Testbetrieb · X · M
 > Stand (2026-11-27): Die Installation im Homelab des Product Owners ist vorbereitet, noch nicht deployt (Repos
@@ -6895,6 +6895,17 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Tests zuerst:** ausgeblendet erscheint der Vorschlag weder in der Fleet noch am Node, andere Gruppen und Module
   bleiben; wieder einblenden; Tenant-Isolations- und Step-up-Tabellen, Rollen-Matrix.
 - **Abhängig von:** M5-07
+
+#### ☐ V1-26 – Node in eine andere Gruppe verschieben · S+W · M 🔒
+- **Ziel:** Aus dem Testbetrieb (V1-18): Die Gruppe eines Nodes kommt beim Enrollment aus dem Token und lässt sich
+  danach nicht ändern (ADR 0039 vermerkt das als fehlend). Admins beider Gruppen verschieben einen Node mit Step-up
+  und Audit; der Node bekommt sofort Konfiguration, Module und Zugangsdaten der neuen Gruppe (Version der Org erhöht,
+  ADR 0030 und 0039), die Zugangsdaten der alten verlässt er; laufende Rollouts, Policies, offene Alerts, Silences und
+  ausgeblendete Vorschläge verhalten sich nachvollziehbar (entscheiden und dokumentieren).
+- **Tests zuerst:** nach dem Verschieben sehen nur Berechtigte der neuen Gruppe den Node, der Agent bekommt die neue
+  Konfiguration und die Zugangsdaten der neuen Gruppe (und keine der alten), ein Rollout der alten Gruppe fasst ihn
+  nicht mehr an; Tenant-Isolations- und Step-up-Tabellen, Rollen-Matrix; Demo-Tests ohne SQL für den Gruppenwechsel.
+- **Abhängig von:** –
 
 **v1.0 fertig, wenn:**
 

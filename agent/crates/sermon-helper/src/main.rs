@@ -257,8 +257,10 @@ fn inherited() -> io::Result<UnixListener> {
     Ok(UnixListener::from(fd))
 }
 
-/// Binds the socket with the rights `root:sermon 0660` (OpenRC): created under a umask, so it is
-/// never more open than that, and an old socket is replaced (nothing else).
+/// Binds the socket with the rights `root:sermon 0660` (OpenRC); an old socket is replaced (nothing
+/// else). The directory is `0750 root:sermon` before the socket exists, so nobody else reaches the
+/// socket while it gets its group and rights – without the process-wide umask, which would change
+/// the files other threads create meanwhile.
 fn bind(path: &Path, gid: u32) -> io::Result<UnixListener> {
     let dir = path.parent().unwrap_or(Path::new("/run"));
     // A link in the directory's place would hand its permissions elsewhere (M4-31).
@@ -278,11 +280,9 @@ fn bind(path: &Path, gid: u32) -> io::Result<UnixListener> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {}
         Err(e) => return Err(e),
     }
-    let old = rustix::process::umask(rustix::fs::Mode::from_raw_mode(0o117));
-    let listener = UnixListener::bind(path);
-    rustix::process::umask(old);
-    let listener = listener?;
+    let listener = UnixListener::bind(path)?;
     rustix::fs::chown(path, None, Some(rustix::process::Gid::from_raw(gid)))?;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o660))?;
     Ok(listener)
 }
 
@@ -538,6 +538,42 @@ mod tests {
         assert_eq!(
             fs::metadata(&target).unwrap().permissions().mode() & 0o777,
             0o700
+        );
+    }
+
+    /// The umask belongs to the whole process: changing it while binding made the files other
+    /// threads created at that moment unusable (a test of this crate failed in CI). Binding leaves
+    /// it as it is.
+    #[test]
+    fn binding_leaves_the_umask_of_the_process_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let gid = rustix::process::getgid().as_raw();
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let watcher = {
+            let stop = stop.clone();
+            let base = dir.path().to_owned();
+            std::thread::spawn(move || {
+                let mut n = 0;
+                let mut odd = 0;
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    let d = base.join(format!("d{n}"));
+                    fs::create_dir(&d).unwrap();
+                    if fs::metadata(&d).unwrap().permissions().mode() & 0o100 == 0 {
+                        odd += 1;
+                    }
+                    n += 1;
+                }
+                odd
+            })
+        };
+        for i in 0..300 {
+            drop(bind(&dir.path().join(format!("run{i}/helper.sock")), gid).unwrap());
+        }
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(
+            watcher.join().unwrap(),
+            0,
+            "directories created without x while binding"
         );
     }
 }

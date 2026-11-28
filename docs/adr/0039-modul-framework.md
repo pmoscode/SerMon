@@ -75,8 +75,8 @@ Trait `Module` in `sermon-modules` (Skill `sermon-add-module`): `id`, `schema` (
 
 - `AgentConfig` bekommt `repeated ModuleConfig modules` (höchstens 32): `id`, `enabled`, `interval`, `config_json`
   (höchstens 16 KiB, ohne Geheimnisse). Je Node gilt die Konfiguration seiner Gruppe.
-- **Version:** derselbe Zähler der Org wie ADR 0030; jede Änderung an Modulen erhöht ihn in derselben Transaktion. Wer
-  später das Verschieben eines Nodes in eine andere Gruppe baut, muss ihn ebenfalls erhöhen (heute gibt es das nicht).
+- **Version:** derselbe Zähler der Org wie ADR 0030; jede Änderung an Modulen erhöht ihn in derselben Transaktion,
+  ebenso das Verschieben eines Nodes in eine andere Gruppe (Nachtrag V1-26).
 - **Prüfung je Modul, nicht je Konfiguration:** Ist ein Modul ungültig (Schema, Ziel außerhalb des Vetos), läuft nur
   dieses nicht (`invalid_config` mit Grund); Logs und andere Module übernimmt der Agent trotzdem. Sonst blockierte ein
   Tippfehler im nginx-Port die Log-Einstellungen der Gruppe.
@@ -347,3 +347,38 @@ sondern den ganzen Agent an. Deshalb:
 - **Bleibt ausgeblendet,** bis ein Admin den Vorschlag wieder anzeigt – auch wenn der Agent andere Gründe meldet oder
   das Modul ein- und wieder ausgeschaltet wird. Gründe zu vergleichen wäre unscharf (Ports und Units wechseln mit jedem
   Bericht) und brächte den Vorschlag ungefragt zurück.
+
+## Nachtrag V1-26 (Node in eine andere Gruppe verschieben)
+
+Die Gruppe eines Nodes kam bisher nur aus dem Enrollment-Token. Sie bestimmt Rechte (ADR 0017), Konfiguration, Module
+und Zugangsdaten – ein Wechsel ist also eine Entscheidung über Sichtbarkeit und Geheimnisse.
+
+- **Recht:** neue Action `move_nodes` (Admin, je Gruppe), verlangt auf der alten **und** der neuen Gruppe; Step-up und
+  Audit `node.move` (alte und neue Gruppe, Hostname). Admins nur der neuen Gruppe finden den Node nicht (`NOT_FOUND`),
+  Admins nur der alten dürfen nicht (`PERMISSION_DENIED`). Ein eigenes Recht statt `manage_node_lifecycle`, weil es
+  zwei Gruppen betrifft. RPC `NodeService.MoveNode`; die Session nennt die Gruppen (`move_group_ids`).
+- **Eine Transaktion** (`NodeMoveStore`): erst die Sperre der Updates der Org (wie das Abbrechen eines Rollouts,
+  M4-31), dann der Node in den Gruppen des Aufrufers und die Zielgruppe darin (sonst `NOT_FOUND`), `group_id` ändern,
+  die Version der Org erhöhen, Audit. Ein Node in seiner Gruppe bleibt, wie er ist (kein Audit, keine Version).
+- **Agent:** Die neue Version geht sofort an die Sessions dieser Instanz, an andere bei ihrer Nachprüfung (≤ 1 min).
+  Vor der Konfiguration kommt der vollständige Satz `ModuleSecrets` der neuen Gruppe; der Agent ersetzt seinen Satz als
+  Ganzes, die Zugangsdaten der alten Gruppe bleiben also nicht bei ihm. Die Abfragen lesen die Gruppe des Nodes in jeder
+  Anweisung neu: Nach dem Commit liefert keine mehr Werte der alten Gruppe. Die Session ordnet zugleich die Live-Werte
+  des Nodes im Ring-Puffer der neuen Gruppe zu (`Session.Regroup`), die alte sieht sie nicht mehr.
+- **Rollouts:** Steckt der Node in einem Schritt eines Rollouts (Update, Neustart, Health-Check, Update des Agents),
+  wird das Verschieben abgelehnt (`FAILED_PRECONDITION`): Der Rollout der alten Gruppe fände ihn nicht mehr und ließe
+  ihn am Health-Check scheitern (mit `stop_on_failure` stünde der ganze Rollout). Wartende Plätze werden übersprungen
+  („moved to another group“). Ein Plan des Orchestrators, der vor dem Verschieben geladen wurde, wird beim Speichern
+  verworfen, sobald einer seiner wartenden oder laufenden Nodes oder ein Befehl einen Node außerhalb der Gruppe des
+  Rollouts nennt; die nächste Runde plant neu. Die Update-Policy der neuen Gruppe gilt ab ihrem nächsten Fenster, ein
+  dort laufender Rollout nimmt ihn nicht auf (seine Nodes stehen bei Beginn fest).
+- **Alerts:** Instanzen hängen am Node, nicht an der Gruppe. Gilt ihre Regel auch für die neue Gruppe, bleiben sie
+  (mit Quittung); eine Regel nur der alten Gruppe beendet sie in der nächsten Runde der Engine. Routing,
+  Wartungsfenster und Policies wählen nach der aktuellen Gruppe.
+- **Silences** bleiben unverändert: Eine Silence der alten Gruppe – auch eine, die den Node nennt (Nodes verlangen ihre
+  Gruppen) – trifft ihn nicht mehr. Verworfen: den Node aus solchen Silences zu streichen – eine Silence ohne Nodes gälte
+  danach für die ganze alte Gruppe.
+- **Ausgeblendete Vorschläge** (V1-25) gelten je Gruppe: Es zählen die der neuen.
+- **Nicht** verschoben wird ein Node, der zum Löschen vorgemerkt ist. Tags, Zertifikate, Identität und die Historie
+  (Metriken, Events, Alerts, Logs) bleiben beim Node und sind ab sofort für die neue Gruppe sichtbar; der Verlauf der
+  Rollouts der alten Gruppe behält seinen Eintrag.

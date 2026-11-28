@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/pmoscode/SerMon/server/internal/domain/module"
+	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
 
 // Severity is the syslog priority as in the protocol: 1 emergency … 8 debug; 0 is unspecified
@@ -72,7 +73,10 @@ type Rule struct {
 
 // NodeConfig is what the agent of one node gets.
 type NodeConfig struct {
-	Version  uint64
+	Version uint64
+	// Group is the node's group as the configuration was read (V1-26: a moved node's session
+	// files its live values under the new group).
+	Group    tenant.GroupID
 	Settings Settings
 	Rules    []Rule
 	// Modules are the module settings of the node's group (ADR 0039); the session keeps those

@@ -204,3 +204,35 @@ func TestRing_BoundsTheSeriesPerNode(t *testing.T) {
 		t.Error("NewRing uses the default limit")
 	}
 }
+
+// V1-26: a node moved into another group takes its live values along: the old group's scope no
+// longer sees them, the new one's does; other nodes and organizations stay as they are.
+func TestRing_RegroupMovesTheNodesSeriesToTheNewGroup(t *testing.T) {
+	ring := metrics.NewRing()
+	start := now.Add(-time.Minute)
+	for _, labels := range []metrics.Labels{{"period": "1m"}, {"period": "5m"}} {
+		ring.Add(orgA, groupW, nodeW, "sermon_load_average", labels, start, 1)
+	}
+	ring.Add(orgA, groupW, nodeD, "sermon_load_average", metrics.Labels{"period": "1m"}, start, 2)
+	ring.Add(orgB, groupW, nodeW, "sermon_load_average", metrics.Labels{"period": "1m"}, start, 3)
+
+	ring.Regroup(orgA, nodeW, groupD)
+
+	scope := func(org tenant.OrgID, g tenant.GroupID) tenant.Scope {
+		s, err := tenant.ForGroups(org, g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	q := ringQuery(start, start.Add(time.Second), time.Second, nodeW, nodeD)
+	if got := ring.Query(scope(orgA, groupW), q); len(got) != 1 || got[0].Node != nodeD {
+		t.Errorf("old group sees %+v, want only the other node", got)
+	}
+	if got := ring.Query(scope(orgA, groupD), q); len(got) != 2 || got[0].Node != nodeW || got[1].Node != nodeW {
+		t.Errorf("new group sees %+v, want both series of the moved node", got)
+	}
+	if got := ring.Query(scope(orgB, groupW), q); len(got) != 1 || got[0].Points[0].Avg != 3 {
+		t.Errorf("the other organization sees %+v, want its own series unchanged", got)
+	}
+}

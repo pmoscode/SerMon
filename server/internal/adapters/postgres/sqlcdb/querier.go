@@ -34,8 +34,8 @@ type Querier interface {
 	AdminStorageTotals(ctx context.Context) (AdminStorageTotalsRow, error)
 	AdvanceIngestSeq(ctx context.Context, arg AdvanceIngestSeqParams) (int64, error)
 	AgentCertificateUsable(ctx context.Context, arg AgentCertificateUsableParams) (bool, error)
-	// The configuration of a node: its organization's version and rules, its group's settings (NULL:
-	// the defaults).
+	// The configuration of a node: its organization's version and rules, its group and the group's
+	// settings (NULL: the defaults).
 	AgentConfigForNode(ctx context.Context, nodeID uuid.UUID) (AgentConfigForNodeRow, error)
 	// The statistics (M3-19): the transitions of the organization from since on, oldest first,
 	// without their fields.
@@ -423,10 +423,15 @@ type Querier interface {
 	ModuleSecretsForNode(ctx context.Context, nodeID uuid.UUID) ([]ModuleSecretsForNodeRow, error)
 	// The settings of a node's group (its configuration, ADR 0030).
 	ModuleSettingsForNode(ctx context.Context, nodeID uuid.UUID) ([]ModuleSettingsForNodeRow, error)
+	MoveNodeToGroup(ctx context.Context, arg MoveNodeToGroupParams) (int64, error)
 	// The node of a group with this machine-id whose takeover window is open.
 	NodeForTakeover(ctx context.Context, arg NodeForTakeoverParams) (uuid.UUID, error)
 	NodeGroupExists(ctx context.Context, groupID uuid.UUID) (bool, error)
 	NodeHostnames(ctx context.Context, arg NodeHostnamesParams) ([]NodeHostnamesRow, error)
+	// Moving a node into another group (V1-26). All queries run inside InTenant.
+	// Whether the node takes an active step of a rollout: updating, rebooting, health check or the
+	// update of its agent (stopped rollouts still follow such steps).
+	NodeInRolloutStep(ctx context.Context, nodeID uuid.UUID) (bool, error)
 	// When the node of the scope began to learn (no row: not visible).
 	NodeLearning(ctx context.Context, arg NodeLearningParams) (time.Time, error)
 	// Deactivating and deleting nodes (M5-29, ADR 0041). All queries run inside InTenant, except
@@ -442,6 +447,9 @@ type Querier interface {
 	NodesDueForDeletion(ctx context.Context, arg NodesDueForDeletionParams) ([]NodesDueForDeletionRow, error)
 	// Nodes of an on-demand rotation within the scope's groups.
 	NodesForRotation(ctx context.Context, arg NodesForRotationParams) ([]NodesForRotationRow, error)
+	// Of the nodes those that belong to another group than the rollout's: moved since the
+	// orchestrator loaded it.
+	NodesOutsideGroup(ctx context.Context, arg NodesOutsideGroupParams) ([]uuid.UUID, error)
 	// Of the nodes those with a reboot under way or a run in a rollout (M4-31): no second reboot or
 	// self-update by hand beside it.
 	NodesUnderWay(ctx context.Context, nodeIds []uuid.UUID) ([]NodesUnderWayRow, error)
@@ -543,6 +551,8 @@ type Querier interface {
 	// Read-only pre-check (sermon_app may only read instance_setup); CompleteInstanceSetup consumes.
 	SetupTokenValid(ctx context.Context, arg SetupTokenValidParams) (bool, error)
 	SkipWaitingRolloutNodes(ctx context.Context, arg SkipWaitingRolloutNodesParams) error
+	// The node's waiting places in rollouts are skipped: no rollout of the old group starts it.
+	SkipWaitingRolloutPlaces(ctx context.Context, arg SkipWaitingRolloutPlacesParams) error
 	// Marks a deactivated node that is due as being deleted, under its lock (M5-33).
 	StartNodePurge(ctx context.Context, arg StartNodePurgeParams) (int64, error)
 	// Self-monitoring of the server (M2-24). Instance level, no tenant.

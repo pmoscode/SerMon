@@ -253,6 +253,11 @@ func TestTenantIsolation_AdminOfAnotherOrganizationCannotTouchForeignData(t *tes
 	if revokedCerts != 0 {
 		t.Error("the certificate of Alpha's node was revoked by Beta")
 	}
+	var alphaNodeGroup string
+	_ = conn.QueryRow(ctx, "SELECT group_id::text FROM nodes WHERE id = $1", nodeAl).Scan(&alphaNodeGroup)
+	if alphaNodeGroup != groupAl {
+		t.Errorf("Alpha's node moved to %s", alphaNodeGroup)
+	}
 	if revokedTokens != 0 {
 		t.Errorf("enrollment tokens of Alpha changed or added: %d", revokedTokens)
 	}

@@ -1,16 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '../e2e/fixtures';
-import {
-	PASSWORD,
-	admin,
-	ageStepUp,
-	call,
-	exec,
-	execAsync,
-	login,
-	ownerSQL,
-	repoScript
-} from './stack';
+import { PASSWORD, admin, ageStepUp, call, exec, execAsync, login, repoScript } from './stack';
 
 /**
  * The M5 demo (IMPLEMENTIERUNGSPLAN M5-32), on the installation of fleet.demo.ts: the agent of
@@ -94,8 +84,7 @@ test('nginx is suggested, enabled with the step-up, delivers metrics and alerts 
 	const nodeId = fleet.nodes!.find((n) => n.hostname === web01.host)!.nodeId;
 
 	// web-01 gets a group of its own: modules are set per group, and the other hosts run no nginx.
-	// There is no UI to move nodes between groups yet: the demo moves it in the database
-	// (arrangement only, as patch.demo.ts).
+	// The admin moves it on the node page (V1-26); the move asks for the password again.
 	const group = await call<{ group?: { id: string } }>(
 		page.request,
 		base,
@@ -103,7 +92,18 @@ test('nginx is suggested, enabled with the step-up, delivers metrics and alerts 
 		{ name: 'web' }
 	);
 	const groupId = group.group!.id;
-	ownerSQL(`UPDATE nodes SET group_id = '${groupId}' WHERE id = '${nodeId}'`);
+	ageStepUp(admin.email);
+	await page.goto(`/nodes/${nodeId}?tab=identity`);
+	await page.getByRole('tab', { name: 'Identity' }).click();
+	await page.getByRole('button', { name: 'Move to another group …' }).click();
+	await page.getByRole('combobox', { name: 'New group' }).selectOption({ label: 'web' });
+	await expect(page.getByText(/only the members of the new group see the node/)).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.getByRole('button', { name: 'Move node' }).click();
+	const confirmMove = page.getByRole('dialog');
+	await confirmMove.getByLabel('Password').fill(PASSWORD);
+	await confirmMove.getByRole('button', { name: 'Confirm' }).click();
+	await expect(page.getByText('Moved to web.')).toBeVisible();
 
 	// The suggestion in the fleet: the agent found nginx (process, unit, port 80). Enabling leads
 	// to the group's form with the agent's proposal; saving asks for the password again.

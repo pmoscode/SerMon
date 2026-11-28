@@ -14,7 +14,50 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sermon/web/v1/node.proto.
  */
 export const file_sermon_web_v1_node: GenFile = /*@__PURE__*/
-  fileDesc("ChhzZXJtb24vd2ViL3YxL25vZGUucHJvdG8SDXNlcm1vbi53ZWIudjEiKAoVRGVhY3RpdmF0ZU5vZGVSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkiGAoWRGVhY3RpdmF0ZU5vZGVSZXNwb25zZSI+ChFEZWxldGVOb2RlUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJEhgKEGNvbmZpcm1faG9zdG5hbWUYAiABKAkiSQoSRGVsZXRlTm9kZVJlc3BvbnNlEjMKD2RlbGV0aW9uX2R1ZV9hdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLAoZQ2FuY2VsTm9kZURlbGV0aW9uUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJIhwKGkNhbmNlbE5vZGVEZWxldGlvblJlc3BvbnNlIo0BChJTZXROb2RlVGFnc1JlcXVlc3QSDwoHbm9kZV9pZBgBIAEoCRI5CgR0YWdzGAIgAygLMisuc2VybW9uLndlYi52MS5TZXROb2RlVGFnc1JlcXVlc3QuVGFnc0VudHJ5GisKCVRhZ3NFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIhUKE1NldE5vZGVUYWdzUmVzcG9uc2UiJAoRVW5sb2NrTm9kZVJlcXVlc3QSDwoHbm9kZV9pZBgBIAEoCSIUChJVbmxvY2tOb2RlUmVzcG9uc2UiKwoYQWxsb3dOb2RlVGFrZW92ZXJSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkiRgoZQWxsb3dOb2RlVGFrZW92ZXJSZXNwb25zZRIpCgV1bnRpbBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiiwEKFVJvdGF0ZU5vZGVLZXlzUmVxdWVzdBInCgVub2RlcxgBIAEoCzIWLnNlcm1vbi53ZWIudjEuTm9kZUlEc0gAEhIKCGdyb3VwX2lkGAIgASgJSAASFgoMb3JnYW5pemF0aW9uGAMgASgISAASEwoLcmV2b2tlX29ubHkYBCABKAhCCAoGdGFyZ2V0IhYKB05vZGVJRHMSCwoDaWRzGAEgAygJIkoKFlJvdGF0ZU5vZGVLZXlzUmVzcG9uc2USDgoGb25saW5lGAEgASgFEg8KB29mZmxpbmUYAiABKAUSDwoHcmV2b2tlZBgDIAEoBSIhCg5HZXROb2RlUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJIjQKD0dldE5vZGVSZXNwb25zZRIhCgRub2RlGAEgASgLMhMuc2VybW9uLndlYi52MS5Ob2RlIpMGCgROb2RlEgoKAmlkGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEhAKCGdyb3VwX2lkGAMgASgJEhIKCmdyb3VwX25hbWUYBCABKAkSDQoFb3NfaWQYBSABKAkSEgoKb3NfdmVyc2lvbhgGIAEoCRIWCg5rZXJuZWxfcmVsZWFzZRgHIAEoCRIUCgxhcmNoaXRlY3R1cmUYCCABKAkSEQoJY3B1X2NvdW50GAkgASgNEhQKDG1lbW9yeV9ieXRlcxgKIAEoBBIVCg1hZ2VudF92ZXJzaW9uGAsgASgJEi8KC2Vucm9sbGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBm9ubGluZRgOIAEoCBIqCgdmaWd1cmVzGA8gASgLMhkuc2VybW9uLndlYi52MS5LZXlGaWd1cmVzEi0KCWxvY2tlZF9hdBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLbG9ja19yZWFzb24YESABKAkSDwoHbGFzdF9pcBgSIAEoCRIyCg50YWtlb3Zlcl91bnRpbBgTIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoEdGFncxgUIAMoCzIdLnNlcm1vbi53ZWIudjEuTm9kZS5UYWdzRW50cnkSNgoPc2VjdXJpdHlfc291cmNlGBUgASgOMh0uc2VybW9uLndlYi52MS5TZWN1cml0eVNvdXJjZRITCgtsb2dzX3ZldG9lZBgWIAEoCBIyCg5kZWFjdGl2YXRlZF9hdBgXIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoPZGVsZXRpb25fZHVlX2F0GBggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIpChZMaXN0RmlsZXN5c3RlbXNSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkiSQoXTGlzdEZpbGVzeXN0ZW1zUmVzcG9uc2USLgoLZmlsZXN5c3RlbXMYASADKAsyGS5zZXJtb24ud2ViLnYxLkZpbGVzeXN0ZW0i2wEKCkZpbGVzeXN0ZW0SEgoKbW91bnRwb2ludBgBIAEoCRISCgpzaXplX2J5dGVzGAIgASgEEhIKCnVzZWRfYnl0ZXMYAyABKAQSEwoLYXZhaWxfYnl0ZXMYBCABKAQSEgoKdXNlZF9yYXRpbxgFIAEoARIQCghyZWFkb25seRgGIAEoCBIUCgxpbm9kZXNfdG90YWwYByABKAQSEwoLaW5vZGVzX3VzZWQYCCABKAQSKwoHZnVsbF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqsAEKDlNlY3VyaXR5U291cmNlEh8KG1NFQ1VSSVRZX1NPVVJDRV9VTlNQRUNJRklFRBAAEhsKF1NFQ1VSSVRZX1NPVVJDRV9KT1VSTkFMEAESIQodU0VDVVJJVFlfU09VUkNFX0ZJTEVfVkVSSUZJRUQQAhIjCh9TRUNVUklUWV9TT1VSQ0VfRklMRV9VTlZFUklGSUVEEAMSGAoUU0VDVVJJVFlfU09VUkNFX05PTkUQBDLGBgoLTm9kZVNlcnZpY2USSAoHR2V0Tm9kZRIdLnNlcm1vbi53ZWIudjEuR2V0Tm9kZVJlcXVlc3QaHi5zZXJtb24ud2ViLnYxLkdldE5vZGVSZXNwb25zZRJgCg9MaXN0RmlsZXN5c3RlbXMSJS5zZXJtb24ud2ViLnYxLkxpc3RGaWxlc3lzdGVtc1JlcXVlc3QaJi5zZXJtb24ud2ViLnYxLkxpc3RGaWxlc3lzdGVtc1Jlc3BvbnNlEl0KDlJvdGF0ZU5vZGVLZXlzEiQuc2VybW9uLndlYi52MS5Sb3RhdGVOb2RlS2V5c1JlcXVlc3QaJS5zZXJtb24ud2ViLnYxLlJvdGF0ZU5vZGVLZXlzUmVzcG9uc2USUQoKVW5sb2NrTm9kZRIgLnNlcm1vbi53ZWIudjEuVW5sb2NrTm9kZVJlcXVlc3QaIS5zZXJtb24ud2ViLnYxLlVubG9ja05vZGVSZXNwb25zZRJmChFBbGxvd05vZGVUYWtlb3ZlchInLnNlcm1vbi53ZWIudjEuQWxsb3dOb2RlVGFrZW92ZXJSZXF1ZXN0Giguc2VybW9uLndlYi52MS5BbGxvd05vZGVUYWtlb3ZlclJlc3BvbnNlElQKC1NldE5vZGVUYWdzEiEuc2VybW9uLndlYi52MS5TZXROb2RlVGFnc1JlcXVlc3QaIi5zZXJtb24ud2ViLnYxLlNldE5vZGVUYWdzUmVzcG9uc2USXQoORGVhY3RpdmF0ZU5vZGUSJC5zZXJtb24ud2ViLnYxLkRlYWN0aXZhdGVOb2RlUmVxdWVzdBolLnNlcm1vbi53ZWIudjEuRGVhY3RpdmF0ZU5vZGVSZXNwb25zZRJRCgpEZWxldGVOb2RlEiAuc2VybW9uLndlYi52MS5EZWxldGVOb2RlUmVxdWVzdBohLnNlcm1vbi53ZWIudjEuRGVsZXRlTm9kZVJlc3BvbnNlEmkKEkNhbmNlbE5vZGVEZWxldGlvbhIoLnNlcm1vbi53ZWIudjEuQ2FuY2VsTm9kZURlbGV0aW9uUmVxdWVzdBopLnNlcm1vbi53ZWIudjEuQ2FuY2VsTm9kZURlbGV0aW9uUmVzcG9uc2VCuAEKEWNvbS5zZXJtb24ud2ViLnYxQglOb2RlUHJvdG9QAVpCZ2l0aHViLmNvbS9wbW9zY29kZS9TZXJNb24vc2VydmVyL2ludGVybmFsL2dlbi9zZXJtb24vd2ViL3YxO3dlYnYxogIDU1dYqgINU2VybW9uLldlYi5WMcoCDVNlcm1vblxXZWJcVjHiAhlTZXJtb25cV2ViXFYxXEdQQk1ldGFkYXRh6gIPU2VybW9uOjpXZWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_sermon_web_v1_fleet]);
+  fileDesc("ChhzZXJtb24vd2ViL3YxL25vZGUucHJvdG8SDXNlcm1vbi53ZWIudjEiNAoPTW92ZU5vZGVSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkSEAoIZ3JvdXBfaWQYAiABKAkiEgoQTW92ZU5vZGVSZXNwb25zZSIoChVEZWFjdGl2YXRlTm9kZVJlcXVlc3QSDwoHbm9kZV9pZBgBIAEoCSIYChZEZWFjdGl2YXRlTm9kZVJlc3BvbnNlIj4KEURlbGV0ZU5vZGVSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkSGAoQY29uZmlybV9ob3N0bmFtZRgCIAEoCSJJChJEZWxldGVOb2RlUmVzcG9uc2USMwoPZGVsZXRpb25fZHVlX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIsChlDYW5jZWxOb2RlRGVsZXRpb25SZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkiHAoaQ2FuY2VsTm9kZURlbGV0aW9uUmVzcG9uc2UijQEKElNldE5vZGVUYWdzUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJEjkKBHRhZ3MYAiADKAsyKy5zZXJtb24ud2ViLnYxLlNldE5vZGVUYWdzUmVxdWVzdC5UYWdzRW50cnkaKwoJVGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiFQoTU2V0Tm9kZVRhZ3NSZXNwb25zZSIkChFVbmxvY2tOb2RlUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJIhQKElVubG9ja05vZGVSZXNwb25zZSIrChhBbGxvd05vZGVUYWtlb3ZlclJlcXVlc3QSDwoHbm9kZV9pZBgBIAEoCSJGChlBbGxvd05vZGVUYWtlb3ZlclJlc3BvbnNlEikKBXVudGlsGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKLAQoVUm90YXRlTm9kZUtleXNSZXF1ZXN0EicKBW5vZGVzGAEgASgLMhYuc2VybW9uLndlYi52MS5Ob2RlSURzSAASEgoIZ3JvdXBfaWQYAiABKAlIABIWCgxvcmdhbml6YXRpb24YAyABKAhIABITCgtyZXZva2Vfb25seRgEIAEoCEIICgZ0YXJnZXQiFgoHTm9kZUlEcxILCgNpZHMYASADKAkiSgoWUm90YXRlTm9kZUtleXNSZXNwb25zZRIOCgZvbmxpbmUYASABKAUSDwoHb2ZmbGluZRgCIAEoBRIPCgdyZXZva2VkGAMgASgFIiEKDkdldE5vZGVSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkiNAoPR2V0Tm9kZVJlc3BvbnNlEiEKBG5vZGUYASABKAsyEy5zZXJtb24ud2ViLnYxLk5vZGUikwYKBE5vZGUSCgoCaWQYASABKAkSEAoIaG9zdG5hbWUYAiABKAkSEAoIZ3JvdXBfaWQYAyABKAkSEgoKZ3JvdXBfbmFtZRgEIAEoCRINCgVvc19pZBgFIAEoCRISCgpvc192ZXJzaW9uGAYgASgJEhYKDmtlcm5lbF9yZWxlYXNlGAcgASgJEhQKDGFyY2hpdGVjdHVyZRgIIAEoCRIRCgljcHVfY291bnQYCSABKA0SFAoMbWVtb3J5X2J5dGVzGAogASgEEhUKDWFnZW50X3ZlcnNpb24YCyABKAkSLwoLZW5yb2xsZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGb25saW5lGA4gASgIEioKB2ZpZ3VyZXMYDyABKAsyGS5zZXJtb24ud2ViLnYxLktleUZpZ3VyZXMSLQoJbG9ja2VkX2F0GBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgtsb2NrX3JlYXNvbhgRIAEoCRIPCgdsYXN0X2lwGBIgASgJEjIKDnRha2VvdmVyX3VudGlsGBMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgR0YWdzGBQgAygLMh0uc2VybW9uLndlYi52MS5Ob2RlLlRhZ3NFbnRyeRI2Cg9zZWN1cml0eV9zb3VyY2UYFSABKA4yHS5zZXJtb24ud2ViLnYxLlNlY3VyaXR5U291cmNlEhMKC2xvZ3NfdmV0b2VkGBYgASgIEjIKDmRlYWN0aXZhdGVkX2F0GBcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCg9kZWxldGlvbl9kdWVfYXQYGCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGisKCVRhZ3NFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIikKFkxpc3RGaWxlc3lzdGVtc1JlcXVlc3QSDwoHbm9kZV9pZBgBIAEoCSJJChdMaXN0RmlsZXN5c3RlbXNSZXNwb25zZRIuCgtmaWxlc3lzdGVtcxgBIAMoCzIZLnNlcm1vbi53ZWIudjEuRmlsZXN5c3RlbSLbAQoKRmlsZXN5c3RlbRISCgptb3VudHBvaW50GAEgASgJEhIKCnNpemVfYnl0ZXMYAiABKAQSEgoKdXNlZF9ieXRlcxgDIAEoBBITCgthdmFpbF9ieXRlcxgEIAEoBBISCgp1c2VkX3JhdGlvGAUgASgBEhAKCHJlYWRvbmx5GAYgASgIEhQKDGlub2Rlc190b3RhbBgHIAEoBBITCgtpbm9kZXNfdXNlZBgIIAEoBBIrCgdmdWxsX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCqwAQoOU2VjdXJpdHlTb3VyY2USHwobU0VDVVJJVFlfU09VUkNFX1VOU1BFQ0lGSUVEEAASGwoXU0VDVVJJVFlfU09VUkNFX0pPVVJOQUwQARIhCh1TRUNVUklUWV9TT1VSQ0VfRklMRV9WRVJJRklFRBACEiMKH1NFQ1VSSVRZX1NPVVJDRV9GSUxFX1VOVkVSSUZJRUQQAxIYChRTRUNVUklUWV9TT1VSQ0VfTk9ORRAEMpMHCgtOb2RlU2VydmljZRJICgdHZXROb2RlEh0uc2VybW9uLndlYi52MS5HZXROb2RlUmVxdWVzdBoeLnNlcm1vbi53ZWIudjEuR2V0Tm9kZVJlc3BvbnNlEmAKD0xpc3RGaWxlc3lzdGVtcxIlLnNlcm1vbi53ZWIudjEuTGlzdEZpbGVzeXN0ZW1zUmVxdWVzdBomLnNlcm1vbi53ZWIudjEuTGlzdEZpbGVzeXN0ZW1zUmVzcG9uc2USXQoOUm90YXRlTm9kZUtleXMSJC5zZXJtb24ud2ViLnYxLlJvdGF0ZU5vZGVLZXlzUmVxdWVzdBolLnNlcm1vbi53ZWIudjEuUm90YXRlTm9kZUtleXNSZXNwb25zZRJRCgpVbmxvY2tOb2RlEiAuc2VybW9uLndlYi52MS5VbmxvY2tOb2RlUmVxdWVzdBohLnNlcm1vbi53ZWIudjEuVW5sb2NrTm9kZVJlc3BvbnNlEmYKEUFsbG93Tm9kZVRha2VvdmVyEicuc2VybW9uLndlYi52MS5BbGxvd05vZGVUYWtlb3ZlclJlcXVlc3QaKC5zZXJtb24ud2ViLnYxLkFsbG93Tm9kZVRha2VvdmVyUmVzcG9uc2USVAoLU2V0Tm9kZVRhZ3MSIS5zZXJtb24ud2ViLnYxLlNldE5vZGVUYWdzUmVxdWVzdBoiLnNlcm1vbi53ZWIudjEuU2V0Tm9kZVRhZ3NSZXNwb25zZRJdCg5EZWFjdGl2YXRlTm9kZRIkLnNlcm1vbi53ZWIudjEuRGVhY3RpdmF0ZU5vZGVSZXF1ZXN0GiUuc2VybW9uLndlYi52MS5EZWFjdGl2YXRlTm9kZVJlc3BvbnNlElEKCkRlbGV0ZU5vZGUSIC5zZXJtb24ud2ViLnYxLkRlbGV0ZU5vZGVSZXF1ZXN0GiEuc2VybW9uLndlYi52MS5EZWxldGVOb2RlUmVzcG9uc2USaQoSQ2FuY2VsTm9kZURlbGV0aW9uEiguc2VybW9uLndlYi52MS5DYW5jZWxOb2RlRGVsZXRpb25SZXF1ZXN0Gikuc2VybW9uLndlYi52MS5DYW5jZWxOb2RlRGVsZXRpb25SZXNwb25zZRJLCghNb3ZlTm9kZRIeLnNlcm1vbi53ZWIudjEuTW92ZU5vZGVSZXF1ZXN0Gh8uc2VybW9uLndlYi52MS5Nb3ZlTm9kZVJlc3BvbnNlQrgBChFjb20uc2VybW9uLndlYi52MUIJTm9kZVByb3RvUAFaQmdpdGh1Yi5jb20vcG1vc2NvZGUvU2VyTW9uL3NlcnZlci9pbnRlcm5hbC9nZW4vc2VybW9uL3dlYi92MTt3ZWJ2MaICA1NXWKoCDVNlcm1vbi5XZWIuVjHKAg1TZXJtb25cV2ViXFYx4gIZU2VybW9uXFdlYlxWMVxHUEJNZXRhZGF0YeoCD1Nlcm1vbjo6V2ViOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_sermon_web_v1_fleet]);
+
+/**
+ * MoveNodeRequest names the node and its new group.
+ *
+ * @generated from message sermon.web.v1.MoveNodeRequest
+ */
+export type MoveNodeRequest = Message<"sermon.web.v1.MoveNodeRequest"> & {
+  /**
+   * node_id is the node UUID.
+   *
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * group_id is the UUID of the new group.
+   *
+   * @generated from field: string group_id = 2;
+   */
+  groupId: string;
+};
+
+/**
+ * Describes the message sermon.web.v1.MoveNodeRequest.
+ * Use `create(MoveNodeRequestSchema)` to create a new message.
+ */
+export const MoveNodeRequestSchema: GenMessage<MoveNodeRequest> = /*@__PURE__*/
+  messageDesc(file_sermon_web_v1_node, 0);
+
+/**
+ * MoveNodeResponse is empty.
+ *
+ * @generated from message sermon.web.v1.MoveNodeResponse
+ */
+export type MoveNodeResponse = Message<"sermon.web.v1.MoveNodeResponse"> & {
+};
+
+/**
+ * Describes the message sermon.web.v1.MoveNodeResponse.
+ * Use `create(MoveNodeResponseSchema)` to create a new message.
+ */
+export const MoveNodeResponseSchema: GenMessage<MoveNodeResponse> = /*@__PURE__*/
+  messageDesc(file_sermon_web_v1_node, 1);
 
 /**
  * DeactivateNodeRequest names the node.
@@ -35,7 +78,7 @@ export type DeactivateNodeRequest = Message<"sermon.web.v1.DeactivateNodeRequest
  * Use `create(DeactivateNodeRequestSchema)` to create a new message.
  */
 export const DeactivateNodeRequestSchema: GenMessage<DeactivateNodeRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 0);
+  messageDesc(file_sermon_web_v1_node, 2);
 
 /**
  * DeactivateNodeResponse is empty.
@@ -50,7 +93,7 @@ export type DeactivateNodeResponse = Message<"sermon.web.v1.DeactivateNodeRespon
  * Use `create(DeactivateNodeResponseSchema)` to create a new message.
  */
 export const DeactivateNodeResponseSchema: GenMessage<DeactivateNodeResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 1);
+  messageDesc(file_sermon_web_v1_node, 3);
 
 /**
  * DeleteNodeRequest names the node and confirms it with its host name.
@@ -78,7 +121,7 @@ export type DeleteNodeRequest = Message<"sermon.web.v1.DeleteNodeRequest"> & {
  * Use `create(DeleteNodeRequestSchema)` to create a new message.
  */
 export const DeleteNodeRequestSchema: GenMessage<DeleteNodeRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 2);
+  messageDesc(file_sermon_web_v1_node, 4);
 
 /**
  * DeleteNodeResponse says when the node is deleted.
@@ -99,7 +142,7 @@ export type DeleteNodeResponse = Message<"sermon.web.v1.DeleteNodeResponse"> & {
  * Use `create(DeleteNodeResponseSchema)` to create a new message.
  */
 export const DeleteNodeResponseSchema: GenMessage<DeleteNodeResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 3);
+  messageDesc(file_sermon_web_v1_node, 5);
 
 /**
  * CancelNodeDeletionRequest names the node.
@@ -120,7 +163,7 @@ export type CancelNodeDeletionRequest = Message<"sermon.web.v1.CancelNodeDeletio
  * Use `create(CancelNodeDeletionRequestSchema)` to create a new message.
  */
 export const CancelNodeDeletionRequestSchema: GenMessage<CancelNodeDeletionRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 4);
+  messageDesc(file_sermon_web_v1_node, 6);
 
 /**
  * CancelNodeDeletionResponse is empty.
@@ -135,7 +178,7 @@ export type CancelNodeDeletionResponse = Message<"sermon.web.v1.CancelNodeDeleti
  * Use `create(CancelNodeDeletionResponseSchema)` to create a new message.
  */
 export const CancelNodeDeletionResponseSchema: GenMessage<CancelNodeDeletionResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 5);
+  messageDesc(file_sermon_web_v1_node, 7);
 
 /**
  * SetNodeTagsRequest names the node and its new tags.
@@ -164,7 +207,7 @@ export type SetNodeTagsRequest = Message<"sermon.web.v1.SetNodeTagsRequest"> & {
  * Use `create(SetNodeTagsRequestSchema)` to create a new message.
  */
 export const SetNodeTagsRequestSchema: GenMessage<SetNodeTagsRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 6);
+  messageDesc(file_sermon_web_v1_node, 8);
 
 /**
  * SetNodeTagsResponse is empty.
@@ -179,7 +222,7 @@ export type SetNodeTagsResponse = Message<"sermon.web.v1.SetNodeTagsResponse"> &
  * Use `create(SetNodeTagsResponseSchema)` to create a new message.
  */
 export const SetNodeTagsResponseSchema: GenMessage<SetNodeTagsResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 7);
+  messageDesc(file_sermon_web_v1_node, 9);
 
 /**
  * UnlockNodeRequest names the node.
@@ -200,7 +243,7 @@ export type UnlockNodeRequest = Message<"sermon.web.v1.UnlockNodeRequest"> & {
  * Use `create(UnlockNodeRequestSchema)` to create a new message.
  */
 export const UnlockNodeRequestSchema: GenMessage<UnlockNodeRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 8);
+  messageDesc(file_sermon_web_v1_node, 10);
 
 /**
  * UnlockNodeResponse is empty.
@@ -215,7 +258,7 @@ export type UnlockNodeResponse = Message<"sermon.web.v1.UnlockNodeResponse"> & {
  * Use `create(UnlockNodeResponseSchema)` to create a new message.
  */
 export const UnlockNodeResponseSchema: GenMessage<UnlockNodeResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 9);
+  messageDesc(file_sermon_web_v1_node, 11);
 
 /**
  * AllowNodeTakeoverRequest names the node.
@@ -236,7 +279,7 @@ export type AllowNodeTakeoverRequest = Message<"sermon.web.v1.AllowNodeTakeoverR
  * Use `create(AllowNodeTakeoverRequestSchema)` to create a new message.
  */
 export const AllowNodeTakeoverRequestSchema: GenMessage<AllowNodeTakeoverRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 10);
+  messageDesc(file_sermon_web_v1_node, 12);
 
 /**
  * AllowNodeTakeoverResponse says how long the takeover is allowed.
@@ -257,7 +300,7 @@ export type AllowNodeTakeoverResponse = Message<"sermon.web.v1.AllowNodeTakeover
  * Use `create(AllowNodeTakeoverResponseSchema)` to create a new message.
  */
 export const AllowNodeTakeoverResponseSchema: GenMessage<AllowNodeTakeoverResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 11);
+  messageDesc(file_sermon_web_v1_node, 13);
 
 /**
  * RotateNodeKeysRequest selects the nodes.
@@ -310,7 +353,7 @@ export type RotateNodeKeysRequest = Message<"sermon.web.v1.RotateNodeKeysRequest
  * Use `create(RotateNodeKeysRequestSchema)` to create a new message.
  */
 export const RotateNodeKeysRequestSchema: GenMessage<RotateNodeKeysRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 12);
+  messageDesc(file_sermon_web_v1_node, 14);
 
 /**
  * NodeIDs is a list of node UUIDs.
@@ -331,7 +374,7 @@ export type NodeIDs = Message<"sermon.web.v1.NodeIDs"> & {
  * Use `create(NodeIDsSchema)` to create a new message.
  */
 export const NodeIDsSchema: GenMessage<NodeIDs> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 13);
+  messageDesc(file_sermon_web_v1_node, 15);
 
 /**
  * RotateNodeKeysResponse reports what happened.
@@ -367,7 +410,7 @@ export type RotateNodeKeysResponse = Message<"sermon.web.v1.RotateNodeKeysRespon
  * Use `create(RotateNodeKeysResponseSchema)` to create a new message.
  */
 export const RotateNodeKeysResponseSchema: GenMessage<RotateNodeKeysResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 14);
+  messageDesc(file_sermon_web_v1_node, 16);
 
 /**
  * GetNodeRequest names the node.
@@ -388,7 +431,7 @@ export type GetNodeRequest = Message<"sermon.web.v1.GetNodeRequest"> & {
  * Use `create(GetNodeRequestSchema)` to create a new message.
  */
 export const GetNodeRequestSchema: GenMessage<GetNodeRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 15);
+  messageDesc(file_sermon_web_v1_node, 17);
 
 /**
  * GetNodeResponse holds the node.
@@ -409,7 +452,7 @@ export type GetNodeResponse = Message<"sermon.web.v1.GetNodeResponse"> & {
  * Use `create(GetNodeResponseSchema)` to create a new message.
  */
 export const GetNodeResponseSchema: GenMessage<GetNodeResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 16);
+  messageDesc(file_sermon_web_v1_node, 18);
 
 /**
  * Node are the details of a node.
@@ -596,7 +639,7 @@ export type Node = Message<"sermon.web.v1.Node"> & {
  * Use `create(NodeSchema)` to create a new message.
  */
 export const NodeSchema: GenMessage<Node> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 17);
+  messageDesc(file_sermon_web_v1_node, 19);
 
 /**
  * ListFilesystemsRequest names the node.
@@ -617,7 +660,7 @@ export type ListFilesystemsRequest = Message<"sermon.web.v1.ListFilesystemsReque
  * Use `create(ListFilesystemsRequestSchema)` to create a new message.
  */
 export const ListFilesystemsRequestSchema: GenMessage<ListFilesystemsRequest> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 18);
+  messageDesc(file_sermon_web_v1_node, 20);
 
 /**
  * ListFilesystemsResponse holds the file systems.
@@ -638,7 +681,7 @@ export type ListFilesystemsResponse = Message<"sermon.web.v1.ListFilesystemsResp
  * Use `create(ListFilesystemsResponseSchema)` to create a new message.
  */
 export const ListFilesystemsResponseSchema: GenMessage<ListFilesystemsResponse> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 19);
+  messageDesc(file_sermon_web_v1_node, 21);
 
 /**
  * Filesystem is one mounted file system with current values from the last minute.
@@ -715,7 +758,7 @@ export type Filesystem = Message<"sermon.web.v1.Filesystem"> & {
  * Use `create(FilesystemSchema)` to create a new message.
  */
 export const FilesystemSchema: GenMessage<Filesystem> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_node, 20);
+  messageDesc(file_sermon_web_v1_node, 22);
 
 /**
  * SecuritySource is where the agent of a node finds the log lines for security events.
@@ -879,6 +922,21 @@ export const NodeService: GenService<{
     methodKind: "unary";
     input: typeof CancelNodeDeletionRequestSchema;
     output: typeof CancelNodeDeletionResponseSchema;
+  },
+  /**
+   * MoveNode moves a node into another group of its organization (V1-26): from then on the new
+   * group's members see it with its history, its agent gets the new group's configuration,
+   * modules and credentials at once, and rollouts of the old group skip it. Needs admin on the
+   * node's group and on the new one, and a recent re-authentication. Unknown or foreign nodes and
+   * groups are NOT_FOUND; FAILED_PRECONDITION while the node takes a step of a rollout or is
+   * scheduled for deletion. A node in the group already stays as it is.
+   *
+   * @generated from rpc sermon.web.v1.NodeService.MoveNode
+   */
+  moveNode: {
+    methodKind: "unary";
+    input: typeof MoveNodeRequestSchema;
+    output: typeof MoveNodeResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_sermon_web_v1_node, 0);

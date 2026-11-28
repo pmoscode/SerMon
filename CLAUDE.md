@@ -118,6 +118,9 @@ wiederverwendet. Szenarien (M2-30, `simulate/scenario.rs`) für Tests der Alerts
 `ssh-bruteforce`, `flapping`, `offline`; `--dump 2h` schreibt die Werte ohne Server als JSON-Zeilen, damit prüft
 `just e2e-agent` jedes Szenario im Zeitraffer gegen seine Standardregel.
 Enrollment und Identitätsdateien: ADR 0010.
+Nodes zwischen Gruppen verschieben (V1-26, ADR 0039 Nachtrag V1-26): `NodeService.MoveNode` (`app/nodemove`, Action
+`move_nodes` auf alter und neuer Gruppe, Step-up) erhöht die Version der Org in derselben Transaktion; die Demos
+(`web/tests/demo`) verschieben Nodes darüber, nicht per SQL.
 Server bauen: `just build-server` (statische Binary nach `server/bin/`), `just smoke-server` (Start, Health-Probes, SIGTERM).
 Server-Konfiguration: Environment-Variablen `SERMON_*`, jeweils alternativ als Datei über `SERMON_*_FILE`.
 Wichtige Variablen:

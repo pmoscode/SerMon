@@ -56,6 +56,8 @@ const (
 	// NodeServiceCancelNodeDeletionProcedure is the fully-qualified name of the NodeService's
 	// CancelNodeDeletion RPC.
 	NodeServiceCancelNodeDeletionProcedure = "/sermon.web.v1.NodeService/CancelNodeDeletion"
+	// NodeServiceMoveNodeProcedure is the fully-qualified name of the NodeService's MoveNode RPC.
+	NodeServiceMoveNodeProcedure = "/sermon.web.v1.NodeService/MoveNode"
 )
 
 // NodeServiceClient is a client for the sermon.web.v1.NodeService service.
@@ -97,6 +99,13 @@ type NodeServiceClient interface {
 	// CancelNodeDeletion lifts a scheduled deletion; the node stays deactivated
 	// (FAILED_PRECONDITION if none is scheduled). Rights as DeactivateNode.
 	CancelNodeDeletion(context.Context, *connect.Request[v1.CancelNodeDeletionRequest]) (*connect.Response[v1.CancelNodeDeletionResponse], error)
+	// MoveNode moves a node into another group of its organization (V1-26): from then on the new
+	// group's members see it with its history, its agent gets the new group's configuration,
+	// modules and credentials at once, and rollouts of the old group skip it. Needs admin on the
+	// node's group and on the new one, and a recent re-authentication. Unknown or foreign nodes and
+	// groups are NOT_FOUND; FAILED_PRECONDITION while the node takes a step of a rollout or is
+	// scheduled for deletion. A node in the group already stays as it is.
+	MoveNode(context.Context, *connect.Request[v1.MoveNodeRequest]) (*connect.Response[v1.MoveNodeResponse], error)
 }
 
 // NewNodeServiceClient constructs a client for the sermon.web.v1.NodeService service. By default,
@@ -164,6 +173,12 @@ func NewNodeServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(nodeServiceMethods.ByName("CancelNodeDeletion")),
 			connect.WithClientOptions(opts...),
 		),
+		moveNode: connect.NewClient[v1.MoveNodeRequest, v1.MoveNodeResponse](
+			httpClient,
+			baseURL+NodeServiceMoveNodeProcedure,
+			connect.WithSchema(nodeServiceMethods.ByName("MoveNode")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -178,6 +193,7 @@ type nodeServiceClient struct {
 	deactivateNode     *connect.Client[v1.DeactivateNodeRequest, v1.DeactivateNodeResponse]
 	deleteNode         *connect.Client[v1.DeleteNodeRequest, v1.DeleteNodeResponse]
 	cancelNodeDeletion *connect.Client[v1.CancelNodeDeletionRequest, v1.CancelNodeDeletionResponse]
+	moveNode           *connect.Client[v1.MoveNodeRequest, v1.MoveNodeResponse]
 }
 
 // GetNode calls sermon.web.v1.NodeService.GetNode.
@@ -225,6 +241,11 @@ func (c *nodeServiceClient) CancelNodeDeletion(ctx context.Context, req *connect
 	return c.cancelNodeDeletion.CallUnary(ctx, req)
 }
 
+// MoveNode calls sermon.web.v1.NodeService.MoveNode.
+func (c *nodeServiceClient) MoveNode(ctx context.Context, req *connect.Request[v1.MoveNodeRequest]) (*connect.Response[v1.MoveNodeResponse], error) {
+	return c.moveNode.CallUnary(ctx, req)
+}
+
 // NodeServiceHandler is an implementation of the sermon.web.v1.NodeService service.
 type NodeServiceHandler interface {
 	// GetNode returns the details of a node the caller may view; unknown or foreign nodes are
@@ -264,6 +285,13 @@ type NodeServiceHandler interface {
 	// CancelNodeDeletion lifts a scheduled deletion; the node stays deactivated
 	// (FAILED_PRECONDITION if none is scheduled). Rights as DeactivateNode.
 	CancelNodeDeletion(context.Context, *connect.Request[v1.CancelNodeDeletionRequest]) (*connect.Response[v1.CancelNodeDeletionResponse], error)
+	// MoveNode moves a node into another group of its organization (V1-26): from then on the new
+	// group's members see it with its history, its agent gets the new group's configuration,
+	// modules and credentials at once, and rollouts of the old group skip it. Needs admin on the
+	// node's group and on the new one, and a recent re-authentication. Unknown or foreign nodes and
+	// groups are NOT_FOUND; FAILED_PRECONDITION while the node takes a step of a rollout or is
+	// scheduled for deletion. A node in the group already stays as it is.
+	MoveNode(context.Context, *connect.Request[v1.MoveNodeRequest]) (*connect.Response[v1.MoveNodeResponse], error)
 }
 
 // NewNodeServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -327,6 +355,12 @@ func NewNodeServiceHandler(svc NodeServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(nodeServiceMethods.ByName("CancelNodeDeletion")),
 		connect.WithHandlerOptions(opts...),
 	)
+	nodeServiceMoveNodeHandler := connect.NewUnaryHandler(
+		NodeServiceMoveNodeProcedure,
+		svc.MoveNode,
+		connect.WithSchema(nodeServiceMethods.ByName("MoveNode")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/sermon.web.v1.NodeService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case NodeServiceGetNodeProcedure:
@@ -347,6 +381,8 @@ func NewNodeServiceHandler(svc NodeServiceHandler, opts ...connect.HandlerOption
 			nodeServiceDeleteNodeHandler.ServeHTTP(w, r)
 		case NodeServiceCancelNodeDeletionProcedure:
 			nodeServiceCancelNodeDeletionHandler.ServeHTTP(w, r)
+		case NodeServiceMoveNodeProcedure:
+			nodeServiceMoveNodeHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -390,4 +426,8 @@ func (UnimplementedNodeServiceHandler) DeleteNode(context.Context, *connect.Requ
 
 func (UnimplementedNodeServiceHandler) CancelNodeDeletion(context.Context, *connect.Request[v1.CancelNodeDeletionRequest]) (*connect.Response[v1.CancelNodeDeletionResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.NodeService.CancelNodeDeletion is not implemented"))
+}
+
+func (UnimplementedNodeServiceHandler) MoveNode(context.Context, *connect.Request[v1.MoveNodeRequest]) (*connect.Response[v1.MoveNodeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.NodeService.MoveNode is not implemented"))
 }

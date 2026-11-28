@@ -8,6 +8,7 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/pmoscode/SerMon/server/internal/app/ingest"
 	"github.com/pmoscode/SerMon/server/internal/app/logsettings"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/logconfig"
@@ -94,7 +95,10 @@ func (h *SessionHandler) newConfigState(ctx context.Context, id Identity, hello 
 
 // sendConfig sends the node's configuration if its version is neither the agent's nor the one
 // sent last: a configuration the agent rejected goes out once per session, not at every check.
-func (h *SessionHandler) sendConfig(ctx context.Context, id Identity, state *configState, stream *connect.BidiStream[agentv1.SessionRequest, agentv1.SessionResponse]) error {
+// A node moved into another group (V1-26) has its live values filed under the new group first.
+func (h *SessionHandler) sendConfig(ctx context.Context, id Identity, state *configState, feed *ingest.Session,
+	stream *connect.BidiStream[agentv1.SessionRequest, agentv1.SessionResponse],
+) error {
 	if h.configs == nil {
 		return nil
 	}
@@ -103,6 +107,9 @@ func (h *SessionHandler) sendConfig(ctx context.Context, id Identity, state *con
 		// The agent keeps its configuration; the next check tries again.
 		h.logger.WarnContext(ctx, "load agent config failed", "node", id.Node.String(), "error", err)
 		return nil
+	}
+	if feed != nil {
+		feed.Regroup(config.Group)
 	}
 	changed := config.Version != state.agent && config.Version != state.sent
 	// The credentials first, so the modules of the new configuration start with them; once per

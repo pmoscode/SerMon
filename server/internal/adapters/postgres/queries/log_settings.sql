@@ -47,9 +47,9 @@ WHERE id = current_org_id()
 RETURNING agent_config_version;
 
 -- name: AgentConfigForNode :one
--- The configuration of a node: its organization's version and rules, its group's settings (NULL:
--- the defaults).
-SELECT o.agent_config_version, o.redaction_rules, ls.settings
+-- The configuration of a node: its organization's version and rules, its group and the group's
+-- settings (NULL: the defaults).
+SELECT o.agent_config_version, o.redaction_rules, n.group_id, ls.settings
 FROM nodes n
 JOIN organizations o ON o.id = n.org_id
 LEFT JOIN log_settings ls ON ls.org_id = n.org_id AND ls.group_id = n.group_id

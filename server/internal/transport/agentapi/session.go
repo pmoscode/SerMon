@@ -415,7 +415,7 @@ func (h *SessionHandler) Session(ctx context.Context, stream *connect.BidiStream
 	}
 	defer h.logger.InfoContext(ctx, "agent disconnected", "org", id.Org.String(), "node", id.Node.String())
 	config := h.newConfigState(ctx, id, hello)
-	if err := h.sendConfig(ctx, id, config, stream); err != nil {
+	if err := h.sendConfig(ctx, id, config, feed, stream); err != nil {
 		return err
 	}
 	// A new session: also what went out before without result (the agent runs a run ID once).
@@ -466,11 +466,11 @@ func (h *SessionHandler) Session(ctx context.Context, stream *connect.BidiStream
 				return connect.NewError(connect.CodePermissionDenied, errCertificateUnusable)
 			}
 			// Changes made through another server instance (ADR 0030).
-			if err := h.sendConfig(ctx, id, config, stream); err != nil {
+			if err := h.sendConfig(ctx, id, config, feed, stream); err != nil {
 				return err
 			}
 		case <-live.config:
-			if err := h.sendConfig(ctx, id, config, stream); err != nil {
+			if err := h.sendConfig(ctx, id, config, feed, stream); err != nil {
 				return err
 			}
 		case <-live.nodeCommands:

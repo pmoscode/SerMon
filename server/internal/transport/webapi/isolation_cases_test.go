@@ -848,6 +848,20 @@ var tenantIsolationCases = map[string]isolationCase{
 		_, err := e.node.CancelNodeDeletion(ctx, connect.NewRequest(&webv1.CancelNodeDeletionRequest{NodeId: e.nodeA}))
 		return err
 	}},
+	// V1-26: a node of another organization is NOT_FOUND, into its group as into one of the
+	// caller's own; it stays in its group.
+	"/sermon.web.v1.NodeService/MoveNode": {run: func(ctx context.Context, e isolationEnv) error {
+		_, err := e.node.MoveNode(ctx, connect.NewRequest(&webv1.MoveNodeRequest{NodeId: e.nodeA, GroupId: e.groupA}))
+		if code := connect.CodeOf(err); code != connect.CodeNotFound && code != connect.CodePermissionDenied {
+			return err
+		}
+		own, err := e.access.CreateNodeGroup(ctx, connect.NewRequest(&webv1.CreateNodeGroupRequest{Name: "move-" + uuid.NewString()[:8]}))
+		if err != nil {
+			return fmt.Errorf("own group: %w", err)
+		}
+		_, err = e.node.MoveNode(ctx, connect.NewRequest(&webv1.MoveNodeRequest{NodeId: e.nodeA, GroupId: own.Msg.GetGroup().GetId()}))
+		return err
+	}},
 	// M2-32: the quotas and counts of the caller's own organization only.
 	"/sermon.web.v1.AccessService/GetOrganizationQuotas": {list: true, run: func(ctx context.Context, e isolationEnv) error {
 		res, err := e.access.GetOrganizationQuotas(ctx, connect.NewRequest(&webv1.GetOrganizationQuotasRequest{}))

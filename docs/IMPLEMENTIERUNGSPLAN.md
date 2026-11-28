@@ -6896,7 +6896,38 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   bleiben; wieder einblenden; Tenant-Isolations- und Step-up-Tabellen, Rollen-Matrix.
 - **Abhängig von:** M5-07
 
-#### ☐ V1-26 – Node in eine andere Gruppe verschieben · S+W · M 🔒
+#### ☑ V1-26 – Node in eine andere Gruppe verschieben · S+W · M 🔒
+> Erledigt (2026-11-28, ADR 0039 Nachtrag V1-26, ADR 0030 Nachtrag V1-26, KONZEPT §7, Threat Model T132):
+> - **Recht:** neue Action `move_nodes` (Admin je Gruppe), verlangt auf der alten **und** der neuen Gruppe; Step-up,
+>   Audit `node.move` (alte und neue Gruppe, Hostname). RPC `NodeService.MoveNode`, die Session nennt die Gruppen
+>   (`move_group_ids`). Node oder Ziel außerhalb der Gruppen des Aufrufers oder der Org: `NOT_FOUND`; nur Admin der
+>   alten Gruppe: `PERMISSION_DENIED`; ein Node in seiner Gruppe bleibt, wie er ist. Keine Migration nötig.
+> - **Eine Transaktion** (`app/nodemove`, `NodeMoveStore`): Sperre der Updates der Org, Node und Zielgruppe im Scope,
+>   `group_id`, wartende Plätze in Rollouts übersprungen („moved to another group“), Version der Org erhöht, Audit;
+>   danach `ConfigChanged` an die Sessions der Instanz (andere bei der Nachprüfung, ≤ 1 min).
+> - **Agent:** bekommt sofort den vollständigen Satz `ModuleSecrets` der neuen Gruppe (ersetzt seinen Satz als Ganzes,
+>   keiner der alten bleibt) und danach die Konfiguration der neuen Version mit deren Modulen. Gefunden: Die Session
+>   legte Live-Werte im Ring unter der Gruppe vom Verbindungsaufbau ab – Mitglieder der alten Gruppe hätten sie bis zum
+>   Reconnect weiter gesehen; jetzt liefert `ForNode` die Gruppe mit, und `Session.Regroup` ordnet sie neu zu.
+> - **Entscheidungen:** Während eines Schritts eines Rollouts (Update, Neustart, Health-Check, Agent-Update) und vor dem
+>   Löschen wird nicht verschoben (`FAILED_PRECONDITION`) – der Rollout der alten Gruppe ließe ihn sonst am Health-Check
+>   scheitern. Ein vor dem Verschieben geplanter Schritt des Orchestrators wird beim Speichern verworfen, wenn ein
+>   wartender oder laufender Node nicht mehr in der Gruppe des Rollouts ist. Update-Policy der neuen Gruppe ab ihrem
+>   nächsten Fenster. Offene Alerts bleiben, wenn ihre Regel weiter gilt, sonst enden sie in der nächsten Runde.
+>   Silences bleiben unverändert (eine der alten Gruppe trifft ihn nicht mehr; den Node aus ihnen zu streichen, machte
+>   sie zur Silence der ganzen Gruppe). Ausgeblendete Vorschläge: die der neuen Gruppe.
+> - **UI:** Reiter Identität des Nodes, Abschnitt „Gruppe“: für Admins „In andere Gruppe verschieben …“ mit Auswahl der
+>   erlaubten Gruppen, Warnung, was sich ändert, und Step-up. Texte DE + EN, Hilfe `concepts/node-move`, Seite `node`,
+>   Benutzerhandbuch §5. Die Demos verschieben ohne SQL (`modules.demo.ts` über die UI mit axe, `patch.demo.ts` über
+>   die RPC).
+> - **Tests:** Rollen-Matrix, Use-Case (beide Gruppen, nur eine, Operator, Viewer, Step-up, fremde und unbekannte
+>   Gruppe, Scope, eigene Gruppe, Rollout-Schritt, Löschen); gegen PostgreSQL (Verschieben mit Version und Audit, der
+>   Rollout der alten Gruppe lässt den Node aus, veralteter Plan des Orchestrators verworfen – startend und wartend –,
+>   Wartet auf die Sperre der Updates, Scope und Org, ohne Tenant); **Agent-Session gegen PostgreSQL** (nach dem
+>   Verschieben nur die Zugangsdaten der neuen Gruppe, neue Version mit deren Modulen, nichts der alten, Live-Werte
+>   unter der neuen Gruppe); API (nur die neue Gruppe sieht ihn, Viewer verweigert, Audit, unbekannte Gruppe, Löschen);
+>   Tenant-Isolation und Step-up-Tabelle; Ring und Ingest; Agent (neuer Satz ersetzt den alten); Komponente und E2E mit
+>   axe, Bundle-Budget. Gegenproben 26/26.
 - **Ziel:** Aus dem Testbetrieb (V1-18): Die Gruppe eines Nodes kommt beim Enrollment aus dem Token und lässt sich
   danach nicht ändern (ADR 0039 vermerkt das als fehlend). Admins beider Gruppen verschieben einen Node mit Step-up
   und Audit; der Node bekommt sofort Konfiguration, Module und Zugangsdaten der neuen Gruppe (Version der Org erhöht,

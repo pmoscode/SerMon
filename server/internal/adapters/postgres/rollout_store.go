@@ -278,6 +278,17 @@ func (s *RolloutStore) Save(ctx context.Context, org tenant.OrgID, holder string
 			if slices.Contains(cancelled, c.Rollout.ID) && !c.Rollout.Cancelled || pausedAt != nil && sendsCommand(c) {
 				continue
 			}
+			// A node moved to another group since the load (V1-26): the plan is dropped, the next
+			// round plans with the node's place skipped.
+			if ids := planned(c); len(ids) > 0 {
+				moved, err := q.NodesOutsideGroup(ctx, sqlcdb.NodesOutsideGroupParams{NodeIds: ids, GroupID: uuid.UUID(c.Rollout.Group)})
+				if err != nil {
+					return wrap(err, "read moved nodes")
+				}
+				if len(moved) > 0 {
+					continue
+				}
+			}
 			if err := saveRollout(ctx, q, c.Rollout, now); err != nil {
 				return err
 			}
@@ -292,6 +303,17 @@ func (s *RolloutStore) Save(ctx context.Context, org tenant.OrgID, holder string
 		}
 		return nil
 	})
+}
+
+// planned are the nodes the change may still start or follows (its commands go to these).
+func planned(c updates.Change) []uuid.UUID {
+	var ids []uuid.UUID
+	for _, n := range c.Rollout.Nodes {
+		if n.State == updates.NodeWaiting || n.State.Active() {
+			ids = append(ids, uuid.UUID(n.Node))
+		}
+	}
+	return ids
 }
 
 func sendsCommand(c updates.Change) bool {

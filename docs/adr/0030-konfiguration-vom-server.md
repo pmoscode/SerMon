@@ -102,3 +102,11 @@ Gewählt: **Option 2.**
   (siehe oben). Die Hilfe rät zu ASCII-Klassen.
 - Die Glob-Expansion hält pro Segment höchstens 512 Kandidaten (die kleinsten Namen, deterministisch) und löst Präfixe
   und gesperrte Pfade einmal pro Lauf auf.
+
+## Nachtrag V1-26: Verschieben eines Nodes
+
+- Der Wechsel der Gruppe eines Nodes erhöht den Zähler der Org in derselben Transaktion, denn die Konfiguration eines
+  Nodes kommt aus seiner Gruppe ([ADR 0039](0039-modul-framework.md) Nachtrag V1-26). Die Verteilung bleibt wie oben:
+  sofort an die Sessions der Instanz, sonst bei der Nachprüfung jeder Minute.
+- `ForNode` liefert die Gruppe mit; weicht sie von der ab, unter der die Session die Live-Werte des Nodes ablegt, legt
+  die Session sie und die schon gesammelten ab da unter der neuen Gruppe ab.

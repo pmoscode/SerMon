@@ -314,6 +314,26 @@ func TestIngest_FillsTheRingWithOneSecondValues(t *testing.T) {
 	}
 }
 
+// V1-26: after the node moved, the session files the values it had and those to come under the
+// new group; the old group's scope sees none of them.
+func TestIngest_RegroupFilesTheLiveValuesUnderTheNewGroup(t *testing.T) {
+	w := newWorld(t, ingest.DefaultConfig())
+	s := w.open(t)
+	send(t, w, s, 1, t0, 1, 2)
+	moved := tenant.GroupID(uuid.MustParse("0193f5a0-0000-7000-8000-0000000000bb"))
+	s.Regroup(moved)
+	send(t, w, s, 3, t0.Add(2*time.Second), 3)
+	q := metrics.Query{Metric: "sermon_load_average", Nodes: []identity.NodeID{node}, From: t0, To: t0.Add(time.Minute), Step: time.Second}
+	old, _ := tenant.ForGroups(org, group)
+	if got := w.ring.Query(old, q); len(got) != 0 {
+		t.Errorf("the old group sees %+v", got)
+	}
+	now, _ := tenant.ForGroups(org, moved)
+	if got := w.ring.Query(now, q); len(got) != 1 || len(got[0].Points) != 3 {
+		t.Errorf("the new group sees %+v, want all three values", got)
+	}
+}
+
 func TestIngest_ThrottlesOverQuotaAndLiftsWhenCalm(t *testing.T) {
 	config := ingest.DefaultConfig()
 	config.SampleRate, config.SampleBurst = 10, 20

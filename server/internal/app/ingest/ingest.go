@@ -755,6 +755,16 @@ func visibleLabels(labels metrics.Labels) metrics.Labels {
 	return labels
 }
 
+// Regroup files the node's live values under group from now on, those of before too (V1-26: the
+// node moved). The same group changes nothing.
+func (s *Session) Regroup(group tenant.GroupID) {
+	if group == s.group || group == (tenant.GroupID{}) {
+		return
+	}
+	s.group = group
+	s.service.ring.Regroup(s.org, s.node, group)
+}
+
 // add puts an admitted sample into the ring and its window.
 func (s *Session) add(sample Sample, at, start time.Time) {
 	s.service.stats.Samples.Add(1)

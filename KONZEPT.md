@@ -462,6 +462,11 @@ User         1─n Credential (password | totp | webauthn) , Session, ApiToken (
   Regel-Matching, aber nicht für Rechte. Sie setzen Admins der Gruppe des Nodes mit Step-up und Audit-Eintrag;
   höchstens 16 Paare, Schlüssel aus Kleinbuchstaben, Ziffern, `_` und `-`, Werte aus Buchstaben, Ziffern und
   `_ . : / -` (M2-29). Regel-Selektoren, Notification-Policies und Silences können Tags verlangen.
+- Admins der alten und der neuen Gruppe **verschieben** einen Node mit Step-up und Audit (V1-26,
+  [ADR 0039](docs/adr/0039-modul-framework.md) Nachtrag V1-26): Er nimmt seine Historie mit; ab sofort sehen ihn die
+  Mitglieder der neuen Gruppe, sein Agent bekommt Konfiguration, Module und Zugangsdaten der neuen Gruppe (Version der
+  Org erhöht), Rollouts der alten Gruppe überspringen ihn. Während eines Schritts eines Rollouts und vor dem Löschen geht
+  das nicht.
 
 ### Rollen
 
@@ -476,6 +481,7 @@ User         1─n Credential (password | totp | webauthn) , Session, ApiToken (
 | Enrollment-Token erzeugen                   |   –    |    ✓    |     ✓      |
 | Tags von Nodes setzen                       |   –    |    –     |     ✓      |
 | Nodes deaktivieren und löschen              |   –    |    –     |     ✓      |
+| Nodes in eine andere Gruppe verschieben⁴    |   –    |    –     |     ✓      |
 | Aufbewahrung von Logs und Events (Org)      |   –    |    –     |    ✓³      |
 | Regeln, Kanäle, Policies, Module bearbeiten |   –    |    –     |     ✓      |
 | User, Gruppen, Rollen verwalten             |   –    |    –     |     ✓      |
@@ -485,6 +491,7 @@ User         1─n Credential (password | totp | webauthn) , Session, ApiToken (
 ¹ Pro Org abschaltbar („Viewer dürfen keine Logs sehen“), weil Logs personenbezogene Daten enthalten.
 ² Die Widgets zeigen jedem Betrachter nur Daten seiner Gruppen ([ADR 0040](docs/adr/0040-eigene-dashboards.md)).
 ³ Nur Admins aller Gruppen (`*`), wie die übrigen Einstellungen der Org.
+⁴ Admin auf der alten und auf der neuen Gruppe.
 
 Rollen werden **pro Node-Gruppe** vergeben (oder für `*` = alle Gruppen der Org). Die Prüfung erfolgt ausschließlich
 serverseitig in der `app`-Schicht über eine zentrale `authz.Policy` (testbar als Tabelle).

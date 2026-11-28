@@ -390,6 +390,7 @@ func (h *AuthHandler) describeRights(ctx context.Context, s session.Session, vie
 	view.RunUpdatesGroupIds = groupsFor(policy, p, authz.RunUpdates)
 	view.RebootGroupIds = groupsFor(policy, p, authz.RebootNodes)
 	view.LifecycleGroupIds = groupsFor(policy, p, authz.ManageNodeLifecycle)
+	view.MoveGroupIds = groupsFor(policy, p, authz.MoveNodes)
 	return nil
 }
 

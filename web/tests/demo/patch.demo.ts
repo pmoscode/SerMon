@@ -55,8 +55,7 @@ test('a security-auto policy updates a group one node at a time, reboots Debian 
 		);
 	}
 
-	// The group of the rollout. There is no UI to move nodes between groups yet: the demo moves
-	// them in the database (arrangement only).
+	// The group of the rollout; the admin moves the hosts into it (V1-26, freshly signed in).
 	const group = await call<{ group?: { id: string } }>(
 		page.request,
 		base,
@@ -64,9 +63,9 @@ test('a security-auto policy updates a group one node at a time, reboots Debian 
 		{ name: 'patch' }
 	);
 	const groupId = group.group!.id;
-	ownerSQL(
-		`UPDATE nodes SET group_id = '${groupId}' WHERE id IN (${members.map((m) => `'${id(m.host)}'`).join(',')})`
-	);
+	for (const m of members) {
+		await call(page.request, base, 'NodeService/MoveNode', { nodeId: id(m.host), groupId });
+	}
 
 	// web-02 allows remote reboots, db-01 forbids remote updates; the next report says so.
 	helperSetting(rebooting.service, 'allow_remote_reboot', true);

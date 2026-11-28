@@ -84,6 +84,18 @@ func (r *Ring) Add(org tenant.OrgID, group tenant.GroupID, node identity.NodeID,
 	s.last = max(s.last, second)
 }
 
+// Regroup files the series of a node under its new group (V1-26): from now on only scopes of
+// that group see them.
+func (r *Ring) Regroup(org tenant.OrgID, node identity.NodeID, group tenant.GroupID) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for key, s := range r.series {
+		if key.org == org && key.node == node {
+			s.group = group
+		}
+	}
+}
+
 // Prune forgets series without a value in the last RingSpan before now.
 func (r *Ring) Prune(now time.Time) {
 	cutoff := unixSecond(now.Add(-RingSpan))

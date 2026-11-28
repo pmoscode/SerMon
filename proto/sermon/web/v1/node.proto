@@ -48,7 +48,26 @@ service NodeService {
   // CancelNodeDeletion lifts a scheduled deletion; the node stays deactivated
   // (FAILED_PRECONDITION if none is scheduled). Rights as DeactivateNode.
   rpc CancelNodeDeletion(CancelNodeDeletionRequest) returns (CancelNodeDeletionResponse);
+
+  // MoveNode moves a node into another group of its organization (V1-26): from then on the new
+  // group's members see it with its history, its agent gets the new group's configuration,
+  // modules and credentials at once, and rollouts of the old group skip it. Needs admin on the
+  // node's group and on the new one, and a recent re-authentication. Unknown or foreign nodes and
+  // groups are NOT_FOUND; FAILED_PRECONDITION while the node takes a step of a rollout or is
+  // scheduled for deletion. A node in the group already stays as it is.
+  rpc MoveNode(MoveNodeRequest) returns (MoveNodeResponse);
 }
+
+// MoveNodeRequest names the node and its new group.
+message MoveNodeRequest {
+  // node_id is the node UUID.
+  string node_id = 1 [(buf.validate.field).string.uuid = true];
+  // group_id is the UUID of the new group.
+  string group_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+// MoveNodeResponse is empty.
+message MoveNodeResponse {}
 
 // DeactivateNodeRequest names the node.
 message DeactivateNodeRequest {

@@ -169,6 +169,7 @@ func (s *LogSettingsStore) ForNode(ctx context.Context, org tenant.OrgID, node i
 			return fmt.Errorf("agent config: %w", err)
 		}
 		config.Version = uint64(max(row.AgentConfigVersion, 1))
+		config.Group = tenant.GroupID(row.GroupID)
 		if config.Rules, err = decodeRules(row.RedactionRules); err != nil {
 			return err
 		}

@@ -16,7 +16,7 @@ English version: [User guide](../en/README.md).
 2. [Rollen und Rechte](#2-rollen-und-rechte)
 3. [Flotte](#3-flotte)
 4. [Die Node-Seite](#4-die-node-seite)
-5. [Nodes hinzufügen, deaktivieren und löschen](#5-nodes-hinzufügen-deaktivieren-und-löschen)
+5. [Nodes hinzufügen, verschieben, deaktivieren und löschen](#5-nodes-hinzufügen-verschieben-deaktivieren-und-löschen)
 6. [Alerts und Silences](#6-alerts-und-silences)
 7. [Benachrichtigungen](#7-benachrichtigungen)
 8. [Logs und Live-Ansicht](#8-logs-und-live-ansicht)
@@ -91,16 +91,21 @@ mit der Erklärung seiner Metrik und typischen Ursachen.
 - [Quelle der Security-Events](../../help/de/concepts/security-source.md) und
   [unverifizierte Quelle](../../help/de/concepts/unverified-source.md)
 
-## 5. Nodes hinzufügen, deaktivieren und löschen
+## 5. Nodes hinzufügen, verschieben, deaktivieren und löschen
 
 **Node hinzufügen** (Operatoren) erzeugt für eine Gruppe einen Installationsbefehl mit einem Enrollment-Token. Auf dem
 Server als root ausgeführt, installiert er den Agent, prüft dessen Signatur und meldet den Node an; Sekunden später
 steht er in der Flotte.
 
+Admins der alten und der neuen Gruppe verschieben einen Node im Reiter Identität in eine andere Gruppe: Danach sehen
+ihn die Mitglieder der neuen Gruppe mit seiner Historie, und sein Agent bekommt sofort Konfiguration, Module und
+Zugangsdaten der neuen Gruppe.
+
 Admins einer Gruppe deaktivieren einen Node (er sendet nichts mehr, seine Daten bleiben) oder löschen ihn (seine Daten
 werden nach einer Frist gelöscht, die sich bis dahin abbrechen lässt).
 
 - [Node hinzufügen](../../help/de/pages/add_node.md)
+- [In eine andere Gruppe verschieben](../../help/de/concepts/node-move.md)
 - [Deaktivieren und Löschen](../../help/de/concepts/node-lifecycle.md)
 
 ## 6. Alerts und Silences

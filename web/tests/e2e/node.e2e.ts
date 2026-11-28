@@ -245,6 +245,48 @@ test.describe('node detail (mocked API)', () => {
 		await expect(page.getByRole('button', { name: 'Cancel deletion' })).toBeVisible();
 	});
 
+	// V1-26: an admin of both groups moves the node into another group from the identity tab; the
+	// node then shows its new group (axe with the warning open).
+	test('moves a node into another group', async ({ page }) => {
+		let moved: unknown;
+		await mockApi(page, {
+			...nodeApi,
+			'AuthService/GetSession': () => ({
+				json: { session: { ...session, moveGroupIds: ['*'] } }
+			}),
+			'AccessService/ListNodeGroups': () => ({
+				json: {
+					groups: [
+						{ id: 'g1', name: 'web' },
+						{ id: 'g2', name: 'db' }
+					]
+				}
+			}),
+			'NodeService/GetNode': () => ({
+				json: { node: moved ? { ...node, groupId: 'g2', groupName: 'db' } : node }
+			}),
+			'NodeService/MoveNode': (body) => {
+				moved = body;
+				return { json: {} };
+			}
+		});
+		await page.goto(`/nodes/${nodeId}?tab=identity`);
+		await page.getByRole('tab', { name: 'Identity' }).click();
+		await page.getByRole('button', { name: 'Move to another group …' }).click();
+		await expect(page.getByRole('combobox', { name: 'New group' })).toHaveValue('g2');
+		await expect(page.getByText(/only the members of the new group see the node/)).toBeVisible();
+		await page.evaluate(() =>
+			Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)))
+		);
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await page.getByRole('button', { name: 'Move node' }).click();
+		await expect(page.getByText('Moved to db.')).toBeVisible();
+		expect(moved).toEqual({ nodeId, groupId: 'g2' });
+		await expect(
+			page.getByRole('region', { name: 'Group' }).getByText('db', { exact: true })
+		).toBeVisible();
+	});
+
 	// M2-29: tags under the facts; an admin of the group edits them in place (axe in edit mode).
 	test('shows the tags and lets an admin edit them', async ({ page }) => {
 		let sent: unknown;

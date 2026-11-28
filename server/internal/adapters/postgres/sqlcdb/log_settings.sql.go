@@ -14,7 +14,7 @@ import (
 )
 
 const agentConfigForNode = `-- name: AgentConfigForNode :one
-SELECT o.agent_config_version, o.redaction_rules, ls.settings
+SELECT o.agent_config_version, o.redaction_rules, n.group_id, ls.settings
 FROM nodes n
 JOIN organizations o ON o.id = n.org_id
 LEFT JOIN log_settings ls ON ls.org_id = n.org_id AND ls.group_id = n.group_id
@@ -24,15 +24,21 @@ WHERE n.id = $1
 type AgentConfigForNodeRow struct {
 	AgentConfigVersion int64
 	RedactionRules     []byte
+	GroupID            uuid.UUID
 	Settings           []byte
 }
 
-// The configuration of a node: its organization's version and rules, its group's settings (NULL:
-// the defaults).
+// The configuration of a node: its organization's version and rules, its group and the group's
+// settings (NULL: the defaults).
 func (q *Queries) AgentConfigForNode(ctx context.Context, nodeID uuid.UUID) (AgentConfigForNodeRow, error) {
 	row := q.db.QueryRow(ctx, agentConfigForNode, nodeID)
 	var i AgentConfigForNodeRow
-	err := row.Scan(&i.AgentConfigVersion, &i.RedactionRules, &i.Settings)
+	err := row.Scan(
+		&i.AgentConfigVersion,
+		&i.RedactionRules,
+		&i.GroupID,
+		&i.Settings,
+	)
 	return i, err
 }
 

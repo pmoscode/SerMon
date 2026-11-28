@@ -39,6 +39,7 @@ var stepUpRequired = map[string]string{
 	"/sermon.web.v1.AccessService/SetRetention":                       "deletes logs and events earlier (M5-30)",
 	"/sermon.web.v1.NodeService/DeleteNode":                           "deletes a node and its data (M5-29)",
 	"/sermon.web.v1.NodeService/CancelNodeDeletion":                   "keeps data meant to be deleted (M5-29)",
+	"/sermon.web.v1.NodeService/MoveNode":                             "who sees a node, and which configuration and credentials its agent gets (V1-26)",
 	"/sermon.web.v1.UpdatePolicyService/SetUpdatePolicy":              "installs updates and reboots nodes on its own (M4-10)",
 	"/sermon.web.v1.UpdateService/StartUpdates":                       "installs updates and reboots nodes (M4-14)",
 	"/sermon.web.v1.UpdateService/RebootNodes":                        "reboots nodes (M4-14)",

@@ -12,6 +12,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/access"
 	"github.com/pmoscode/SerMon/server/internal/app/fleet"
 	"github.com/pmoscode/SerMon/server/internal/app/nodelife"
+	"github.com/pmoscode/SerMon/server/internal/app/nodemove"
 	"github.com/pmoscode/SerMon/server/internal/app/rotation"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/tag"
@@ -39,12 +40,18 @@ type NodeLifecycle interface {
 	CancelDeletion(ctx context.Context, c access.Caller, node identity.NodeID) error
 }
 
+// NodeMover moves nodes between groups (nodemove.Service, V1-26).
+type NodeMover interface {
+	Move(ctx context.Context, c access.Caller, node identity.NodeID, to tenant.GroupID) error
+}
+
 // NodeHandler implements sermon.web.v1.NodeService (behind the Authenticator).
 type NodeHandler struct {
 	rotator   NodeRotator
 	fleet     *fleet.Service
 	tagger    NodeTagger
 	lifecycle NodeLifecycle
+	mover     NodeMover
 	logger    *slog.Logger
 }
 
@@ -65,6 +72,35 @@ func (h *NodeHandler) WithTagger(t NodeTagger) *NodeHandler {
 func (h *NodeHandler) WithLifecycle(l NodeLifecycle) *NodeHandler {
 	h.lifecycle = l
 	return h
+}
+
+// WithMover enables MoveNode.
+func (h *NodeHandler) WithMover(m NodeMover) *NodeHandler {
+	h.mover = m
+	return h
+}
+
+// MoveNode moves a node into another group.
+func (h *NodeHandler) MoveNode(ctx context.Context, req *connect.Request[webv1.MoveNodeRequest]) (*connect.Response[webv1.MoveNodeResponse], error) {
+	if h.mover == nil {
+		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("moving nodes is not configured"))
+	}
+	c, err := callerFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
+	node, err := parseID(req.Msg.GetNodeId())
+	if err != nil {
+		return nil, err
+	}
+	group, err := parseID(req.Msg.GetGroupId())
+	if err != nil {
+		return nil, err
+	}
+	if err := h.mover.Move(ctx, c, identity.NodeID(node), tenant.GroupID(group)); err != nil {
+		return nil, h.identityFailure(ctx, "move node", err)
+	}
+	return connect.NewResponse(&webv1.MoveNodeResponse{}), nil
 }
 
 // lifecycleTarget checks the lifecycle is configured and returns caller and node.
@@ -151,7 +187,8 @@ func (h *NodeHandler) identityFailure(ctx context.Context, op string, err error)
 		return connect.NewError(connect.CodeNotFound, access.ErrNotFound)
 	case errors.Is(err, access.ErrStepUpRequired):
 		return stepUpRequired()
-	case errors.Is(err, rotation.ErrScheduledForDeletion), errors.Is(err, nodelife.ErrNotScheduled), errors.Is(err, nodelife.ErrPurging):
+	case errors.Is(err, rotation.ErrScheduledForDeletion), errors.Is(err, nodelife.ErrNotScheduled), errors.Is(err, nodelife.ErrPurging),
+		errors.Is(err, nodemove.ErrUpdating), errors.Is(err, nodemove.ErrScheduledForDeletion):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, nodelife.ErrHostnameMismatch):
 		return connect.NewError(connect.CodeInvalidArgument, err)

@@ -387,11 +387,12 @@
 
 			<Tabs.Content value="identity" class="pt-4">
 				{#if tab === 'identity'}
-					{#await Promise.all( [import('#lib/components/node/NodeIdentity.svelte'), import('#lib/components/node/NodeLifecycle.svelte')] )}
+					{#await Promise.all( [import('#lib/components/node/NodeIdentity.svelte'), import('#lib/components/node/NodeGroupMove.svelte'), import('#lib/components/node/NodeLifecycle.svelte')] )}
 						<p role="status" class="text-muted-foreground">{m.loading()}</p>
-					{:then [{ default: NodeIdentity }, { default: NodeLifecycle }]}
+					{:then [{ default: NodeIdentity }, { default: NodeGroupMove }, { default: NodeLifecycle }]}
 						<div class="flex flex-col gap-6">
 							<NodeIdentity node={nodeState.node} {now} onchange={() => void nodeState.load()} />
+							<NodeGroupMove node={nodeState.node} onchange={() => void nodeState.load()} />
 							<NodeLifecycle node={nodeState.node} {now} onchange={() => void nodeState.load()} />
 						</div>
 					{/await}

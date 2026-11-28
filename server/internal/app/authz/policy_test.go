@@ -43,6 +43,7 @@ var matrix = []struct {
 	{authz.AllowNodeTakeover, role.Operator, false},
 	{authz.TagNodes, role.Admin, false},
 	{authz.ManageNodeLifecycle, role.Admin, false},
+	{authz.MoveNodes, role.Admin, false},
 	{authz.ManageAlertRules, role.Admin, true},
 	{authz.ManageChannels, role.Admin, true},
 	{authz.ManagePolicies, role.Admin, true},

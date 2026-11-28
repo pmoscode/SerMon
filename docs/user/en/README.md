@@ -16,7 +16,7 @@ Deutsche Fassung: [Benutzerhandbuch](../de/README.md).
 2. [Roles and rights](#2-roles-and-rights)
 3. [Fleet](#3-fleet)
 4. [The node page](#4-the-node-page)
-5. [Adding, deactivating and deleting nodes](#5-adding-deactivating-and-deleting-nodes)
+5. [Adding, moving, deactivating and deleting nodes](#5-adding-moving-deactivating-and-deleting-nodes)
 6. [Alerts and silences](#6-alerts-and-silences)
 7. [Notifications](#7-notifications)
 8. [Logs and live view](#8-logs-and-live-view)
@@ -90,15 +90,19 @@ explaining its metric and typical causes.
 - [Source of the security events](../../help/en/concepts/security-source.md) and
   [unverified source](../../help/en/concepts/unverified-source.md)
 
-## 5. Adding, deactivating and deleting nodes
+## 5. Adding, moving, deactivating and deleting nodes
 
 **Add node** (operators) creates an installation command with an enrollment token for a group. Run as root on the
 server, it installs the agent, checks its signature and enrolls the node; seconds later it shows up in the fleet.
+
+Admins of the old and the new group move a node into another group on the Identity tab: then the members of the new
+group see it with its history, and its agent gets the new group's configuration, modules and credentials at once.
 
 Admins of a group deactivate a node (it sends nothing anymore, its data stays) or delete it (its data is deleted after
 a grace period, until then the deletion can be cancelled).
 
 - [Add node](../../help/en/pages/add_node.md)
+- [Moving to another group](../../help/en/concepts/node-move.md)
 - [Deactivating and deleting](../../help/en/concepts/node-lifecycle.md)
 
 ## 6. Alerts and silences

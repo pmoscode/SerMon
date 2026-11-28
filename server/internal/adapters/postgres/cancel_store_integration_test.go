@@ -88,6 +88,8 @@ func TestCancel_ARolloutAndThePause(t *testing.T) {
 	ctx := context.Background()
 	rs, cs, ps := postgres.NewRolloutStore(db), postgres.NewCommandStore(db), postgres.NewUpdatePolicyStore(db)
 	group := nodeGroup(t, uuid.UUID(f.org), uuid.UUID(f.node))
+	// Both nodes in the rollout's group: a save naming a node of another group is dropped (V1-26).
+	ownerExec(t, setup(t).db.OwnerDSN, "UPDATE nodes SET group_id = $1 WHERE id = $2", uuid.UUID(group), uuid.UUID(f.peer))
 	now := time.Now()
 	run := newCommand(f.node, command.Update, now)
 	r := updates.RolloutRun{

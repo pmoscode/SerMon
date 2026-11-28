@@ -66,6 +66,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/metrics"
 	"github.com/pmoscode/SerMon/server/internal/app/modules"
 	"github.com/pmoscode/SerMon/server/internal/app/nodelife"
+	"github.com/pmoscode/SerMon/server/internal/app/nodemove"
 	"github.com/pmoscode/SerMon/server/internal/app/notify"
 	"github.com/pmoscode/SerMon/server/internal/app/oidcmapping"
 	"github.com/pmoscode/SerMon/server/internal/app/organization"
@@ -279,6 +280,9 @@ func serve(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 			return fmt.Errorf("node lifecycle: %w", err)
 		}
 		servers = append(servers, nodeLife.Run)
+		// Moving nodes between groups (V1-26): the sessions here get the new group's configuration
+		// at once, the other instances at their next check.
+		nodeMoves := nodemove.NewService(postgres.NewNodeMoveStore(db), authz.NewPolicy(), time.Now, sessions)
 		// Retention per organization (M5-30): events within the hour, logs once a day in Loki; the
 		// events of organizations without a period of their own after SERMON_EVENT_RETENTION (V1-22).
 		retentionOptions := []orgretention.Option{orgretention.WithLogger(logger), orgretention.WithEventDefault(cfg.EventRetentionDays())}
@@ -322,7 +326,7 @@ func serve(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 		}
 		servers = append(servers, releases.Run)
 		observing := observingServices{logSettings: logSettings, modules: moduleSettings, logQueries: logQueries, liveViews: liveViews, releases: agentReleases{releases}}
-		if err := mountAPI(ctx, mux, cfg, db, ca, rotator, nodes, notify.NewService(notifyDeps), alertingAPI, monitor, lifecycle, dataServices{nodes: nodeLife, retention: orgRetention, accounts: accounts}, observing, registry, logger); err != nil {
+		if err := mountAPI(ctx, mux, cfg, db, ca, rotator, nodes, notify.NewService(notifyDeps), alertingAPI, monitor, lifecycle, dataServices{nodes: nodeLife, moves: nodeMoves, retention: orgRetention, accounts: accounts}, observing, registry, logger); err != nil {
 			return err
 		}
 		servers = append(servers, refreshCA(ca, logger))
@@ -588,6 +592,7 @@ func openGeoIP(ctx context.Context, cfg config.Config, logger *slog.Logger) (*ge
 // longer than needed (V1-17).
 type dataServices struct {
 	nodes     *nodelife.Service
+	moves     *nodemove.Service
 	retention *orgretention.Service
 	accounts  *account.Service
 }
@@ -700,7 +705,7 @@ func mountAPI(ctx context.Context, mux *http.ServeMux, cfg config.Config, db *po
 		Enrollment: webapi.NewEnrollmentTokenHandler(
 			enrollment.NewService(postgres.NewEnrollmentTokenStore(db), policy, time.Now, access.NewID), logger),
 		Node: webapi.NewNodeHandler(rotator, nodes, logger).WithTagger(fleet.NewTagger(postgres.NewFleetStore(db), policy, time.Now)).
-			WithLifecycle(data.nodes),
+			WithLifecycle(data.nodes).WithMover(data.moves),
 		AgentCA: webapi.NewAgentCAHandler(ca, logger),
 		InstanceAudit: webapi.NewInstanceAuditHandler(
 			instanceaudit.NewService(postgres.NewInstanceAuditStore(db), policy), logger),

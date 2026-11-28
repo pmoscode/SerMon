@@ -364,6 +364,9 @@ message Session {
   // lifecycle_group_ids are the groups where the caller may deactivate and delete nodes (admin,
   // M5-29); "*" stands for all groups.
   repeated string lifecycle_group_ids = 23;
+  // move_group_ids are the groups where the caller may move nodes out of and into (admin,
+  // V1-26); "*" stands for all groups.
+  repeated string move_group_ids = 24;
 }
 
 // InstanceProblem is a check of the server's self-monitoring that is not OK.

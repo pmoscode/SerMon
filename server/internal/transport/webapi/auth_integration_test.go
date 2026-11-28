@@ -51,6 +51,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/logsettings"
 	"github.com/pmoscode/SerMon/server/internal/app/metrics"
 	"github.com/pmoscode/SerMon/server/internal/app/modules"
+	"github.com/pmoscode/SerMon/server/internal/app/nodemove"
 	"github.com/pmoscode/SerMon/server/internal/app/notify"
 	"github.com/pmoscode/SerMon/server/internal/app/oidcmapping"
 	"github.com/pmoscode/SerMon/server/internal/app/organization"
@@ -274,7 +275,8 @@ func newStackWithMailer(t *testing.T, loginLimit int, mailer invitation.Mailer) 
 		Node: webapi.NewNodeHandler(rotation.NewService(postgres.NewRotationStore(pg), ca, time.Now,
 			rotation.WithOnDemand(postgres.NewRotationStore(pg), agentapi.NewSessions(0), authz.NewPolicy())), nodes, slog.New(slog.DiscardHandler)).
 			WithTagger(fleet.NewTagger(postgres.NewFleetStore(pg), authz.NewPolicy(), time.Now)).
-			WithLifecycle(mustNodeLife(t, pg)),
+			WithLifecycle(mustNodeLife(t, pg)).
+			WithMover(nodemove.NewService(postgres.NewNodeMoveStore(pg), authz.NewPolicy(), time.Now, agentapi.NewSessions(0))),
 		AgentCA: webapi.NewAgentCAHandler(ca, slog.New(slog.DiscardHandler)),
 		InstanceAudit: webapi.NewInstanceAuditHandler(
 			instanceaudit.NewService(postgres.NewInstanceAuditStore(pg), authz.NewPolicy()), slog.New(slog.DiscardHandler)),

@@ -574,6 +574,21 @@ mod tests {
         assert_eq!(to_map(secrets(&many))["m"].fields().len(), MAX_SECRETS);
     }
 
+    // V1-26: a node moved into another group gets that group's set; it replaces the old one as a
+    // whole, so no credential of the old group stays with the agent.
+    #[test]
+    fn a_new_set_replaces_the_old_one_as_a_whole() {
+        let store = SecretStore::default();
+        store.replace(secrets(&[
+            ("postgres", "secret", "old-group-value"),
+            ("redis", "secret", "old-redis"),
+        ]));
+        store.replace(secrets(&[("redis", "secret", "new-group-value")]));
+        let current = store.subscribe().borrow().clone();
+        assert_eq!(current.keys().collect::<Vec<_>>(), ["redis"]);
+        assert_eq!(current["redis"].get("secret"), Some("new-group-value"));
+    }
+
     /// Keeps the samples.
     #[derive(Default)]
     struct Samples(std::sync::Mutex<Vec<Sample>>);

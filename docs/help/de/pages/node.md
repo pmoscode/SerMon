@@ -11,7 +11,7 @@ Alles zu einem Server: Kopfzeile mit Host-Fakten und aktuellen Kennzahlen, darun
 - Ein Hinweis unter dem Namen erscheint, wenn der Node keine Security-Events liefern kann oder sie nur unverifiziert aus einer Logdatei kommen – mehr unter [Quelle der Security-Events](help:concepts/security-source).
 - Der Reiter **Prozesse (Live)** zeigt die Prozesse wie in `top`, alle 2 Sekunden neu – sortierbar, mit Filtern, als Baum und mit Details pro Prozess. Er läuft nur, solange er offen ist; mehr unter [Live-Ansicht der Prozesse](help:concepts/live-view).
 - Der Reiter **Security** zeigt die Security-Events des Nodes mit Summen, Chart, Top-IPs und Top-Usern; „Im Security-Dashboard öffnen“ führt mit demselben Filter zur Seite [Security](/security) – mehr unter [Security](help:pages/security_events).
-- Der Reiter Identität zeigt, ob der Node gesperrt ist, seine letzte Adresse und ein offenes Übernahmefenster; Operatoren rotieren, widerrufen und entsperren dort den Schlüssel oder erlauben die Übernahme nach einer Neuinstallation – mehr unter [Identität des Nodes](help:concepts/node-identity).
+- Der Reiter Identität zeigt, ob der Node gesperrt ist, seine letzte Adresse und ein offenes Übernahmefenster; Operatoren rotieren, widerrufen und entsperren dort den Schlüssel oder erlauben die Übernahme nach einer Neuinstallation – mehr unter [Identität des Nodes](help:concepts/node-identity). Admins verschieben den Node dort auch in eine andere Gruppe ([In eine andere Gruppe verschieben](help:concepts/node-move)).
 
 ## Module
 

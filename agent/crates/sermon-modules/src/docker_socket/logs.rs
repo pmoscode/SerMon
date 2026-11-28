@@ -15,8 +15,6 @@ pub const MAX_FOLLOWED: usize = 16;
 /// that one chatty container can't crowd out the others (M5-33). The rest comes with the next
 /// run.
 pub const PER_CONTAINER: usize = crate::MAX_LOG_LINES / MAX_FOLLOWED;
-/// Messages kept at the newest timestamp, to tell a repeated line from a new one.
-const MAX_AT_LAST: usize = 16;
 
 /// A line of a container's output.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -130,8 +128,10 @@ pub struct Position {
     pub secs: i64,
     /// Its nanoseconds.
     pub nanos: u32,
-    /// The messages taken at exactly that timestamp.
-    at_last: Vec<String>,
+    /// How many lines were taken at exactly that timestamp. Docker answers `since` (inclusive)
+    /// with the lines of that timestamp in the same order every time: the next answer starts with
+    /// them, and that many are skipped. A count, no texts: no bound to overflow, equal lines stay two.
+    taken_at_last: usize,
 }
 
 impl Position {
@@ -141,7 +141,7 @@ impl Position {
         Self {
             secs,
             nanos,
-            at_last: Vec::new(),
+            taken_at_last: 0,
         }
     }
 
@@ -155,22 +155,28 @@ impl Position {
     /// is left over comes with the next request.
     pub fn take(&mut self, got: Vec<Line>, max: usize) -> Vec<Line> {
         let mut new = Vec::new();
+        // The lines of this answer at the newest timestamp taken so far.
+        let mut seen = 0;
         for line in got {
             if new.len() >= max {
                 break;
             }
             let at = (line.secs, line.nanos);
             let last = (self.secs, self.nanos);
-            if at < last || (at == last && self.at_last.contains(&line.message)) {
+            if at < last {
                 continue;
             }
-            if at > last {
+            if at == last {
+                seen += 1;
+                if seen <= self.taken_at_last {
+                    continue;
+                }
+            } else {
                 (self.secs, self.nanos) = at;
-                self.at_last.clear();
+                self.taken_at_last = 0;
+                seen = 1;
             }
-            if self.at_last.len() < MAX_AT_LAST {
-                self.at_last.push(line.message.clone());
-            }
+            self.taken_at_last += 1;
             new.push(line);
         }
         new
@@ -327,6 +333,35 @@ mod tests {
         assert_eq!(p.since(), "2.000000000");
         assert_eq!(texts(p.take(answer.clone(), 2)), ["c", "d"]);
         assert_eq!(texts(p.take(answer, 2)), Vec::<String>::new());
+    }
+
+    // Found by the fuzzer: more lines at one timestamp than the texts it kept came again with the
+    // next run; and two equal lines at one timestamp are two lines.
+    #[test]
+    fn takes_each_line_once_however_many_share_a_timestamp() {
+        let line = |secs, m: String| Line {
+            stderr: false,
+            secs,
+            nanos: 0,
+            message: m,
+        };
+        let answer: Vec<Line> = (0..40)
+            .map(|i| line(5, format!("line {}", i % 30)))
+            .chain([line(4, "old".into())])
+            .collect();
+        let mut p = Position::at(0, 0);
+        let first = p.take(answer.clone(), 100);
+        assert_eq!(
+            first.len(),
+            40,
+            "equal lines at one timestamp are separate lines"
+        );
+        assert!(p.take(answer.clone(), 100).is_empty(), "nothing twice");
+        // More come at the same timestamp: only those.
+        let mut more = answer;
+        more.push(line(5, "line 3".into()));
+        let texts: Vec<String> = p.take(more, 100).into_iter().map(|l| l.message).collect();
+        assert_eq!(texts, ["line 3"]);
     }
 
     #[test]

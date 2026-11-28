@@ -178,6 +178,10 @@ Läuft auf dem Host schon ein Reverse-Proxy (Traefik, nginx …), kann er statt 
   `openssl x509 -in intermediate.crt -noout -fingerprint -sha256`); Kette und Name prüft der Agent dann gegen sie.
   `install.sh --repo` braucht die CA im System. Danach spricht der Agent nur noch mit dem Agent-Port und der Agent-CA
   von SerMon.
+- **Leerlauf kürzer als beim Server:** Der Server schließt unbenutzte Verbindungen nach 120 s. Der Proxy muss seine
+  Verbindungen zum Server früher aufgeben, sonst schließen beide sie im selben Moment, und eine Anfrage darauf endet mit
+  502 (Connect-Aufrufe sind POST, kein Proxy wiederholt sie). Die Caddyfiles setzen `keepalive 90s`; Traefik liegt mit
+  `idleConnTimeout` (ab Werk 90 s) darunter, bei nginx `keepalive_timeout` im `upstream` unter 120 s halten.
 - `SERMON_ALLOWED_ORIGINS` ist die Adresse der UI beim Proxy, `SERMON_AGENT_HOSTNAMES` der Name, unter dem die Agents
   Port 8443 erreichen.
 

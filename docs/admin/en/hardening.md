@@ -178,6 +178,10 @@ rest of the compose stays as it is (network `internal`, `migrate`, `backup`, `re
   `openssl x509 -in intermediate.crt -noout -fingerprint -sha256`); the agent then checks chain and name against it.
   `install.sh --repo` needs the CA in the system. Afterwards the agent only talks to the agent port and SerMon's agent
   CA.
+- **Shorter idle time than the server:** the server closes unused connections after 120 s. The proxy has to give up
+  its connections to the server earlier; otherwise both close one at the same moment, and a request on it ends with
+  502 (Connect calls are POST, no proxy retries them). The Caddyfiles set `keepalive 90s`; Traefik stays below with
+  `idleConnTimeout` (90 s by default), with nginx keep `keepalive_timeout` in the `upstream` below 120 s.
 - `SERMON_ALLOWED_ORIGINS` is the address of the UI at the proxy, `SERMON_AGENT_HOSTNAMES` the name the agents reach
   port 8443 under.
 

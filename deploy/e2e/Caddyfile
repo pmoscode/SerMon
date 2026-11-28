@@ -9,5 +9,11 @@
 
 sermon.test, localhost {
 	tls internal
-	reverse_proxy server:8080
+	# Idle connections to the server end here after 90 s, before the server's 120 s: otherwise both
+	# close one at the same moment, and a request sent on it gets a 502 (POST is not retried).
+	reverse_proxy server:8080 {
+		transport http {
+			keepalive 90s
+		}
+	}
 }

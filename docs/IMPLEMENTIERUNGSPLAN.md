@@ -6964,6 +6964,11 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 > - **Gefunden:** Der Zähler der Navigation las sich für Screenreader „3open alerts“ (Leerzeichen im `sr-only`
 >   abgeschnitten); getönte Hintergründe und `opacity-60` an Null-Zählern verfehlten den Kontrast (axe) – jetzt
 >   Kartenhintergrund mit farbigem Rand.
+> - **Gefunden (CI, Demo im Release-PR):** ein 502 von Caddy auf einen Connect-Aufruf bei laufendem Server. Server
+>   (`IdleTimeout`) und Caddy (Keepalive zum Upstream, ab Werk 2 min) gaben unbenutzte Verbindungen beide nach 120 s auf;
+>   Caddy schickte eine Anfrage auf eine Verbindung, die der Server im selben Moment schloss, und wiederholt POST nicht.
+>   Die häufigeren Abfragen der UI machten das wahrscheinlicher. Jetzt `keepalive 90s` in beiden Caddyfiles, ein Test
+>   vergleicht sie mit dem Server (`httpserver`), die Härtung (DE/EN) nennt die Regel für andere Proxies.
 > - **Budget:** Flotte 163,7 KiB, Node-Seite 189,4 KiB (wie vorher, dank der Ressourcen-Reiter auf Abruf), Login
 >   116,0 KiB. **Abweichung:** `check:size` steigt von 520 auf 540 KiB (jetzt 529,9 KiB unter macOS): Palette (3,5 KiB),
 >   Lagebild, Übersicht und Abschnitte sind neuer Umfang, keine Abhängigkeit.

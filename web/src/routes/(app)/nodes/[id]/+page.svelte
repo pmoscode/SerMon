@@ -11,7 +11,6 @@
 	import NodeFacts from '#lib/components/node/NodeFacts.svelte';
 	import NodeOverview from '#lib/components/node/NodeOverview.svelte';
 	import NodeTags from '#lib/components/node/NodeTags.svelte';
-	import SecuritySourceNotice from '#lib/components/node/SecuritySourceNotice.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
@@ -24,6 +23,7 @@
 	import { timeRange } from '#lib/stores/timerange.svelte.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
+	import { SecuritySource } from '#lib/api/gen/sermon/web/v1/node_pb.js';
 	import { assess, type Status } from '#lib/fleet/status.js';
 
 	/** Charts follow the time range; in live mode it moves on every 10 s. */
@@ -149,7 +149,12 @@
 				<NodeTags node={nodeState.node!} onchange={() => void nodeState.load()} />
 			{/snippet}
 		</NodeFacts>
-		<SecuritySourceNotice node={nodeState.node} />
+		<!-- Only a node without (verified) security events shows the notice: it loads then (budget). -->
+		{#if nodeState.node.securitySource === SecuritySource.NONE || nodeState.node.securitySource === SecuritySource.FILE_UNVERIFIED}
+			{#await import('#lib/components/node/SecuritySourceNotice.svelte') then { default: SecuritySourceNotice }}
+				<SecuritySourceNotice node={nodeState.node} />
+			{/await}
+		{/if}
 
 		<Tabs.Root bind:value={tab}>
 			<!-- From the overview down to the details: resources, activity, maintenance, settings (V1-27). -->

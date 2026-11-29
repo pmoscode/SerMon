@@ -178,6 +178,29 @@ test.describe('node detail (mocked API)', () => {
 		await expect(page).toHaveTitle(/⟨U\+202E⟩/);
 	});
 
+	// M2-31: the notice on the source of security events loads only for a node that needs it.
+	test('says when a node sends no or unverified security events', async ({ page }) => {
+		const source = { value: 'SECURITY_SOURCE_NONE' };
+		await mockApi(page, {
+			...nodeApi,
+			'NodeService/GetNode': () => ({ json: { node: { ...node, securitySource: source.value } } })
+		});
+		await page.goto(`/nodes/${nodeId}`);
+		await expect(page.getByRole('status').filter({ hasText: 'No security events' })).toBeVisible();
+
+		source.value = 'SECURITY_SOURCE_FILE_UNVERIFIED';
+		await page.reload();
+		await expect(
+			page.getByRole('status').filter({ hasText: 'from a log file and are not verified' })
+		).toBeVisible();
+
+		source.value = 'SECURITY_SOURCE_JOURNAL';
+		await page.reload();
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('web-01');
+		await expect(page.getByText('No security events')).toHaveCount(0);
+		await expect(page.getByText('are not verified')).toHaveCount(0);
+	});
+
 	test('shows a lock and the identity tab', async ({ page }) => {
 		await mockApi(page, {
 			...nodeApi,

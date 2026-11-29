@@ -887,7 +887,8 @@ Die Regeltypen im Einzelnen (M2-03):
 - **`threshold`:** Aggregat über das Fenster (`avg`, `max`, `min`, `last`). Kein `sum`, weil eine Summe über
   Zeit-Buckets von deren Größe abhängt.
 - **`rate`:** Rate pro Sekunde oder Minute (`per`), optional relativ zu einer zweiten Rate mit denselben Labels
-  (Fehler pro Paket).
+  (Fehler pro Paket). Relativ optional mit einer Mindestrate `minRate` (pro Sekunde): Liegt die Rate selbst darunter,
+  bleibt die Regel ruhig, z. B. wenige verworfene Frames auf einem ruhigen Interface ([ADR 0045](docs/adr/0045-mindestrate-fuer-relative-raten.md)).
 - **`absence`:** Sekunden seit dem letzten Kontakt des Nodes.
 - **`state`:** letzter Wert, optional nur, wenn vorher eine Bedingung galt (`seen`: Interface war up).
 - **`prediction`:** Stunden, bis eine fallende Metrik null erreicht (lineare Tendenz).
@@ -920,7 +921,8 @@ Format und Ablage (M2-04):
   Verhältnisse außerhalb von 0..1 („85“ statt „0.85“).
 - **Weitere Felder:**
   - `dimensions` (eine Instanz pro Labelwert) und `exclude` (Glob-Listen je Dimension);
-  - `relativeTo` (geteilt durch eine zweite Metrik mit denselben Labels, z. B. Inodes belegt/gesamt);
+  - `relativeTo` (geteilt durch eine zweite Metrik mit denselben Labels, z. B. Inodes belegt/gesamt), bei `rate` dazu
+    `minRate` (Mindestrate der Metrik selbst, [ADR 0045](docs/adr/0045-mindestrate-fuer-relative-raten.md));
   - `complement` (`threshold` auf einem Verhältnis: verglichen wird `1 − Wert`, Punkt für Punkt vor dem Aggregat, so
     ist `max` der Auslastung `1 −` das Minimum des Leerlaufs; nicht mit `relativeTo` oder `increase`). Damit zeigt der
     CPU-Alert bei 97 % Last 97 % statt der 3 % Leerlauf, aus denen er rechnet;
@@ -962,7 +964,7 @@ einen **Dry-Run-Diff**.
 |                   | Dateisystem read-only geworden                                 | state             | – / ✓                               |
 |                   | RAID degradiert (`/proc/mdstat`)                               | state             | – / ✓                               |
 | **Netzwerk**      | Interface down (das vorher up war)                             | state             | ✓                                   |
-|                   | Empfangs-/Sende-Errors, Drops                                  | rate              | > 0,1 % / > 1 %                      |
+|                   | Empfangs-/Sende-Errors, Drops                                  | rate              | > 0,1 % / > 1 % (mit `minRate`)      |
 |                   | Bandbreiten-Sättigung (bei bekannter Speed)                    | threshold         | 80 % / 95 %                          |
 |                   | TCP-Listen-Queue-Overflows                                     | rate              | > 0 / > 10/min                       |
 |                   | conntrack-Tabelle                                              | threshold         | 80 % / 90 %                          |
@@ -1005,7 +1007,9 @@ vorliegen, seit M2-08 die Event-Regeln. Abweichungen und offene Punkte:
 - **„Daten verworfen“** (M2-24): `threshold` mit der Aggregation `increase` (Zuwachs des kumulativen Zählers in 1 h,
   Warnung ab 1). Dazu die Regeln für Ereignisse des Servers: Token benutzt (Warnung), Node gesperrt (kritisch),
   Rotation von neuer Adresse (Warnung) – [ADR 0027](docs/adr/0027-server-ereignisse-und-self-monitoring.md).
-- **Netzwerk:** Errors und Drops gelten getrennt für Empfang und Senden, jeweils relativ zu den Paketen.
+- **Netzwerk:** Errors und Drops gelten getrennt für Empfang und Senden, jeweils relativ zu den Paketen, Drops ab
+  einem verworfenen Paket pro Sekunde, Errors ab sechs in 10 min (`minRate`, [ADR 0045](docs/adr/0045-mindestrate-fuer-relative-raten.md)): Linux zählt Frames
+  ohne bekanntes Protokoll (Schleifenerkennung von Switches, LLDP) als Drops.
 - **Zurückgestellt:** Bandbreiten-Sättigung (Durchsatz in Bytes/s, Link-Speed in Bits/s; dem Regelformat fehlt ein
   Umrechnungsfaktor) und Temperatur (hwmon-Grenzen meldet der Agent nicht).
 - **Event-Regeln (M2-08):** Reboot (15 min), OOM-Kill (15 min), SSH-Brute-Force (5 min), Fleet-Korrelation

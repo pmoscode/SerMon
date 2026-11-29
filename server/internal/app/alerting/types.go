@@ -373,11 +373,14 @@ func (r AnomalyRule) Evaluate(ctx context.Context, env Env) ([]Result, error) {
 }
 
 // RateRule compares the average of a per-second metric over a window, per second or per minute
-// (Per), or relative to another metric with the same labels (errors per packet).
+// (Per), or relative to another metric with the same labels (errors per packet). MinRate is the
+// average rate of the metric itself below which a relative rule stays calm: a few drops on a quiet
+// interface are a large share but no problem.
 type RateRule struct {
 	Series     SeriesSpec
 	Per        time.Duration // 0 or a second: per second; a minute: per minute
 	RelativeTo string
+	MinRate    float64 // per second; 0: none (only with RelativeTo)
 	Window     time.Duration
 	Thresholds alert.Thresholds
 }
@@ -406,6 +409,12 @@ func (r RateRule) Validate() error {
 			return fmt.Errorf("%w: per does not apply to a rate relative to another", alert.ErrInvalidRule)
 		}
 	}
+	if math.IsNaN(r.MinRate) || math.IsInf(r.MinRate, 0) || r.MinRate < 0 {
+		return fmt.Errorf("%w: the minimum rate must be a finite rate, not negative", alert.ErrInvalidRule)
+	}
+	if r.MinRate != 0 && r.RelativeTo == "" {
+		return fmt.Errorf("%w: a minimum rate only applies to a rate relative to another", alert.ErrInvalidRule)
+	}
 	if err := validateWindow("window", r.Window); err != nil {
 		return err
 	}
@@ -423,15 +432,34 @@ func (r RateRule) Evaluate(ctx context.Context, env Env) ([]Result, error) {
 	if r.Per == time.Minute {
 		factor = 60
 	}
-	values := reduce(found, Avg, factor)
+	rates := reduce(found, Avg, factor)
 	if r.RelativeTo != "" {
 		totals, err := r.Series.relativeSeries(ctx, env, r.RelativeTo, from)
 		if err != nil {
 			return nil, err
 		}
-		values = divideBy(reduce(found, Avg, 1), reduce(totals, Avg, 1))
+		out := results(divideBy(rates, reduce(totals, Avg, 1)), r.Thresholds)
+		calmBelow(out, rates, r.MinRate)
+		return out, nil
 	}
-	return results(values, r.Thresholds), nil
+	return results(rates, r.Thresholds), nil
+}
+
+// calmBelow turns the results whose own rate lies below minimum into calm ones that resolve a
+// firing alert; they keep their value.
+func calmBelow(out []Result, rates []value, minimum float64) {
+	if minimum <= 0 {
+		return
+	}
+	below := make(map[string]bool, len(rates))
+	for _, r := range rates {
+		below[r.node.String()+"|"+r.dimension] = r.v < minimum
+	}
+	for i, r := range out {
+		if below[r.Node.String()+"|"+r.Dimension] {
+			out[i].Observation = alert.Observation{Level: alert.LevelOK, Cleared: true, Value: r.Observation.Value}
+		}
+	}
 }
 
 // AbsenceRule compares the seconds since a node's last contact with the thresholds (node offline).

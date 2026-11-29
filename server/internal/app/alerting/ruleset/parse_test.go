@@ -100,7 +100,7 @@ func TestParse_EachTypeAndItsOptions(t *testing.T) {
 	def, err := ruleset.Parse([]byte(strings.NewReplacer(
 		"type: threshold", "type: rate",
 		"sermon_cpu_utilization_ratio", "sermon_network_receive_errors_per_second",
-		"labels: { mode: idle }", "dimensions: [interface]\n  exclude: { interface: [\"wg*\"] }\n  relativeTo: sermon_network_receive_packets_per_second",
+		"labels: { mode: idle }", "dimensions: [interface]\n  exclude: { interface: [\"wg*\"] }\n  relativeTo: sermon_network_receive_packets_per_second\n  minRate: 0.5",
 		"  aggregate: avg\n", "",
 		`{ op: "<", value: 0.15 }`, `{ op: ">", value: 0.001 }`,
 		`{ op: "<", value: 0.05 }`, `{ op: ">", value: 0.01 }`,
@@ -112,12 +112,41 @@ func TestParse_EachTypeAndItsOptions(t *testing.T) {
 		t.Fatal(err)
 	}
 	rate, ok := def.Rule.Evaluator.(alerting.RateRule)
-	if !ok || rate.RelativeTo != "sermon_network_receive_packets_per_second" || rate.Series.Exclude["interface"][0] != "wg*" ||
+	if !ok || rate.RelativeTo != "sermon_network_receive_packets_per_second" || rate.MinRate != 0.5 || rate.Series.Exclude["interface"][0] != "wg*" ||
 		rate.Series.Dimensions[0] != "interface" || rate.Window != 10*time.Minute {
 		t.Errorf("rate rule = %+v", def.Rule.Evaluator)
 	}
 	if def.Rule.Timing.Flapping != (alert.Flapping{Changes: 3, Window: time.Hour}) || len(def.Rule.Groups) != 1 || def.Rule.Groups[0] != tenant.GroupID(group) {
 		t.Errorf("rule = %+v", def.Rule)
+	}
+}
+
+// minRate (V1-30) belongs to a rate relative to another, in the unit of the rate.
+func TestParse_RejectsAMisplacedMinRate(t *testing.T) {
+	relative := strings.NewReplacer(
+		"type: threshold", "type: rate",
+		"sermon_cpu_utilization_ratio", "sermon_network_receive_drops_per_second",
+		"labels: { mode: idle }", "dimensions: [interface]\n  relativeTo: sermon_network_receive_packets_per_second",
+		"  aggregate: avg\n", "",
+		`{ op: "<", value: 0.15 }`, `{ op: ">", value: 0.001 }`,
+		`{ op: "<", value: 0.05 }`, `{ op: ">", value: 0.01 }`,
+		`{ op: ">", value: 0.20 }`, `{ op: "<", value: 0.0005 }`,
+	).Replace(cpuRule)
+	for name, tc := range map[string]struct{ doc, old, new, hint string }{
+		"on a threshold":   {cpuRule, "window: 10m", "window: 10m\n  minRate: 1", "minRate"},
+		"without relative": {relative, "  relativeTo: sermon_network_receive_packets_per_second\n", "  minRate: 1\n", "minimum rate"},
+		"negative":         {relative, "window: 10m", "window: 10m\n  minRate: -1", "min_rate"},
+		"not a number":     {relative, "window: 10m", "window: 10m\n  minRate: many", "minRate"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if !strings.Contains(tc.doc, tc.old) {
+				t.Fatalf("%q not in the example", tc.old)
+			}
+			_, err := ruleset.Parse([]byte(strings.Replace(tc.doc, tc.old, tc.new, 1)))
+			if !errors.Is(err, alert.ErrInvalidRule) || !strings.Contains(err.Error(), tc.hint) {
+				t.Errorf("Parse() = %v, want an invalid rule about %q", err, tc.hint)
+			}
+		})
 	}
 }
 

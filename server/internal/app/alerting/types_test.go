@@ -280,6 +280,52 @@ func TestRate_NoTrafficIsNoProblem(t *testing.T) {
 	}
 }
 
+// A switch's loop detection frames (one every 3 s, unknown to Linux) are 0.8 % of a quiet
+// interface's packets; below the minimum rate they are no alert, real drops above it are.
+func TestRate_RelativeStaysCalmBelowTheMinimumRate(t *testing.T) {
+	m := &fakeMetrics{series: map[string][]metrics.Series{
+		"sermon_network_receive_drops_per_second": {
+			{Node: web, Labels: metrics.Labels{"interface": "quiet"}, Points: points(time.Minute, 0.33, 0.34)},
+			{Node: web, Labels: metrics.Labels{"interface": "busy"}, Points: points(time.Minute, 5, 5)},
+			{Node: web, Labels: metrics.Labels{"interface": "edge"}, Points: points(time.Minute, 1, 1)},
+		},
+		"sermon_network_receive_packets_per_second": {
+			{Node: web, Labels: metrics.Labels{"interface": "quiet"}, Points: points(time.Minute, 40, 40)},
+			{Node: web, Labels: metrics.Labels{"interface": "busy"}, Points: points(time.Minute, 1000, 1000)},
+			{Node: web, Labels: metrics.Labels{"interface": "edge"}, Points: points(time.Minute, 50, 50)},
+		},
+	}}
+	rule := alerting.RateRule{
+		Series:     alerting.SeriesSpec{Metric: "sermon_network_receive_drops_per_second", Dimensions: []string{"interface"}},
+		RelativeTo: "sermon_network_receive_packets_per_second", MinRate: 1, Window: 5 * time.Minute,
+		Thresholds: alert.Thresholds{Warning: gt(0.001), Critical: gt(0.01), Clear: lt(0.0005)},
+	}
+	if err := rule.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	results, err := rule.Evaluate(context.Background(), env(m, webNode))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := byKey(t, results)
+	key := func(iface string) string { return web.String() + "|" + metrics.Labels{"interface": iface}.Key() }
+	if o := got[key("quiet")]; o.Level != alert.LevelOK || !o.Cleared || math.Abs(o.Value-0.335/40) > 1e-9 {
+		t.Errorf("0.33 drops/s at 40 packets/s = %+v, want calm and cleared with the ratio as value", o)
+	}
+	if o := got[key("busy")]; o.Level != alert.LevelWarning || math.Abs(o.Value-0.005) > 1e-9 {
+		t.Errorf("5 drops/s at 1000 packets/s = %+v, want a warning at 0.5 %%", o)
+	}
+	if o := got[key("edge")]; o.Level != alert.LevelCritical {
+		t.Errorf("1 drop/s at 50 packets/s = %+v, want critical: the minimum itself counts", o)
+	}
+
+	rule.MinRate = 0
+	results, _ = rule.Evaluate(context.Background(), env(m, webNode))
+	if o := byKey(t, results)[key("quiet")]; o.Level != alert.LevelWarning {
+		t.Errorf("without a minimum = %+v, want the warning as before", o)
+	}
+}
+
 func TestAbsence_MeasuresTheTimeSinceTheLastContact(t *testing.T) {
 	seen := func(ago time.Duration) *time.Time { at := t0.Add(-ago); return &at }
 	rule := alerting.AbsenceRule{Thresholds: alert.Thresholds{Critical: gt(60)}}
@@ -392,6 +438,9 @@ func TestRules_ValidateAgainstTheCatalog(t *testing.T) {
 		"rate of a ratio":   alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_cpu_core_busy_ratio", Dimensions: []string{"cpu"}}, Window: time.Minute, Thresholds: th},
 		"relative unknown":  alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_tcp_listen_overflows_per_second"}, RelativeTo: "sermon_nope", Window: time.Minute, Thresholds: th},
 		"per of a relative": alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_network_receive_errors_per_second", Dimensions: []string{"interface"}}, RelativeTo: "sermon_network_receive_packets_per_second", Per: time.Minute, Window: time.Minute, Thresholds: th},
+		"minimum w/o rel.":  alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_tcp_listen_overflows_per_second"}, MinRate: 1, Window: time.Minute, Thresholds: th},
+		"negative minimum":  alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_network_receive_errors_per_second", Dimensions: []string{"interface"}}, RelativeTo: "sermon_network_receive_packets_per_second", MinRate: -1, Window: time.Minute, Thresholds: th},
+		"NaN minimum":       alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_network_receive_errors_per_second", Dimensions: []string{"interface"}}, RelativeTo: "sermon_network_receive_packets_per_second", MinRate: math.NaN(), Window: time.Minute, Thresholds: th},
 		"odd per":           alerting.RateRule{Series: alerting.SeriesSpec{Metric: "sermon_tcp_listen_overflows_per_second"}, Per: 7 * time.Second, Window: time.Minute, Thresholds: th},
 		"seen w/o window":   alerting.StateRule{Series: alerting.SeriesSpec{Metric: "sermon_network_up", Dimensions: []string{"interface"}}, Thresholds: th, Seen: gt(0)},
 		"short lookback":    alerting.PredictionRule{Series: alerting.SeriesSpec{Metric: "sermon_filesystem_avail_bytes", Dimensions: []string{"mountpoint"}}, Lookback: time.Minute, Thresholds: th},

@@ -210,7 +210,7 @@ var (
 	seriesFields    = append(slices.Clone(conditionFields), "metric", "labels", "dimensions", "exclude")
 	typeFields      = map[alert.Type][]protoreflect.Name{
 		alert.Threshold:  append(slices.Clone(seriesFields), "aggregate", "window", "relative_to", "complement"),
-		alert.Rate:       append(slices.Clone(seriesFields), "window", "per", "relative_to"),
+		alert.Rate:       append(slices.Clone(seriesFields), "window", "per", "relative_to", "min_rate"),
 		alert.Absence:    conditionFields,
 		alert.StateRule:  append(slices.Clone(seriesFields), "seen", "seen_window"),
 		alert.Prediction: append(slices.Clone(seriesFields), "lookback"),
@@ -379,7 +379,7 @@ func evaluatorOf(typ alert.Type, spec *webv1.AlertRuleSpec, th alert.Thresholds)
 		}, nil
 	case alert.Rate:
 		per := map[string]time.Duration{"": 0, "second": time.Second, "minute": time.Minute}[spec.GetPer()]
-		return alerting.RateRule{Series: series, Per: per, RelativeTo: spec.GetRelativeTo(), Window: window, Thresholds: th}, nil
+		return alerting.RateRule{Series: series, Per: per, RelativeTo: spec.GetRelativeTo(), MinRate: spec.GetMinRate(), Window: window, Thresholds: th}, nil
 	case alert.Absence:
 		return alerting.AbsenceRule{Thresholds: th}, nil
 	case alert.Anomaly:

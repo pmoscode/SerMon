@@ -7019,6 +7019,26 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   ist (Product Owner, 2026-11-28).
 - **Abhängig von:** V1-27
 
+#### ☑ V1-30 – Mindestrate für die Netzwerk-Alerts · S · S
+> Erledigt (2026-11-29):
+> - **Befund im Testbetrieb:** „Empfangs-Drops am Interface“ feuerte regelmäßig auf zwei Hosts. Gemessen: je 20 Drops
+>   pro Minute bei 40 bzw. 78 Paketen pro Sekunde (0,84 % und 0,43 %), `missed` und `softnet_stat` 0; die Drops waren
+>   Frames mit dem Ethertype `0x8899` (Schleifenerkennung eines Zyxel-Switches) alle 3 s, die Linux als `rx_dropped`
+>   zählt. Der Anteil an den Paketen war richtig berechnet, nur ohne Untergrenze.
+> - **Regelformat** ([ADR 0045](adr/0045-mindestrate-fuer-relative-raten.md)): `minRate` (Proto `min_rate`, ≥ 0,
+>   endlich) für `rate` mit `relativeTo`; liegt die mittlere Rate der Metrik darunter, bleibt die Instanz ruhig und
+>   ein feuernder Alert endet, der Wert bleibt der Anteil. Ohne `relativeTo` oder bei anderen Typen lehnt der Loader
+>   ab.
+> - **Standardregeln:** Drops (Empfang, Senden) `minRate: 1`, Fehler (Empfang, Senden) `minRate: 0.01` (sechs in
+>   10 min); Hilfetexte der Regeln und der Metrik nennen die Grenze und die harmlosen Drops (`ip -s -s link`,
+>   `softnet_stat`). KONZEPT §12.2, §12.3.
+> - **Tests:** Auswertung (unter, über und an der Mindestrate, ohne Mindestrate wie bisher), Prüfung (ohne
+>   `relativeTo`, negativ, NaN), Loader (Feld, falscher Typ, Proto-Grenze), Szenarien der vier Regeln mit dem
+>   gemessenen ruhigen Interface als „ruhig“.
+- **Ziel:** Netzwerk-Alerts melden echte Verluste, nicht wenige fremde Frames auf ruhigen Interfaces (Product Owner,
+  2026-11-29).
+- **Abhängig von:** –
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

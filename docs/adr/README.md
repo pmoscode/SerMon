@@ -52,6 +52,7 @@ KONZEPT §2 mit angepasst.
 | [0042](0042-logisches-backup-und-restore.md) | Logisches Backup und Restore | accepted | D32 |
 | [0043](0043-release-prozess.md) | Release-Prozess: Versionen, Kanäle, Schlüssel und Supply Chain | accepted | D33 |
 | [0044](0044-log-zaehlungen-fuer-das-histogramm.md) | Zählungen der Log-Zeilen für das Histogramm | accepted | D13, D12 |
+| [0045](0045-mindestrate-fuer-relative-raten.md) | Mindestrate für relative Raten-Regeln | accepted | D22 |
 
 ## Entscheidungslog → ADR
 
@@ -78,7 +79,7 @@ KONZEPT §2 mit angepasst.
 | D19 Live-Ansicht nur lesend | 0016 |
 | D20 DE + EN | 0021 |
 | D21 AGPL-3.0 | 0021 |
-| D22 Regeln in UI und YAML | 0019 |
+| D22 Regeln in UI und YAML | 0019, 0045 |
 | D23 docker-compose | 0015, 0028 |
 | D24 Reihenfolge | 0021 |
 | D25 Monorepo, GitHub Actions | 0021, 0006 |

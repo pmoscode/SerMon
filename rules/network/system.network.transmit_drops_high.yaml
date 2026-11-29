@@ -8,6 +8,7 @@ spec:
   type: rate
   metric: sermon_network_transmit_drops_per_second
   relativeTo: sermon_network_transmit_packets_per_second
+  minRate: 1
   dimensions: [ interface ]
   window: 10m
   warning: { op: ">", value: 0.001 }
@@ -16,12 +17,14 @@ spec:
   for: 5m
   help:
     de: >-
-      Mehr als 0,1 % der Pakete des Interfaces wurden über 10 Minuten beim Senden verworfen. Typische Ursachen:
-      eine volle Sende-Warteschlange, weil mehr gesendet werden soll, als die Leitung hergibt, ein zu kleiner
-      Sendepuffer (txqueuelen) oder Traffic-Shaping, das Pakete bewusst verwirft. Prüfe mit tc -s qdisc die
-      Warteschlangen und mit ethtool -S die Zähler der Netzwerkkarte.
+      Mehr als 0,1 % der Pakete des Interfaces wurden über 10 Minuten beim Senden verworfen, im Mittel mindestens
+      eines pro Sekunde; einzelne verworfene Pakete eines ruhigen Interfaces meldet die Regel nicht. Typische
+      Ursachen: eine volle Sende-Warteschlange, weil mehr gesendet werden soll, als die Leitung hergibt, ein zu
+      kleiner Sendepuffer (txqueuelen) oder Traffic-Shaping, das Pakete bewusst verwirft. Prüfe mit tc -s qdisc
+      die Warteschlangen und mit ethtool -S die Zähler der Netzwerkkarte.
     en: >-
-      More than 0.1 % of the interface's packets were dropped on transmit over 10 minutes. Typical causes: a full
+      More than 0.1 % of the interface's packets were dropped on transmit over 10 minutes, on average at least one
+      per second; the rule does not report a few dropped packets of a quiet interface. Typical causes: a full
       transmit queue because more is to be sent than the link carries, a transmit buffer that is too small
       (txqueuelen) or traffic shaping that drops packets on purpose. Check the queues with tc -s qdisc and the
       network card's counters with ethtool -S.

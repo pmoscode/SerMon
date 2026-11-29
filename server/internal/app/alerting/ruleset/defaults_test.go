@@ -172,9 +172,12 @@ func moduleDown(metric string, labels metrics.Labels, level alert.Level) scenari
 	return scenario{fire: labeled(metric, labels, was(1, 0)), calm: labeled(metric, labels, was(1, 1)), want: level}
 }
 
-func networkRate(direction, kind string) scenario {
-	m, packets := "sermon_network_"+direction+"_"+kind+"_per_second", "sermon_network_"+direction+"_packets_per_second"
-	return scenario{fire: share(m, packets, eth0, 5), calm: share(m, packets, eth0, 0), want: warning}
+// networkRate fires on 5 per 1000 packets; calm is a quiet interface whose few errors or drops
+// (quiet per second) are a large share of its packets but stay below the rule's minimum rate.
+func networkRate(direction, kind string, quiet, packets float64) scenario {
+	m, total := "sermon_network_"+direction+"_"+kind+"_per_second", "sermon_network_"+direction+"_packets_per_second"
+	calm := []metrics.Series{series(m, eth0, steady(quiet)), series(total, eth0, steady(packets))}
+	return scenario{fire: share(m, total, eth0, 5), calm: calm, want: warning}
 }
 
 // events answers like the store: the events of the queried kind and nodes received since.
@@ -252,14 +255,15 @@ var scenarios = map[alert.RuleID]scenario{
 	"system.disk.busy_high":               {fire: labeled("sermon_disk_busy_ratio", sda, steady(950_000)), calm: labeled("sermon_disk_busy_ratio", sda, steady(100_000)), want: warning},
 	"system.filesystem.readonly":          {fire: labeled("sermon_filesystem_readonly", root, was(0, 1)), calm: labeled("sermon_filesystem_readonly", root, was(0, 0)), want: critical},
 	"system.network.interface_down":       {fire: labeled("sermon_network_up", eth0, was(1, 0)), calm: labeled("sermon_network_up", eth0, was(1, 1)), want: warning},
-	"system.network.receive_errors_high":  networkRate("receive", "errors"),
-	"system.network.transmit_errors_high": networkRate("transmit", "errors"),
-	"system.network.receive_drops_high":   networkRate("receive", "drops"),
-	"system.network.transmit_drops_high":  networkRate("transmit", "drops"),
-	"system.tcp.listen_overflows":         {fire: one("sermon_tcp_listen_overflows_per_second", steady(1)), calm: one("sermon_tcp_listen_overflows_per_second", steady(0)), want: critical},
-	"system.conntrack.usage_high":         {fire: one("sermon_conntrack_utilization_ratio", steady(950_000)), calm: one("sermon_conntrack_utilization_ratio", steady(100_000)), want: critical},
-	"system.file_descriptors.usage_high":  {fire: share("sermon_system_file_descriptors_used", "sermon_system_file_descriptors_limit", nil, 850), calm: share("sermon_system_file_descriptors_used", "sermon_system_file_descriptors_limit", nil, 100), want: warning},
-	"system.processes.zombies_high":       {fire: one("sermon_system_zombies", steady(60)), calm: one("sermon_system_zombies", steady(0)), want: critical},
+	"system.network.receive_errors_high":  networkRate("receive", "errors", 0.005, 2),
+	"system.network.transmit_errors_high": networkRate("transmit", "errors", 0.005, 2),
+	// A switch's loop detection frame every 3 s at 40 packets/s (0.8 %, homelab, V1-30).
+	"system.network.receive_drops_high":  networkRate("receive", "drops", 0.33, 40),
+	"system.network.transmit_drops_high": networkRate("transmit", "drops", 0.33, 40),
+	"system.tcp.listen_overflows":        {fire: one("sermon_tcp_listen_overflows_per_second", steady(1)), calm: one("sermon_tcp_listen_overflows_per_second", steady(0)), want: critical},
+	"system.conntrack.usage_high":        {fire: one("sermon_conntrack_utilization_ratio", steady(950_000)), calm: one("sermon_conntrack_utilization_ratio", steady(100_000)), want: critical},
+	"system.file_descriptors.usage_high": {fire: share("sermon_system_file_descriptors_used", "sermon_system_file_descriptors_limit", nil, 850), calm: share("sermon_system_file_descriptors_used", "sermon_system_file_descriptors_limit", nil, 100), want: warning},
+	"system.processes.zombies_high":      {fire: one("sermon_system_zombies", steady(60)), calm: one("sermon_system_zombies", steady(0)), want: critical},
 	// M2-22: state collectors.
 	"system.raid.degraded":       {fire: labeled("sermon_raid_degraded", md0, was(0, 1)), calm: labeled("sermon_raid_degraded", md0, was(0, 0)), want: critical},
 	"system.time.unsynchronized": {fire: one("sermon_time_synchronized", steady(0)), calm: one("sermon_time_synchronized", steady(1)), want: warning},

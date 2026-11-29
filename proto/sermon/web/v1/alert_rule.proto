@@ -207,6 +207,17 @@ message AlertRuleSpec {
   // complement compares 1 − the ratio, e.g. the CPU's use from its idle time (threshold, on a
   // ratio, not with relative_to or increase); the thresholds and the alert's value are the rest.
   bool complement = 27;
+  // min_rate is the average rate of the metric itself (per second) below which a rate rule
+  // relative to another stays calm and resolves, e.g. 1 drop per second: a few dropped frames are
+  // a large share of a quiet interface's packets but no problem (rate with relative_to); YAML key
+  // "minRate". 0: none.
+  double min_rate = 28 [
+    json_name = "minRate",
+    (buf.validate.field).double = {
+      gte: 0
+      finite: true
+    }
+  ];
 }
 
 // AlertEventCount is the count of an event rule: at least warning or critical events (or nodes)

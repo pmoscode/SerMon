@@ -8,6 +8,7 @@ spec:
   type: rate
   metric: sermon_network_receive_drops_per_second
   relativeTo: sermon_network_receive_packets_per_second
+  minRate: 1
   dimensions: [ interface ]
   window: 10m
   warning: { op: ">", value: 0.001 }
@@ -16,12 +17,19 @@ spec:
   for: 5m
   help:
     de: >-
-      Mehr als 0,1 % der Pakete des Interfaces wurden über 10 Minuten beim Empfang verworfen. Typische
-      Ursachen: zu kleine Empfangspuffer der Netzwerkkarte, eine überlastete CPU, die die Pakete nicht schnell
-      genug abholt, oder Pakete für unbekannte Protokolle. Prüfe mit ethtool -S die Zähler und mit ethtool -g
-      die Puffergrößen.
+      Mehr als 0,1 % der Pakete des Interfaces wurden über 10 Minuten beim Empfang verworfen, im Mittel mindestens
+      eines pro Sekunde. Weniger meldet die Regel nicht: Linux zählt auch Frames als verworfen, für die es kein
+      Protokoll kennt, etwa die Schleifenerkennung von Switches, LLDP oder nicht eingerichtete VLANs. Auf einem
+      ruhigen Interface sind das schnell mehr als 0,1 %, ohne dass etwas fehlt. Typische Ursachen darüber: zu
+      kleine Empfangspuffer der Netzwerkkarte, eine überlastete CPU, die die Pakete nicht schnell genug abholt,
+      oder viele solcher fremden Frames. Prüfe mit ip -s -s link die Verluste der Karte (missed), mit ethtool -S
+      ihre Zähler, mit ethtool -g die Puffergrößen und in /proc/net/softnet_stat (zweite Spalte) die Verluste der
+      CPU.
     en: >-
-      More than 0.1 % of the interface's packets were dropped on receive over 10 minutes. Typical causes:
-      receive buffers of the network card that are too small, an overloaded CPU that does not pick up packets
-      fast enough, or packets for unknown protocols. Check the counters with ethtool -S and the buffer sizes
-      with ethtool -g.
+      More than 0.1 % of the interface's packets were dropped on receive over 10 minutes, on average at least one
+      per second. The rule reports nothing less: Linux also counts frames as dropped for which it knows no
+      protocol, such as the loop detection of switches, LLDP or VLANs that are not set up. On a quiet interface
+      these soon exceed 0.1 % without anything missing. Typical causes above that: receive buffers of the network
+      card that are too small, an overloaded CPU that does not pick up packets fast enough, or many such foreign
+      frames. Check the card's losses with ip -s -s link (missed), its counters with ethtool -S, the buffer sizes
+      with ethtool -g and the CPU's losses in /proc/net/softnet_stat (second column).

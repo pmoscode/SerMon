@@ -280,7 +280,12 @@ type AlertRuleSpec struct {
 	Learning string `protobuf:"bytes,26,opt,name=learning,proto3" json:"learning,omitempty"`
 	// complement compares 1 − the ratio, e.g. the CPU's use from its idle time (threshold, on a
 	// ratio, not with relative_to or increase); the thresholds and the alert's value are the rest.
-	Complement    bool `protobuf:"varint,27,opt,name=complement,proto3" json:"complement,omitempty"`
+	Complement bool `protobuf:"varint,27,opt,name=complement,proto3" json:"complement,omitempty"`
+	// min_rate is the average rate of the metric itself (per second) below which a rate rule
+	// relative to another stays calm and resolves, e.g. 1 drop per second: a few dropped frames are
+	// a large share of a quiet interface's packets but no problem (rate with relative_to); YAML key
+	// "minRate". 0: none.
+	MinRate       float64 `protobuf:"fixed64,28,opt,name=min_rate,json=minRate,proto3" json:"min_rate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -502,6 +507,13 @@ func (x *AlertRuleSpec) GetComplement() bool {
 		return x.Complement
 	}
 	return false
+}
+
+func (x *AlertRuleSpec) GetMinRate() float64 {
+	if x != nil {
+		return x.MinRate
+	}
+	return 0
 }
 
 // AlertEventCount is the count of an event rule: at least warning or critical events (or nodes)
@@ -843,7 +855,7 @@ const file_sermon_web_v1_alert_rule_proto_rawDesc = "" +
 	"\x02de\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x02de\x12\x1a\n" +
 	"\x02en\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x02en\"\x84\r\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x02en\"\xb1\r\n" +
 	"\rAlertRuleSpec\x12V\n" +
 	"\x04type\x18\x01 \x01(\tBB\xbaH?r=R\tthresholdR\x04rateR\aabsenceR\x05stateR\n" +
 	"predictionR\x05eventR\aanomalyR\x04type\x12 \n" +
@@ -882,7 +894,8 @@ const file_sermon_web_v1_alert_rule_proto_rawDesc = "" +
 	"\blearning\x18\x1a \x01(\tB\a\xbaH\x04r\x02\x18\x10R\blearning\x12\x1e\n" +
 	"\n" +
 	"complement\x18\x1b \x01(\bR\n" +
-	"complement\x1a9\n" +
+	"complement\x12+\n" +
+	"\bmin_rate\x18\x1c \x01(\x01B\x10\xbaH\r\x12\v@\x01)\x00\x00\x00\x00\x00\x00\x00\x00R\aminRate\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aV\n" +

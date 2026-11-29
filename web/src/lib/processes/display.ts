@@ -33,6 +33,13 @@ export function runtimeText(p: ProcessInfo, locale: Locale): string | undefined 
 		: formatDuration(Number(p.runtimeSeconds), locale);
 }
 
+/** Where the process runs: its container's name, else its ID; undefined on the host. */
+export function containerText(p: ProcessInfo, names: Record<string, string>): string | undefined {
+	if (p.container === '') return undefined;
+	const name = Object.hasOwn(names, p.container) ? names[p.container] : '';
+	return displayText(name || p.container);
+}
+
 /** The user name, else the UID; undefined if neither was readable. */
 export function userText(p: ProcessInfo): string | undefined {
 	if (p.user) return displayText(p.user);

@@ -315,9 +315,11 @@ func serve(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 		}
 		logQueries := logs.NewService(logReader, postgres.NewFleetStore(db), authz.NewPolicy(), logs.WithCounts(logCounts))
 		// The live view of processes (M3-14): one agent stream per node shared by its viewers on
-		// this instance; only the instance holding the agent's session reaches it (ADR 0015).
+		// this instance; only the instance holding the agent's session reaches it (ADR 0015). The
+		// names of the containers come from the module docker_socket (V1-31).
 		liveHub := liveview.NewHub(sessions)
-		liveViews := liveview.NewService(liveHub, postgres.NewFleetStore(db), agentConfigs, authz.NewPolicy())
+		liveViews := liveview.NewService(liveHub, postgres.NewFleetStore(db), agentConfigs, authz.NewPolicy(),
+			liveview.WithContainers(liveview.NewMetricContainerNames(reader, time.Now)))
 		servers = append(servers, liveViews.Run)
 		// Signed agent releases for the self-update (ADR 0036).
 		releases, err := download.NewReleases(cfg.AgentDownloadsDir, releaseKey, version, logger)

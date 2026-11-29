@@ -7039,6 +7039,28 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   2026-11-29).
 - **Abhängig von:** –
 
+#### ☑ V1-31 – Container der Prozesse in der Live-Ansicht · S+W · S
+> Erledigt (2026-11-29):
+> - **Befund im Testbetrieb:** Ein Java-Prozess mit dem User `peter` sah in der Live-Ansicht aus wie Java auf dem Host;
+>   es war JDownloader in seinem Container (UID 1000 im Container = `peter` auf dem Host). Den Container zeigten nur
+>   die Details, und nur als ID.
+> - **Server:** `liveview.Service` holt die Namen der Container je Node höchstens alle 30 s (`NamesEvery`, geteilt von
+>   allen Betrachtern) über den Port `ContainerNamer`; `MetricContainerNames` liest `sermon_docker_socket_running`
+>   (Labels `container`, `name`) aus dem Ring-Puffer, ohne Treffer grob über 2 h aus dem Store. Ohne Namen oder bei
+>   einem Fehler kommen die Prozesse wie bisher. `ProcessSnapshot.container_names` trägt nur die Namen der Container
+>   des Snapshots; die einmal gebaute Nachricht je Snapshot (M3-28) hängt auch an den Namen.
+> - **Rechte:** Die Namen sind Labels der Metriken des Nodes; ein Test verlangt, dass jeder mit `use_live_view` auch
+>   `view_nodes` hat.
+> - **UI:** neben dem Namen eine Markierung mit dem Container (Name, sonst ID; für Screenreader „Container:“), Filter
+>   „Ort“ (überall, Host, alle Container, ein Container), in den Details Name und ID und der Hinweis zum User des
+>   Hosts mit derselben UID. Namen erscheinen nur als Text. DE + EN, Hilfe `concepts/live-view`, KONZEPT §9.
+> - **Tests:** Service (Namen, eine Abfrage je Intervall für alle Betrachter, ohne Namen weiter), Adapter (letzter
+>   Name, ungültige IDs, zweite Abfrage), Transport (nur Container des Snapshots, neue Namen bauen neu), Tabelle (Ort,
+>   Baum mit Kontext, Liste der Container), Komponente (Markierung, Filter, Details, fremder Text).
+- **Ziel:** Man sieht in der Live-Ansicht sofort, ob ein Prozess auf dem Host oder in einem Container läuft, und in
+  welchem (Product Owner, 2026-11-29).
+- **Abhängig von:** –
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

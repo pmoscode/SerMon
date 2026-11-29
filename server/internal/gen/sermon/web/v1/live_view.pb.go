@@ -183,9 +183,12 @@ type ProcessSnapshot struct {
 	// processes are the busiest processes first, at most 4000.
 	Processes []*ProcessInfo `protobuf:"bytes,3,rep,name=processes,proto3" json:"processes,omitempty"`
 	// omitted counts the processes left out over the bound.
-	Omitted       uint32 `protobuf:"varint,4,opt,name=omitted,proto3" json:"omitted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Omitted uint32 `protobuf:"varint,4,opt,name=omitted,proto3" json:"omitted,omitempty"`
+	// container_names are the names of the processes' containers by their short ID (container of
+	// ProcessInfo), from the module docker_socket; a container without one has no entry.
+	ContainerNames map[string]string `protobuf:"bytes,5,rep,name=container_names,json=containerNames,proto3" json:"container_names,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ProcessSnapshot) Reset() {
@@ -244,6 +247,13 @@ func (x *ProcessSnapshot) GetOmitted() uint32 {
 		return x.Omitted
 	}
 	return 0
+}
+
+func (x *ProcessSnapshot) GetContainerNames() map[string]string {
+	if x != nil {
+		return x.ContainerNames
+	}
+	return nil
 }
 
 // SystemSummary is the header of a snapshot, like top's.
@@ -667,12 +677,16 @@ const file_sermon_web_v1_live_view_proto_rawDesc = "" +
 	"\bsnapshot\x18\x01 \x01(\v2\x1e.sermon.web.v1.ProcessSnapshotH\x00R\bsnapshot\x12\x1a\n" +
 	"\arefused\x18\x02 \x01(\tH\x00R\arefused\x12\x1a\n" +
 	"\aoffline\x18\x03 \x01(\bH\x00R\aofflineB\x0e\n" +
-	"\x05event\x12\x05\xbaH\x02\b\x01\"\xd4\x01\n" +
+	"\x05event\x12\x05\xbaH\x02\b\x01\"\xf4\x02\n" +
 	"\x0fProcessSnapshot\x125\n" +
 	"\btaken_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\atakenAt\x126\n" +
 	"\asummary\x18\x02 \x01(\v2\x1c.sermon.web.v1.SystemSummaryR\asummary\x128\n" +
 	"\tprocesses\x18\x03 \x03(\v2\x1a.sermon.web.v1.ProcessInfoR\tprocesses\x12\x18\n" +
-	"\aomitted\x18\x04 \x01(\rR\aomitted\"\x88\x04\n" +
+	"\aomitted\x18\x04 \x01(\rR\aomitted\x12[\n" +
+	"\x0fcontainer_names\x18\x05 \x03(\v22.sermon.web.v1.ProcessSnapshot.ContainerNamesEntryR\x0econtainerNames\x1aA\n" +
+	"\x13ContainerNamesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x88\x04\n" +
 	"\rSystemSummary\x12)\n" +
 	"\x0ecpu_busy_ratio\x18\x01 \x01(\x01H\x00R\fcpuBusyRatio\x88\x01\x01\x12\x1b\n" +
 	"\tcpu_count\x18\x02 \x01(\rR\bcpuCount\x12,\n" +
@@ -743,7 +757,7 @@ func file_sermon_web_v1_live_view_proto_rawDescGZIP() []byte {
 	return file_sermon_web_v1_live_view_proto_rawDescData
 }
 
-var file_sermon_web_v1_live_view_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_sermon_web_v1_live_view_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_sermon_web_v1_live_view_proto_goTypes = []any{
 	(*WatchProcessesRequest)(nil),  // 0: sermon.web.v1.WatchProcessesRequest
 	(*WatchProcessesResponse)(nil), // 1: sermon.web.v1.WatchProcessesResponse
@@ -751,21 +765,23 @@ var file_sermon_web_v1_live_view_proto_goTypes = []any{
 	(*SystemSummary)(nil),          // 3: sermon.web.v1.SystemSummary
 	(*TaskCounts)(nil),             // 4: sermon.web.v1.TaskCounts
 	(*ProcessInfo)(nil),            // 5: sermon.web.v1.ProcessInfo
-	(*timestamppb.Timestamp)(nil),  // 6: google.protobuf.Timestamp
+	nil,                            // 6: sermon.web.v1.ProcessSnapshot.ContainerNamesEntry
+	(*timestamppb.Timestamp)(nil),  // 7: google.protobuf.Timestamp
 }
 var file_sermon_web_v1_live_view_proto_depIdxs = []int32{
 	2, // 0: sermon.web.v1.WatchProcessesResponse.snapshot:type_name -> sermon.web.v1.ProcessSnapshot
-	6, // 1: sermon.web.v1.ProcessSnapshot.taken_at:type_name -> google.protobuf.Timestamp
+	7, // 1: sermon.web.v1.ProcessSnapshot.taken_at:type_name -> google.protobuf.Timestamp
 	3, // 2: sermon.web.v1.ProcessSnapshot.summary:type_name -> sermon.web.v1.SystemSummary
 	5, // 3: sermon.web.v1.ProcessSnapshot.processes:type_name -> sermon.web.v1.ProcessInfo
-	4, // 4: sermon.web.v1.SystemSummary.tasks:type_name -> sermon.web.v1.TaskCounts
-	0, // 5: sermon.web.v1.LiveViewService.WatchProcesses:input_type -> sermon.web.v1.WatchProcessesRequest
-	1, // 6: sermon.web.v1.LiveViewService.WatchProcesses:output_type -> sermon.web.v1.WatchProcessesResponse
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 4: sermon.web.v1.ProcessSnapshot.container_names:type_name -> sermon.web.v1.ProcessSnapshot.ContainerNamesEntry
+	4, // 5: sermon.web.v1.SystemSummary.tasks:type_name -> sermon.web.v1.TaskCounts
+	0, // 6: sermon.web.v1.LiveViewService.WatchProcesses:input_type -> sermon.web.v1.WatchProcessesRequest
+	1, // 7: sermon.web.v1.LiveViewService.WatchProcesses:output_type -> sermon.web.v1.WatchProcessesResponse
+	7, // [7:8] is the sub-list for method output_type
+	6, // [6:7] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_sermon_web_v1_live_view_proto_init() }
@@ -786,7 +802,7 @@ func file_sermon_web_v1_live_view_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sermon_web_v1_live_view_proto_rawDesc), len(file_sermon_web_v1_live_view_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

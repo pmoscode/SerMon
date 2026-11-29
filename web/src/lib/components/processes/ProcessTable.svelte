@@ -5,6 +5,7 @@
 	import { displayText } from '#lib/logs/text.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
+		containerText,
 		cpuText,
 		memoryText,
 		processName,
@@ -21,12 +22,15 @@
 	let {
 		rows,
 		sort,
+		containerNames,
 		selected,
 		onSort,
 		onSelect
 	}: {
 		rows: ProcessRow[];
 		sort: Sort;
+		/** The names of the containers by short ID; a container without one shows its ID. */
+		containerNames: Record<string, string>;
 		/** The PID shown in the details. */
 		selected?: number;
 		onSort: (key: SortKey) => void;
@@ -54,7 +58,7 @@
 		{ key: 'rss', label: m.procs_col_rss, width: '6rem', end: true },
 		{ key: 'threads', label: m.procs_col_threads, width: '5rem', end: true },
 		{ key: 'runtime', label: m.procs_col_runtime, width: '8rem', end: true },
-		{ key: 'name', label: m.procs_col_name, width: '13rem' },
+		{ key: 'name', label: m.procs_col_name, width: '17rem' },
 		{ key: 'command', label: m.procs_col_command, width: 'auto' }
 	];
 
@@ -79,7 +83,7 @@
 	<table
 		style:table-layout="fixed"
 		style:width="100%"
-		style:min-width="72rem"
+		style:min-width="76rem"
 		class="text-sm"
 		aria-rowcount={rows.length + 1}
 	>
@@ -111,6 +115,7 @@
 			{#if start > 0}<tr aria-hidden="true" style:height="{start * ROW}px"></tr>{/if}
 			{#each rows.slice(start, end) as row, i (row.process.pid)}
 				{@const p = row.process}
+				{@const container = containerText(p, containerNames)}
 				<tr
 					aria-rowindex={start + i + 2}
 					style:height="{ROW}px"
@@ -137,6 +142,13 @@
 							aria-label={m.procs_details({ name: processName(p), pid: String(p.pid) })}
 							onclick={() => onSelect(p)}>{processName(p)}</button
 						>
+						{#if container !== undefined}
+							<span
+								class="ml-1 rounded-sm border border-border px-1 font-sans text-[0.7rem] text-muted-foreground"
+								title={m.procs_container_title({ name: container })}
+								><span class="sr-only">{`${m.procs_field_container()}: `}</span>{container}</span
+							>
+						{/if}
 						{#if row.context}<span class="sr-only">({m.procs_context_row()})</span>{/if}
 					</td>
 					<td class="truncate px-2">

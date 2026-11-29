@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ProcessInfoSchema, type ProcessInfo } from '#lib/api/gen/sermon/web/v1/live_view_pb.js';
 import {
 	compileRegex,
+	containers,
 	DEFAULT_SORT,
 	nextSort,
 	processRows,
@@ -23,7 +24,7 @@ function proc(pid: number, ppid: number, extra: MessageInitShape<typeof ProcessI
 	});
 }
 
-const none: ProcessFilter = { user: '', name: '', regex: '' };
+const none: ProcessFilter = { user: '', name: '', regex: '', place: '' };
 const byPid: Sort = { key: 'pid', desc: false };
 const pids = (rows: { process: ProcessInfo }[]) => rows.map((r) => r.process.pid);
 
@@ -164,7 +165,9 @@ describe('filters', () => {
 	});
 
 	it('combines the filters', () => {
-		expect(pids(rows(list, byPid, { user: 'root', name: 'sys', regex: 'init' }))).toEqual([1]);
+		expect(
+			pids(rows(list, byPid, { user: 'root', name: 'sys', regex: 'init', place: 'host' }))
+		).toEqual([1]);
 	});
 
 	it('reports an invalid regular expression and leaves it out', () => {
@@ -180,5 +183,43 @@ describe('filters', () => {
 
 	it('lists the users of a snapshot once, sorted, without empty names', () => {
 		expect(users(list)).toEqual(['postgres', 'root', 'www-data']);
+	});
+});
+
+// V1-31: a process of a container is no process of the host, even with the host's user.
+describe('containers', () => {
+	const list = [
+		proc(1, 0, { name: 'systemd' }),
+		proc(2, 1, { name: 'containerd-shim' }),
+		proc(3, 2, { name: 'java', user: 'peter', container: '3f2a9c1b7d4e' }),
+		proc(4, 2, { name: 'Xvnc', user: 'peter', container: '3f2a9c1b7d4e' }),
+		proc(5, 2, { name: 'nginx', container: 'aaaaaaaaaaaa' }),
+		proc(6, 2, { name: 'mc', container: '0123456789ab' })
+	];
+	const names = { '3f2a9c1b7d4e': 'jdownloader', '0123456789ab': 'Minecraft' };
+
+	it('filters the processes of the host, of all containers and of one container', () => {
+		expect(pids(rows(list, byPid, { ...none, place: 'host' }))).toEqual([1, 2]);
+		expect(pids(rows(list, byPid, { ...none, place: 'containers' }))).toEqual([3, 4, 5, 6]);
+		expect(pids(rows(list, byPid, { ...none, place: '3f2a9c1b7d4e' }))).toEqual([3, 4]);
+		expect(pids(rows(list, byPid, { ...none, place: 'ffffffffffff' }))).toEqual([]);
+	});
+
+	it('keeps the host processes above a container as context in the tree', () => {
+		const tree = rows(list, byPid, { ...none, place: 'aaaaaaaaaaaa' }, true);
+		expect(tree.map((r) => [r.process.pid, r.context])).toEqual([
+			[1, true],
+			[2, true],
+			[5, false]
+		]);
+	});
+
+	it('lists the containers of a snapshot once, by name, unnamed ones by ID after them', () => {
+		expect(containers(list, names)).toEqual([
+			{ id: '3f2a9c1b7d4e', name: 'jdownloader' },
+			{ id: '0123456789ab', name: 'Minecraft' },
+			{ id: 'aaaaaaaaaaaa', name: undefined }
+		]);
+		expect(containers(list.slice(0, 2), names)).toEqual([]);
 	});
 });

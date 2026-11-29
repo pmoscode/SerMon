@@ -51,6 +51,9 @@ message ProcessSnapshot {
   repeated ProcessInfo processes = 3;
   // omitted counts the processes left out over the bound.
   uint32 omitted = 4;
+  // container_names are the names of the processes' containers by their short ID (container of
+  // ProcessInfo), from the module docker_socket; a container without one has no entry.
+  map<string, string> container_names = 5;
 }
 
 // SystemSummary is the header of a snapshot, like top's.

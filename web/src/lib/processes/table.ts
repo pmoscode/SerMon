@@ -40,6 +40,8 @@ export interface ProcessFilter {
 	name: string;
 	/** A regular expression over the name and the command line. */
 	regex: string;
+	/** Where it runs: '' everywhere, 'host', 'containers' or the short ID of one container. */
+	place: string;
 }
 
 export interface ProcessRow {
@@ -73,6 +75,29 @@ export function users(processes: ProcessInfo[]): string[] {
 	return [...new Set(processes.map((p) => p.user).filter((u) => u !== ''))].sort((a, b) =>
 		a.localeCompare(b)
 	);
+}
+
+export interface Container {
+	/** The short ID of docker ps. */
+	id: string;
+	/** Its name (module docker_socket); undefined without one. */
+	name?: string;
+}
+
+/** The containers of a snapshot, once each: the named ones by name, the others by ID after them. */
+export function containers(processes: ProcessInfo[], names: Record<string, string>): Container[] {
+	const ids = new Set(processes.map((p) => p.container).filter((c) => c !== ''));
+	return [...ids]
+		.map((id) => ({ id, name: (Object.hasOwn(names, id) && names[id]) || undefined }))
+		.sort((a, b) =>
+			a.name !== undefined && b.name !== undefined
+				? collator.compare(a.name, b.name) || a.id.localeCompare(b.id)
+				: a.name !== undefined
+					? -1
+					: b.name !== undefined
+						? 1
+						: a.id.localeCompare(b.id)
+		);
 }
 
 type Value = number | string | undefined;
@@ -124,9 +149,23 @@ export function comparator(sort: Sort): (a: ProcessInfo, b: ProcessInfo) => numb
 	};
 }
 
+function inPlace(p: ProcessInfo, place: string): boolean {
+	switch (place) {
+		case '':
+			return true;
+		case 'host':
+			return p.container === '';
+		case 'containers':
+			return p.container !== '';
+		default:
+			return p.container === place;
+	}
+}
+
 function matcher(filter: ProcessFilter, regex: RegExp | undefined) {
 	const name = filter.name.trim().toLowerCase();
 	return (p: ProcessInfo) =>
+		inPlace(p, filter.place) &&
 		(filter.user === '' || p.user === filter.user) &&
 		(name === '' || p.name.toLowerCase().includes(name)) &&
 		(!regex || regex.test(p.name) || (p.cmdline !== undefined && regex.test(p.cmdline)));

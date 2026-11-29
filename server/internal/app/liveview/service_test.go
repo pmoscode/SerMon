@@ -242,3 +242,108 @@ func TestWatch_EndsAfterItsDuration(t *testing.T) {
 		t.Errorf("Watch() = %v, want a normal end", err)
 	}
 }
+
+// containers names the node's containers; err fails every lookup.
+type containers struct {
+	mu      sync.Mutex
+	names   map[string]string
+	err     error
+	lookups []tenant.Scope
+}
+
+func (c *containers) ContainerNames(_ context.Context, scope tenant.Scope, n identity.NodeID) (map[string]string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.lookups = append(c.lookups, scope)
+	if c.err != nil {
+		return nil, c.err
+	}
+	if n != node {
+		return nil, nil
+	}
+	return c.names, nil
+}
+
+func (c *containers) count() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.lookups)
+}
+
+// V1-31: a process in a container shows the container's name, not just its ID.
+func TestWatch_NamesTheContainersOfTheProcesses(t *testing.T) {
+	clock := t0
+	var mu sync.Mutex
+	now := func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
+	advance := func(d time.Duration) { mu.Lock(); clock = clock.Add(d); mu.Unlock() }
+	names := &containers{names: map[string]string{"3f2a9c1b7d4e": "jdownloader"}}
+	w := newWorld()
+	w.hub = liveview.NewHub(w.agents, liveview.WithHubClock(now))
+	w.svc = liveview.NewService(w.hub, w.dir, w.settings, authz.NewPolicy(), liveview.WithClock(now), liveview.WithContainers(names))
+	frames, _, cancel := w.watch(t, viewer(role.Viewer, web), node, nil)
+	defer cancel()
+	other, _, cancelOther := w.watch(t, viewer(role.Operator, web), node, nil)
+	defer cancelOther()
+	waitFor(t, func() bool { s, _ := w.agents.counts(); return s >= 1 })
+	time.Sleep(20 * time.Millisecond) // both viewers subscribed
+	w.hub.Deliver(org, node, snapshot())
+	waitFor(t, func() bool { return len(frames()) == 1 && len(other()) == 1 })
+	f := frames()[0]
+	if f.Containers == nil || f.Containers.Names["3f2a9c1b7d4e"] != "jdownloader" {
+		t.Fatalf("containers = %+v, want the name of 3f2a9c1b7d4e", f.Containers)
+	}
+	if other()[0].Containers != f.Containers {
+		t.Error("the viewers of a node got different names: they share one lookup")
+	}
+	if names.count() != 1 || names.lookups[0].OrgID() != org {
+		t.Errorf("lookups = %+v, want one within the organization", names.lookups)
+	}
+
+	advance(liveview.Interval)
+	w.hub.Deliver(org, node, snapshot())
+	waitFor(t, func() bool { return len(frames()) == 2 })
+	if names.count() != 1 {
+		t.Errorf("%d lookups for two snapshots in %v, want one", names.count(), liveview.NamesEvery)
+	}
+	advance(liveview.NamesEvery)
+	w.hub.Deliver(org, node, snapshot())
+	waitFor(t, func() bool { return len(frames()) == 3 })
+	if names.count() != 2 {
+		t.Errorf("%d lookups after %v, want the names read again", names.count(), liveview.NamesEvery)
+	}
+}
+
+// The names are an addition: without them the processes still arrive, with their IDs.
+func TestWatch_ShowsTheProcessesWithoutContainerNames(t *testing.T) {
+	names := &containers{err: errors.New("metric store down")}
+	w := newWorld()
+	w.svc = liveview.NewService(w.hub, w.dir, w.settings, authz.NewPolicy(), liveview.WithContainers(names))
+	frames, done, cancel := w.watch(t, viewer(role.Viewer, web), node, nil)
+	defer cancel()
+	waitFor(t, func() bool { s, _ := w.agents.counts(); return s == 1 })
+	w.hub.Deliver(org, node, snapshot())
+	waitFor(t, func() bool { return len(frames()) == 1 })
+	if f := frames()[0]; f.Snapshot == nil || f.Containers != nil {
+		t.Errorf("frame = %+v, want the snapshot without names", f)
+	}
+	select {
+	case err := <-done:
+		t.Errorf("Watch() = %v, want it to go on", err)
+	default:
+	}
+}
+
+// The names are labels of the node's metrics: whoever may watch the processes may read those.
+func TestWatch_ContainerNamesNeedNoMoreThanTheLiveView(t *testing.T) {
+	policy := authz.NewPolicy()
+	target := authz.InGroup(org, web)
+	for _, r := range []role.Role{role.Viewer, role.Operator, role.Admin} {
+		for _, withoutLogs := range []bool{false, true} {
+			p := viewer(r, web).Principal
+			p.ViewersWithoutLogs = withoutLogs
+			if policy.Allowed(p, authz.UseLiveView, target) && !policy.Allowed(p, authz.ViewNodes, target) {
+				t.Errorf("%v (viewers without logs %v) may watch the processes but not read the metrics", r, withoutLogs)
+			}
+		}
+	}
+}

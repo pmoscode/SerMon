@@ -14,6 +14,8 @@ The host's processes as in `top`, updated every 2 seconds. The agent sends them 
 - **MEM** and **RSS:** the memory the process occupies right now.
 - A click on a column sorts, a second one turns the order around. Values that weren't readable ("n/a") always come last.
 - The **filters** work in the browser: user, a part of the name (regardless of case) and a regular expression over name and command line. An invalid expression doesn't filter and is pointed out.
+- **Where** shows only the processes of the host, of all containers or of one container.
+- Processes of **containers** carry the name of their container next to their own, e.g. `java` with `jdownloader`. SerMon knows the name from the module `docker_socket`; without the module, the container's short ID (as in `docker ps`) is shown. The user is the host's user with the same UID – inside the container it may have another name. So a Java or Python process with your user need not have been started on the host.
 - The **tree view** puts the processes below their parent. With a filter, the parents of a match are shown dimmed.
 - **Pause** holds the display still while the data keeps coming; **Resume** shows the newest state.
 - Kernel threads are shown in brackets, such as `[kworker/0:1]`.

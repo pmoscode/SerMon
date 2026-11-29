@@ -37,8 +37,9 @@ type builtKey struct {
 }
 
 type builtFrame struct {
-	snapshot *liveview.Snapshot
-	message  *webv1.WatchProcessesResponse
+	snapshot   *liveview.Snapshot
+	containers *liveview.Containers
+	message    *webv1.WatchProcessesResponse
 }
 
 // Live views per session, user, organization and instance, within the live stream limits: a
@@ -104,28 +105,29 @@ func (h *LiveViewHandler) message(node identity.NodeID, f liveview.Frame) *webv1
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	key := builtKey{node: node, hidden: f.Snapshot.CmdlinesHidden}
-	if b, ok := h.built[key]; ok && b.snapshot == f.Snapshot {
+	if b, ok := h.built[key]; ok && b.snapshot == f.Snapshot && b.containers == f.Containers {
 		return b.message
 	}
 	if len(h.built) >= 2*liveViewLimits.Total {
 		clear(h.built)
 	}
 	msg := frameMessage(f)
-	h.built[key] = builtFrame{snapshot: f.Snapshot, message: msg}
+	h.built[key] = builtFrame{snapshot: f.Snapshot, containers: f.Containers, message: msg}
 	return msg
 }
 
 func frameMessage(f liveview.Frame) *webv1.WatchProcessesResponse {
 	switch {
 	case f.Snapshot != nil:
-		return &webv1.WatchProcessesResponse{Event: &webv1.WatchProcessesResponse_Snapshot{Snapshot: snapshotMessage(f.Snapshot)}}
+		return &webv1.WatchProcessesResponse{Event: &webv1.WatchProcessesResponse_Snapshot{Snapshot: snapshotMessage(f.Snapshot, f.Containers)}}
 	case f.Refused != "":
 		return &webv1.WatchProcessesResponse{Event: &webv1.WatchProcessesResponse_Refused{Refused: f.Refused}}
 	}
 	return &webv1.WatchProcessesResponse{Event: &webv1.WatchProcessesResponse_Offline{Offline: true}}
 }
 
-func snapshotMessage(s *liveview.Snapshot) *webv1.ProcessSnapshot {
+// snapshotMessage converts a snapshot; of the names it takes those of the snapshot's containers.
+func snapshotMessage(s *liveview.Snapshot, containers *liveview.Containers) *webv1.ProcessSnapshot {
 	sum, tasks := s.Summary, s.Summary.Tasks
 	out := &webv1.ProcessSnapshot{
 		TakenAt: timestamppb.New(s.TakenAt),
@@ -149,6 +151,12 @@ func snapshotMessage(s *liveview.Snapshot) *webv1.ProcessSnapshot {
 			CmdlineTruncated: p.CmdlineTruncated, CmdlineHidden: p.CmdlineHidden, KernelThread: p.KernelThread,
 			Unit: p.Unit, Container: p.Container,
 		})
+		if name, ok := containers.Name(p.Container); ok {
+			if out.ContainerNames == nil {
+				out.ContainerNames = map[string]string{}
+			}
+			out.ContainerNames[p.Container] = name
+		}
 	}
 	return out
 }

@@ -3,6 +3,7 @@ package liveview
 import (
 	"context"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/pmoscode/SerMon/server/internal/app/access"
@@ -18,6 +19,30 @@ const (
 	// MaxDuration ends a stream; the client opens a new one.
 	MaxDuration = 15 * time.Minute
 )
+
+// NamesEvery is how long the names of a node's containers are kept before they are read again.
+const NamesEvery = 30 * time.Second
+
+// ContainerNamer reads the names of a node's containers by their short ID (12 hex characters),
+// e.g. from the metrics of the module docker_socket (MetricContainerNames).
+type ContainerNamer interface {
+	ContainerNames(ctx context.Context, scope tenant.Scope, node identity.NodeID) (map[string]string, error)
+}
+
+// Containers are the names of a node's containers at one time, shared read-only by its viewers.
+type Containers struct {
+	At    time.Time
+	Names map[string]string
+}
+
+// Name returns the name of the container with the short ID; false without one (also on nil).
+func (c *Containers) Name(id string) (string, bool) {
+	if c == nil || id == "" {
+		return "", false
+	}
+	name, ok := c.Names[id]
+	return name, ok
+}
 
 // Directory finds a node within a scope (postgres.FleetStore).
 type Directory interface {
@@ -38,6 +63,23 @@ type Service struct {
 	policy    authz.Policy
 	now       func() time.Time
 	recheck   time.Duration
+	namer     ContainerNamer
+
+	mu    sync.Mutex
+	names map[nodeKey]*namesEntry
+}
+
+type nodeKey struct {
+	org  tenant.OrgID
+	node identity.NodeID
+}
+
+// namesEntry holds the last names of a node; its lock lets the viewers of the node wait for one
+// lookup instead of each reading them.
+type namesEntry struct {
+	mu    sync.Mutex
+	tried time.Time
+	last  *Containers
 }
 
 // Option configures the service.
@@ -46,12 +88,18 @@ type Option func(*Service)
 // WithClock sets the clock (tests).
 func WithClock(now func() time.Time) Option { return func(s *Service) { s.now = now } }
 
+// WithContainers names the containers of the processes (V1-31).
+func WithContainers(n ContainerNamer) Option { return func(s *Service) { s.namer = n } }
+
 // WithRecheck sets the interval of the rechecks (tests).
 func WithRecheck(d time.Duration) Option { return func(s *Service) { s.recheck = d } }
 
 // NewService returns the service.
 func NewService(hub *Hub, directory Directory, settings Settings, policy authz.Policy, opts ...Option) *Service {
-	s := &Service{hub: hub, directory: directory, settings: settings, policy: policy, now: time.Now, recheck: RecheckEvery}
+	s := &Service{
+		hub: hub, directory: directory, settings: settings, policy: policy, now: time.Now, recheck: RecheckEvery,
+		names: map[nodeKey]*namesEntry{},
+	}
 	for _, opt := range opts {
 		opt(s)
 	}
@@ -117,6 +165,9 @@ func (s *Service) Watch(ctx context.Context, c access.Caller, node identity.Node
 		case <-ctx.Done():
 			return ctx.Err() //nolint:wrapcheck // cancellation by the client
 		case frame := <-sub.Frames():
+			if frame.Snapshot != nil {
+				frame.Containers = s.containers(ctx, scope, node)
+			}
 			if err := send(frame); err != nil {
 				return err
 			}
@@ -141,4 +192,47 @@ func (s *Service) Watch(ctx context.Context, c access.Caller, node identity.Node
 			}
 		}
 	}
+}
+
+// maxNamesEntries bounds the cache of names; beyond it, the entries not read lately go.
+const maxNamesEntries = 256
+
+// containers returns the names of the node's containers, read at most every NamesEvery and
+// shared by its viewers. They are an addition: without them (no namer, a failed lookup) the
+// processes show their containers' IDs; a failed lookup keeps the last names until the next try.
+func (s *Service) containers(ctx context.Context, scope tenant.Scope, node identity.NodeID) *Containers {
+	if s.namer == nil {
+		return nil
+	}
+	now := s.now()
+	key := nodeKey{org: scope.OrgID(), node: node}
+	s.mu.Lock()
+	entry, ok := s.names[key]
+	if !ok {
+		if len(s.names) >= maxNamesEntries {
+			for k, e := range s.names {
+				if e.mu.TryLock() {
+					if now.Sub(e.tried) >= NamesEvery {
+						delete(s.names, k)
+					}
+					e.mu.Unlock()
+				}
+			}
+		}
+		entry = &namesEntry{}
+		s.names[key] = entry
+	}
+	s.mu.Unlock()
+
+	entry.mu.Lock()
+	defer entry.mu.Unlock()
+	if !entry.tried.IsZero() && now.Sub(entry.tried) < NamesEvery {
+		return entry.last
+	}
+	entry.tried = now
+	names, err := s.namer.ContainerNames(ctx, scope, node)
+	if err == nil {
+		entry.last = &Containers{At: now, Names: names}
+	}
+	return entry.last
 }

@@ -41,6 +41,31 @@ func TestLiveView_ASnapshotIsBuiltOnceForAllViewers(t *testing.T) {
 	}
 }
 
+// V1-31: the names of the containers whose processes the snapshot has.
+func TestLiveView_SendsTheNamesOfTheSnapshotsContainers(t *testing.T) {
+	h := NewLiveViewHandler(nil, nil, slog.New(slog.DiscardHandler))
+	node := identity.NodeID(uuid.New())
+	snap := &liveview.Snapshot{Processes: []liveview.Process{
+		{PID: 1, Name: "init"}, {PID: 7, Name: "java", Container: "3f2a9c1b7d4e"}, {PID: 9, Name: "nginx", Container: "aaaaaaaaaaaa"},
+	}}
+	names := &liveview.Containers{Names: map[string]string{"3f2a9c1b7d4e": "jdownloader", "0123456789ab": "stopped"}}
+	msg := h.message(node, liveview.Frame{Snapshot: snap, Containers: names})
+	got := msg.GetSnapshot().GetContainerNames()
+	if len(got) != 1 || got["3f2a9c1b7d4e"] != "jdownloader" {
+		t.Errorf("container names = %v, want only the named container of the snapshot", got)
+	}
+	if h.message(node, liveview.Frame{Snapshot: snap, Containers: names}) != msg {
+		t.Error("the same snapshot with the same names was built twice")
+	}
+	fresh := &liveview.Containers{Names: map[string]string{"3f2a9c1b7d4e": "jdownloader", "aaaaaaaaaaaa": "web"}}
+	if again := h.message(node, liveview.Frame{Snapshot: snap, Containers: fresh}); len(again.GetSnapshot().GetContainerNames()) != 2 {
+		t.Errorf("new names for the same snapshot: %v", again.GetSnapshot().GetContainerNames())
+	}
+	if none := h.message(node, liveview.Frame{Snapshot: &liveview.Snapshot{Processes: snap.Processes}}); len(none.GetSnapshot().GetContainerNames()) != 0 {
+		t.Error("names without a lookup")
+	}
+}
+
 // Every write of a live stream gets its own deadline; writing and flushing pass through.
 func TestStreamingDeadline_WrapsTheLiveStreams(t *testing.T) {
 	var got http.ResponseWriter

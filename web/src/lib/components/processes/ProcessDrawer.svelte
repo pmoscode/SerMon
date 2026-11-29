@@ -22,10 +22,13 @@
 	let {
 		process,
 		parent,
+		containerNames,
 		ended,
 		onClose
 	}: {
 		process: ProcessInfo | undefined;
+		/** The names of the containers by short ID. */
+		containerNames: Record<string, string>;
 		/** The parent, if it is in the snapshot. */
 		parent: ProcessInfo | undefined;
 		/** The process is gone from the newest snapshot. */
@@ -35,6 +38,13 @@
 
 	const locale = $derived(localeState.current);
 	const p = $derived(process);
+
+	/** The container's name with its ID, the ID alone without a name, "–" on the host. */
+	function containerField(p: ProcessInfo): string {
+		if (!p.container) return '–';
+		const name = Object.hasOwn(containerNames, p.container) ? containerNames[p.container] : '';
+		return name ? `${displayText(name)} (${displayText(p.container)})` : displayText(p.container);
+	}
 </script>
 
 {#snippet na()}
@@ -108,8 +118,11 @@
 					{@render field(m.procs_field_threads(), String(p.threads))}
 					{@render field(m.procs_field_runtime(), runtimeText(p, locale))}
 					{@render field(m.procs_field_unit(), p.unit ? displayText(p.unit) : '–')}
-					{@render field(m.procs_field_container(), p.container ? displayText(p.container) : '–')}
+					{@render field(m.procs_field_container(), containerField(p))}
 				</dl>
+				{#if p.container}
+					<p class="text-xs text-muted-foreground">{m.procs_container_user()}</p>
+				{/if}
 				<section class="flex flex-col gap-1" aria-labelledby="proc-cmdline">
 					<h3 id="proc-cmdline" class="text-xs text-muted-foreground">{m.procs_field_cmdline()}</h3>
 					{#if p.cmdlineHidden}

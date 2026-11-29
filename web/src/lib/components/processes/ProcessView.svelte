@@ -12,6 +12,7 @@
 	import { ProcessViewState } from '#lib/processes/live.svelte.js';
 	import {
 		compileRegex,
+		containers,
 		DEFAULT_SORT,
 		MAX_REGEX,
 		nextSort,
@@ -34,6 +35,7 @@
 	let user = $state('');
 	let name = $state('');
 	let regexSource = $state('');
+	let place = $state('');
 	let tree = $state(false);
 	let selectedPid = $state<number | undefined>(undefined);
 	/** The last state of the selected process, kept when it ends. */
@@ -47,12 +49,19 @@
 
 	const locale = $derived(localeState.current);
 	const processes = $derived(view.snapshot?.processes ?? []);
+	const containerNames = $derived(view.snapshot?.containerNames ?? {});
+	// A chosen container that is gone stays in the list, else the choice would vanish unseen.
+	const containerList = $derived.by(() => {
+		const list = containers(processes, containerNames);
+		const chosen = place !== '' && place !== 'host' && place !== 'containers';
+		return chosen && !list.some((c) => c.id === place) ? [...list, { id: place }] : list;
+	});
 	const byPid = $derived(new Map(processes.map((p) => [p.pid, p])));
 	const regex = $derived(compileRegex(regexSource));
 	const rows = $derived(
 		processRows(processes, {
 			sort,
-			filter: { user, name, regex: regexSource },
+			filter: { user, name, regex: regexSource, place },
 			regex: regex.regex,
 			tree
 		})
@@ -180,6 +189,25 @@
 					{#each userNames as u (u)}<option value={u}>{displayText(u)}</option>{/each}
 				</select>
 			</div>
+			{#if containerList.length > 0 || place !== ''}
+				<div class="flex flex-col gap-1 text-sm">
+					<label for="procs-place">{m.procs_filter_place()}</label>
+					<select
+						id="procs-place"
+						bind:value={place}
+						class="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+					>
+						<option value="">{m.procs_place_all()}</option>
+						<option value="host">{m.procs_place_host()}</option>
+						<option value="containers">{m.procs_place_containers()}</option>
+						{#each containerList as c (c.id)}
+							<option value={c.id}
+								>{m.procs_place_container({ name: displayText(c.name ?? c.id) })}</option
+							>
+						{/each}
+					</select>
+				</div>
+			{/if}
 			<label class="flex flex-col gap-1 text-sm">
 				{m.procs_filter_name()}
 				<input
@@ -228,6 +256,7 @@
 			<ProcessTable
 				{rows}
 				{sort}
+				{containerNames}
 				selected={selectedPid}
 				onSort={(key) => (sort = nextSort(sort, key))}
 				onSelect={select}
@@ -244,6 +273,7 @@
 		<ProcessDrawer
 			process={shownProcess}
 			parent={shownProcess ? byPid.get(shownProcess.ppid) : undefined}
+			{containerNames}
 			ended={shownProcess !== undefined && current === undefined}
 			onClose={() => {
 				selectedPid = undefined;

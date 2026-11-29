@@ -637,9 +637,14 @@ Crosshair-Sync, Zoom per Drag). Jede Kennzahl hat ein ⓘ mit Erklärung.
 - **Inhalt:** Prozessliste mit PID, PPID, User, Status, CPU %, MEM % / RSS, Threads, Laufzeit, Befehlszeile (gekürzt);
   Kopfzeile mit CPU, Mem, Swap, Load und Uptime (wie `top`).
 - **Bedienung** (M3-15, Reiter „Prozesse (Live)“ der Node-Seite; der Stream läuft nur, solange er offen ist):
-    - Sortieren, Filtern (User, Name, Regex; im Browser, eine ungültige Regex wird angezeigt), Baumansicht (pstree)
-      und Pause, bei der die Daten im Hintergrund weiterlaufen.
-    - Detail-Drawer pro Prozess: vollständige, redigierte Befehlszeile, Elternprozess, systemd-Unit und Container.
+    - Sortieren, Filtern (User, Name, Regex, Ort; im Browser, eine ungültige Regex wird angezeigt), Baumansicht
+      (pstree) und Pause, bei der die Daten im Hintergrund weiterlaufen.
+    - Prozesse aus Containern tragen neben dem Namen den Namen ihres Containers (V1-31), sonst dessen kurze ID. Die
+      Namen liest der Server aus den Metriken des Moduls `docker_socket` (Ring-Puffer, sonst die letzten 2 h; je Node
+      höchstens alle 30 s) und schickt sie nur für Container des Snapshots mit. Der Filter „Ort“ trennt Host, alle
+      Container und einen Container.
+    - Detail-Drawer pro Prozess: vollständige, redigierte Befehlszeile, Elternprozess, systemd-Unit und Container
+      (Name und ID, mit dem Hinweis, dass der User der des Hosts mit derselben UID ist).
       Offene FDs liest der Agent nicht (siehe Rechte-Hinweis).
     - Alle Texte des Hosts erscheinen nur als Text; Steuer- und Bidi-Zeichen werden markiert (wie im Log-Explorer).
 - **Nur lesen.** Es gibt keine Kill- oder Restart-Aktionen (D19).

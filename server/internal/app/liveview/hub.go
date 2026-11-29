@@ -68,10 +68,12 @@ type Snapshot struct {
 }
 
 // Frame is what a viewer gets: a snapshot, the agent's refusal, or that the node is offline.
+// Containers names the containers of the snapshot's processes; nil without names.
 type Frame struct {
-	Snapshot *Snapshot
-	Refused  string
-	Offline  bool
+	Snapshot   *Snapshot
+	Containers *Containers
+	Refused    string
+	Offline    bool
 }
 
 // Agents are the agent sessions of this instance.

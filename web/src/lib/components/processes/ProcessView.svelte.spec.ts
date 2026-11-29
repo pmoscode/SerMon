@@ -270,6 +270,49 @@ describe('ProcessView', () => {
 		await expect.element(drawer).not.toBeInTheDocument();
 	});
 
+	// V1-31: a process of a container shows where it runs; its user is the host's with that UID.
+	it('marks the processes of containers by name and filters by where they run', async () => {
+		const s = stream();
+		render(ProcessView, { nodeId: node });
+		const list: Info[] = [
+			...processes,
+			{
+				pid: 910,
+				ppid: 1,
+				uid: 1000,
+				user: 'peter',
+				state: 'S',
+				name: 'java',
+				threads: 40,
+				container: '3f2a9c1b7d4e'
+			}
+		];
+		s.send(snapshot(list, { containerNames: { '3f2a9c1b7d4e': '<b>jdownloader</b>' } }));
+		await expect.element(table()).toBeVisible();
+		const java = table().getByRole('row').filter({ hasText: 'java' });
+		await expect.element(java).toMatchTextContent(/java\s*Container: <b>jdownloader<\/b>/);
+		expect(document.querySelector('tbody b')).toBeNull();
+		// Without a name (module docker_socket off), the ID.
+		await expect
+			.element(table().getByRole('row').filter({ hasText: 'gpj.exe' }))
+			.toMatchTextContent(/Container: 0123456789ab/);
+
+		await page.getByLabelText('Where').selectOptions('host');
+		await vi.waitFor(() =>
+			expect(names()).toEqual(['nginx', '[kworker/0:1]', 'systemd', '[kthreadd]'])
+		);
+		await page.getByLabelText('Where').selectOptions('containers');
+		await vi.waitFor(() => expect(names()).toHaveLength(2));
+		await page.getByLabelText('Where').selectOptions('Container <b>jdownloader</b>');
+		await vi.waitFor(() => expect(names()).toEqual(['java']));
+		await expect.element(page.getByText('1 of 6 processes')).toBeVisible();
+
+		await page.getByRole('button', { name: /Details of java/ }).click();
+		const drawer = page.getByRole('dialog');
+		await expect.element(drawer.getByText('<b>jdownloader</b> (3f2a9c1b7d4e)')).toBeVisible();
+		await expect.element(drawer.getByText(/the host's user with the same UID/)).toBeVisible();
+	});
+
 	it('marks hidden command lines and kernel threads', async () => {
 		const s = stream();
 		render(ProcessView, { nodeId: node });

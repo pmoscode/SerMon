@@ -324,7 +324,10 @@ Grenze. Metriken und das Audit-Log folgen der Instanz.
   Agent löscht erst nach dem Ack aus dem WAL (*at-least-once*) und hat höchstens 64 unbestätigte Batches unterwegs.
   Die Seq steigt auch über Neustarts und den Verlust des WAL hinweg (ein neues WAL beginnt bei der Zeit in µs), kann
   aber Lücken haben (verworfene Daten). Der Server dedupliziert deshalb über „Seq ≤ höchste gespeicherte Seq des
-  Nodes“.
+  Nodes“. Geht das WAL zurück (Snapshot einer VM, Backup des Zustands), bestätigt der Server eine Seq jenseits seines
+  Endes; der Agent setzt dann hinter ihr fort und gibt die offenen Einträge auf (unter ihren Nummern wären sie
+  Duplikate). Eine Session, die gleich nach dem Start scheitert, setzt das Backoff nicht zurück (erst nach 60 s
+  Laufzeit), damit solche Fälle keine Flut von Verbindungen auslösen (Pentest V1-12).
 - **Backpressure und Quotas:** Der Server limitiert pro Node (Samples/s, Log-Bytes/s, Anzahl Serien). Bei Überschreitung
   schickt er `Throttle`, der Agent drosselt und meldet das.
 - **Versionierung:** Protokollversion im `Hello`. Der Server unterstützt die aktuelle und die vorherige Minor-Version
@@ -1461,6 +1464,7 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 | Information Disclosure | Secrets in Logs/cmdlines                        | Redaction im Agent, verschlüsselte Secrets, keine Secrets in Server-Logs                                                                                                                      |
 | DoS                    | Ein Agent flutet den Server                     | Quotas, Cardinality-Limits, Batch-Größenlimits, Throttle                                                                                                                                      |
 | DoS                    | Login-Brute-Force                               | Rate-Limits, progressive Delays, 2FA                                                                                                                                                          |
+| DoS                    | Angemeldeter Nutzer flutet die Web-API          | Request-Limit je Sitzung bzw. Kiosk-Token und je Client-Adresse (Token-Bucket), Grenzen teurer Lesungen und der Punkte je Abfrage (Pentest V1-12)                                            |
 | Elevation of Privilege | Kompromittierter Agent → root                   | Agent ohne root, systemd-Hardening, Helper mit festem Op-Enum + Peer-Credential-Check                                                                                                         |
 | Elevation of Privilege | Kompromittierter Server → alle Nodes            | **Keine freien Kommandos**; der Helper führt nur Paketmanager-Updates aus Distro-signierten Quellen aus; lokales Veto; Self-Update nur mit Signatur des **Release-Keys** (nicht des Servers!) |
 | XSS / Injection        | Präparierte Logzeile, Hostname oder Prozessname | Ausgabe nur als Text (Svelte escaped standardmäßig, **kein `{@html}`**), strikte CSP, parametrisierte SQL-Queries (sqlc), LogQL nur aus typisierten Bausteinen mit Escaping         |
@@ -1490,6 +1494,10 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 - **Autorisierung:** zentral (`authz`), standardmäßig verweigernd (deny by default), getestet über Rollen-Matrix-Tests
   (jede RPC × jede Rolle).
 - **Eingaben:** Validierung an der Grenze (Protovalidate-Regeln im Schema), Größenlimits für alle Requests.
+- **Request-Limit:** jede Sitzung (oder jedes Kiosk-Token) höchstens 20 Anfragen/s mit Burst 200, jede
+  Client-Adresse (IPv6 je /64) 100/s mit Burst 1 000; darüber `RESOURCE_EXHAUSTED` (HTTP 429, `Retry-After`). Die UI
+  braucht wenige Anfragen pro Sekunde; ohne Limit hielt eine einzige Sitzung den Server im Pentest mit ~1 300
+  Anfragen/s beschäftigt (V1-12). Das Enrollment der Agents hat sein eigenes Limit.
 - **Ausgaben:** keine Stacktraces an Clients, generische Fehlermeldungen mit Korrelations-ID.
 
 ### 18.4 Agent-Hardening (systemd)

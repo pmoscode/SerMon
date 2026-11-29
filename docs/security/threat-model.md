@@ -1,6 +1,6 @@
 # Threat Model v1
 
-- Stand: 2026-11-27 (nach M5-33, V1-05, V1-03, V1-04)
+- Stand: 2026-11-29 (nach M5-33, V1-05, V1-03, V1-04, Pentest V1-12)
 - Bezug: KONZEPT.md §18; IMPLEMENTIERUNGSPLAN M0-12, M1-35; Skill `sermon-security-review`
 - Pflege: Bei jeder Änderung an einer Vertrauensgrenze (Protokoll, Rechte, Helper-Operationen, Secrets, ausgehende
   Verbindungen) wird dieses Dokument im selben Commit angepasst. Das Security-Review M1-35 und jedes spätere Review
@@ -128,6 +128,8 @@ flowchart LR
 | T95 | S/T | Ein kompromittierter Agent meldet Ergebnisse für Läufe anderer Nodes oder Orgs, oder überschreibt ein Ergebnis (Erfolg statt Fehlschlag) | Ergebnis gilt nur für einen Lauf des Nodes aus dem Zertifikat in dessen Org; ein Start nur vor jeder Phase, eine Endphase nur einmal; Ausgabe höchstens 256 KiB, ohne NUL, Grund ohne unsichtbare Zeichen; die Zeiten des Agents beim Empfang auf die des Servers gekappt (M4-30) | M4-11, M4-30 | ✓ |
 | T104 | D | Ein kompromittierter Agent oder eine falsche Uhr des Hosts hält Rollouts an: ein Ende weit in der Zukunft lässt den Health-Check nie enden, die Gruppe patcht nie wieder; eine vorgehende Uhr lässt einen Reboot als gescheitert gelten | Start und Ende eines Laufs beim Empfang auf die Zeit des Servers gekappt; der Health-Check beginnt mit der Zeit des Servers, „wieder da“ heißt eine Session nach dem Senden des Laufs (Server-Zeit) – so besteht auch ein Self-Update ohne Pakete, dessen neuer Agent sich vor dem Ende meldet (Review M4-30) | M4-30 | ✓ |
 | T96 | I/D | Befehle über Instanzen: `NOTIFY` trägt Mandantendaten, ein verlorenes `NOTIFY` lässt Befehle liegen, ein Reconnect führt einen Befehl doppelt aus, Refresh-Anfragen fluten Agents | `NOTIFY` nur mit der Node-ID, gelesen wird im Mandanten; Rückfall-Abfrage alle 30 s; erneute Zustellung mit derselben `run_id` (im Agent idempotent, M4-12); Ablauf nach `expires_at`; Refresh höchstens einmal je Node in 5 min und 60 je Org und Minute, nur mit `run_updates` | M4-11, M4-12 | ✓ |
+| T135 | D | Der Puffer eines Agents geht zurück (Snapshot einer VM, Backup des Zustands) oder zwei Hosts teilen eine Identität (geklonte VM): der Server kennt eine spätere Seq, jede Session scheitert gleich nach dem Start, der Agent verbindet sich im Takt von Millisekunden neu (im Pentest nachgestellt; der Node fiel aus, bis der Puffer aufholte) | Der Agent setzt hinter einer Bestätigung jenseits seines Endes fort (`Wal::skip_past`, gibt die offenen Einträge auf und warnt); das Backoff beginnt erst nach 60 s Laufzeit einer Session von vorn; zwei Sessions einer Identität ersetzen sich weiter (T4) | V1-12 | ✓ |
+| T136 | D | Flut von TLS-Handshakes ohne Client-Zertifikat am Agent-Port (im Pentest ~700/s von einem Rechner, ~25 % von 6 Kernen) | TLS 1.3 only, Handshake höchstens 5 s, ohne Zertifikat kein HTTP/2; ein Limit neuer Verbindungen je Quelle gehört in die Firewall (Beispiel in `docs/admin/*/hardening.md`) | V1-12 | ◐ (nur dokumentiert) |
 
 ### TB2 – Browser ↔ Server
 
@@ -176,6 +178,7 @@ flowchart LR
 | T30 | E | Admin einer Gruppe erweitert eigene Rechte | Rechteverwaltung nur für Admins aller Gruppen, letzter Admin nicht entfernbar, Step-up | M1-04 | ✓ |
 | T31 | S | Setup-Token aus dem Log missbraucht | 30 min, einmalig, nur Hash; `init` verweigert erneute Ausführung | M1-05 | ✓ |
 | T79 | I | Ein Viewer einer Org mit abgeschalteten Logs liest über die Dimension von Event-Regeln (`ip=…`, `user=…`) doch Adressen und Kontonamen | Ohne `view_security_events` kommt die Dimension von Event-Regeln versiegelt (`secrets.Box`, gebunden an Org, Regel und Node); Verlauf und Quittieren lösen sie serverseitig auf, eine fremde ergibt NOT_FOUND (M2-28) | M2-28 | ✓ |
+| T134 | D | Ein angemeldetes Mitglied (auch ein Viewer) oder ein Kiosk-Token flutet die Web-API mit billigen Anfragen (im Pentest ~1 300/s aus einer Sitzung, ~2 Kerne) | Token-Buckets je Sitzung bzw. Kiosk-Token (20/s, Burst 200) und je Client-Adresse (100/s, Burst 1 000, IPv6 je /64) vor jeder Route der Web-API, darüber `RESOURCE_EXHAUSTED`; dazu die Limits teurer Lesungen (Dashboards, Metrik-Punkte) | V1-12 | ✓ |
 
 ### TB3 – Server ↔ Datenbank und Loki
 
@@ -444,3 +447,9 @@ Anomalie-Worker (T105, T106), Fristen der Befehle (T40, T97), Abbrechen und Paus
 (T97), Rotation der Repo-Schlüssel über das Agent-Paket (T101), der Helper erneuert sich mit dem Agent und mit ihm der
 Release-Key (T40, A4), dazu die niedrigen und Info-Befunde. Bewusst nicht umgesetzt (ADR 0036): der Kanal im signierten
 Kommentar und `Valid-Until` für apt. Damit sind alle Befunde aus M4-30 abgearbeitet.
+
+## 10. Ergebnis des Pentests V1-12
+
+Am 2026-11-29 gegen die Installation des Testbetriebs (V1-18), Bericht: [`pentest-v1.md`](pentest-v1.md). Keine
+kritischen und keine hohen Befunde. Behoben bzw. dokumentiert: B1 (T135), B2 (T134), B3 (T136); B4–B6 sind Hinweise
+mit eigener Aufgabe (Plan V1-32).

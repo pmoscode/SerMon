@@ -157,6 +157,21 @@ separates two networks:
   and without new privileges; no container gets the Docker socket (T73, `just lint-compose`).
 - **Firewall:** Docker publishes ports past host firewalls such as `ufw`. To restrict the agent port to your hosts'
   networks, do it in the chain `DOCKER-USER` or in the provider's firewall.
+- **Limit new connections to the agent port:** Without a client certificate nobody gets past the TLS handshake, but
+  every handshake costs the server CPU time (in the pentest ~25 % of 6 cores at ~700 handshakes/s from one machine,
+  V1-12). The server itself does not limit connections; that belongs in the firewall, for example:
+
+  ```sh
+  iptables -I DOCKER-USER -p tcp -m conntrack --ctstate NEW --ctorigdstport 8443 \
+    -m hashlimit --hashlimit-mode srcip --hashlimit-name sermon-agents \
+    --hashlimit-above 20/second --hashlimit-burst 200 -j DROP
+  ```
+
+  Each agent keeps one connection and only opens a new one after an interruption. The burst must cover all hosts
+  behind one address (NAT): after a server restart they reconnect almost at once.
+- **Request limit of the web API:** Each session (and each kiosk token) may send 20 requests/s with a burst of 200,
+  each client address 100/s with a burst of 1,000; beyond that the server answers 429. Behind a proxy the address is
+  only right with `SERMON_TRUSTED_PROXIES` (otherwise all users share the proxy's address).
 
 ### Behind another reverse proxy
 

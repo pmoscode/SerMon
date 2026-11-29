@@ -6547,7 +6547,27 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   hält (Usernamen, IPs, Logs).
 - **Abhängig von:** –
 
-#### ☐ V1-12 – Pentest gegen die erste reale Installation · X · L 🔒
+#### ☑ V1-12 – Pentest gegen die erste reale Installation · X · L 🔒
+> Erledigt (2026-11-29): Pentest gegen den Testbetrieb mit rc.2, Bericht `docs/security/pentest-v1.md`, Threat Model
+> §10 (T134–T136). Keine kritischen und keine hohen Befunde.
+> - **Rahmen (Product Owner):** Web-API, UI, Agent-Protokoll und Fluten, Fenster 16:36–17:39 UTC (aus der Messung von
+>   V1-18 herausnehmen); eigene Orgs „Pentest A“/„Pentest B“, zwei Konten, drei Test-Agents in Containern. Keine
+>   Angriffe auf Agent und Helper auf einem Host (kein Test-Host); OIDC, Passkeys und TOTP live nicht eingerichtet.
+> - **Geprüft:** TLS, Header, Pfade, CSRF, Anmeldung mit Sperre und Limits, Enrollment, Größen und gzip-Bomben, jede
+>   RPC mit IDs fremder Orgs bzw. Gruppen (Skript über das Schema) für Admin, Viewer und Operator, Streams, Kiosk,
+>   LogQL- und Mail-Injection, XSS in der UI (Playwright), SSRF über die Kanäle, manipulierte Batches,
+>   Zertifikatssperre, Fluten am Agent-Port und an der Web-API.
+> - **B1 (mittel, behoben):** Geht der Puffer eines Agents zurück (Snapshot, Backup), bestätigt der Server eine Seq
+>   jenseits seines Endes; jede Session scheiterte, neu verbunden wurde im Millisekundentakt. Jetzt setzt der Agent
+>   hinter ihr fort (`Wal::skip_past`, offene Einträge aufgegeben, Warnung), das Backoff beginnt erst nach 60 s
+>   Laufzeit einer Session von vorn. KONZEPT §5.
+> - **B2 (niedrig–mittel, behoben):** Request-Limit der Web-API je Sitzung bzw. Kiosk-Token (20/s, Burst 200) und je
+>   Client-Adresse (100/s, Burst 1 000), `ratelimit.Buckets`, `webapi.LimitRequests`; vorher ~1 300 Anfragen/s aus
+>   einer Sitzung. KONZEPT §18.1, §18.3.
+> - **B3 (niedrig, dokumentiert):** Limit neuer Verbindungen am Agent-Port in der Firewall (`hardening.md` DE + EN).
+> - **B4–B6 (niedrig/Hinweise):** V1-32. Nachtest von B1 und B2 mit rc.3 ebenfalls dort.
+> - **Tests:** WAL, Transport gegen den Fake-Server, Backoff, Buckets, Middleware, Mount; Gegenproben 25 von 25
+>   Mutationen aufgefallen (offen: ob die Dauer der Session gemessen wird).
 - **Ziel:** Kein externer Pentest (Open Source, die Kosten trägt niemand; Product Owner, 2026-11-27). Stattdessen ein
   eigener Pentest durch Claude gegen die Installation des Testbetriebs (V1-18), sobald sie steht: Scope aus dem
   Threat Model (Agent, Helper, Enrollment, Web-API, Mandantentrennung, Module, Kiosk, Backup, Release-Artefakte),
@@ -6602,7 +6622,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Orgs ohne eigene Einstellung nur noch 90 Tage statt eines Jahres, Älteres geht beim ersten Lauf
   (`SERMON_EVENT_RETENTION`, V1-22); das Log-Histogramm über lange Zeiträume zählt erst ab dem Update, über die Tage
   davor zeigt es bis zu 14 Tage lang weniger Zeilen, als Loki hat (V1-24).
-- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26 (V1-24 vor dem Release: Product Owner, 2026-11-27)
+- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 (V1-24 vor dem Release: Product Owner, 2026-11-27)
 
 #### ◐ V1-18 – Performance-Nachweis im Testbetrieb · X · M
 > Stand (2026-11-27): Die Installation im Homelab des Product Owners ist vorbereitet, noch nicht deployt (Repos
@@ -7060,6 +7080,18 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Ziel:** Man sieht in der Live-Ansicht sofort, ob ein Prozess auf dem Host oder in einem Container läuft, und in
   welchem (Product Owner, 2026-11-29).
 - **Abhängig von:** –
+
+#### ☐ V1-32 – Hinweise und Nachtest aus dem Pentest · S+X · S 🔒
+- **Ziel:** Die restlichen Befunde aus V1-12 (`docs/security/pentest-v1.md`) und der Nachtest der behobenen:
+  - **B4:** Die Meldung einer gescheiterten Zustellung nennt keine Ursache der Verbindung mehr (offen, abgewiesen,
+    Timeout), nur Ziel und Status; die Ursache steht im Server-Log. Sonst tastet ein Admin über Test-Nachrichten
+    Ports fremder Hosts im Internet ab.
+  - **B5:** Security-Events nach außen mit einer ID ohne Reihenfolge über die Orgs (die fortlaufende Nummer verrät,
+    wie viele Events die anderen Orgs bekommen); Seiten und Export bleiben stabil.
+  - **B6:** Empfänger des E-Mail-Kanals nur mit Domain, keine IP-Literale.
+  - **Nachtest mit rc.3 im Testbetrieb:** B1 (Puffer eines Test-Agents zurückspielen, er macht sofort weiter) und B2
+    (eine Flut aus einer Sitzung endet bei 20/s); danach die Orgs „Pentest A“ und „Pentest B“ löschen.
+- **Abhängig von:** V1-12, rc.3 (Nachtest)
 
 **v1.0 fertig, wenn:**
 

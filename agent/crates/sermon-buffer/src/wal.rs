@@ -51,7 +51,8 @@ pub struct WalStats {
     pub bytes: u64,
     /// Number of segment files.
     pub segments: usize,
-    /// Unacknowledged records dropped because of the byte or age limit since the start.
+    /// Unacknowledged records dropped because of the byte or age limit or given up by
+    /// [`Wal::skip_past`] since the start.
     pub dropped_records: u64,
     /// Number of fsync calls since the start.
     pub syncs: u64,
@@ -291,13 +292,46 @@ impl Wal {
         if seq <= self.acked {
             return Ok(());
         }
+        self.store_ack(seq)?;
+        self.remove_acknowledged()
+    }
+
+    /// Continues after `seq`, which the server has seen although this log never appended it: the
+    /// log went back (a VM snapshot was restored, the state directory came from a backup). The
+    /// server takes every number up to `seq` for a duplicate, so the pending records count as
+    /// acknowledged and the next append gets the number after `seq`. Within the log it is
+    /// [`Wal::ack`]. Returns the pending records given up (also counted as dropped).
+    ///
+    /// # Errors
+    ///
+    /// [`WalError::Io`].
+    pub fn skip_past(&mut self, seq: Seq) -> Result<u64, WalError> {
+        if seq < self.next {
+            self.ack(seq)?;
+            return Ok(0);
+        }
+        let given_up = self
+            .segments
+            .iter()
+            .map(|segment| segment.records_after(self.acked))
+            .sum();
+        self.next = seq.next();
+        self.rotate()?;
+        self.store_ack(seq)?;
+        self.cursor = None;
+        self.dropped += given_up;
+        self.remove_acknowledged()?;
+        Ok(given_up)
+    }
+
+    fn store_ack(&mut self, seq: Seq) -> Result<(), WalError> {
         self.acked = seq;
         let path = self.dir.join(ACK_FILE);
         self.ack_file
             .write_all_at(&encode_ack(seq), 0)
             .map_err(io_at(&path))?;
         self.unsynced = true;
-        self.remove_acknowledged()
+        Ok(())
     }
 
     /// Up to `max_records` records (and about `max_bytes`, but at least one) with a sequence
@@ -811,6 +845,61 @@ mod tests {
             wal.ack(seqs[19].next()),
             Err(WalError::AckBeyondEnd { .. })
         ));
+    }
+
+    #[test]
+    fn skipping_past_the_end_continues_after_the_given_sequence_also_after_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut wal, _) = open(dir.path(), small(), t(0));
+        let a = wal.append(b"a", t(0)).unwrap();
+        let b = wal.append(b"b", t(0)).unwrap();
+        wal.ack(a).unwrap();
+        let beyond = Seq::new(b.get() + 1_000);
+
+        assert_eq!(wal.skip_past(beyond).unwrap(), 1, "b was pending");
+
+        let stats = wal.stats();
+        assert_eq!(
+            (stats.acked, stats.next_seq, stats.pending_records),
+            (beyond, beyond.next(), 0)
+        );
+        assert_eq!(stats.dropped_records, 1);
+        assert_eq!(
+            wal.read_after(Seq::default(), 10, u64::MAX).unwrap().len(),
+            0
+        );
+        let c = wal.append(b"c", t(1)).unwrap();
+        assert_eq!(c, beyond.next());
+        drop(wal);
+
+        let (mut wal, _) = open(dir.path(), small(), t(2));
+        assert_eq!(
+            (wal.stats().acked, wal.stats().next_seq),
+            (beyond, c.next())
+        );
+        assert_eq!(
+            payloads(&wal.read_after(Seq::default(), 10, u64::MAX).unwrap()),
+            vec![b"c".to_vec()]
+        );
+    }
+
+    #[test]
+    fn skipping_within_the_log_is_an_acknowledgement() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut wal, _) = open(dir.path(), small(), t(0));
+        let a = wal.append(b"a", t(0)).unwrap();
+        let b = wal.append(b"b", t(0)).unwrap();
+
+        assert_eq!(wal.skip_past(a).unwrap(), 0);
+
+        assert_eq!((wal.stats().acked, wal.stats().next_seq), (a, b.next()));
+        assert_eq!(
+            payloads(&wal.read_after(Seq::default(), 10, u64::MAX).unwrap()),
+            vec![b"b".to_vec()]
+        );
+        // The number right after the last one was never appended: that is a skip.
+        assert_eq!(wal.skip_past(b.next()).unwrap(), 1);
+        assert_eq!(wal.stats().next_seq, b.next().next());
     }
 
     #[test]

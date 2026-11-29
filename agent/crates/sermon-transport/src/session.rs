@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use http::Uri;
 use rustls::pki_types::CertificateDer;
-use sermon_buffer::Seq;
+use sermon_buffer::{Seq, WalError};
 use sermon_core::{Clock, HostFacts};
 use tokio::sync::mpsc;
 use tokio::time::{Instant, MissedTickBehavior};
@@ -202,11 +202,13 @@ enum End {
     ServerClosed,
 }
 
-/// Why a session failed; `established` says whether it got as far as the trust bundle.
+/// Why a session failed; `established` says whether it got as far as the trust bundle and
+/// `lasted` how long it ran from there.
 #[derive(Debug)]
 struct Failure {
     message: String,
     established: bool,
+    lasted: Duration,
     retry_after: Option<Duration>,
 }
 
@@ -215,9 +217,19 @@ impl Failure {
         Self {
             message: message.into(),
             established: false,
+            lasted: Duration::ZERO,
             retry_after: None,
         }
     }
+}
+
+/// How long an established session has to run before its failure starts the backoff afresh.
+const STABLE_SESSION: Duration = Duration::from_secs(60);
+
+/// Whether a failure resets the backoff: only after a session that ran for a while, so that
+/// sessions failing right after the start back off like failed connects.
+fn resets_backoff(failure: &Failure) -> bool {
+    failure.established && failure.lasted >= STABLE_SESSION
 }
 
 impl Transport {
@@ -304,7 +316,7 @@ impl Transport {
                     backoff.next_delay(random_u64())
                 }
                 Err(failure) => {
-                    if failure.established {
+                    if resets_backoff(&failure) {
                         backoff.reset();
                     }
                     let delay = failure
@@ -379,7 +391,7 @@ impl Transport {
             min_interval: Duration::ZERO,
             last_batch: None,
             pending_rotation: None,
-            established: false,
+            established: None,
             live: None,
         };
         let result = session.run(inbound, shutdown).await;
@@ -387,7 +399,8 @@ impl Transport {
         session.stop_live();
         let established = session.established;
         result.map_err(|mut failure| {
-            failure.established = established;
+            failure.established = established.is_some();
+            failure.lasted = established.map_or(Duration::ZERO, |at| at.elapsed());
             failure
         })
     }
@@ -405,7 +418,8 @@ struct Session<'t> {
     min_interval: Duration,
     last_batch: Option<Instant>,
     pending_rotation: Option<AgentKey>,
-    established: bool,
+    /// When the trust bundle arrived.
+    established: Option<Instant>,
     live: Option<Live>,
 }
 
@@ -578,6 +592,34 @@ impl Session<'_> {
         }
     }
 
+    /// Takes the server's acknowledgement of everything up to `seq`.
+    fn acknowledge(&mut self, seq: Seq) -> Result<(), Failure> {
+        match self.transport.outbox.ack(seq) {
+            // The server knows later data of this node than the buffer has: the buffer
+            // went back (snapshot, backup). Without the skip every session would fail
+            // on this ack until the buffer caught up.
+            Err(WalError::AckBeyondEnd { last, .. }) => {
+                let given_up = self.transport.outbox.skip_past(seq).map_err(|error| {
+                    Failure::new(format!(
+                        "cannot continue after the server's acknowledgement: {error}"
+                    ))
+                })?;
+                tracing::warn!(
+                    server = seq.get(),
+                    buffer = last.get(),
+                    given_up,
+                    "the server has later data of this node than the buffer (restored snapshot or backup?): continuing after it"
+                );
+            }
+            result => result.map_err(|error| {
+                Failure::new(format!("invalid acknowledgement from the server: {error}"))
+            })?,
+        }
+        self.acked = self.acked.max(seq);
+        self.sent = self.sent.max(self.acked);
+        Ok(())
+    }
+
     async fn handle(&mut self, message: SessionResponse) -> Result<Option<End>, Failure> {
         let Some(payload) = message.payload else {
             // A newer server may send commands this agent doesn't know: ignore them.
@@ -585,21 +627,14 @@ impl Session<'_> {
             return Ok(None);
         };
         match payload {
-            session_response::Payload::Ack(ack) => {
-                let seq = Seq::new(ack.seq);
-                self.transport.outbox.ack(seq).map_err(|error| {
-                    Failure::new(format!("invalid acknowledgement from the server: {error}"))
-                })?;
-                self.acked = self.acked.max(seq);
-                self.sent = self.sent.max(self.acked);
-            }
+            session_response::Payload::Ack(ack) => self.acknowledge(Seq::new(ack.seq))?,
             session_response::Payload::TrustBundle(bundle) => {
-                if !self.established
+                if self.established.is_none()
                     && let Some(sink) = &self.transport.commands
                 {
                     sink.connected();
                 }
-                self.established = true;
+                self.established.get_or_insert_with(Instant::now);
                 self.update_trust_bundle(bundle.roots);
             }
             session_response::Payload::Throttle(throttle) => {
@@ -833,5 +868,31 @@ fn with_hint(message: String) -> String {
         )
     } else {
         message
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn failure(established: bool, lasted: Duration) -> Failure {
+        Failure {
+            established,
+            lasted,
+            ..Failure::new("cut")
+        }
+    }
+
+    #[test]
+    fn only_a_session_that_ran_for_a_while_resets_the_backoff() {
+        assert!(resets_backoff(&failure(true, STABLE_SESSION)));
+        assert!(resets_backoff(&failure(true, Duration::from_hours(3))));
+        // Failing right after the trust bundle again and again (an ack the buffer refuses, two
+        // hosts with one identity replacing each other) backs off like a failed connect.
+        assert!(!resets_backoff(&failure(
+            true,
+            Duration::from_millis(59_999)
+        )));
+        assert!(!resets_backoff(&failure(false, Duration::from_hours(3))));
     }
 }

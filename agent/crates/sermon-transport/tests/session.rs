@@ -365,6 +365,38 @@ async fn reconnects_and_resends_only_what_was_not_acknowledged() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn continues_after_the_servers_sequence_when_the_buffer_went_back() {
+    let setup = Setup::new();
+    let api = FakeAgentApi::new(setup.pki.clone());
+    api.set_ack(AckMode::Manual);
+    let mut setup = setup;
+    setup.api = Some(api);
+    let harness = setup.start().await;
+    let before = harness.push(2);
+    assert!(harness.wait_until(|h| h.api.received().len() == 2).await);
+
+    // The server stored a later number of this node than the buffer has, e.g. after a VM
+    // snapshot was restored.
+    let servers = before[1] + 1_000;
+    assert!(harness.api.send(Payload::Ack(Ack { seq: servers })).await);
+    assert!(
+        harness
+            .wait_until(|h| h.outbox.stats().acked.get() == servers)
+            .await
+    );
+    let after = harness.push(1);
+
+    assert_eq!(after, vec![servers + 1]);
+    assert!(
+        harness
+            .wait_until(|h| h.api.received().last() == Some(&after[0]))
+            .await
+    );
+    assert_eq!(harness.api.sessions().len(), 1, "the session went on");
+    harness.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn stores_a_new_trust_bundle() {
     let setup = Setup::new();
     let next_root = TestPki::new("Next").root();

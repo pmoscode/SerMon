@@ -281,6 +281,10 @@ impl Outbox {
         self.wal().ack(seq)
     }
 
+    pub(crate) fn skip_past(&self, seq: Seq) -> Result<u64, WalError> {
+        self.wal().skip_past(seq)
+    }
+
     /// Completes after the next push (or immediately if one happened since the last wait).
     pub(crate) async fn ready(&self) {
         self.inner.ready.notified().await;

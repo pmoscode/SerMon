@@ -100,6 +100,49 @@ Release-Schlüssel (einkompiliert) und die signierten Binaries von Agent und Hel
 (`/srv/downloads`). Server und Agents haben so nach jedem `pull` dieselbe Version. Wer aus dem Quellcode baut, legt sie
 selbst hin ([Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)).
 
+### Skript erst prüfen, dann ausführen
+
+Der Befehl aus der UI reicht `install.sh` direkt an `sh` weiter. Wer das Skript vorher lesen will, lädt es auf dem Host
+als Datei und führt es danach aus. Das Ergebnis ist dasselbe.
+
+Das Skript kommt immer vom eigenen Server (`https://<SERMON_DOMAIN>/install.sh`), nicht aus dem Repository. Erst der
+Server setzt Release-Schlüssel und Version ein; `packaging/install.sh` enthält nur Platzhalter und bricht ab
+(`this server was built without a release key`). Die Binaries von Agent und Helper lädt das Skript ebenfalls vom Server
+(`/downloads/…`) und prüft ihre Signaturen. Der Host braucht also HTTPS zum Server und danach den Agent-Port (`:8443`).
+
+1. Unter **Nodes → Node hinzufügen** ein Enrollment-Token für die Gruppe erzeugen.
+2. Auf dem Host das Skript laden und lesen:
+
+   ```sh
+   curl -fsSL https://sermon.example.com/install.sh -o sermon-install.sh
+   less sermon-install.sh
+   ```
+
+   Ohne `curl` geht auch `wget -q -O sermon-install.sh https://sermon.example.com/install.sh`.
+3. Das Token als Umgebungsvariable setzen. Vor `export` steht ein Leerzeichen, damit die Zeile nicht in der
+   Bash-History landet (wirkt mit `HISTCONTROL=ignorespace`, der Voreinstellung vieler Distributionen). Als Argument
+   wäre das Token für jeden lokalen User in der Prozessliste sichtbar:
+
+   ```sh
+    export SERMON_ENROLLMENT_TOKEN=sme_XXXXXXXX
+   ```
+
+   Alternativ das Token in eine Datei schreiben, die nur root lesen kann, und `--token-file DATEI` übergeben.
+4. Das Skript als root ausführen. `--preserve-env` reicht die Variable durch `sudo` durch:
+
+   ```sh
+   sudo --preserve-env=SERMON_ENROLLMENT_TOKEN sh sermon-install.sh --server https://sermon.example.com
+   ```
+
+   Weitere Schalter wie `--repo`, `--agent-url`, `--force` und `--no-helper` hängen Sie an diesen Befehl an
+   ([Optionen von `install.sh`](de/hardening.md#optionen-von-installsh), `sh sermon-install.sh --help`).
+5. Aufräumen: `rm sermon-install.sh` und `unset SERMON_ENROLLMENT_TOKEN`. Der Node erscheint in der UI, sobald sich der
+   Agent zum ersten Mal meldet.
+
+Bei einem **selbstsignierten Zertifikat** baut der Assistent in der UI diesen Weg schon ein. Er lädt mit `curl -k`,
+vergleicht die SHA-256-Prüfsumme der Datei (der Server sendet sie im Header `X-Sermon-Script-SHA256`) und übergibt
+`--ca-fingerprint`. In diesem Fall den Befehl aus der UI übernehmen, nicht den aus Schritt 2.
+
 ### Paket-Repos (`install.sh --repo`)
 
 Statt der Binaries kann `install.sh --repo` die Pakete `sermon-agent` und `sermon-helper` aus einem signierten Repo

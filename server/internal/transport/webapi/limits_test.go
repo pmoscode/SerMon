@@ -60,3 +60,40 @@ func TestMount_LimitsTheMessageSize(t *testing.T) {
 		t.Errorf("Login with 2000 bytes = %v, want INVALID_ARGUMENT from validation", err)
 	}
 }
+
+// Every route of the web API counts towards the general request limit; agents enrolling (the
+// enrollment endpoint has its own limit) do not.
+func TestMount_LimitsTheRequestsOfAClient(t *testing.T) {
+	mux := http.NewServeMux()
+	webapi.Mount(mux, webapi.Config{
+		AllowedOrigins: []string{"https://ui.example"},
+		RequestLimits:  &webapi.RequestLimits{Sessions: denyAfter(100), Clients: denyAfter(2)},
+	}, webapi.Handlers{Auth: webapi.NewAuthHandler(nil, nil, nil, nil, slog.New(slog.DiscardHandler))})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	hc := srv.Client()
+	hc.Transport = originTransport{next: http.DefaultTransport, origin: "https://ui.example"}
+	ctx := context.Background()
+
+	auth := webv1connect.NewAuthServiceClient(hc, srv.URL)
+	for i := range 3 {
+		_, err := auth.Login(ctx, connect.NewRequest(&webv1.LoginRequest{})) // fails validation unless limited
+		if got := connect.CodeOf(err) == connect.CodeResourceExhausted; got != (i == 2) {
+			t.Errorf("request %d: %v", i+1, err)
+		}
+	}
+	enroll := agentv1connect.NewEnrollmentServiceClient(hc, srv.URL)
+	_, err := enroll.Enroll(ctx, connect.NewRequest(&agentv1.EnrollRequest{}))
+	if connect.CodeOf(err) == connect.CodeResourceExhausted {
+		t.Errorf("enrollment counts towards the web API's limit: %v", err)
+	}
+}
+
+type countingLimiter struct{ left int }
+
+func denyAfter(n int) *countingLimiter { return &countingLimiter{left: n} }
+
+func (c *countingLimiter) Allow(string) bool {
+	c.left--
+	return c.left >= 0
+}

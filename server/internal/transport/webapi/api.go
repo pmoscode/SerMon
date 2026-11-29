@@ -3,12 +3,14 @@ package webapi
 import (
 	"net/http"
 	"net/netip"
+	"time"
 
 	"connectrpc.com/connect"
 	"connectrpc.com/validate"
 
 	"github.com/pmoscode/SerMon/server/internal/gen/sermon/agent/v1/agentv1connect"
 	"github.com/pmoscode/SerMon/server/internal/gen/sermon/web/v1/webv1connect"
+	"github.com/pmoscode/SerMon/server/internal/platform/ratelimit"
 )
 
 // Config configures the web API.
@@ -17,6 +19,22 @@ type Config struct {
 	AllowedOrigins []string
 	// TrustedProxies may set X-Forwarded-For (e.g. the Caddy container network).
 	TrustedProxies []netip.Prefix
+	// RequestLimits overrides the general request limit (tests); nil means the defaults.
+	RequestLimits *RequestLimits
+}
+
+// RequestLimits are the budgets of LimitRequests.
+type RequestLimits struct {
+	Sessions, Clients RateLimiter
+}
+
+// DefaultRequestLimits are the budgets of the server: SessionRequestsPerSecond and
+// ClientRequestsPerSecond with their bursts.
+func DefaultRequestLimits() *RequestLimits {
+	return &RequestLimits{
+		Sessions: ratelimit.NewBuckets(SessionRequestsPerSecond, SessionRequestBurst, time.Now),
+		Clients:  ratelimit.NewBuckets(ClientRequestsPerSecond, ClientRequestBurst, time.Now),
+	}
 }
 
 // Handlers are the web API services.
@@ -70,10 +88,16 @@ type Handlers struct {
 const MaxRequestBytes = 64 << 10
 
 // Mount registers the web API on mux: protovalidate on every request, security headers, origin
-// check and client IP resolution; every service except AuthService requires a session.
+// check, client IP resolution and the general request limit; every service except AuthService
+// requires a session.
 func Mount(mux *http.ServeMux, cfg Config, h Handlers) {
+	limits := cfg.RequestLimits
+	if limits == nil {
+		limits = DefaultRequestLimits()
+	}
+	requests := LimitRequests(limits.Sessions, limits.Clients)
 	mount := func(path string, handler http.Handler) {
-		mux.Handle(path, ClientIP(cfg.TrustedProxies)(RequireOrigin(cfg.AllowedOrigins)(APIHeaders(limitBody(handler)))))
+		mux.Handle(path, ClientIP(cfg.TrustedProxies)(requests(RequireOrigin(cfg.AllowedOrigins)(APIHeaders(limitBody(handler))))))
 	}
 	validation := validate.NewInterceptor()
 	limit := connect.WithReadMaxBytes(MaxRequestBytes)
@@ -135,7 +159,7 @@ func Mount(mux *http.ServeMux, cfg Config, h Handlers) {
 	// The OIDC provider sends the browser back with a top-level GET: no Origin to check, the flow
 	// is bound to the browser by its cookie (M3-20).
 	if h.Auth != nil {
-		mux.Handle(OIDCCallbackPath, ClientIP(cfg.TrustedProxies)(h.Auth.OIDCCallback()))
+		mux.Handle(OIDCCallbackPath, ClientIP(cfg.TrustedProxies)(requests(h.Auth.OIDCCallback())))
 	}
 
 	// Agents send neither Origin nor cookies: no origin check (CSRF needs cookies), the

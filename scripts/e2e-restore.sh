@@ -41,6 +41,7 @@ cleanup() {
 	status=$?
 	if [ "$status" -ne 0 ]; then compose logs --no-color server >"$build/server-restore.log" 2>&1 || true; fi
 	if [ "${KEEP:-}" = 1 ]; then
+		compose unpause server >/dev/null 2>&1 || true
 		echo "▸ environment left running: https://localhost:$port (stop: COMPOSE_FILE=$COMPOSE_FILE docker compose down -v)"
 	else
 		compose down -v --remove-orphans >/dev/null 2>&1 || true
@@ -87,8 +88,6 @@ tables="organizations users memberships user_credentials user_totp webauthn_cred
 counts() {
 	for t in $tables; do printf '%s %s\n' "$t" "$(sql -c "SELECT count(*) FROM $t")"; done
 }
-counts >"$build/restore-before.txt"
-instance_audit=$(sql -c "SELECT count(*) FROM instance_audit_log")
 sql -c "SELECT id FROM nodes WHERE deactivated_at IS NULL AND last_seen_at > now() - interval '3 minutes' ORDER BY id" >"$build/restore-nodes.txt"
 sql -c "SELECT DISTINCT h.node_id || ' ' || h.module_id FROM module_health h JOIN nodes n ON n.id = h.node_id
 	JOIN module_secrets s ON s.org_id = h.org_id AND s.group_id = n.group_id AND s.module_id = h.module_id
@@ -97,8 +96,15 @@ sql -c "SELECT DISTINCT h.node_id || ' ' || h.module_id FROM module_health h JOI
 [ -s "$build/restore-modules.txt" ] || fail "no module with a credential works before the backup"
 echo "  $(wc -l <"$build/restore-nodes.txt" | tr -d ' ') live nodes, $(wc -l <"$build/restore-modules.txt" | tr -d ' ') modules with credentials"
 
+# The server stays up but is frozen while the rows are counted and backed up: otherwise the alert
+# engine opens or drops an alert instance between the count and the snapshot (nightly 2026-11-29).
+compose pause server >/dev/null
+counts >"$build/restore-before.txt"
+instance_audit=$(sql -c "SELECT count(*) FROM instance_audit_log")
+
 echo "▸ backup: docker compose run --rm -T backup"
 compose run --rm -T backup >"$build/sermon.backup"
+compose unpause server >/dev/null
 [ -s "$build/sermon.backup" ] || fail "empty backup"
 echo "  $(wc -c <"$build/sermon.backup" | tr -d ' ') bytes"
 # Encrypted to the backup key (what is inside is checked by the integration test of V1-05).
@@ -137,6 +143,8 @@ compose run --rm -T restore <"$build/sermon.backup" >"$build/restore-twice.log" 
 [ "$status" = 3 ] || fail "a second restore: exit $status, want 3"
 grep -q "not empty" "$build/restore-twice.log" || fail "a second restore without the reason"
 rm -f "$secrets/backup_identity" "$secrets/master_keys"
+# Counted before the server starts: from then on its alert engine changes the instances.
+counts >"$build/restore-after.txt"
 
 echo "▸ docker compose up"
 compose up -d --quiet-pull >/dev/null 2>&1
@@ -147,7 +155,6 @@ done
 curl -fsSk "https://localhost:$port/readyz" >/dev/null || fail "the restored server is not ready"
 
 echo "▸ checks"
-counts >"$build/restore-after.txt"
 diff "$build/restore-before.txt" "$build/restore-after.txt" || fail "other rows after the restore"
 [ "$(sql -c "SELECT count(*) FROM sessions")" = 0 ] || fail "sessions were restored"
 # The instance's audit log has the restore in addition, at the end of its chain.

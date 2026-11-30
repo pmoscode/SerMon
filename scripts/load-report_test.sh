@@ -308,4 +308,41 @@ has "$(cat "$work/docker/info.tsv")" "docker	4 CPUs, 8000000000 bytes, Linux"
 
 out=$(report "$work/sampled") && fail "a failed read passed the report"
 echo "$out" | grep -q '^| `q.errors.sum<=0` | [12].00 | ❌ exceeded |$' || fail "failed reads: $out"
+
+# --exclude (V1-18, the pentest in the test operation): three hours, a flood in the second (1 000
+# entries dropped, a failed read, the CPU at 300 %) and a server restart in the third (its
+# counters start again at 0). The window drops out of every statistic; counters sum their
+# increments, none across the window and none negative across the restart.
+mkdir "$work/excl"
+awk -v t0=1795000000 'BEGIN {
+	for (i = 0; i <= 180; i++) {
+		t = t0 + i * 60; flood = i >= 70 && i <= 80; up = (i < 150 ? i : i - 150)
+		printf "%d\tcpu.server\t%d\n%d\tcpu.total\t%d\n%d\tmem.total\t2000\n", t, (flood ? 300 : 10), t, (flood ? 320 : 30), t
+		printf "%d\tq.fleet\t50\n%d\tq.errors\t%d\n", t, t, (i == 75 ? 1 : 0)
+		printf "%d\tm.sermon_server_ingest_samples_total\t%d\n", t, up * 60 * 2000
+		printf "%d\tm.sermon_server_ingest_dropped_log_entries_total\t%d\n", t, (i < 70 || i >= 150) ? 0 : 1000
+		printf "%d\tingest.dropped\t%d\n", t, (i < 70 || i >= 150) ? 0 : 1000
+	}
+}' >"$work/excl/samples.tsv"
+out=$(report "$work/excl") && fail "the flood passed without --exclude: $out"
+has "$out" "| Dropped or refused in the window | 1000 |"
+# The minute before the restart's first sample is lost: 179 of 180 minutes.
+has "$out" "| Samples per second | 1989 |"
+from=$(sh "$dir/load-report.sh" iso 1795004200) to=$(sh "$dir/load-report.sh" iso 1795004800)
+out=$(report "$work/excl" --exclude "$from/$to") || fail "the window still counted: $out"
+has "$out" "- **Excluded:** $from – $to (0.17 h)"
+has "$out" "(3.00 h, 170 samples)"
+has "$out" "| server | 10.0 | 10.0 | 10.0 |"
+has "$out" "| Dropped or refused in the window | 0 |"
+# The 11 minutes of the window and the two around it lack their samples: 167 of 180 minutes.
+has "$out" "| Samples per second | 1856 |"
+has "$out" '| `q.errors.sum<=0` | 0.00 | ✅ ok |'
+# A wrong window is a usage error (2), not a report that happens to fail; BSD date would take
+# trailing characters with a warning.
+for bad in "17:00/18:00" "2026-11-29T17:00:00Z" "2026-11-29T18:00:00Z/2026-11-29T17:00:00Z" \
+	"2026-11-29T16:00:00Zx/2026-11-29T17:00:00Z"; do
+	status=0
+	report "$work/excl" --exclude "$bad" >/dev/null 2>&1 || status=$?
+	[ "$status" = 2 ] || fail "--exclude $bad: exit $status, want 2"
+done
 echo "load-report: ok"

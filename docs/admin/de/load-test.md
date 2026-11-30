@@ -34,6 +34,13 @@ Verhältnis von `metrics_1m`. Ohne komprimierten Chunk nimmt er das lineare Wach
 mit dem größten gemessenen `pg_wal`, ohne Messung mit `max_wal_size`. `--horizon TAGE` ändert den zweiten Zeitpunkt
 (Standard 365).
 
+**Zeiträume auslassen:** `--exclude VON/BIS` (UTC, z. B. `2026-11-29T16:36:00Z/2026-11-29T17:39:00Z`, mehrfach
+möglich) nimmt einen Zeitraum aus allen Werten heraus, etwa einen Pentest oder eine Wartung; der Bericht nennt ihn
+unter dem Zeitraum. Zähler (Verworfenes, WAL, Checkpoints, alles auf `_total`) zählt der Bericht als Summe ihrer
+Zuwächse: über einen ausgelassenen Zeitraum hinweg nichts, nach einem Neustart des Servers (der Zähler beginnt bei 0)
+von 0 an. Ein Neustart verfälscht die Zähler also auch ohne `--exclude` nicht; verloren geht nur der Zuwachs bis zur
+ersten Messung danach.
+
 **Grenzen:** `load-report.sh limits` zeigt die Standardwerte (Richtwert mit Luft für den Host, die Kriterien des
 Spikes aus [ADR 0001](../../adr/0001-zeitreihen-speicher-timescaledb.md), nichts verworfen). Eigene mit
 `--limit 'SCHLÜSSEL.STATISTIK<=WERT'` oder `>=`; eine Grenze ersetzt die Standardgrenze desselben Schlüssels. Der

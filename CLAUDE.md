@@ -106,7 +106,7 @@ Restore und die Prüfungen gegen die echte Compose (`SKIP_DEMO=1` gegen eine mit
 `deploy/load/compose.yaml` als Projekt `sermon-load` (eigene Ports 19443/19025/19464 und Netz 172.30.79.0/24, eine Demo
 kann daneben laufen), richtet Admin, Gruppe `load` mit dem Modul `simulate` und ein Enrollment-Token ein, startet die
 virtuellen Nodes in einem Container (Szenarien, `--log-rate` synthetische Journal-Zeilen) und misst mit
-`scripts/load-report.sh` (`sample DIR DAUER [INTERVALL]`, `report DIR [--limit 'KEY.STAT<=V']… [--horizon TAGE]`:
+`scripts/load-report.sh` (`sample DIR DAUER [INTERVALL]`, `report DIR [--limit 'KEY.STAT<=V']… [--horizon TAGE] [--exclude VON/BIS]…`:
 `docker stats`, `/metrics`, SQL, Lesezugriffe der UI über die Web-API, Hochrechnung auf 7 Tage und die Aufbewahrung,
 Grenzen mit Exit-Code 1). Ergebnis unter `deploy/load/.runs/<zeit>/report.md`; `KEEP=1`, `SKIP_BUILD=1` wie bei der
 Demo; `BACKFILL_DAYS` (Standard 14) füllt vor der Messung so viele Tage Log-Zählungen per SQL vor (V1-24). Dasselbe

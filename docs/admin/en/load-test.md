@@ -34,6 +34,12 @@ chunk of 7 days), the rest at the ratio of the compressed chunks; `metrics_1h` w
 the largest `pg_wal` measured, without a measurement with `max_wal_size`. `--horizon DAYS` changes the second point in
 time (default 365).
 
+**Leaving out windows:** `--exclude FROM/TO` (UTC, e.g. `2026-11-29T16:36:00Z/2026-11-29T17:39:00Z`, repeatable)
+takes a window out of every value, such as a pentest or maintenance; the report names it below the window. Counters
+(dropped entries, WAL, checkpoints, everything ending in `_total`) count as the sum of their increments: nothing
+across a window left out, from 0 after a server restart (the counter starts at 0 again). So a restart does not
+distort the counters even without `--exclude`; only the increment up to the first sample after it is lost.
+
 **Limits:** `load-report.sh limits` shows the defaults (the guideline with room for the host, the criteria of the spike
 in [ADR 0001](../../adr/0001-zeitreihen-speicher-timescaledb.md), nothing dropped). Own ones with
 `--limit 'KEY.STATISTIC<=VALUE'` or `>=`; a limit replaces the default of the same key. The report ends with a

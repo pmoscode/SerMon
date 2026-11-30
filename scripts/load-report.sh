@@ -5,8 +5,11 @@
 #   load-report.sh sample DIR DURATION [INTERVAL]   sample every INTERVAL seconds (default 30) for
 #                                                   DURATION (90s, 30m, 3h, 7d) into DIR/samples.tsv
 #   load-report.sh report DIR [--limit 'KEY<=V'|'KEY>=V']... [--horizon DAYS] [--event-days DAYS]
-#                                                   the report on stdout; exit 1 if a limit fails
+#                     [--exclude FROM/TO]...        the report on stdout; exit 1 if a limit fails;
+#                                                   --exclude leaves out a window (UTC, e.g.
+#                                                   2026-11-29T16:36:00Z/2026-11-29T17:39:00Z)
 #   load-report.sh limits                           the default limits
+#   load-report.sh iso EPOCH                        EPOCH as the time --exclude takes
 #
 # What a sample takes, each part only where it is reachable (otherwise the report says n/a):
 #   - docker stats of the compose services server, postgres, loki and caddy (CPU in % of one core,
@@ -34,7 +37,7 @@ tab=$(printf '\t')
 self=$0
 
 usage() {
-	sed -n '2,10p' "$self" >&2
+	sed -n '2,13p' "$self" >&2
 	exit 2
 }
 
@@ -82,6 +85,15 @@ seconds_of() {
 }
 
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$1" +%Y-%m-%dT%H:%M:%SZ; }
+
+# epoch ISO: seconds of a time as iso writes it (GNU or BSD date); fails on anything else.
+epoch() {
+	case $1 in
+	[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z) ;;
+	*) return 1 ;;
+	esac
+	date -u -d "$1" +%s 2>/dev/null || date -u -j -f %Y-%m-%dT%H:%M:%SZ "$1" +%s 2>/dev/null
+}
 
 put() { printf '%s\t%s\t%s\n' "$t" "$1" "$2" >>"$out"; }
 
@@ -381,6 +393,28 @@ stats() {
 		"$work/pct" "$work/time"
 }
 
+# counted: the samples without the excluded windows, counters as the sum of their increments (so
+# "delta" is what happened in the samples kept): an increment across an excluded window counts 0,
+# a counter that went down (the server restarted) counts from 0 again. Gauges stay as measured.
+counted() {
+	sort -t "$tab" -k2,2 -k1,1n | awk -F '\t' -v OFS='\t' -v windows="$excludes" '
+		BEGIN { n = split(windows, w, " "); for (i = 1; i <= n; i++) { split(w[i], p, "-"); from[i] = p[1]; to[i] = p[2] } }
+		function excluded(t,   i) { for (i = 1; i <= n; i++) if (t >= from[i] && t <= to[i]) return 1; return 0 }
+		function counter(k) {
+			return k ~ /_(total|count|sum)$/ || k == "ingest.dropped" || k == "db.wal_bytes" || k == "db.checkpoints_requested"
+		}
+		$2 != k { k = $2; c = counter(k); seen = 0; gap = 0 }
+		excluded($1) { gap = 1; next }
+		!c { print; next }
+		{
+			v = $3 + 0
+			if (!seen) sum = v
+			else if (!gap) sum += v >= prev ? v - prev : v
+			seen = 1; gap = 0; prev = v
+			print $1, $2, sum
+		}'
+}
+
 # value KEY STAT: a statistic of a key, empty if it was not measured.
 value() {
 	awk -F '\t' -v k="$1" -v s="$2" '
@@ -499,6 +533,7 @@ report() {
 	horizon=365
 	# The retention of the security events (SERMON_EVENT_RETENTION, V1-22).
 	event_days=90
+	excludes=
 	default_limits >"$work/limits"
 	while [ $# -gt 0 ]; do
 		case $1 in
@@ -521,6 +556,15 @@ report() {
 			event_days=$2
 			shift 2
 			;;
+		--exclude)
+			[ $# -ge 2 ] || usage
+			if ! from=$(epoch "${2%%/*}") || ! to=$(epoch "${2#*/}") || [ "$from" -ge "$to" ]; then
+				echo "load-report: --exclude takes FROM/TO in UTC, FROM before TO: $2" >&2
+				exit 2
+			fi
+			excludes="$excludes $from-$to"
+			shift 2
+			;;
 		*) usage ;;
 		esac
 	done
@@ -537,18 +581,21 @@ report() {
 			for (x in k) if ((x in a) && (x in b)) { split(x, p, SUBSEP); print p[2], p[1] ".logical", r[x] + b[x] - a[x] }
 			for (t in rest) if (t in e) { print t, "db.rest", rest[t] - e[t]; print t, "db.events", e[t] } else print t, "db.rest", rest[t]
 		}' \
-		"$dir/samples.tsv" >"$work/samples"
+		"$dir/samples.tsv" | counted >"$work/samples"
 	stats "$work/samples" >"$work/stats"
 	projection
 
 	info() { awk -F '\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$dir/info.tsv" 2>/dev/null; }
-	first=$(awk -F '\t' 'NR == 1 || $1 < m { m = $1 } END { print m }' "$dir/samples.tsv")
-	last=$(awk -F '\t' '$1 > m { m = $1 } END { print m }' "$dir/samples.tsv")
-	rounds=$(cut -f 1 "$dir/samples.tsv" | sort -u | wc -l | tr -d ' ')
+	first=$(awk -F '\t' 'NR == 1 || $1 < m { m = $1 } END { print m }' "$work/samples")
+	last=$(awk -F '\t' '$1 > m { m = $1 } END { print m }' "$work/samples")
+	rounds=$(cut -f 1 "$work/samples" | sort -u | wc -l | tr -d ' ')
 
 	echo "# SerMon load report"
 	echo
 	echo "- **Window:** $(iso "$first") – $(iso "$last") ($(fmt $((last - first)) 3600 2) h, $rounds samples)"
+	for window in $excludes; do
+		echo "- **Excluded:** $(iso "${window%-*}") – $(iso "${window#*-}") ($(fmt $((${window#*-} - ${window%-*})) 3600 2) h)"
+	done
 	echo "- **Nodes online:** median $(fmt "$(value fleet.online p50)" 1 0), minimum $(fmt "$(value fleet.online min)" 1 0); agent sessions median $(fmt "$(value m.sermon_server_agent_sessions p50)" 1 0)"
 	[ -z "$(info setup)" ] || echo "- **Load:** $(info setup)"
 	[ -z "$(info machine)" ] || echo "- **Machine:** $(info machine)"
@@ -694,5 +741,9 @@ report)
 	report "$@"
 	;;
 limits) default_limits ;;
+iso)
+	[ $# -eq 2 ] || usage
+	iso "$2"
+	;;
 *) usage ;;
 esac

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0-rc.5](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.4...v1.0.0-rc.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** minimatch 11.0.10 ([396d843](https://github.com/pmoscode/SerMon/commit/396d8432c080764e515b9c5df2598284c2a70e43))
+* **server:** a session beyond its budget leaves its address alone ([36dea9e](https://github.com/pmoscode/SerMon/commit/36dea9ed2911cbee8634391c4ba65498670fabfd))
+* **server:** connection errors of a channel without their cause ([c9d3fe3](https://github.com/pmoscode/SerMon/commit/c9d3fe3d01b02e1285f552d3b95c06c2314c2161))
+* **server:** e-mail channels take addresses at a domain only ([38b8193](https://github.com/pmoscode/SerMon/commit/38b8193b6e8280b8fe512f64c1d6d506ab36cbf8))
+* **server:** no instance-wide numbers of security events in the API ([09beb49](https://github.com/pmoscode/SerMon/commit/09beb498878dcabd34929efdcb35bfe5d16201cd))
+
 ## [1.0.0-rc.4](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-04)
 
 

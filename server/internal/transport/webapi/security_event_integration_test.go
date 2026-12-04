@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"net/netip"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -88,23 +89,32 @@ func TestSecurityEvents_OverviewAndExport(t *testing.T) {
 	ctx := context.Background()
 	from, to := timestamppb.New(time.Now().Add(-time.Hour)), timestamppb.New(time.Now().Add(time.Minute))
 	mia := login(t, s, "mia@example.org") // viewer on the group of alpha-01
-	// Page by page: the sealed page tokens (pentest V1-12, B5) pass the API's validation.
-	var users []string
+	// Page by page: the sealed page tokens (pentest V1-12, B5) pass the API's validation. Other
+	// tests of the package add events of their own: every event once, the seeded ones among them.
+	var seeded []string
+	seen := map[string]bool{}
 	token := ""
-	for range 4 {
+	for page := 1; ; page++ {
 		res, err := mia.events.ListSecurityEvents(ctx, connect.NewRequest(&webv1.ListSecurityEventsRequest{From: from, To: to, PageSize: 1, PageToken: token}))
 		if err != nil {
-			t.Fatalf("page %d: %v", len(users)+1, err)
+			t.Fatalf("page %d: %v", page, err)
 		}
 		for _, e := range res.Msg.GetEvents() {
-			users = append(users, e.GetUser())
+			key := e.GetOccurredAt().AsTime().String() + e.GetKind() + e.GetUser() + e.GetRemoteIp()
+			if seen[key] {
+				t.Errorf("page %d repeats %s", page, key)
+			}
+			seen[key] = true
+			if ip := e.GetRemoteIp(); ip == "192.0.2.77" || strings.HasPrefix(ip, "203.0.113.") {
+				seeded = append(seeded, ip)
+			}
 		}
-		if token = res.Msg.GetNextPageToken(); token == "" {
+		if token = res.Msg.GetNextPageToken(); token == "" || page > 100 {
 			break
 		}
 	}
-	if len(users) != 3 || users[0] != "alpha-user" || users[2] != "root" {
-		t.Errorf("pages = %q", users)
+	if slices.Sort(seeded); strings.Join(seeded, " ") != "192.0.2.77 203.0.113.10 203.0.113.9" {
+		t.Errorf("seeded events over the pages = %q", seeded)
 	}
 	overview := func() (*webv1.GetSecurityOverviewResponse, error) {
 		res, err := mia.events.GetSecurityOverview(ctx, connect.NewRequest(&webv1.GetSecurityOverviewRequest{From: from, To: to}))

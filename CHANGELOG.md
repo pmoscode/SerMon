@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0-rc.4](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-04)
+
+
+### Features
+
+* **server:** report failing database jobs to the superadmins ([d6a8944](https://github.com/pmoscode/SerMon/commit/d6a8944d15683ca2b9d8f6f0d5bdb3a3cfab0827))
+
+
+### Bug Fixes
+
+* **deploy:** update the TimescaleDB extension after a new image ([4a2c8af](https://github.com/pmoscode/SerMon/commit/4a2c8afd20fe260562c38c584bb1df98afa3fe15))
+* **scripts:** log in again when a session ends during a round ([0564719](https://github.com/pmoscode/SerMon/commit/056471944b9518507799916a42d844ab3b181696))
+
 ## [1.0.0-rc.3](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-04)
 
 

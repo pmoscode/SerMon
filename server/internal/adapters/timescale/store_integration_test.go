@@ -98,9 +98,7 @@ func (f *fixture) Settle(t *testing.T) {
 	for _, sql := range []string{
 		"CALL refresh_continuous_aggregate('metrics_1m', NULL, NULL)",
 		"CALL refresh_continuous_aggregate('metrics_1h', NULL, NULL)",
-		"SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('metrics_raw') c",
-		"SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('metrics_1m') c",
-		"SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('metrics_1h') c",
+		compressAll("metrics_raw"), compressAll("metrics_1m"), compressAll("metrics_1h"),
 	} {
 		if _, err := f.owner.Exec(ctx, sql); err != nil {
 			t.Fatalf("%s: %v", sql, err)
@@ -393,6 +391,23 @@ func TestTimescaleStore_CompressesOldAggregateChunks(t *testing.T) {
 			t.Errorf("source %v: points changed after compression", source)
 		}
 	}
+}
+
+// compressAll compresses every chunk of a hypertable or continuous aggregate. The columnstore
+// policies run meanwhile: one can compress a chunk between the check of if_not_compressed and the
+// compression ("already compressed", seen in CI once the jobs worked on 2.32.1); such a chunk is
+// done.
+func compressAll(relation string) string {
+	return fmt.Sprintf(`DO $$
+		DECLARE c regclass;
+		BEGIN
+			FOR c IN SELECT show_chunks('%s') LOOP
+				BEGIN
+					PERFORM compress_chunk(c, if_not_compressed => true);
+				EXCEPTION WHEN duplicate_object THEN NULL;
+				END;
+			END LOOP;
+		END $$`, relation)
 }
 
 func setJobScheduled(t *testing.T, conn *pgx.Conn, proc, hypertable string, scheduled bool) {

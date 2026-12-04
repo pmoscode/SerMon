@@ -145,6 +145,9 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # die Läufe (Paketmanager, 
    `redirect to another host`, Zähler `sermon_server_notify_blocked_total`): Liegt das Ziel im internen Netz, dessen
    Netz in `SERMON_OUTBOUND_ALLOWLIST` eintragen und `docker compose up -d` ausführen. Öffentliche Ziele nur über
    `https://`; Weiterleitungen nur auf denselben Host.
+   **`no connection or no answer`:** Das Ziel hat nicht geantwortet (abgewiesen, Timeout, TLS-Fehler). Warum, steht
+   nur im Log des Servers (`notify: delivery failed` bzw. `notify: test failed`, Attribut `cause`) – die UI verrät das
+   nicht, sonst ließen sich darüber fremde Ports abtasten.
 6. **E-Mail-Kanäle** nutzen das SMTP der Instanz; je Organisation höchstens 100 Mails pro Stunde
    (`sermon_server_notify_mails_deferred_total`). Eine gesperrte Organisation benachrichtigt nicht.
 7. **Mails an Superadmins** (Self-Monitoring) und Einladungen: SMTP-Variablen prüfen; Fehler stehen im Log des Servers.

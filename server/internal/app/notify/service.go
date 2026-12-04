@@ -360,7 +360,7 @@ func (s *Service) Test(ctx context.Context, c access.Caller, id ChannelID) (Deli
 	d.LastAttemptAt = s.d.Now()
 	if sendErr != nil {
 		d.Status, d.LastError = StatusFailed, sendErr.text
-		s.d.Logger.WarnContext(ctx, "notify: test failed", "org", c.Principal.Org.String(), "channel", id.String(), "error", sendErr.text)
+		s.d.Logger.WarnContext(ctx, "notify: test failed", append([]any{"org", c.Principal.Org.String(), "channel", id.String()}, sendErr.logArgs()...)...)
 	} else {
 		d.Status, d.SentAt = StatusSent, d.LastAttemptAt
 	}

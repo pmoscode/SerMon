@@ -26,6 +26,33 @@ var (
 	ErrResponseTooLarge = errors.New("response too large")
 )
 
+// ConnectionError is a request that got no answer: refused, timed out, a TLS that doesn't fit.
+// Its text doesn't say which – otherwise the test message of a notification channel tells an
+// admin whether a port of a host on the internet is open (pentest V1-12, B4). Cause is for the
+// server log; Unwrap keeps the cause for errors.Is (the retries tell timeouts apart).
+type ConnectionError struct {
+	Method, Host string
+	Err          error
+}
+
+func (e *ConnectionError) Error() string {
+	return e.Method + " " + e.Host + ": no connection or no answer"
+}
+
+// Unwrap returns the cause.
+func (e *ConnectionError) Unwrap() error { return e.Err }
+
+// Cause is the text of the cause, for the server log only.
+func (e *ConnectionError) Cause() string { return e.Err.Error() }
+
+// refusal reports whether err is SerMon's own refusal of the target, whose text tells nothing about
+// the target and stays as it is.
+func refusal(err error) bool {
+	var name *nameRefused
+	return errors.As(err, &name) || errors.Is(err, ErrBlocked) || errors.Is(err, ErrInvalidURL) ||
+		errors.Is(err, ErrInsecureScheme) || errors.Is(err, ErrTooManyRedirects) || errors.Is(err, ErrRedirectHost)
+}
+
 // Defaults of Options.
 const (
 	DefaultTimeout          = 15 * time.Second
@@ -112,7 +139,7 @@ func (c *Client) ValidateURL(raw string) (*url.URL, error) {
 }
 
 // Do sends the request. Errors name method and host only: webhook URLs carry secrets in their
-// path and query. The response body must be closed.
+// path and query; without an answer it is a ConnectionError. The response body must be closed.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	ctx, cancel := context.WithTimeout(req.Context(), c.o.Timeout)
 	req = req.WithContext(ctx)
@@ -129,6 +156,9 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 		var ue *url.Error
 		if errors.As(err, &ue) {
 			err = ue.Err
+		}
+		if !refusal(err) {
+			return nil, &ConnectionError{Method: req.Method, Host: req.URL.Hostname(), Err: err}
 		}
 		return nil, fmt.Errorf("%s %s: %w", req.Method, req.URL.Hostname(), err)
 	}

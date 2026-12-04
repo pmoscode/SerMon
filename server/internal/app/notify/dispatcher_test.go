@@ -167,6 +167,27 @@ func TestDispatcher_ErrorTextsHideSecrets(t *testing.T) {
 	}
 }
 
+// Pentest V1-12, B4: without an answer the delivery says only that; why (refused, timed out) goes to
+// the server log, for the operator.
+func TestDispatcher_ConnectionErrorsKeepTheirCauseInTheLog(t *testing.T) {
+	f := newFixture(t)
+	c := f.create(t)
+	d := f.dispatcher()
+	f.enqueue(t, d, c.ID)
+	f.notifier.errs = []error{&safehttp.ConnectionError{Method: "POST", Host: "hooks.example", Err: errors.New("dial tcp 192.0.2.7:22: connect: connection refused " + secretToken)}}
+	d.Round(context.Background())
+	got := f.store.all(orgA)[0]
+	if got.LastError != "POST hooks.example: no connection or no answer" {
+		t.Errorf("stored error %q", got.LastError)
+	}
+	if !strings.Contains(f.logs.buf.String(), "connection refused") {
+		t.Errorf("the cause is not in the log: %s", f.logs.buf.String())
+	}
+	if strings.Contains(f.logs.buf.String(), secretToken) {
+		t.Error("the secret was logged with the cause")
+	}
+}
+
 // Two server instances share the queue: a claimed delivery is not sent again while the claim
 // lasts; after the claim expires (an instance died), another one takes over.
 func TestDispatcher_ClaimsAreExclusive(t *testing.T) {

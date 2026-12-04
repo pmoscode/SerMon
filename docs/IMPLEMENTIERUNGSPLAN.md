@@ -7082,7 +7082,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 > Stand (2026-12-04): Nachtest mit rc.4 im Testbetrieb (`docs/security/pentest-v1.md`, Abschnitt Nachtest): B1
 > bestanden; B2 hält 20/s, aber die abgewiesenen Anfragen einer Sitzung verbrauchten das Budget der Adresse – behoben
 > (zuerst die Sitzung, dann die Adresse). V1-33 gemessen: `chart_24h` p50/p95 von 182/208 auf 62/95 ms, PostgreSQL
-> p95 von 51 auf 9 %. Offen: B4–B6, Löschen der Pentest-Orgs.
+> p95 von 51 auf 9 %. B4 behoben (Verbindungsfehler ohne Ursache, T139). Offen: B5, B6, Löschen der Pentest-Orgs.
 - **Ziel:** Die restlichen Befunde aus V1-12 (`docs/security/pentest-v1.md`) und der Nachtest der behobenen:
   - **B4:** Die Meldung einer gescheiterten Zustellung nennt keine Ursache der Verbindung mehr (offen, abgewiesen,
     Timeout), nur Ziel und Status; die Ursache steht im Server-Log. Sonst tastet ein Admin über Test-Nachrichten

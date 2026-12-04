@@ -147,6 +147,9 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # the runs (package manager,
    `redirect to another host`, counter `sermon_server_notify_blocked_total`): if the target is on the internal network,
    add its network to `SERMON_OUTBOUND_ALLOWLIST` and run `docker compose up -d`. Public targets only over `https://`;
    redirects only to the same host.
+   **`no connection or no answer`:** the target didn't answer (refused, timeout, TLS error). Why is in the server's log
+   only (`notify: delivery failed` or `notify: test failed`, attribute `cause`) – the UI doesn't tell, otherwise it
+   could be used to scan other hosts' ports.
 6. **E-mail channels** use the instance's SMTP; at most 100 mails per hour per organization
    (`sermon_server_notify_mails_deferred_total`). A locked organization sends no notifications.
 7. **Mails to superadmins** (self-monitoring) and invitations: check the SMTP variables; errors are in the server's log.

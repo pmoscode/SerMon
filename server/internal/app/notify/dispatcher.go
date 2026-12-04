@@ -256,8 +256,10 @@ func (d *Dispatcher) attempt(ctx context.Context, org tenant.OrgID, scope tenant
 			del.Status = StatusFailed
 			d.stats.Failed.Add(1)
 		}
-		d.d.Logger.WarnContext(ctx, "notify: delivery failed", "org", org.String(), "channel", del.Channel.String(),
-			"attempt", del.Attempts, "final", del.Status == StatusFailed, "error", failure.text)
+		d.d.Logger.WarnContext(ctx, "notify: delivery failed", append([]any{
+			"org", org.String(), "channel", del.Channel.String(),
+			"attempt", del.Attempts, "final", del.Status == StatusFailed,
+		}, failure.logArgs()...)...)
 	}
 	if err := d.d.Store.Finish(ctx, scope, del, claim); errors.Is(err, ErrClaimLost) {
 		d.stats.ClaimsLost.Add(1)
@@ -272,6 +274,17 @@ func (d *Dispatcher) attempt(ctx context.Context, org tenant.OrgID, scope tenant
 type sendError struct {
 	err  error
 	text string
+	// cause is why a request got no answer (safehttp.ConnectionError), for the server log only:
+	// the text for the UI doesn't say it (pentest V1-12, B4).
+	cause string
+}
+
+// logArgs are the attributes of the error for the server log.
+func (e *sendError) logArgs() []any {
+	if e.cause == "" {
+		return []any{"error", e.text}
+	}
+	return []any{"error", e.text, "cause", e.cause}
 }
 
 // sender renders and sends one notification over a stored channel.
@@ -298,7 +311,11 @@ func (s *sender) deliver(ctx context.Context, org tenant.OrgID, stored StoredCha
 	m.ID = id
 	settings, open := liftSecrets(notifier, stored.Settings, open)
 	if err := notifier.Send(ctx, Config{Settings: settings, Secrets: open}, m); err != nil {
-		return &sendError{err: err, text: describe(err, open)}
+		failure := &sendError{err: err, text: describe(err, open)}
+		if conn := (*safehttp.ConnectionError)(nil); errors.As(err, &conn) && conn.Err != nil {
+			failure.cause = describe(conn.Err, open)
+		}
+		return failure
 	}
 	return nil
 }

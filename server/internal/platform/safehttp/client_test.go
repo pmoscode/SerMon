@@ -407,6 +407,66 @@ func TestClient_ErrorsDoNotRevealTheURL(t *testing.T) {
 	}
 }
 
+// Pentest V1-12, B4: a request without an answer – refused, timed out, a TLS that doesn't fit –
+// says only that, not which: otherwise the test message of a channel tells an admin whether a port
+// of a host on the internet is open. The cause stays for the server log and the retries.
+func TestClient_ConnectionErrorsDoNotTellTheCause(t *testing.T) {
+	plain := httptest.NewServer(http.HandlerFunc(hello)) // HTTP on the port, the client speaks TLS
+	defer plain.Close()
+	hang := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }))
+	defer hang.Close()
+	s := newClient(t, safehttp.Options{Timeout: 200 * time.Millisecond}, hang)
+	s.net.name("refused.example", "192.0.2.21")
+	s.net.name("plain.example", "192.0.2.22")
+	s.net.name("example.com", "192.0.2.23")
+	s.net.route("192.0.2.22", plain)
+	s.net.route("192.0.2.23", hang)
+
+	texts := map[string]string{}
+	for _, host := range []string{"refused.example", "plain.example", "example.com"} {
+		resp, err := get(t, s.client, "https://"+host+"/hook")
+		if err == nil {
+			resp.Body.Close()
+			t.Fatalf("%s answered", host)
+		}
+		var conn *safehttp.ConnectionError
+		if !errors.As(err, &conn) || conn.Cause() == "" {
+			t.Fatalf("%s: %v is no ConnectionError with a cause", host, err)
+		}
+		texts[host] = strings.ReplaceAll(err.Error(), host, "HOST")
+	}
+	if texts["refused.example"] != texts["plain.example"] || texts["plain.example"] != texts["example.com"] {
+		t.Errorf("the texts tell the causes apart: %q", texts)
+	}
+	for _, word := range []string{"refused", "route", "timeout", "deadline", "tls", "TLS", "handshake", "dial", "192.0.2"} {
+		if strings.Contains(texts["refused.example"]+texts["plain.example"]+texts["example.com"], word) {
+			t.Errorf("a text names %q: %q", word, texts)
+		}
+	}
+	// The retries still see the timeout (the test server has a certificate for example.com).
+	resp, err := get(t, s.client, "https://example.com/hook")
+	if err == nil {
+		resp.Body.Close()
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("the timeout is lost: %v", err)
+	}
+}
+
+// SerMon's own refusals keep their words: they tell nothing about the target.
+func TestClient_RefusalsKeepTheirText(t *testing.T) {
+	s := newClient(t, safehttp.Options{})
+	s.net.name("internal.example", "10.0.0.5")
+	resp, err := get(t, s.client, "https://internal.example/hook")
+	if err == nil {
+		resp.Body.Close()
+	}
+	var conn *safehttp.ConnectionError
+	if errors.As(err, &conn) || !errors.Is(err, safehttp.ErrBlocked) || !strings.Contains(err.Error(), "not allowed") {
+		t.Errorf("blocked target = %v", err)
+	}
+}
+
 // Proxy variables of the environment are ignored: a proxy would make the checks meaningless.
 // (http.ProxyFromEnvironment reads them once per process, so the transport is checked directly.)
 func TestClient_UsesNoProxy(t *testing.T) {

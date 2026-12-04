@@ -135,7 +135,16 @@ async fn stop(mut child: Child, lines: &mpsc::Receiver<String>) -> Vec<String> {
     let exit = tokio::task::spawn_blocking(move || child.wait().unwrap())
         .await
         .unwrap();
-    let rest: Vec<String> = lines.try_iter().collect();
+    // The last lines may still be in the pipe when the process has ended: read until the reader
+    // thread sees the end of the output (it drops the channel), within a deadline.
+    let deadline = std::time::Instant::now() + WAIT;
+    let mut rest = Vec::new();
+    while let Some(left) = deadline.checked_duration_since(std::time::Instant::now()) {
+        match lines.recv_timeout(left) {
+            Ok(line) => rest.push(line),
+            Err(_) => break,
+        }
+    }
     assert!(exit.success(), "exit {exit:?}, output {rest:?}");
     rest
 }

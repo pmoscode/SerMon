@@ -51,6 +51,9 @@ func recipients(list string) ([]string, error) {
 		if err != nil || addr.Address != item || addr.Name != "" {
 			return nil, errors.New("to takes plain addresses separated by commas")
 		}
+		if !hostname(item[strings.LastIndex(item, "@")+1:]) {
+			return nil, errors.New("to takes addresses at a domain, not at an IP address")
+		}
 		key := strings.ToLower(item)
 		if seen[key] {
 			return nil, errors.New("to names an address twice")
@@ -62,6 +65,27 @@ func recipients(list string) ([]string, error) {
 		return nil, fmt.Errorf("to takes at most %d addresses", MaxRecipients)
 	}
 	return out, nil
+}
+
+// hostname reports whether domain is a host name with a top-level domain, as invitations require
+// (protovalidate's email): no IP literals or bare addresses, which only the relay would judge
+// (pentest V1-12, B6). Internationalized domains in their ASCII form (xn--).
+func hostname(domain string) bool {
+	labels := strings.Split(domain, ".")
+	if len(domain) > 253 || len(labels) < 2 {
+		return false
+	}
+	for _, label := range labels {
+		if label == "" || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return false
+		}
+		for _, r := range label {
+			if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && r != '-' {
+				return false
+			}
+		}
+	}
+	return strings.Trim(labels[len(labels)-1], "0123456789") != ""
 }
 
 // Validate implements notify.Notifier.

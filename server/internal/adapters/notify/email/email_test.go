@@ -102,12 +102,16 @@ func TestEmail_ValidatesRecipients(t *testing.T) {
 	for _, to := range []string{
 		"", "not-an-address", "Bea <bea@example.org>", "bea@example.org\r\nBcc: eve@example.org", "a@example.org,,b@example.org",
 		"a@example.org, a@example.org", eleven(),
+		// Pentest V1-12, B6: domains only, as for invitations – no IP literals, no bare addresses.
+		"a@[192.0.2.1]", "a@[IPv6:2001:db8::1]", "a@192.0.2.1", "ops@example.org, a@[192.0.2.1]", "a@localhost",
+		"a@-mail.example", "a@mail-.example", "a@bücher.example", "a@" + strings.Repeat("x", 64) + ".example",
+		"a@" + strings.Repeat("x.", 125) + "example",
 	} {
 		if err := n.Validate(config(to)); err == nil {
 			t.Errorf("recipients %q accepted", to)
 		}
 	}
-	if err := n.Validate(config("ops@example.org, bea@example.org")); err != nil {
+	if err := n.Validate(config("ops@example.org, bea@mail.example.org, c@xn--bcher-kva.example, d@a-b.example")); err != nil {
 		t.Errorf("valid recipients: %v", err)
 	}
 	if fields := n.Fields(); n.Type() != "email" || len(fields) != 1 || fields[0].Name != "to" || fields[0].Secret || !fields[0].Required {

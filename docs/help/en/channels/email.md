@@ -4,7 +4,7 @@ Notifications as e-mail with a text and an HTML part, sent through the mail serv
 
 ## Setup
 
-- **Recipients:** up to 10 addresses separated by commas, e.g. `ops@example.org, oncall@example.org`. Each recipient gets a mail of their own and doesn't see the others.
+- **Recipients:** up to 10 addresses separated by commas, e.g. `ops@example.org, oncall@example.org`. Each recipient gets a mail of their own and doesn't see the others. Only addresses at a domain (internationalized domains in their `xn--…` form), no IP addresses like `ops@[192.0.2.1]`.
 
 The operator sets the mail server (`SERMON_SMTP_*`, always with TLS). Without it this channel does not exist.
 

@@ -232,6 +232,10 @@ cat >"$work/bin/curl" <<-'EOF'
 			# The session ends once: the sampler logs in again.
 			if [ -f "$FAKE_LOG.expire" ]; then rm "$FAKE_LOG.expire"; : >"$jar"; echo '{}' >"$out"; printf '401 0.001'; exit; fi
 			printf '{"total":2,"online":2,"nodes":[{"nodeId":"0b0e8b6c-0000-4000-8000-000000000001"},{"nodeId":"0b0e8b6c-0000-4000-8000-000000000002"}]}' >"$out"; printf '200 0.012' ;;
+		*.NodeService/*)
+			# And once in the middle of a round (its 12 h are up, V1-18): logged in again, read again.
+			if [ -f "$FAKE_LOG.expire_node" ]; then rm "$FAKE_LOG.expire_node"; : >"$jar"; echo '{"code":"unauthenticated"}' >"$out"; printf '401 0.001'; exit; fi
+			echo '{}' >"$out"; printf '200 0.0405' ;;
 		*.LogService/QueryLogs) echo '{"code":"unavailable"}' >"$out"; printf '503 0.002' ;;
 		*) echo '{}' >"$out"; printf '200 0.0405' ;;
 		esac
@@ -241,6 +245,7 @@ EOF
 chmod 0755 "$work/bin/curl"
 printf 'correct "horse"\n' >"$work/password"
 : >"$work/curl.log.expire"
+: >"$work/curl.log.expire_node"
 PATH="$work/bin:$PATH" FAKE_LOG="$work/curl.log" LOAD_DOCKER=0 LOAD_METRICS_URL="file://$work/metrics.txt" \
 	LOAD_LOKI_METRICS_URL="file://$work/loki.txt" \
 	LOAD_PSQL="cat '$work/sql.out'" LOAD_URL=https://sermon.example.com LOAD_EMAIL=alice@example.org \
@@ -255,6 +260,7 @@ has "$samples" "	db.total	4096"
 has "$samples" "	q.fleet	12.0"
 has "$samples" "	fleet.online	2"
 has "$samples" "	q.chart_1h	40.5"
+has "$samples" "	q.node	40.5"
 has "$samples" "	q.log_histogram_14d	40.5"
 has "$samples" "	q.log_histogram_2d	40.5"
 has "$samples" "	q.log_histogram_text	40.5"
@@ -267,6 +273,7 @@ has "$out" "| Go heap in use | 300 | 300 |"
 has "$out" "| resident memory (RSS) | 600 | 600 |"
 has "$samples" "	q.errors	1"
 has "$(cat "$work/sample.err")" "logs answered 503"
+case $(cat "$work/sample.err") in *"node answered"*) fail "a session ending mid-round counted as a failed read" ;; esac
 has "$(cat "$work/curl.log.login")" '"email":"alice@example.org","password":"correct \"horse\""'
 bodies=$(cat "$work/curl.log.bodies")
 has "$bodies" '{"selector":{"metric":"sermon_cpu_utilization_ratio","nodeIds":["0b0e8b6c-0000-4000-8000-000000000001","0b0e8b6c-0000-4000-8000-000000000002"],"labels":{"mode":"idle"}},"from":"'
@@ -275,7 +282,7 @@ has "$bodies" '{"filter":{"from":"'
 has "$bodies" '"text":"nginx"}}'
 case $samples in *"	q.logs	"*) fail "a failed read counted as a latency" ;; esac
 case $samples in *"	cpu."*) fail "docker sampled with LOAD_DOCKER=0" ;; esac
-[ "$(grep -c 'AuthService/Login' "$work/curl.log")" = 2 ] || fail "logins: $(cat "$work/curl.log")"
+[ "$(grep -c 'AuthService/Login' "$work/curl.log")" = 3 ] || fail "logins: $(cat "$work/curl.log")"
 # A refused login (V1-18): no new attempt every sample – five failures in a row lock the account,
 # and a sampler trying every minute keeps it locked. It waits LOAD_LOGIN_BACKOFF.
 : >"$work/curl.log"

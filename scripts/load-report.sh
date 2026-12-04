@@ -272,9 +272,11 @@ login() {
 	esac
 }
 
-# measure NAME METHOD BODY: the latency in ms, or an error.
+# measure NAME METHOD BODY: the latency in ms, or an error. A session that ends during a round
+# (after 12 h at most) logs in again and reads again, like the fleet at the start of a round.
 measure() {
-	set -- "$1" "$(rpc "$2" "$3")"
+	set -- "$1" "$(rpc "$2" "$3")" "$2" "$3"
+	case $2 in 401\ *) login && set -- "$1" "$(rpc "$3" "$4")" ;; esac
 	case $2 in
 	200\ *)
 		put "q.$1" "$(echo "${2#* }" | awk '{printf "%.1f", $1 * 1000}')"

@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.0.0-rc.3](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-04)
+
+
+### Features
+
+* **alerting:** keep network rate alerts calm below a minimum rate ([6a2b18f](https://github.com/pmoscode/SerMon/commit/6a2b18f51b7844c145e14d63df485e80f5a5652b))
+* **liveview:** name the container of each process ([b3a1060](https://github.com/pmoscode/SerMon/commit/b3a10608c58092a4983a14bead6dd3775ffb467b))
+* **modules:** let admins dismiss module suggestions per group ([bed59ae](https://github.com/pmoscode/SerMon/commit/bed59ae6587c547d23831ba3d2222e123721b4ed))
+* move a node into another group ([f542e0b](https://github.com/pmoscode/SerMon/commit/f542e0b9986cbd57ce11f8ec298ebfd854dbadcc))
+* **packaging:** remove the agent with install.sh --uninstall ([ca0be38](https://github.com/pmoscode/SerMon/commit/ca0be381ab28b5a5296536cecc4056506ac8df4d))
+* **report:** add support for excluding time windows in load reports ([5a0c87d](https://github.com/pmoscode/SerMon/commit/5a0c87d62e1cf00a3fe8111e8134a55eed14f74d))
+* **server:** limit the requests of every session and client of the web API ([b47cebc](https://github.com/pmoscode/SerMon/commit/b47cebca924de6bd3fbb3e5e2da7e1c6867fd8e8))
+* **web:** explain each active alert by the help of its rule ([80bd72a](https://github.com/pmoscode/SerMon/commit/80bd72a2e55210f11e9f9835a3fc83f097e2fb61))
+* **web:** from the overview down to the details ([9112622](https://github.com/pmoscode/SerMon/commit/9112622ce8d5adcb8ba99997c4e103e42681212d))
+
+
+### Bug Fixes
+
+* **agent:** continue after the server's sequence when the buffer went back ([41ca2a2](https://github.com/pmoscode/SerMon/commit/41ca2a2e5fb02e23cbff5c15c0dfa43cd5b0fcb7))
+* **deploy:** let Caddy drop idle connections before the server does ([7477ca6](https://github.com/pmoscode/SerMon/commit/7477ca6e34f63bff786855733bf3669aba0e44f8))
+* **helper:** a replaced helper ends so the new one answers ([07313a0](https://github.com/pmoscode/SerMon/commit/07313a0a88571e4c922e9156df86098bac54d62a))
+* **helper:** bind the socket without changing the process's umask ([6737383](https://github.com/pmoscode/SerMon/commit/673738302033461b0a53991bb3898386fe9100e6))
+* **logs:** a live tail stops at once when its client is gone ([68f8f8b](https://github.com/pmoscode/SerMon/commit/68f8f8b07b9e9668562a0f2c164baaff04543950))
+* **modules:** take each container log line once, however many share a timestamp ([cce8e0f](https://github.com/pmoscode/SerMon/commit/cce8e0f9614e4cbba40fd7668802660f120e56c9))
+* **release:** verify the published release with the workflow's token ([8262ed1](https://github.com/pmoscode/SerMon/commit/8262ed183e7a6dbb679153fcdf939a446f43193c))
+* **scripts:** a refused login of the sampler waits before the next ([4768a29](https://github.com/pmoscode/SerMon/commit/4768a2900bb297e3776fb7fadaca2e5ee9eb5fd8))
+* **scripts:** never extrapolate a part below its measured size ([13a4a8b](https://github.com/pmoscode/SerMon/commit/13a4a8bdef084567b067f77575d5ddcee59412a7))
+* **scripts:** numbers with a decimal point under any locale ([15e83a3](https://github.com/pmoscode/SerMon/commit/15e83a351600fb42d44c4c3c53bfd9ce8240f8b3))
+* **server:** plan the metric readers with the values of each call ([ae934bd](https://github.com/pmoscode/SerMon/commit/ae934bd5d0049410ebf65d310059c932abf69873))
+* **web:** load the security source notice only for a node that needs it ([da083bc](https://github.com/pmoscode/SerMon/commit/da083bcb4adcfa3eb0df8d445df6307dbd08584d))
+* **web:** say when an invitation mail could not be sent ([c51748f](https://github.com/pmoscode/SerMon/commit/c51748f6422af8ba451afe9aedf3d9a4effbda6c))
+
 ## [1.0.0-rc.2](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-11-27)
 
 

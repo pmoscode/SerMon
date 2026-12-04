@@ -642,7 +642,7 @@ func mountAPI(ctx context.Context, mux *http.ServeMux, cfg config.Config, db *po
 	credentials := postgres.NewCredentialStore(db)
 	sessions := session.NewManager(postgres.NewSessionStore(db), time.Now)
 	policy := authz.NewPolicy()
-	securityEvents := secevents.NewService(postgres.NewSecurityEventStore(db), policy)
+	securityEvents := secevents.NewService(postgres.NewSecurityEventStore(db), policy, cfg.MasterKeys)
 	if cfg.GeoIPDBFile != "" {
 		countries, err := openGeoIP(ctx, cfg, logger)
 		if err != nil {

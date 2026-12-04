@@ -41,7 +41,7 @@ type ListSecurityEventsRequest struct {
 	Network string `protobuf:"bytes,6,opt,name=network,proto3" json:"network,omitempty"`
 	// page_size is the number of events per page; 0 means 100, at most 500.
 	PageSize int32 `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// page_token continues after the previous page.
+	// page_token continues after the previous page (opaque, sealed for the organization).
 	PageToken string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// new_sources_only keeps the successful logins from a source new to the node (new_source).
 	NewSourcesOnly bool `protobuf:"varint,9,opt,name=new_sources_only,json=newSourcesOnly,proto3" json:"new_sources_only,omitempty"`
@@ -201,8 +201,6 @@ func (x *ListSecurityEventsResponse) GetNextPageToken() string {
 // node's logs and may be chosen by an attacker: render them as text.
 type SecurityEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// id is the event's number.
-	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// node_id is the node it happened on.
 	NodeId string `protobuf:"bytes,2,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	// occurred_at is the time from the log line.
@@ -262,13 +260,6 @@ func (x *SecurityEvent) ProtoReflect() protoreflect.Message {
 // Deprecated: Use SecurityEvent.ProtoReflect.Descriptor instead.
 func (*SecurityEvent) Descriptor() ([]byte, []int) {
 	return file_sermon_web_v1_security_event_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *SecurityEvent) GetId() int64 {
-	if x != nil {
-		return x.Id
-	}
-	return 0
 }
 
 func (x *SecurityEvent) GetNodeId() string {
@@ -1193,7 +1184,7 @@ var File_sermon_web_v1_security_event_proto protoreflect.FileDescriptor
 
 const file_sermon_web_v1_security_event_proto_rawDesc = "" +
 	"\n" +
-	"\"sermon/web/v1/security_event.proto\x12\rsermon.web.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x04\n" +
+	"\"sermon/web/v1/security_event.proto\x12\rsermon.web.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf5\x04\n" +
 	"\x19ListSecurityEventsRequest\x126\n" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x04from\x122\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x02to\x12,\n" +
@@ -1202,16 +1193,15 @@ const file_sermon_web_v1_security_event_proto_rawDesc = "" +
 	"\x04user\x18\x05 \x01(\tB\b\xbaH\x05r\x03(\x80\x01H\x00R\x04user\x88\x01\x01\x12!\n" +
 	"\anetwork\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18+R\anetwork\x12'\n" +
 	"\tpage_size\x18\a \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\xf4\x03(\x00R\bpageSize\x12&\n" +
+	"\xbaH\a\x1a\x05\x18\xf4\x03(\x00R\bpageSize\x12'\n" +
 	"\n" +
-	"page_token\x18\b \x01(\tB\a\xbaH\x04r\x02\x18@R\tpageToken\x12(\n" +
+	"page_token\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\tpageToken\x12(\n" +
 	"\x10new_sources_only\x18\t \x01(\bR\x0enewSourcesOnlyB\a\n" +
 	"\x05_user\"z\n" +
 	"\x1aListSecurityEventsResponse\x124\n" +
 	"\x06events\x18\x01 \x03(\v2\x1c.sermon.web.v1.SecurityEventR\x06events\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd1\x03\n" +
-	"\rSecurityEvent\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcb\x03\n" +
+	"\rSecurityEvent\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12;\n" +
 	"\voccurred_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt\x12;\n" +
@@ -1231,7 +1221,7 @@ const file_sermon_web_v1_security_event_proto_rawDesc = "" +
 	"unverified\x12\x1d\n" +
 	"\n" +
 	"new_source\x18\f \x01(\bR\tnewSource\x12\x18\n" +
-	"\acountry\x18\r \x01(\tR\acountry\"\xe2\x03\n" +
+	"\acountry\x18\r \x01(\tR\acountryJ\x04\b\x01\x10\x02R\x02id\"\xe2\x03\n" +
 	"\x14SecurityEventDetails\x12\x16\n" +
 	"\x06method\x18\x01 \x01(\tR\x06method\x12!\n" +
 	"\finvalid_user\x18\x02 \x01(\bR\vinvalidUser\x12\x19\n" +

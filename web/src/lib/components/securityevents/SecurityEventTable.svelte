@@ -69,7 +69,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each events as e (e.id)}
+			{#each events as e, i (i)}
 				<tr class="border-t border-border align-top">
 					<td class="px-2 py-1.5 whitespace-nowrap tabular-nums">{time(e)}</td>
 					{#if showNode}

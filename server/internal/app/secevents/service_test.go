@@ -2,9 +2,11 @@ package secevents_test
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"log/slog"
 	"net/netip"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +20,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/domain/role"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
+	"github.com/pmoscode/SerMon/server/internal/secrets"
 )
 
 var (
@@ -79,8 +82,20 @@ func caller(r role.Role, all bool) access.Caller {
 }
 
 func service(s *store, opts ...authz.Option) *secevents.Service {
-	return secevents.NewService(s, authz.NewPolicy(opts...))
+	return secevents.NewService(s, authz.NewPolicy(opts...), keys)
 }
+
+var keys = func() *secrets.Box {
+	line, err := secrets.GenerateKeyLine(1)
+	if err != nil {
+		panic(err)
+	}
+	b, err := secrets.ParseKeys(line)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}()
 
 func request() secevents.Request {
 	return secevents.Request{Filter: secevents.Filter{From: t0.Add(-time.Hour), To: t0}}
@@ -122,6 +137,59 @@ func TestList_Pages(t *testing.T) {
 	if b := s.filter.Before; b == nil || b.ID != last.ID || !b.At.Equal(last.OccurredAt) {
 		t.Errorf("cursor = %+v, want after event %d", b, last.ID)
 	}
+}
+
+// Pentest V1-12, B5: the numbers of the events count across all organizations, so the page token
+// doesn't carry its cursor in clear (time and number of the last event) – it is sealed and bound to
+// the organization.
+func TestList_PageTokensAreSealedForTheOrganization(t *testing.T) {
+	s := &store{n: 10}
+	svc := service(s)
+	req := request()
+	req.PageSize = 4
+	page, err := svc.List(context.Background(), caller(role.Viewer, true), req)
+	if err != nil || page.Next == "" {
+		t.Fatalf("first page = %+v, %v", page, err)
+	}
+	last := page.Events[3]
+	if raw, _ := base64.RawURLEncoding.DecodeString(page.Next); strings.Contains(string(raw), "."+strconv.FormatInt(last.ID, 10)) {
+		t.Errorf("the token carries the number of the event: %q", raw)
+	}
+
+	inClear := base64.RawURLEncoding.EncodeToString([]byte(strconv.FormatInt(last.OccurredAt.UnixMicro(), 10) + "." + strconv.FormatInt(last.ID, 10)))
+	other := caller(role.Viewer, true)
+	other.Principal.Org = tenant.OrgID(uuid.MustParse("0193f5a0-0000-7000-8000-00000000000b"))
+	for name, try := range map[string]struct {
+		c     access.Caller
+		token string
+	}{
+		"cursor in clear":         {caller(role.Viewer, true), inClear},
+		"another organization":    {other, page.Next},
+		"changed token":           {caller(role.Viewer, true), page.Next[:len(page.Next)-2] + "AA"},
+		"token of another server": {caller(role.Viewer, true), tokenOfAnotherServer(t)},
+	} {
+		req.PageToken = try.token
+		if _, err := svc.List(context.Background(), try.c, req); !errors.Is(err, secevent.ErrInvalid) {
+			t.Errorf("%s: %v, want invalid", name, err)
+		}
+	}
+}
+
+func tokenOfAnotherServer(t *testing.T) string {
+	t.Helper()
+	line, err := secrets.GenerateKeyLine(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	box, err := secrets.ParseKeys(line)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := secevents.NewService(&store{n: 10}, authz.NewPolicy(), box).List(context.Background(), caller(role.Viewer, true), secevents.Request{Filter: request().Filter, PageSize: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return page.Next
 }
 
 func TestList_RejectsBadFilters(t *testing.T) {

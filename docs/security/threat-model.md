@@ -179,6 +179,7 @@ flowchart LR
 | T31 | S | Setup-Token aus dem Log missbraucht | 30 min, einmalig, nur Hash; `init` verweigert erneute Ausführung | M1-05 | ✓ |
 | T79 | I | Ein Viewer einer Org mit abgeschalteten Logs liest über die Dimension von Event-Regeln (`ip=…`, `user=…`) doch Adressen und Kontonamen | Ohne `view_security_events` kommt die Dimension von Event-Regeln versiegelt (`secrets.Box`, gebunden an Org, Regel und Node); Verlauf und Quittieren lösen sie serverseitig auf, eine fremde ergibt NOT_FOUND (M2-28) | M2-28 | ✓ |
 | T134 | D | Ein angemeldetes Mitglied (auch ein Viewer) oder ein Kiosk-Token flutet die Web-API mit billigen Anfragen (im Pentest ~1 300/s aus einer Sitzung, ~2 Kerne) | Token-Buckets je Sitzung bzw. Kiosk-Token (20/s, Burst 200) und je Client-Adresse (100/s, Burst 1 000, IPv6 je /64) vor jeder Route der Web-API, darüber `RESOURCE_EXHAUSTED`; dazu die Limits teurer Lesungen (Dashboards, Metrik-Punkte) | V1-12 | ✓ |
+| T140 | I | Die Nummern der Security-Events zählen über alle Organisationen: Wer zwei Events seiner Org vergleicht oder das Seitentoken dekodiert (Zeit und Nummer im Klartext), sieht, wie viele die anderen Orgs dazwischen bekamen (Pentest V1-12, B5) | Die API gibt keine Nummer mehr heraus (Feld `id` entfernt, `reserved`); das Seitentoken ist mit den Master-Keys versiegelt und an die Org gebunden (`secrets.Box`, Kontext `security_events.page:<org>`), fremde, geänderte oder Klartext-Tokens sind ungültig | V1-32 | ✓ |
 
 ### TB3 – Server ↔ Datenbank und Loki
 

@@ -71,8 +71,8 @@ message ListSecurityEventsRequest {
     gte: 0
     lte: 500
   }];
-  // page_token continues after the previous page.
-  string page_token = 8 [(buf.validate.field).string.max_len = 64];
+  // page_token continues after the previous page (opaque, sealed for the organization).
+  string page_token = 8 [(buf.validate.field).string.max_len = 128];
   // new_sources_only keeps the successful logins from a source new to the node (new_source).
   bool new_sources_only = 9;
 }
@@ -88,8 +88,9 @@ message ListSecurityEventsResponse {
 // SecurityEvent is one event of a node. User names, host names and process names come from the
 // node's logs and may be chosen by an attacker: render them as text.
 message SecurityEvent {
-  // id is the event's number.
-  int64 id = 1;
+  // The event's number counted across all organizations (pentest V1-12, B5).
+  reserved 1;
+  reserved "id";
   // node_id is the node it happened on.
   string node_id = 2;
   // occurred_at is the time from the log line.

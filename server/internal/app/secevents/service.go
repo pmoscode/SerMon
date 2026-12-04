@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/binary"
 	"fmt"
 	"log/slog"
 	"net/netip"
-	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +16,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
+	"github.com/pmoscode/SerMon/server/internal/secrets"
 )
 
 // Bounds of a query.
@@ -44,11 +45,12 @@ type Service struct {
 	store  Store
 	policy authz.Policy
 	geo    Geo
+	keys   *secrets.Box
 }
 
 // NewService returns the service.
-func NewService(store Store, policy authz.Policy) *Service {
-	return &Service{store: store, policy: policy}
+func NewService(store Store, policy authz.Policy, keys *secrets.Box) *Service {
+	return &Service{store: store, policy: policy, keys: keys}
 }
 
 // SetGeo turns on the countries of addresses (M3-18).
@@ -129,7 +131,7 @@ func (s *Service) List(ctx context.Context, c access.Caller, r Request) (Page, e
 		return Page{}, err
 	}
 	if r.PageToken != "" {
-		cursor, err := parseToken(r.PageToken)
+		cursor, err := s.parseToken(c.Principal.Org, r.PageToken)
 		if err != nil {
 			return Page{}, err
 		}
@@ -148,7 +150,11 @@ func (s *Service) List(ctx context.Context, c access.Caller, r Request) (Page, e
 	if len(events) > size {
 		page.Events = events[:size]
 		last := page.Events[size-1]
-		page.Next = token(Cursor{At: last.OccurredAt, ID: last.ID})
+		next, err := s.token(c.Principal.Org, Cursor{At: last.OccurredAt, ID: last.ID})
+		if err != nil {
+			return Page{}, err
+		}
+		page.Next = next
 	}
 	return page, nil
 }
@@ -262,22 +268,34 @@ func (s *Service) Export(ctx context.Context, c access.Caller, f Filter) (Export
 	}, nil
 }
 
-func token(c Cursor) string {
-	return base64.RawURLEncoding.EncodeToString([]byte(strconv.FormatInt(c.At.UnixMicro(), 10) + "." + strconv.FormatInt(c.ID, 10)))
+// token seals the cursor for the organization: the numbers of the events count across all
+// organizations, and a cursor in clear would tell how many the others got (pentest V1-12, B5).
+func (s *Service) token(org tenant.OrgID, c Cursor) (string, error) {
+	plain := binary.BigEndian.AppendUint64(nil, uint64(c.At.UnixMicro()))
+	plain = binary.BigEndian.AppendUint64(plain, uint64(c.ID)) //nolint:gosec // G115: the bits round-trip in parseToken
+	sealed, err := s.keys.Seal(plain, tokenContext(org))
+	if err != nil {
+		return "", fmt.Errorf("page token: %w", err)
+	}
+	return base64.RawURLEncoding.EncodeToString(sealed), nil
 }
 
-func parseToken(t string) (Cursor, error) {
-	raw, err := base64.RawURLEncoding.DecodeString(t)
+func (s *Service) parseToken(org tenant.OrgID, t string) (Cursor, error) {
+	sealed, err := base64.RawURLEncoding.DecodeString(t)
 	if err != nil {
 		return Cursor{}, invalid("invalid page token")
 	}
-	at, id, ok := strings.Cut(string(raw), ".")
-	micros, errAt := strconv.ParseInt(at, 10, 64)
-	n, errID := strconv.ParseInt(id, 10, 64)
-	if !ok || errAt != nil || errID != nil {
+	plain, err := s.keys.Open(sealed, tokenContext(org))
+	if err != nil || len(plain) != 16 {
 		return Cursor{}, invalid("invalid page token")
 	}
-	return Cursor{At: time.UnixMicro(micros).UTC(), ID: n}, nil
+	micros := int64(binary.BigEndian.Uint64(plain[:8])) //nolint:gosec // G115: written by token
+	id := int64(binary.BigEndian.Uint64(plain[8:]))     //nolint:gosec // G115: as above
+	return Cursor{At: time.UnixMicro(micros).UTC(), ID: id}, nil
+}
+
+func tokenContext(org tenant.OrgID) []byte {
+	return []byte("security_events.page:" + org.String())
 }
 
 // ParseNetwork reads an address (a /32 or /128) or a network in CIDR notation.

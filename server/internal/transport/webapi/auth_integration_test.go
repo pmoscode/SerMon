@@ -285,7 +285,7 @@ func newStackWithMailer(t *testing.T, loginLimit int, mailer invitation.Mailer) 
 		Capacity: webapi.NewCapacityHandler(nodes, nil, slog.New(slog.DiscardHandler)),
 		Heatmap:  webapi.NewHeatmapHandler(nodes, nil, slog.New(slog.DiscardHandler)),
 		SecurityEvents: webapi.NewSecurityEventHandler(withGeo(
-			secevents.NewService(postgres.NewSecurityEventStore(pg), authz.NewPolicy())), slog.New(slog.DiscardHandler)),
+			secevents.NewService(postgres.NewSecurityEventStore(pg), authz.NewPolicy(), masterKeys(t))), slog.New(slog.DiscardHandler)),
 		Updates: webapi.NewUpdateHandler(updates.NewService(postgres.NewUpdateStore(pg, 0), authz.NewPolicy()).
 			WithRefresher(postgres.NewCommandStore(pg), time.Now).
 			WithManual(postgres.NewRolloutStore(pg), postgres.NewUpdatePolicyStore(pg), uuid.New).

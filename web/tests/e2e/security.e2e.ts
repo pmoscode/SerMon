@@ -10,7 +10,6 @@ const csv = `occurred_at,user\r\n2026-11-24T06:00:00Z,"'=HYPERLINK(""http://evil
 
 function event(id: number, extra: Record<string, unknown> = {}) {
 	return {
-		id: String(id),
 		nodeId: web01,
 		occurredAt: new Date(now - id * 60_000).toISOString(),
 		kind: 'ssh.login.failed',

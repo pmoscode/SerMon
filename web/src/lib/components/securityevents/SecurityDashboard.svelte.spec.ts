@@ -28,7 +28,6 @@ const hostile = '<img src=x onerror=alert(1)>\u202Etoor';
 
 function event(extra: Record<string, unknown>) {
 	const init = {
-		id: 1n,
 		nodeId: web01,
 		occurredAt: timestampFromMs(now - 60_000),
 		kind: 'ssh.login.failed',
@@ -106,16 +105,14 @@ describe('SecurityDashboard', () => {
 		stubFleet();
 		stubOverview();
 		stubList(
-			event({ id: 2n, user: hostile, unverified: true, country: 'GB' }),
+			event({ user: hostile, unverified: true, country: 'GB' }),
 			event({
-				id: 3n,
 				kind: 'ssh.login.success',
 				user: 'alice',
 				newSource: true,
 				details: { method: 'publickey', keyFingerprint: 'SHA256:abc' }
 			}),
 			event({
-				id: 4n,
 				kind: 'sudo.command',
 				user: 'bob',
 				remoteIp: '',
@@ -123,7 +120,6 @@ describe('SecurityDashboard', () => {
 				details: { target: 'root', command: 'rm -rf /tmp/x\u202E' }
 			}),
 			event({
-				id: 5n,
 				kind: 'ssh.preauth.disconnect',
 				remoteIp: '',
 				remoteHost: 'scan\u202Eer.example',
@@ -242,12 +238,12 @@ describe('SecurityDashboard', () => {
 			.spyOn(securityApi.events, 'listSecurityEvents')
 			.mockResolvedValueOnce(
 				create(ListSecurityEventsResponseSchema, {
-					events: [event({ id: 1n })],
+					events: [event({})],
 					nextPageToken: 'p2'
 				})
 			)
 			.mockResolvedValueOnce(
-				create(ListSecurityEventsResponseSchema, { events: [event({ id: 2n, user: 'second' })] })
+				create(ListSecurityEventsResponseSchema, { events: [event({ user: 'second' })] })
 			);
 		const exported = vi.spyOn(securityApi.events, 'exportSecurityEvents').mockResolvedValue({
 			fileName: 'sermon-security-events.csv',

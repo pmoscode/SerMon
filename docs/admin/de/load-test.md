@@ -9,8 +9,8 @@ SerMon bringt zwei Skripte mit, um die Last einer Installation zu messen:
 - [`scripts/load-test.sh`](../../../scripts/load-test.sh) (`just load-test`) **erzeugt** die Last auf der
   Entwicklungsmaschine: die Produktions-Compose mit virtuellen Nodes, dann die Messung (V1-08).
 
-Der Nachweis für den Richtwert (KONZEPT §22: 50 Nodes auf 4 vCPU, 8 GB RAM, 200 GB SSD) kommt aus dem Testbetrieb
-(V1-18) mit genau diesem Mess-Skript.
+Den Richtwert (KONZEPT §22: 50 Nodes auf 4 vCPU, 8 GB RAM, 200 GB SSD) haben der Lasttest und der Testbetrieb (V1-18)
+mit genau diesem Mess-Skript bestätigt; die Zahlen stehen unter [Betrieb → Kapazität](operations.md#kapazität).
 
 ## Was gemessen wird
 

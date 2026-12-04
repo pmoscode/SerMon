@@ -1792,7 +1792,11 @@ networks: edge (caddy, server; Ports und ausgehend), internal (server, postgres,
 - **Self-Monitoring:** Der Server überwacht sich selbst: Ingest-Lag, verworfene Samples und die Größe der Datenbank
   gegen `SERMON_DATABASE_SIZE_LIMIT`, dazu den Ablauf der Agent-CA (V1-19). Superadmins bekommen bei jedem Wechsel eine Mail und sehen offene Probleme in der
   UI; Organisationen sehen nichts davon ([ADR 0027](docs/adr/0027-server-ereignisse-und-self-monitoring.md)). Den Füllstand der Volumes misst ein Agent auf dem Server-Host.
-- **Ressourcen (Richtwert für 50 Nodes):** 4 vCPU, 8 GB RAM, 200 GB NVMe-SSD. Wird im Spike in M0 bestätigt.
+- **Ressourcen (Richtwert für 50 Nodes):** 4 vCPU, 8 GB RAM, 200 GB NVMe-SSD. Bestätigt im Lasttest (V1-08,
+  V1-21 bis V1-23: 50 virtuelle Nodes knapp ein Viertel eines Kerns, höchstens 2,0 GiB Speicher, rund 55 GiB im Jahr
+  mit Dauer-Brute-Force auf allen Nodes) und im Testbetrieb (V1-18: 2 echte Nodes 6,5 Tage auf einem Lenovo M920q mit
+  6 Kernen, 16 GB und Debian 13, geteilt mit anderen Apps: im Mittel ein Zehntel eines Kerns, höchstens 0,9 GiB
+  Speicher, Datenbank hochgerechnet 0,9 GiB im Jahr, rund 66 MiB WAL je Stunde; der Agent 13 MiB nach 6,6 Tagen).
 
 ---
 

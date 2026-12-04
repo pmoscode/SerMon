@@ -150,8 +150,14 @@ never become newer than their server (except in the channel `beta`).
 
 ## Capacity
 
-- **Guideline for 50 nodes:** 4 vCPU, 8 GB RAM, 200 GB NVMe SSD (KONZEPT §22). The test operation with the release
-  candidate (V1-18) confirms or corrects it; the result will be added here.
+- **Guideline for 50 nodes:** 4 vCPU, 8 GB RAM, 200 GB NVMe SSD (KONZEPT §22), confirmed by the load test (below) and
+  the test operation.
+- **Test operation (V1-18,** `1.0.0-rc.2`**):** 2 real nodes for 6.5 days on a Lenovo M920q (6 cores, 16 GB, Debian 13,
+  shared with other apps). Server, PostgreSQL and Loki together used a tenth of a core on average (p95 half a core) and
+  at most 0.9 GiB of memory; ingest lag 10 ms, nothing dropped; the reads of the UI p95 20 to 80 ms. The database grew
+  from 96 to 280 MiB in 6.5 days, extrapolated 0.9 GiB after a year (compressed: raw data to 6.6 %, 1-minute values to
+  5.8 %, 1-hour values to 16.4 %). PostgreSQL writes about 66 MiB of WAL per hour, 1.6 GB a day – that counts for the
+  endurance of the SSD. The agent used 13 MiB after 6.6 days (at most 15 MiB).
 - **Load test before it (V1-08, V1-21 to V1-23,** [load test](load-test.md)**):** 50 virtual nodes with about 110
   series and 2 log lines per second used just under a quarter of a core on average and at most 2.0 GiB of memory, without lag.
   Extrapolated to a year about 55 GiB: security events with a brute force on every node a third of the time about

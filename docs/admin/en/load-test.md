@@ -9,8 +9,8 @@ SerMon comes with two scripts to measure the load of an installation:
 - [`scripts/load-test.sh`](../../../scripts/load-test.sh) (`just load-test`) **creates** the load on the development
   machine: the production compose with virtual nodes, then the measurement (V1-08).
 
-The proof of the guideline (KONZEPT §22: 50 nodes on 4 vCPU, 8 GB RAM, 200 GB SSD) comes from the test operation
-(V1-18) with exactly this script.
+The load test and the test operation (V1-18) confirmed the guideline (KONZEPT §22: 50 nodes on 4 vCPU, 8 GB RAM,
+200 GB SSD) with exactly this script; the numbers are under [operations → capacity](operations.md#capacity).
 
 ## What is measured
 

@@ -153,8 +153,14 @@ Agents. Agents werden nie neuer als ihr Server (außer im Kanal `beta`).
 
 ## Kapazität
 
-- **Richtwert für 50 Nodes:** 4 vCPU, 8 GB RAM, 200 GB NVMe-SSD (KONZEPT §22). Der Testbetrieb mit dem
-  Release-Kandidaten (V1-18) bestätigt oder korrigiert ihn; das Ergebnis kommt hierher.
+- **Richtwert für 50 Nodes:** 4 vCPU, 8 GB RAM, 200 GB NVMe-SSD (KONZEPT §22), bestätigt im Lasttest (unten) und im
+  Testbetrieb.
+- **Testbetrieb (V1-18,** `1.0.0-rc.2`**):** 2 echte Nodes 6,5 Tage auf einem Lenovo M920q (6 Kerne, 16 GB, Debian 13,
+  geteilt mit anderen Apps). Server, PostgreSQL und Loki zusammen im Mittel ein Zehntel eines Kerns (p95 ein halber),
+  höchstens 0,9 GiB Speicher; Ingest-Lag 10 ms, nichts verworfen; die Lesezugriffe der UI p95 20 bis 80 ms. Die
+  Datenbank wuchs in 6,5 Tagen von 96 auf 280 MiB, hochgerechnet 0,9 GiB nach einem Jahr (komprimiert: Rohdaten auf
+  6,6 %, 1-min-Werte auf 5,8 %, 1-h-Werte auf 16,4 %). PostgreSQL schreibt rund 66 MiB WAL je Stunde, 1,6 GB am Tag –
+  das zählt für die Haltbarkeit der SSD. Der Agent brauchte nach 6,6 Tagen 13 MiB (höchstens 15 MiB).
 - **Lasttest vorab (V1-08, V1-21 bis V1-23,** [Lasttest](load-test.md)**):** 50 virtuelle Nodes mit rund 110 Serien
   und 2 Logzeilen pro Sekunde brauchten im Mittel knapp ein Viertel eines Kerns und höchstens 2,0 GiB Speicher, ohne Lag.
   Hochgerechnet auf ein Jahr rund 55 GiB: Security-Events bei Brute Force auf allen Nodes ein Drittel der Zeit rund

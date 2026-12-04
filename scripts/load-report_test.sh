@@ -91,6 +91,21 @@ awk -F '\t' -v OFS='\t' -v t0=1795000000 '
 out=$(report "$work/compressed") || fail "compressed: $out"
 has "$out" "| metrics_raw (24 h) | 512 MiB per hour, compressed to 10.0 %: 2 h + 22 h × 10.0 % | 2.10 | 2.10 |"
 
+# A tier at its retention (V1-18: metrics_raw after its 24 h): the table stays at 2 GiB with
+# indexes and chunks waiting for their deletion, the data shrinks a little as old chunks go. The
+# extrapolation never goes below what the table measures.
+mkdir "$work/steady"
+awk -F '\t' -v OFS='\t' -v t0=1795000000 '
+	$2 == "db.raw" || $2 ~ /^db\.raw\.compressed/ { next }
+	{ print }
+	$2 == "cpu.server" {
+		h = ($1 - t0) / 3600; b = 10737418240 - h * 104857600
+		print $1, "db.raw", 2147483648; print $1, "db.raw.compressed_chunks", 5
+		print $1, "db.raw.compressed_bytes", b * 0.1; print $1, "db.raw.uncompressed_bytes", b
+	}' "$work/run/samples.tsv" >"$work/steady/samples.tsv"
+out=$(report "$work/steady") || fail "steady: $out"
+has "$out" "| metrics_raw (24 h) | -90 MiB per hour, compressed to 10.0 %: 2 h + 22 h × 10.0 %, at least as measured | 2.00 | 2.00 |"
+
 # Security events growing 10 MiB per hour: up to their retention (--event-days), the rest
 # without them; pg_wal as measured instead of max_wal_size.
 mkdir "$work/events"

@@ -30,9 +30,10 @@ backfill), `metrics_1h` 365 days, security events with the alert history
 limit. The three tiers of the metrics are computed from the chunks compressed already: raw values with the newest 2 h
 uncompressed, `metrics_1m` 16 h (6 h until the compression and one chunk of 10 h), `metrics_1h` 192 h (a day and one
 chunk of 7 days), the rest at the ratio of the compressed chunks; `metrics_1h` without one of its own at the ratio of
-`metrics_1m`. Without a compressed chunk the report takes the linear growth as an upper bound. The WAL counts with
-the largest `pg_wal` measured, without a measurement with `max_wal_size`. `--horizon DAYS` changes the second point in
-time (default 365).
+`metrics_1m`. Without a compressed chunk the report takes the linear growth as an upper bound. No part goes below its
+measured size: at its retention a tier shrinks a little as old chunks go, and indexes and chunks waiting for their
+deletion count as well. The WAL counts with the largest `pg_wal` measured, without a measurement with
+`max_wal_size`. `--horizon DAYS` changes the second point in time (default 365).
 
 **Leaving out windows:** `--exclude FROM/TO` (UTC, e.g. `2026-11-29T16:36:00Z/2026-11-29T17:39:00Z`, repeatable)
 takes a window out of every value, such as a pentest or maintenance; the report names it below the window. Counters

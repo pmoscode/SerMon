@@ -25,14 +25,14 @@ Der Nachweis für den Richtwert (KONZEPT §22: 50 Nodes auf 4 vCPU, 8 GB RAM, 20
 
 **Hochrechnung:** Jeder Teil wächst wie in der zweiten Hälfte des Zeitraums (nach dem Anlaufen) bis zu seiner
 Aufbewahrung – Rohdaten 24 h, `metrics_1m` und Anomalien 30 Tage, die Zählungen der Log-Zeilen 14 Tage (nach einem
-Backfill wie gemessen), `metrics_1h` 365 Tage, Security-Events mit dem
-Verlauf der Alerts `--event-days TAGE` (Standard 90 wie `SERMON_EVENT_RETENTION`), Loki 14 Tage, der Rest der
-Datenbank ohne Grenze. Die drei Stufen der Metriken rechnet der Bericht aus den schon komprimierten Chunks: Rohdaten
-die jüngsten 2 h unkomprimiert, `metrics_1m` 16 h (6 h bis zur Kompression und ein Chunk von 10 h), `metrics_1h` 192 h
-(ein Tag und ein Chunk von 7 Tagen), der Rest im Verhältnis der komprimierten Chunks; `metrics_1h` ohne eigenen im
-Verhältnis von `metrics_1m`. Ohne komprimierten Chunk nimmt er das lineare Wachstum als obere Grenze. Der WAL zählt
-mit dem größten gemessenen `pg_wal`, ohne Messung mit `max_wal_size`. `--horizon TAGE` ändert den zweiten Zeitpunkt
-(Standard 365).
+Backfill wie gemessen), `metrics_1h` 365 Tage, Security-Events mit dem Verlauf der Alerts `--event-days TAGE` (Standard
+90 wie `SERMON_EVENT_RETENTION`), Loki 14 Tage, der Rest der Datenbank ohne Grenze. Die drei Stufen der Metriken rechnet
+der Bericht aus den schon komprimierten Chunks: Rohdaten die jüngsten 2 h unkomprimiert, `metrics_1m` 16 h (6 h bis zur
+Kompression und ein Chunk von 10 h), `metrics_1h` 192 h (ein Tag und ein Chunk von 7 Tagen), der Rest im Verhältnis der
+komprimierten Chunks; `metrics_1h` ohne eigenen im Verhältnis von `metrics_1m`. Ohne komprimierten Chunk nimmt er das
+lineare Wachstum als obere Grenze. Kein Teil fällt unter seine gemessene Größe: An ihrer Aufbewahrung schrumpft eine
+Stufe leicht, wenn alte Chunks gehen, und Indizes und Chunks vor dem Löschen zählen mit. Der WAL zählt mit dem größten
+gemessenen `pg_wal`, ohne Messung mit `max_wal_size`. `--horizon TAGE` ändert den zweiten Zeitpunkt (Standard 365).
 
 **Zeiträume auslassen:** `--exclude VON/BIS` (UTC, z. B. `2026-11-29T16:36:00Z/2026-11-29T17:39:00Z`, mehrfach
 möglich) nimmt einen Zeitraum aus allen Werten heraus, etwa einen Pentest oder eine Wartung; der Bericht nennt ihn

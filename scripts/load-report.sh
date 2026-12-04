@@ -449,7 +449,8 @@ compressed() {
 # ended before the limit), the rest at the ratio of the chunks compressed so far (chunks may be
 # partial: their ratio counts, not their size), RATIO_KEY's if the tier has none yet (V1-21). The
 # growth per hour is that of the uncompressed data (KEY.logical: as if nothing were compressed).
-# Without any compressed chunk, linear up to the retention (UPPER: the model, an upper bound).
+# Without any compressed chunk, linear up to the retention (UPPER: the model, an upper bound). Never
+# below the measured size of KEY.
 tier() {
 	ratio=$2
 	compressed "$ratio" || ratio=${6:-}
@@ -460,12 +461,18 @@ tier() {
 	note=""
 	[ "$ratio" = "$2" ] || note=" (ratio of ${ratio#db.}, none compressed here yet)"
 	awk -v a="$(value "$ratio.compressed_bytes" last)" -v b="$(value "$ratio.uncompressed_bytes" last)" \
-		-v r="$(value "$2.logical" rate2_h)" -v d="$3" -v open="$4" -v h="$horizon" -v name="$1" -v note="$note" '
-		function at(x,   hours) { hours = (x < d ? x : d) * 24; return r * (hours < open ? hours : open + (hours - open) * q) }
+		-v r="$(value "$2.logical" rate2_h)" -v n="$(value "$2" last)" -v d="$3" -v open="$4" -v h="$horizon" \
+		-v name="$1" -v note="$note" '
+		function model(x,   hours) { hours = (x < d ? x : d) * 24; return r * (hours < open ? hours : open + (hours - open) * q) }
+		# Never below what the table measures: at its retention (metrics_raw after 24 h) the data
+		# shrinks a little as old chunks go, and indexes and chunks waiting for their deletion
+		# count as well (V1-18).
+		function at(x) { return model(x) > n ? model(x) : n }
 		BEGIN {
 			q = b > 0 ? a / b : 1
-			printf "%s\t%.0f MiB per hour, compressed to %.1f %%%s: %d h + %d h × %.1f %%\t%.0f\t%.0f\n",
-				name, r / 1048576, q * 100, note, open, d * 24 - open, q * 100, at(7), at(h)
+			floor = model(7) < n || model(h) < n ? ", at least as measured" : ""
+			printf "%s\t%.0f MiB per hour, compressed to %.1f %%%s: %d h + %d h × %.1f %%%s\t%.0f\t%.0f\n",
+				name, r / 1048576, q * 100, note, open, d * 24 - open, q * 100, floor, at(7), at(h)
 		}'
 }
 

@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     environment: { TIMESCALEDB_TELEMETRY: "off" }
     secrets: [postgres_password]
+    volumes: [./health.sh:/usr/local/bin/sermon-health:ro]
+    healthcheck: { test: ["CMD", "sh", "/usr/local/bin/sermon-health"] }
   migrate:
     image: example/app:1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
     read_only: true

@@ -246,6 +246,14 @@ Die Migrationen spielt der Service `migrate` ein, bevor der Server startet; schl
 (`docker compose logs migrate`). Agents mit Self-Update ziehen danach nach (Update-Policy der Gruppe), Hosts mit dem
 Paket-Repo über ihren Paketmanager.
 
+**Neues Image der Datenbank** (mit einem Release oder von Hand, etwa über Renovate): Der Health-Check des Containers
+`postgres` (`postgres/health.sh`) hebt die TimescaleDB-Erweiterung jeder Datenbank auf die Version des Images, bevor
+`migrate` und der Server starten ([ADR 0046](../adr/0046-timescaledb-erweiterung-im-health-check.md)). Ohne diesen
+Schritt lädt jede Datenbank weiter die alte Bibliothek, und ihre Jobs können scheitern – Aggregate, Kompression und
+Retention bleiben dann liegen. Bleibt `postgres` „unhealthy“, steht der Grund im Health-Check:
+`docker inspect --format '{{json .State.Health}}' "$(docker compose ps -q postgres)"`. Wer eine eigene Compose
+betreibt, übernimmt Skript und Health-Check (`check-compose.sh --hardened` verlangt beides).
+
 **Zurück:** `use-release.sh` notiert in `.env` den vorigen Digest (`before: sha256:…`). Migrationen laufen nur vorwärts:
 Ein Rollback ist das vorige Image mit dem Backup von vor dem Update ([Restore](backup.md)), nicht nur der alte Digest.
 

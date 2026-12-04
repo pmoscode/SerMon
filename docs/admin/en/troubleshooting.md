@@ -167,6 +167,15 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # the runs (package manager,
 
 - The server doesn't start, `migrate` ends with an error: `docker compose logs migrate`. The server waits for a
   successful `migrate`.
+- **`postgres` stays "unhealthy", `migrate` doesn't start:** After a new image the health check updates the TimescaleDB
+  extension ([ADR 0046](../../adr/0046-timescaledb-erweiterung-im-health-check.md)); the reason is in
+  `docker inspect --format '{{json .State.Health}}' "$(docker compose ps -q postgres)"`. "still … after the update"
+  usually means an image older than the extension (a downgrade): back to the newer image, or a restore.
+- **Jobs of TimescaleDB fail** (self-monitoring "database jobs", `cannot drop portal "" while it is being set up` in
+  `timescaledb_information.job_errors`): the extension is older than the image. With SerMon's compose the health check
+  updates it; in a compose of your own by hand, as the first command of a session:
+  `docker compose exec postgres psql -X -U postgres -d sermon -c "ALTER EXTENSION timescaledb UPDATE"` (likewise in the
+  databases `postgres` and `template1`).
 - **Development databases:** `detected … missing (out-of-order) migrations` means the database has a higher migration
   than one that was added – typical after switching between branches. SerMon applies migrations in order only. For
   `just dev`: `just dev-reset` (deletes the development data). In production this doesn't happen as long as only

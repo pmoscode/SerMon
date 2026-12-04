@@ -5,7 +5,7 @@ name: sermon-dev
 
 services:
   postgres:
-    image: timescale/timescaledb:2.32.0-pg17@sha256:6a6b7d7a346d7c6be03a310c240706f3bbc6d7adbdf3fbc07823570b34337f5e
+    image: timescale/timescaledb:2.32.1-pg17@sha256:2f5e6969faa5cd7f4b075d65f124e30dc50d456b7b807e5c1acd9d51ba7df51c
     environment:
       POSTGRES_USER: sermon
       POSTGRES_DB: sermon
@@ -19,13 +19,15 @@ services:
       # The same roles as in production (M2-36); just dev migrates as the superuser anyway, so
       # volumes from before keep working.
       - ../compose/initdb/010-roles.sh:/docker-entrypoint-initdb.d/010-roles.sh:ro
+      # The health check of production: updates the TimescaleDB extension after a new image (V1-34).
+      - ../compose/postgres/health.sh:/usr/local/bin/sermon-health:ro
     ports: ["127.0.0.1:${SERMON_DEV_PG_PORT:-55432}:5432"]
     healthcheck:
-      # Over TCP: during the image's first initialization a temporary server answers on the socket
-      # only and restarts afterwards; a socket check would report it healthy too early.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sermon -d sermon"]
+      # Ready over TCP (during the image's first initialization a temporary server answers on the
+      # socket only) and the TimescaleDB extension current – the script of production (V1-34).
+      test: ["CMD", "sh", "/usr/local/bin/sermon-health"]
       interval: 2s
-      timeout: 3s
+      timeout: 60s
       retries: 30
 
   loki:

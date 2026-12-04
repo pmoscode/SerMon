@@ -10,6 +10,10 @@ import re
 import sys
 
 
+# Where the compose files mount deploy/compose/postgres/health.sh in the TimescaleDB container.
+HEALTH_SCRIPT = "/usr/local/bin/sermon-health"
+
+
 def unpinned_bases(build: dict) -> list[str]:
     """Base images of a Dockerfile that are not pinned by digest (build args resolved)."""
     path = os.path.normpath(os.path.join(build.get("context", "."), build.get("dockerfile", "Dockerfile")))
@@ -128,6 +132,15 @@ def check(services: dict, base: str, loopback_only: bool, hardened: bool = False
         if image.startswith("timescale/timescaledb"):
             if str(svc.get("environment", {}).get("TIMESCALEDB_TELEMETRY", "")).lower() != "off":
                 errors.append(f'{name}: TIMESCALEDB_TELEMETRY must be "off"')
+            # A newer image keeps the old extension until it is updated; its jobs can fail meanwhile
+            # (V1-34, ADR 0046). The health check updates it before migrate and the server start.
+            if hardened:
+                test = svc.get("healthcheck", {}).get("test", [])
+                test = " ".join(test) if isinstance(test, list) else str(test)
+                mounted = any(v.get("target") == HEALTH_SCRIPT for v in svc.get("volumes", []))
+                if HEALTH_SCRIPT not in test or not mounted:
+                    errors.append(f"{name}: the health check must run {HEALTH_SCRIPT} (deploy/compose/postgres/health.sh, mounted), "
+                                  "it updates the TimescaleDB extension after a new image")
 
         if image.startswith("grafana/loki"):
             args = svc.get("command", [])

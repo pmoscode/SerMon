@@ -182,6 +182,7 @@ test-scripts:
     sh scripts/helper-loc_test.sh
     sh scripts/agent-budget_test.sh
     sh scripts/load-report_test.sh
+    sh scripts/postgres-health_test.sh
     sh scripts/check-agent-allocator_test.sh
     sh scripts/repo-keys_test.sh
     sh scripts/release-artifacts_test.sh

@@ -90,6 +90,9 @@ func start(ctx context.Context) (Database, error) {
 	return Database{OwnerDSN: dsn}, nil
 }
 
+// Image is the TimescaleDB image of deploy/dev/compose.yaml, the one of the tests.
+func Image() (string, error) { return imageFromCompose() }
+
 var composeImage = regexp.MustCompile(`image:\s*(timescale/timescaledb:\S+)`)
 
 func imageFromCompose() (string, error) {

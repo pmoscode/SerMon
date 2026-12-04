@@ -6622,7 +6622,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Orgs ohne eigene Einstellung nur noch 90 Tage statt eines Jahres, Älteres geht beim ersten Lauf
   (`SERMON_EVENT_RETENTION`, V1-22); das Log-Histogramm über lange Zeiträume zählt erst ab dem Update, über die Tage
   davor zeigt es bis zu 14 Tage lang weniger Zeilen, als Loki hat (V1-24).
-- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 (V1-24 vor dem Release: Product Owner, 2026-11-27)
+- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 bis V1-35 (V1-24 vor dem Release: Product Owner, 2026-11-27)
 
 #### ☑ V1-18 – Performance-Nachweis im Testbetrieb · X · M
 > Erledigt (2026-12-04): `1.0.0-rc.2` im Homelab des Product Owners vom 2026-11-28 bis 2026-12-04 (157 h,
@@ -7109,6 +7109,34 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Ziel:** Charts lesen nur die Zeilen ihrer Serien, unabhängig von der Größe der Instanz (Product Owner,
   2026-12-04: noch in rc.3).
 - **Abhängig von:** –
+
+#### ☑ V1-34 – TimescaleDB nach einem neuen Image aktualisieren · X · S 🔒
+> Erledigt (2026-12-04):
+> - **Befund im Testbetrieb (V1-18):** Renovate hob das Image der Datenbank auf 2.32.1 (PostgreSQL 17.12); ab dem
+>   Neustart mit rc.3 scheiterten alle Jobs von TimescaleDB (`cannot drop portal "" while it is being set up`,
+>   timescale/timescaledb#11038), weil jede Datenbank die Bibliothek ihrer Erweiterung (2.32.0) weiter lud. Aggregate,
+>   Kompression und Retention liefen kaum noch; SerMon bemerkte es nicht. Behoben im Homelab mit `ALTER EXTENSION
+>   timescaledb UPDATE` von Hand.
+> - **Umsetzung (ADR 0046):** Der Health-Check des Containers `postgres` (`deploy/compose/postgres/health.sh`) prüft
+>   die Bereitschaft über TCP, hebt die Erweiterung jeder Datenbank mit älterer Version an (eigene Sitzung, `psql -X`,
+>   als Superuser des Images über den lokalen Socket), prüft erneut und setzt die gescheiterten Jobs auf sofort;
+>   „healthy“ erst, wenn alles aktuell ist – `migrate` und der Server warten darauf. Timeout 60 s. Produktions- und
+>   Dev-Compose auf 2.32.1; `check-compose.sh --hardened` verlangt Health-Check und Skript. Anleitung zum
+>   Aktualisieren, Fehlersuche (DE/EN), KONZEPT §22, Threat Model T138.
+> - **Tests:** Skript mit Fakes (`scripts/postgres-health_test.sh`, 8 von 8 Mutationen fallen auf); echter Fall mit
+>   Testcontainers: Installation auf 2.32.0, neues Image, Jobs scheitern, Health-Check, alle Datenbanken aktuell, kein
+>   Job mehr gescheitert (ohne Update bzw. ohne das erneute Ansetzen schlägt der Test fehl); Regeln von
+>   `check-compose.sh`; eine echte Entwicklungsdatenbank von 2.32.0 lief damit von selbst an.
+- **Ziel:** Ein neues Image der Datenbank lässt die Jobs von TimescaleDB nicht scheitern; `pull && up -d` reicht
+  (Product Owner, 2026-12-04: vor v1.0).
+- **Abhängig von:** –
+
+#### ☐ V1-35 – Self-Monitoring der Datenbank-Jobs · S+W · S
+- **Ziel:** Superadmins erfahren (Mail und UI, wie die übrigen Probleme der Instanz, ADR 0027), wenn Jobs von
+  TimescaleDB scheitern oder die Erweiterung älter ist als das Image. Im Testbetrieb (V1-18) scheiterten alle Jobs
+  stundenlang unbemerkt. Ein einzelner gescheiterter Lauf nach einem Neustart soll nicht melden; eine Meldung nennt den
+  Job und den Fehler (soweit lesbar) und verweist auf die Fehlersuche (Product Owner, 2026-12-04: vor v1.0).
+- **Abhängig von:** V1-34
 
 **v1.0 fertig, wenn:**
 

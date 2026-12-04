@@ -47,6 +47,8 @@ expect fail "Docker socket mounted with --hardened" --hardened "$data/hardened-s
 expect fail "host network with --hardened" --hardened "$data/hardened-host-network.yaml"
 # Database credentials (M2-36): the owner only in a one-shot container, the superuser only in the database.
 expect pass "owner URL in a one-shot container, superuser in the database" --hardened "$data/hardened-owner-good.yaml"
+expect fail "TimescaleDB without the health check that updates its extension (V1-34)" --hardened "$data/hardened-timescale-no-health.yaml"
+expect fail "health check of TimescaleDB without its script mounted" --hardened "$data/hardened-timescale-health-unmounted.yaml"
 expect fail "owner URL in a long-running container" --hardened "$data/hardened-owner-in-server.yaml"
 expect fail "superuser password outside the database" --hardened "$data/hardened-superuser-in-app.yaml"
 expect fail "backup role in a long-running container" --hardened "$data/hardened-backup-in-server.yaml"

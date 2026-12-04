@@ -1749,7 +1749,7 @@ SerMon/
 services:
   caddy            # TLS (ACME), Reverse-Proxy für Web und Enrollment (80, 443)
   server           # veröffentlichtes Image per Digest (distroless, nonroot; source.yaml baut aus dem Quellcode); Agent-Port 8443 direkt (mTLS im Server)
-  postgres         # PostgreSQL 17 + TimescaleDB (Image timescale/timescaledb, pg17), Volume, nur internes Netz
+  postgres         # PostgreSQL 17 + TimescaleDB (Image timescale/timescaledb, pg17), Volume, nur internes Netz; der Health-Check hebt die Erweiterung nach einem neuen Image an (ADR 0046)
   loki             # Logs: auth_enabled: true, Compactor-Retention 14 Tage, kein Port, nur internes Netz (ADR 0031)
   migrate          # einmalig: Migrationen als sermon_owner (M2-36)
   backup, restore  # einmalig, Profile: Backup als sermon_backup, Restore als sermon_owner (ADR 0042)
@@ -1788,7 +1788,10 @@ networks: edge (caddy, server; Ports und ausgehend), internal (server, postgres,
   - Der Restore wird in CI getestet (V1-07: Backup der Demo, Restore in eine neue Umgebung, nightly).
 - **Upgrade:** `./use-release.sh VERSION` (prüft die Signatur des Images mit cosign, setzt seinen Digest in `.env`),
   dann `docker compose pull && docker compose up -d`; Migrationen laufen automatisch mit Lock; Rollback-Hinweise
-  in den Release-Notes.
+  in den Release-Notes. Nach einem neuen Image der Datenbank hebt der Health-Check von `postgres` die
+  TimescaleDB-Erweiterung jeder Datenbank an, bevor `migrate` und der Server starten
+  ([ADR 0046](adr/0046-timescaledb-erweiterung-im-health-check.md)): Ohne das lädt jede Datenbank die alte
+  Bibliothek weiter, und ihre Jobs können scheitern (Testbetrieb V1-18).
 - **Self-Monitoring:** Der Server überwacht sich selbst: Ingest-Lag, verworfene Samples und die Größe der Datenbank
   gegen `SERMON_DATABASE_SIZE_LIMIT`, dazu den Ablauf der Agent-CA (V1-19). Superadmins bekommen bei jedem Wechsel eine Mail und sehen offene Probleme in der
   UI; Organisationen sehen nichts davon ([ADR 0027](adr/0027-server-ereignisse-und-self-monitoring.md)). Den Füllstand der Volumes misst ein Agent auf dem Server-Host.

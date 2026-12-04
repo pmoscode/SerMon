@@ -53,6 +53,7 @@ KONZEPT §2 mit angepasst.
 | [0043](0043-release-prozess.md) | Release-Prozess: Versionen, Kanäle, Schlüssel und Supply Chain | accepted | D33 |
 | [0044](0044-log-zaehlungen-fuer-das-histogramm.md) | Zählungen der Log-Zeilen für das Histogramm | accepted | D13, D12 |
 | [0045](0045-mindestrate-fuer-relative-raten.md) | Mindestrate für relative Raten-Regeln | accepted | D22 |
+| [0046](0046-timescaledb-erweiterung-im-health-check.md) | Die TimescaleDB-Erweiterung im Health-Check aktualisieren | accepted | D23, D13 |
 
 ## Entscheidungslog → ADR
 
@@ -70,7 +71,7 @@ KONZEPT §2 mit angepasst.
 | D10 Authentifizierung | 0017, 0033, 0034 |
 | D11 Rechte | 0017, 0040 |
 | D12 Retention | 0018 |
-| D13 Storage | 0001, 0031, 0032, 0037, 0044 |
+| D13 Storage | 0001, 0031, 0032, 0037, 0044, 0046 |
 | D14 Alert-Kanäle | 0019 |
 | D15 Updates | 0020, 0035, 0036 |
 | D16 Anomalien | 0019, 0037 |
@@ -80,7 +81,7 @@ KONZEPT §2 mit angepasst.
 | D20 DE + EN | 0021 |
 | D21 AGPL-3.0 | 0021 |
 | D22 Regeln in UI und YAML | 0019, 0045 |
-| D23 docker-compose | 0015, 0028 |
+| D23 docker-compose | 0015, 0028, 0046 |
 | D24 Reihenfolge | 0021 |
 | D25 Monorepo, GitHub Actions | 0021, 0006 |
 | D26 Connect-RPC/Protobuf | 0014, 0004 |

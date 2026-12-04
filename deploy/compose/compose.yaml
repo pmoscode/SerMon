@@ -86,7 +86,7 @@ x-server-image: &server-image ghcr.io/pmoscode/sermon-server@${SERMON_IMAGE_DIGE
 services:
   postgres:
     <<: *hardened
-    image: timescale/timescaledb:2.32.0-pg17@sha256:6a6b7d7a346d7c6be03a310c240706f3bbc6d7adbdf3fbc07823570b34337f5e
+    image: timescale/timescaledb:2.32.1-pg17@sha256:2f5e6969faa5cd7f4b075d65f124e30dc50d456b7b807e5c1acd9d51ba7df51c
     # The write load of the metrics (KONZEPT §4.5, V1-23): compressed full-page images, a checkpoint
     # every 15 minutes instead of 5 (fewer full-page images) and room for bursts (compression jobs,
     # purges, a restore) without checkpoints forced by the WAL size. Memory is tuned by the image
@@ -113,14 +113,18 @@ services:
       # The roles of ADR 0007 (sermon_owner, sermon_definer, sermon_app, sermon_backup); mounted on its own so
       # the image's TimescaleDB init scripts stay in place.
       - ./initdb/010-roles.sh:/docker-entrypoint-initdb.d/010-roles.sh:ro
+      # The health check below (V1-34, ADR 0046).
+      - ./postgres/health.sh:/usr/local/bin/sermon-health:ro
     tmpfs: [/var/run/postgresql, /tmp]
     shm_size: 256mb
     networks: [internal]
     healthcheck:
-      # Over TCP: during the first initialization a temporary server answers on the socket only.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d sermon"]
+      # Ready over TCP, and the TimescaleDB extension of every database at the version of this image:
+      # after a new image the script updates it (as the superuser, in this container only), before
+      # migrate and the server start (V1-34, ADR 0046). An update takes seconds, hence the timeout.
+      test: ["CMD", "sh", "/usr/local/bin/sermon-health"]
       interval: 5s
-      timeout: 3s
+      timeout: 60s
       retries: 30
 
   # Applies the migrations as the schema owner and exits; the server waits for it (M2-36). The

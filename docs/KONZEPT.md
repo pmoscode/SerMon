@@ -1495,7 +1495,8 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   (jede RPC × jede Rolle).
 - **Eingaben:** Validierung an der Grenze (Protovalidate-Regeln im Schema), Größenlimits für alle Requests.
 - **Request-Limit:** jede Sitzung (oder jedes Kiosk-Token) höchstens 20 Anfragen/s mit Burst 200, jede
-  Client-Adresse (IPv6 je /64) 100/s mit Burst 1 000; darüber `RESOURCE_EXHAUSTED` (HTTP 429, `Retry-After`). Die UI
+  Client-Adresse (IPv6 je /64) 100/s mit Burst 1 000; darüber `RESOURCE_EXHAUSTED` (HTTP 429, `Retry-After`). Was die
+  Sitzung abweist, kostet die Adresse nichts (sonst sperrte ein Tab alle hinter derselben Adresse aus). Die UI
   braucht wenige Anfragen pro Sekunde; ohne Limit hielt eine einzige Sitzung den Server im Pentest mit ~1 300
   Anfragen/s beschäftigt (V1-12). Das Enrollment der Agents hat sein eigenes Limit.
 - **Ausgaben:** keine Stacktraces an Clients, generische Fehlermeldungen mit Korrelations-ID.

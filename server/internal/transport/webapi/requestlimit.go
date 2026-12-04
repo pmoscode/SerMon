@@ -24,10 +24,13 @@ const (
 func LimitRequests(sessions, clients RateLimiter) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			allowed := clients.Allow(ClientIPFrom(r.Context()))
-			if key := credentialKey(r); allowed && key != "" {
+			// The credential first: requests it refuses take nothing from the address, so one
+			// session beyond its budget leaves the others behind the same address alone.
+			allowed := true
+			if key := credentialKey(r); key != "" {
 				allowed = sessions.Allow(key)
 			}
+			allowed = allowed && clients.Allow(ClientIPFrom(r.Context()))
 			if !allowed {
 				w.Header().Set("Retry-After", "1")
 				writeConnectError(w, http.StatusTooManyRequests, "resource_exhausted", "too many requests, please slow down")

@@ -86,3 +86,18 @@ func TestLimitRequests_CountsAKioskTokenLikeASession(t *testing.T) {
 		t.Errorf("another token: status %d, want 200", rec.Code)
 	}
 }
+
+// Retest of the pentest (V1-32): a session beyond its budget must not use up the budget of its
+// address – others behind the same address (an office behind NAT) would be refused with it.
+func TestLimitRequests_ARefusedSessionLeavesTheClientBudget(t *testing.T) {
+	h := limited(2, 5)
+
+	for range 50 {
+		call(h, "198.51.100.1:1", "runaway", "")
+	}
+	for i := range 3 {
+		if rec := call(h, "198.51.100.1:1", "colleague", ""); rec.Code != http.StatusOK && i < 2 {
+			t.Fatalf("request %d of another session at the same address: status %d", i+1, rec.Code)
+		}
+	}
+}

@@ -620,6 +620,8 @@
 	"instance_dropped_security_events": "{count} Security-Events (Logins, sudo, Konten) in 15 Minuten verworfen",
 	"instance_database_size": "Die Datenbank läuft voll ({percent} %)",
 	"instance_logs_unavailable": "Logs können nicht gespeichert werden (Loki nicht erreichbar), Log-Einträge werden verworfen",
+	"instance_database_jobs": "{count} Datenbank-Jobs (Aggregate, Kompression, Aufbewahrung) scheitern",
+	"instance_timescaledb_outdated": "TimescaleDB in der Datenbank ist älter als das Image – Erweiterung aktualisieren",
 	"fleet_tag": "Tag",
 	"fleet_tag_all": "Alle Tags",
 	"tags_label": "Tags",

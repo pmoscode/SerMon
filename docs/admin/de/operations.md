@@ -16,6 +16,8 @@ Der Server prüft sich jede Minute selbst ([ADR 0027](../../adr/0027-server-erei
 | Größe der Datenbank gegen `SERMON_DATABASE_SIZE_LIMIT` | Warnung ab 80 %, kritisch ab 90 % |
 | Loki nicht erreichbar: der Ingest verwirft Logs (Metriken, Events und Alerts laufen weiter) | Warnung |
 | Ablauf der Agent-CA: wann die erste vertraute CA abläuft | Warnung ab 90 Tagen vor dem Ablauf, kritisch ab 30 Tagen |
+| Jobs von TimescaleDB (Aggregate, Kompression, Aufbewahrung), deren letzter Lauf scheiterte und deren letzter Erfolg länger zurückliegt; ein einzelner gescheiterter Lauf nach einem Neustart meldet nicht ([Fehlersuche](troubleshooting.md#migrationen)) | Warnung ab 1 h ohne Erfolg, kritisch ab 24 h |
+| Die TimescaleDB-Erweiterung der Datenbank ist älter als die Bibliothek des Images (ohne den Health-Check der Compose, [ADR 0046](../../adr/0046-timescaledb-erweiterung-im-health-check.md)) | Warnung |
 
 - Bei jedem Wechsel der Stufe – auch bei der Entwarnung – bekommen alle Superadmins eine Mail (auf Englisch) über das
   SMTP der Instanz. In der UI sehen Superadmins offene Probleme als Band unter der Kopfzeile. Organisationen sehen

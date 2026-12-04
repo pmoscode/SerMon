@@ -7131,7 +7131,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   (Product Owner, 2026-12-04: vor v1.0).
 - **Abhängig von:** –
 
-#### ☐ V1-35 – Self-Monitoring der Datenbank-Jobs · S+W · S
+#### ☑ V1-35 – Self-Monitoring der Datenbank-Jobs · S+W · S
+> Erledigt (2026-12-04): Zwei Prüfungen im Self-Monitoring (ADR 0027 Nachtrag V1-35), gemeldet wie die übrigen per
+> Mail an die Superadmins und als Band in der UI:
+> - **`database_jobs`:** Jobs von TimescaleDB, deren letzter Lauf scheiterte und deren letzter Erfolg mehr als 1 h
+>   (Warnung) bzw. 24 h (kritisch) zurückliegt; ein Job ohne jeden Erfolg ist sofort eine Warnung. Die Mail nennt die
+>   Jobs mit ihrem letzten Erfolg, die Abfrage der Fehler (`job_errors`, nur als Superuser) und das Update der
+>   Erweiterung; ist die Lage unbekannt (Datenbank antwortet nicht), bleibt der Zustand.
+> - **`timescaledb_outdated`:** die Erweiterung ist älter als die Bibliothek des Images (Warnung, Versionen in der
+>   Mail) – mit der Compose von SerMon behebt das der Health-Check (V1-34).
+> - **Lesen:** Migration 00087, `database_jobs_failed()` und `timescaledb_versions()` (Security Invoker, nur
+>   `sermon_app`); „nie erfolgreich“ (`-infinity` bei TimescaleDB) wird `NULL`.
+> - **Tests:** Monitor (Schwellen, ohne Erfolg, unbekannt, Entwarnung, Mail, Versionen, ohne Quelle; 10 von 10
+>   Mutationen fallen auf), Store gegen TimescaleDB als `sermon_app` mit einem absichtlich scheiternden Job, UI (Band
+>   DE/EN). Betrieb und Fehlersuche (DE/EN), KONZEPT §22, Threat Model T138.
 - **Ziel:** Superadmins erfahren (Mail und UI, wie die übrigen Probleme der Instanz, ADR 0027), wenn Jobs von
   TimescaleDB scheitern oder die Erweiterung älter ist als das Image. Im Testbetrieb (V1-18) scheiterten alle Jobs
   stundenlang unbemerkt. Ein einzelner gescheiterter Lauf nach einem Neustart soll nicht melden; eine Meldung nennt den

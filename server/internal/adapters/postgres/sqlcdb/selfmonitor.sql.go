@@ -7,7 +7,48 @@ package sqlcdb
 
 import (
 	"context"
+	"time"
 )
+
+const databaseJobsFailed = `-- name: DatabaseJobsFailed :many
+SELECT job_id::integer AS job_id, job::text AS job,
+       coalesce(last_success, 'epoch'::timestamptz)::timestamptz AS last_success,
+       (last_success IS NULL)::boolean AS never_succeeded
+FROM database_jobs_failed()
+`
+
+type DatabaseJobsFailedRow struct {
+	JobID          int32
+	Job            string
+	LastSuccess    time.Time
+	NeverSucceeded bool
+}
+
+// The jobs of TimescaleDB whose last run failed (V1-35).
+func (q *Queries) DatabaseJobsFailed(ctx context.Context) ([]DatabaseJobsFailedRow, error) {
+	rows, err := q.db.Query(ctx, databaseJobsFailed)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []DatabaseJobsFailedRow{}
+	for rows.Next() {
+		var i DatabaseJobsFailedRow
+		if err := rows.Scan(
+			&i.JobID,
+			&i.Job,
+			&i.LastSuccess,
+			&i.NeverSucceeded,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
 
 const databaseSize = `-- name: DatabaseSize :one
 SELECT pg_database_size(current_database())::bigint AS bytes
@@ -44,4 +85,21 @@ func (q *Queries) SuperadminEmails(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const timescaleDBVersions = `-- name: TimescaleDBVersions :one
+SELECT installed::text AS installed, available::text AS available FROM timescaledb_versions()
+`
+
+type TimescaleDBVersionsRow struct {
+	Installed string
+	Available string
+}
+
+// The installed version of the extension and the one of the image's library (V1-35).
+func (q *Queries) TimescaleDBVersions(ctx context.Context) (TimescaleDBVersionsRow, error) {
+	row := q.db.QueryRow(ctx, timescaleDBVersions)
+	var i TimescaleDBVersionsRow
+	err := row.Scan(&i.Installed, &i.Available)
+	return i, err
 }

@@ -62,3 +62,14 @@ freien Platz auf dem Datenträger.
   `value` sind die verbleibenden Tage (0 nach dem Ablauf). Mail wie bei allen Checks nur beim Wechsel der Stufe, mit
   dem Datum und dem Weg zur neuen Seite **Agent-CA** (Superadmins), die Ablauf und Stand zeigt und den Rollover über
   den bestehenden `AgentCAService` mit Step-up und Audit startet und abschließt.
+
+## Nachtrag V1-35: Jobs der Datenbank
+
+- **Anlass:** Im Testbetrieb (V1-18) scheiterten nach einem neuen Image der Datenbank stundenlang alle Jobs von
+  TimescaleDB (Aggregate, Kompression, Retention), ohne dass SerMon es bemerkte (ADR 0046).
+- **Entscheidung:** Zwei weitere Prüfungen. `database_jobs`: Jobs, deren letzter Lauf scheiterte und deren letzter
+  Erfolg mehr als eine Stunde (Warnung) bzw. 24 Stunden (kritisch) zurückliegt; ein einzelner gescheiterter Lauf nach
+  einem Neustart meldet so nicht. `timescaledb_outdated`: die Erweiterung der Datenbank ist älter als die Bibliothek
+  des Images (Warnung). Gelesen über zwei Funktionen ohne Sonderrechte (`timescaledb_information` und
+  `pg_available_extensions` darf jede Rolle lesen); die Mail nennt die Jobs und verweist auf die Fehlersuche, die
+  Fehlertexte selbst (`job_errors`) sieht nur der Superuser der Datenbank.

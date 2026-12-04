@@ -21,6 +21,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/agentca"
 	"github.com/pmoscode/SerMon/server/internal/app/enrollment"
 	"github.com/pmoscode/SerMon/server/internal/app/secevents"
+	"github.com/pmoscode/SerMon/server/internal/app/selfmonitor"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 )
@@ -226,6 +227,52 @@ func TestSelfMonitorStore_SuperadminsAndSize(t *testing.T) {
 	var n int
 	if err := conn.QueryRow(ctx, "SELECT count(*) FROM users").Scan(&n); err == nil && n > 0 {
 		t.Errorf("the application role reads %d users without a tenant", n)
+	}
+}
+
+// V1-35: the application role sees the jobs of TimescaleDB whose last run failed, and the versions
+// of the extension – without rights of its own on the catalogs of TimescaleDB.
+func TestSelfMonitorStore_FailedJobsAndTimescaleDB(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	store := postgres.NewSelfMonitorStore(open(t, f.appDSN))
+	name := "selfmonitor_fails_" + strings.ReplaceAll(uuid.NewString()[:8], "-", "")
+	ownerExec(t, f.db.OwnerDSN, "CREATE PROCEDURE "+name+"(job_id int, config jsonb) LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'broken on purpose'; END $$")
+	var job int
+	conn, err := pgx.Connect(ctx, f.db.OwnerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close(ctx) }()
+	if err := conn.QueryRow(ctx, "SELECT add_job($1::regproc, '1 second')", name).Scan(&job); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ownerExec(t, f.db.OwnerDSN, "SELECT delete_job($1)", job) })
+
+	var failed selfmonitor.FailedJob
+	deadline := time.Now().Add(time.Minute)
+	for failed.ID == 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("job %d never reported as failed", job)
+		}
+		time.Sleep(500 * time.Millisecond)
+		jobs, err := store.FailedJobs(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, j := range jobs {
+			if j.ID == job {
+				failed = j
+			}
+		}
+	}
+	if !strings.Contains(failed.Name, name) || !failed.LastSuccess.IsZero() {
+		t.Errorf("failed job = %+v, want %s without a success", failed, name)
+	}
+
+	installed, available, err := store.TimescaleDB(ctx)
+	if err != nil || installed == "" || installed != available {
+		t.Errorf("TimescaleDB() = %q, %q, %v; want the same version twice (the health check updated it)", installed, available, err)
 	}
 }
 

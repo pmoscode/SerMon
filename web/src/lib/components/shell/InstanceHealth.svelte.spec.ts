@@ -102,4 +102,46 @@ describe('InstanceHealth', () => {
 		render(InstanceHealth);
 		expect(page.getByRole('status').elements()).toHaveLength(0);
 	});
+
+	// V1-35: the jobs of TimescaleDB (aggregates, compression, retention) and its extension.
+	it('tells superadmins when database jobs fail or TimescaleDB is outdated', async () => {
+		sessionState.current = {
+			...fakeSession(),
+			superadmin: true,
+			instanceProblems: [
+				{ check: 'database_jobs', level: 'critical', since: timestampFromMs(Date.now()), value: 4 },
+				{
+					check: 'timescaledb_outdated',
+					level: 'warning',
+					since: timestampFromMs(Date.now()),
+					value: 0
+				}
+			]
+		} as never;
+		render(InstanceHealth);
+		const bar = page.getByRole('status');
+		await expect
+			.element(bar)
+			.toMatchTextContent(/4 database jobs \(aggregates, compression, retention\) are failing/);
+		await expect
+			.element(bar)
+			.toMatchTextContent(
+				/TimescaleDB in the database is older than the image – update the extension/
+			);
+	});
+
+	it('names the failing database jobs in German, too', async () => {
+		switchLocale('de');
+		sessionState.current = {
+			...fakeSession(),
+			superadmin: true,
+			instanceProblems: [
+				{ check: 'database_jobs', level: 'warning', since: timestampFromMs(Date.now()), value: 2 }
+			]
+		} as never;
+		render(InstanceHealth);
+		await expect
+			.element(page.getByRole('status'))
+			.toMatchTextContent(/2 Datenbank-Jobs \(Aggregate, Kompression, Aufbewahrung\) scheitern/);
+	});
 });

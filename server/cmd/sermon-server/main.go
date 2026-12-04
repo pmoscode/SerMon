@@ -927,11 +927,11 @@ func (s selfSources) DatabaseSize(ctx context.Context) (int64, error) {
 }
 
 // newSelfMonitor returns the self-monitoring; superadmins get mail only with SMTP. It watches the
-// expiry of the agent CA, too (V1-19).
+// expiry of the agent CA (V1-19) and the jobs and extension of TimescaleDB (V1-35), too.
 func newSelfMonitor(cfg config.Config, db *postgres.DB, ingestService *ingest.Service, ca *agentca.Service, logger *slog.Logger) *selfmonitor.Monitor {
 	store := postgres.NewSelfMonitorStore(db)
 	deps := selfmonitor.Deps{
-		Sources: selfSources{stats: ingestService.Stats(), logs: ingestService, store: store}, AgentCA: ca,
+		Sources: selfSources{stats: ingestService.Stats(), logs: ingestService, store: store}, AgentCA: ca, Database: store,
 		DatabaseLimit: cfg.DatabaseSizeLimit, Now: time.Now, Logger: logger,
 	}
 	if cfg.SMTP != nil {

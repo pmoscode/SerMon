@@ -1793,7 +1793,8 @@ networks: edge (caddy, server; Ports und ausgehend), internal (server, postgres,
   ([ADR 0046](adr/0046-timescaledb-erweiterung-im-health-check.md)): Ohne das lädt jede Datenbank die alte
   Bibliothek weiter, und ihre Jobs können scheitern (Testbetrieb V1-18).
 - **Self-Monitoring:** Der Server überwacht sich selbst: Ingest-Lag, verworfene Samples und die Größe der Datenbank
-  gegen `SERMON_DATABASE_SIZE_LIMIT`, dazu den Ablauf der Agent-CA (V1-19). Superadmins bekommen bei jedem Wechsel eine Mail und sehen offene Probleme in der
+  gegen `SERMON_DATABASE_SIZE_LIMIT`, dazu den Ablauf der Agent-CA (V1-19), gescheiterte Jobs von TimescaleDB und eine
+  ältere Erweiterung als das Image (V1-35). Superadmins bekommen bei jedem Wechsel eine Mail und sehen offene Probleme in der
   UI; Organisationen sehen nichts davon ([ADR 0027](adr/0027-server-ereignisse-und-self-monitoring.md)). Den Füllstand der Volumes misst ein Agent auf dem Server-Host.
 - **Ressourcen (Richtwert für 50 Nodes):** 4 vCPU, 8 GB RAM, 200 GB NVMe-SSD. Bestätigt im Lasttest (V1-08,
   V1-21 bis V1-23: 50 virtuelle Nodes knapp ein Viertel eines Kerns, höchstens 2,0 GiB Speicher, rund 55 GiB im Jahr

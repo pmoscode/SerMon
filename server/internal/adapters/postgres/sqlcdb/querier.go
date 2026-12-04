@@ -116,6 +116,8 @@ type Querier interface {
 	// (SELECT policy), so RETURNING would be rejected by RLS. Add the membership in the same
 	// transaction (AddMembership).
 	CreateUser(ctx context.Context, arg CreateUserParams) error
+	// The jobs of TimescaleDB whose last run failed (V1-35).
+	DatabaseJobsFailed(ctx context.Context) ([]DatabaseJobsFailedRow, error)
 	DatabaseSize(ctx context.Context) (int64, error)
 	DeactivateIssuingAuthority(ctx context.Context) error
 	// Deactivates the node (if it is not) and closes its takeover window; with a deadline it is
@@ -571,6 +573,8 @@ type Querier interface {
 	TakeOverNode(ctx context.Context, arg TakeOverNodeParams) (int64, error)
 	// Once: the ceremony is deleted whether it expired or not.
 	TakeWebAuthnCeremony(ctx context.Context, idHash string) (TakeWebAuthnCeremonyRow, error)
+	// The installed version of the extension and the one of the image's library (V1-35).
+	TimescaleDBVersions(ctx context.Context) (TimescaleDBVersionsRow, error)
 	TopFailedIPs(ctx context.Context, arg TopFailedIPsParams) ([]TopFailedIPsRow, error)
 	TopFailedUsers(ctx context.Context, arg TopFailedUsersParams) ([]TopFailedUsersRow, error)
 	// At most once a minute: a display asks every few seconds.

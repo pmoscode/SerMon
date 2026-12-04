@@ -278,3 +278,139 @@ func TestMonitor_AgentCAExpiryUnknownIsNoProblem(t *testing.T) {
 		t.Errorf("zero expiry: %v", m.Problems())
 	}
 }
+
+type fakeDatabase struct {
+	jobs                 []selfmonitor.FailedJob
+	jobsErr              error
+	installed, available string
+	versionsErr          error
+}
+
+func (f *fakeDatabase) FailedJobs(context.Context) ([]selfmonitor.FailedJob, error) {
+	return f.jobs, f.jobsErr
+}
+
+func (f *fakeDatabase) TimescaleDB(context.Context) (string, string, error) {
+	return f.installed, f.available, f.versionsErr
+}
+
+func databaseMonitor(db *fakeDatabase, mailer *fakeMail, now *time.Time) *selfmonitor.Monitor {
+	return selfmonitor.New(selfmonitor.Deps{
+		Sources: &fakeSources{}, Database: db, Admins: mailer, Mailer: mailer,
+		Now: func() time.Time { return *now },
+	})
+}
+
+// V1-35: jobs of TimescaleDB whose last run failed – in the test operation all of them for hours,
+// unnoticed. A failed run shortly after a success (a restart) is no problem; an hour without
+// success is a warning, a day critical.
+func TestMonitor_FailingDatabaseJobs(t *testing.T) {
+	now := t0
+	db := &fakeDatabase{installed: "2.32.1", available: "2.32.1"}
+	mailer := &fakeMail{admins: []string{"alice@example.org"}}
+	m := databaseMonitor(db, mailer, &now)
+	ctx := context.Background()
+
+	db.jobs = []selfmonitor.FailedJob{{ID: 1002, Name: "policy_refresh_continuous_aggregate (metrics_1m)", LastSuccess: now.Add(-10 * time.Minute)}}
+	m.Check(ctx)
+	if len(m.Problems()) != 0 {
+		t.Fatalf("a job failing for 10 minutes: %v", m.Problems())
+	}
+
+	db.jobs = append(db.jobs,
+		selfmonitor.FailedJob{ID: 1000, Name: "policy_compression (metrics_raw)", LastSuccess: now.Add(-2 * time.Hour)},
+		selfmonitor.FailedJob{ID: 1001, Name: "policy_retention (metrics_raw)", LastSuccess: now.Add(-3 * time.Hour)})
+	m.Check(ctx)
+	p := m.Problems()
+	if len(p) != 1 || p[0].Check != selfmonitor.DatabaseJobs || p[0].Level != selfmonitor.Warning || p[0].Value != 2 {
+		t.Fatalf("two jobs without success for hours: %+v", p)
+	}
+	if len(mailer.sent) != 1 || !strings.Contains(mailer.sent[0].subject, "Database jobs fail") {
+		t.Fatalf("mails = %+v", mailer.sent)
+	}
+	text := mailer.sent[0].text
+	for _, want := range []string{"policy_compression (metrics_raw)", "policy_retention (metrics_raw)", "job_errors", "ALTER EXTENSION timescaledb UPDATE"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("mail without %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "metrics_1m") {
+		t.Errorf("the mail names a job failing for minutes only:\n%s", text)
+	}
+
+	db.jobs[1].LastSuccess = now.Add(-25 * time.Hour)
+	m.Check(ctx)
+	if got := levels(m)[selfmonitor.DatabaseJobs]; got != selfmonitor.Critical {
+		t.Fatalf("a job without success for a day: %v", got)
+	}
+
+	// Unknown (the database didn't answer): no change, no flapping.
+	db.jobsErr = errors.New("connection refused")
+	m.Check(ctx)
+	if got := levels(m)[selfmonitor.DatabaseJobs]; got != selfmonitor.Critical {
+		t.Fatalf("unknown jobs changed the state: %v", got)
+	}
+
+	db.jobs, db.jobsErr = nil, nil
+	m.Check(ctx)
+	if len(m.Problems()) != 0 || !strings.Contains(mailer.sent[len(mailer.sent)-1].subject, "resolved") {
+		t.Fatalf("after the jobs ran: %v, last mail %+v", m.Problems(), mailer.sent[len(mailer.sent)-1])
+	}
+}
+
+// A job that never ran successfully and failed is a problem at once (a warning).
+func TestMonitor_DatabaseJobWithoutAnySuccess(t *testing.T) {
+	now := t0
+	db := &fakeDatabase{jobs: []selfmonitor.FailedJob{{ID: 7, Name: "policy_compression (metrics_1h)"}}, installed: "2.32.1", available: "2.32.1"}
+	m := databaseMonitor(db, &fakeMail{}, &now)
+	m.Check(context.Background())
+	if got := levels(m)[selfmonitor.DatabaseJobs]; got != selfmonitor.Warning {
+		t.Fatalf("level = %v, want warning", got)
+	}
+}
+
+// The extension of the database is older than the library of the image (without the health check
+// of SerMon's compose, ADR 0046): its jobs may fail.
+func TestMonitor_OutdatedTimescaleDB(t *testing.T) {
+	now := t0
+	db := &fakeDatabase{installed: "2.32.0", available: "2.32.1"}
+	mailer := &fakeMail{admins: []string{"alice@example.org"}}
+	m := databaseMonitor(db, mailer, &now)
+	m.Check(context.Background())
+	if got := levels(m)[selfmonitor.TimescaleDBOutdated]; got != selfmonitor.Warning {
+		t.Fatalf("level = %v, want warning", got)
+	}
+	if len(mailer.sent) != 1 || !strings.Contains(mailer.sent[0].text, "2.32.0") || !strings.Contains(mailer.sent[0].text, "2.32.1") {
+		t.Fatalf("mail without the versions: %+v", mailer.sent)
+	}
+
+	// Unknown is no change.
+	db.versionsErr = errors.New("connection refused")
+	m.Check(context.Background())
+	if got := levels(m)[selfmonitor.TimescaleDBOutdated]; got != selfmonitor.Warning {
+		t.Fatalf("an unknown version changed the state: %v", got)
+	}
+
+	db.installed, db.versionsErr = "2.32.1", nil
+	m.Check(context.Background())
+	if len(m.Problems()) != 0 {
+		t.Fatalf("current: %v", m.Problems())
+	}
+
+	// No version (no extension found): nothing to compare.
+	db.installed = ""
+	m.Check(context.Background())
+	if len(m.Problems()) != 0 {
+		t.Fatalf("without a version: %v", m.Problems())
+	}
+}
+
+// Without a database source (tests, the memory store) nothing about the database is checked.
+func TestMonitor_WithoutDatabaseSource(t *testing.T) {
+	now := t0
+	m := monitor(&fakeSources{}, &fakeMail{}, &now, 0)
+	m.Check(context.Background())
+	if len(m.Problems()) != 0 {
+		t.Fatalf("problems = %v", m.Problems())
+	}
+}

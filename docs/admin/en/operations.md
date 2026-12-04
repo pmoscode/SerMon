@@ -16,6 +16,8 @@ The server checks itself every minute ([ADR 0027](../../adr/0027-server-ereignis
 | Size of the database against `SERMON_DATABASE_SIZE_LIMIT` | warning from 80 %, critical from 90 % |
 | Loki unreachable: the ingest drops logs (metrics, events and alerts go on) | warning |
 | Expiry of the agent CA: when the first trusted CA expires | warning from 90 days before the expiry, critical from 30 days |
+| Jobs of TimescaleDB (aggregates, compression, retention) whose last run failed and whose last success lies further back; a single failed run after a restart doesn't report ([troubleshooting](troubleshooting.md#migrations)) | warning from 1 h without success, critical from 24 h |
+| The TimescaleDB extension of the database is older than the image's library (without the compose's health check, [ADR 0046](../../adr/0046-timescaledb-erweiterung-im-health-check.md)) | warning |
 
 - On every change of level – the all-clear too – every superadmin gets a mail over the instance's SMTP. In the UI
   superadmins see open problems as a band below the header. Organizations see nothing of it.

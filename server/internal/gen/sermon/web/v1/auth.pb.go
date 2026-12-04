@@ -1791,14 +1791,15 @@ func (x *Session) GetMoveGroupIds() []string {
 type InstanceProblem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// check is ingest_lag, dropped_samples, dropped_security_events, database_size,
-	// logs_unavailable or agent_ca_expiry.
+	// logs_unavailable, agent_ca_expiry, database_jobs or timescaledb_outdated.
 	Check string `protobuf:"bytes,1,opt,name=check,proto3" json:"check,omitempty"`
 	// level is warning or critical.
 	Level string `protobuf:"bytes,2,opt,name=level,proto3" json:"level,omitempty"`
 	// since is when it reached this level.
 	Since *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=since,proto3" json:"since,omitempty"`
 	// value is the lag in seconds, the samples dropped within 15 minutes, the share of the
-	// database limit (0..1) or the days left until the agent CA expires (0 once it has).
+	// database limit (0..1), the days left until the agent CA expires (0 once it has) or the
+	// failing database jobs.
 	Value         float64 `protobuf:"fixed64,4,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -874,7 +874,7 @@ export const SessionSchema: GenMessage<Session> = /*@__PURE__*/
 export type InstanceProblem = Message<"sermon.web.v1.InstanceProblem"> & {
   /**
    * check is ingest_lag, dropped_samples, dropped_security_events, database_size,
-   * logs_unavailable or agent_ca_expiry.
+   * logs_unavailable, agent_ca_expiry, database_jobs or timescaledb_outdated.
    *
    * @generated from field: string check = 1;
    */
@@ -896,7 +896,8 @@ export type InstanceProblem = Message<"sermon.web.v1.InstanceProblem"> & {
 
   /**
    * value is the lag in seconds, the samples dropped within 15 minutes, the share of the
-   * database limit (0..1) or the days left until the agent CA expires (0 once it has).
+   * database limit (0..1), the days left until the agent CA expires (0 once it has) or the
+   * failing database jobs.
    *
    * @generated from field: double value = 4;
    */

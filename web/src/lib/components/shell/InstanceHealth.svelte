@@ -26,6 +26,10 @@
 				return m.instance_database_size({ percent: Math.round(p.value * 100) });
 			case 'logs_unavailable':
 				return m.instance_logs_unavailable();
+			case 'database_jobs':
+				return m.instance_database_jobs({ count: Math.round(p.value) });
+			case 'timescaledb_outdated':
+				return m.instance_timescaledb_outdated();
 			case 'agent_ca_expiry':
 				return p.value > 0
 					? m.instance_agent_ca_expiry({ days: Math.floor(p.value) })

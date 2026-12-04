@@ -1,5 +1,5 @@
-// Package selfmonitor watches the server itself (M2-24, T37): ingest lag, dropped samples and the
-// size of the database. Only superadmins hear of it – by mail on every change and in the UI – no
+// Package selfmonitor watches the server itself (M2-24, T37): ingest lag, dropped samples, the
+// size of the database, the agent CA and the jobs of TimescaleDB. Only superadmins hear of it – by mail on every change and in the UI – no
 // organization sees it.
 package selfmonitor
 
@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -29,10 +30,16 @@ const (
 	// AgentCAExpiry: a trusted agent CA expires soon (V1-19); after that agents and server
 	// refuse each other until the hosts are enrolled again.
 	AgentCAExpiry Check = "agent_ca_expiry"
+	// DatabaseJobs: jobs of TimescaleDB (aggregates, compression, retention) whose last run failed
+	// and whose last success lies more than JobWarning back (V1-35).
+	DatabaseJobs Check = "database_jobs"
+	// TimescaleDBOutdated: the extension of the database is older than the library of the image;
+	// its jobs may fail (V1-35, ADR 0046).
+	TimescaleDBOutdated Check = "timescaledb_outdated"
 )
 
 // checks is the fixed order of the checks.
-var checks = []Check{IngestLag, DroppedSamples, DroppedSecurityEvents, DatabaseSize, LogsUnavailable, AgentCAExpiry}
+var checks = []Check{IngestLag, DroppedSamples, DroppedSecurityEvents, DatabaseSize, LogsUnavailable, AgentCAExpiry, DatabaseJobs, TimescaleDBOutdated}
 
 // Level is the state of a check.
 type Level int
@@ -68,16 +75,36 @@ const (
 	// 30 days (the agents' certificates of the old CA run out), so 90 days leave room for it.
 	CAWarning  = 90 * 24 * time.Hour
 	CACritical = 30 * 24 * time.Hour
+	// JobWarning and JobCritical: how long a failing job of TimescaleDB has not succeeded. A run
+	// that fails after a restart, before the extension is updated (ADR 0046), stays below.
+	JobWarning  = time.Hour
+	JobCritical = 24 * time.Hour
 )
 
 // Problem is a check that is not OK. Value is the lag in seconds, the dropped samples or security
-// events within DroppedWindow, the share of the database limit (0..1) or the days left before the
-// agent CA expires (0 once it has).
+// events within DroppedWindow, the share of the database limit (0..1), the days left before the
+// agent CA expires (0 once it has) or the failing database jobs. Detail is for the mail only.
 type Problem struct {
-	Check Check
-	Level Level
-	Since time.Time
-	Value float64
+	Check  Check
+	Level  Level
+	Since  time.Time
+	Value  float64
+	Detail string
+}
+
+// FailedJob is a job of TimescaleDB whose last run failed; LastSuccess is zero if it never
+// succeeded.
+type FailedJob struct {
+	ID          int
+	Name        string
+	LastSuccess time.Time
+}
+
+// Database reads the jobs and the extension of TimescaleDB.
+type Database interface {
+	FailedJobs(ctx context.Context) ([]FailedJob, error)
+	// TimescaleDB returns the installed version of the extension and the one of the library.
+	TimescaleDB(ctx context.Context) (installed, available string, err error)
 }
 
 // Sources are the measurements.
@@ -108,10 +135,12 @@ type Mailer interface {
 	SendText(ctx context.Context, to, subject, text string) error
 }
 
-// Deps are the collaborators; AgentCA (no check), Admins and Mailer (no mail) may be nil.
+// Deps are the collaborators; AgentCA and Database (no check), Admins and Mailer (no mail) may be
+// nil.
 type Deps struct {
 	Sources       Sources
 	AgentCA       AgentCA
+	Database      Database
 	Admins        Admins
 	Mailer        Mailer
 	DatabaseLimit int64 // bytes; 0: the size is not checked
@@ -197,13 +226,16 @@ func (m *Monitor) Check(ctx context.Context) {
 		results[AgentCAExpiry] = p
 	}
 
-	keepSize := false
+	// Unknown is no change: keep the previous state, don't flap.
+	keep := map[Check]bool{}
+	if m.d.Database != nil {
+		m.databaseChecks(ctx, now, results, keep)
+	}
 	if limit := m.d.DatabaseLimit; limit > 0 {
 		size, err := m.d.Sources.DatabaseSize(ctx)
 		if err != nil {
-			// Unknown is no change: keep the previous state, don't flap.
 			m.d.Logger.WarnContext(ctx, "self-monitoring: database size unknown", "err", err)
-			keepSize = true
+			keep[DatabaseSize] = true
 		} else {
 			part := float64(size) / float64(limit)
 			switch {
@@ -218,7 +250,7 @@ func (m *Monitor) Check(ctx context.Context) {
 	m.mu.Lock()
 	var changes []Problem
 	for _, c := range checks {
-		if c == DatabaseSize && keepSize {
+		if keep[c] {
 			continue
 		}
 		before, was := m.state[c]
@@ -240,6 +272,55 @@ func (m *Monitor) Check(ctx context.Context) {
 	for _, p := range changes {
 		m.mail(ctx, p)
 	}
+}
+
+// databaseChecks adds the problems of the jobs and the extension of TimescaleDB; what it can't
+// read goes into keep.
+func (m *Monitor) databaseChecks(ctx context.Context, now time.Time, results map[Check]Problem, keep map[Check]bool) {
+	jobs, err := m.d.Database.FailedJobs(ctx)
+	if err != nil {
+		m.d.Logger.WarnContext(ctx, "self-monitoring: database jobs unknown", "err", err)
+		keep[DatabaseJobs] = true
+	} else if p, ok := failingJobs(jobs, now); ok {
+		results[DatabaseJobs] = p
+	}
+	installed, available, err := m.d.Database.TimescaleDB(ctx)
+	switch {
+	case err != nil:
+		m.d.Logger.WarnContext(ctx, "self-monitoring: TimescaleDB version unknown", "err", err)
+		keep[TimescaleDBOutdated] = true
+	case installed != "" && available != "" && installed != available:
+		results[TimescaleDBOutdated] = Problem{
+			Check: TimescaleDBOutdated, Level: Warning,
+			Detail: fmt.Sprintf("The extension is %s, the image has %s.", installed, available),
+		}
+	}
+}
+
+// failingJobs is the problem of the jobs without success for JobWarning, if there are any.
+func failingJobs(jobs []FailedJob, now time.Time) (Problem, bool) {
+	p := Problem{Check: DatabaseJobs, Level: Warning}
+	var names []string
+	for _, j := range jobs {
+		since := "never succeeded"
+		if !j.LastSuccess.IsZero() {
+			failing := now.Sub(j.LastSuccess)
+			if failing < JobWarning {
+				continue
+			}
+			if failing >= JobCritical {
+				p.Level = Critical
+			}
+			since = "last success " + j.LastSuccess.UTC().Format(time.RFC3339)
+		}
+		names = append(names, fmt.Sprintf("- job %d, %s: %s", j.ID, j.Name, since))
+	}
+	if len(names) == 0 {
+		return Problem{}, false
+	}
+	p.Value = float64(len(names))
+	p.Detail = strings.Join(names, "\n")
+	return p, true
 }
 
 // caExpiry is the problem of the agent CA's expiry, if there is one.
@@ -310,6 +391,8 @@ func message(p Problem, caExpires time.Time) (string, string) {
 		DatabaseSize:          "The database is filling up",
 		LogsUnavailable:       "The server drops log entries",
 		AgentCAExpiry:         "The agent CA expires soon",
+		DatabaseJobs:          "Database jobs fail",
+		TimescaleDBOutdated:   "TimescaleDB of the database is outdated",
 	}[p.Check]
 	if p.Level == OK {
 		return fmt.Sprintf("SerMon: resolved – %s", what), fmt.Sprintf("%s: back to normal since %s.\n", what, p.Since.UTC().Format(time.RFC3339))
@@ -329,6 +412,10 @@ func message(p Problem, caExpires time.Time) (string, string) {
 	case AgentCAExpiry:
 		caDate := caExpires.UTC().Format(time.DateOnly)
 		detail = fmt.Sprintf("A trusted agent CA expires on %s (%.0f days left). After that agents and server refuse each other and every host must be enrolled again. Start a rollover on the page Agent CA, and retire the previous CA there once its certificates are replaced (at most 30 days).", caDate, math.Floor(p.Value))
+	case DatabaseJobs:
+		detail = fmt.Sprintf("%.0f jobs of TimescaleDB failed and have not succeeded for over an hour: aggregates, compression or retention lag behind, the database grows.\n\n%s\n\nTheir errors, as the superuser in the database container: SELECT * FROM timescaledb_information.job_errors ORDER BY start_time DESC LIMIT 20. After a new image of the database the extension may be outdated: docker compose exec postgres psql -X -U postgres -d sermon -c \"ALTER EXTENSION timescaledb UPDATE\" (SerMon's compose does it in the health check of postgres). See the troubleshooting guide, section migrations.", p.Value, p.Detail)
+	case TimescaleDBOutdated:
+		detail = p.Detail + " Each database keeps loading the library of its extension, and its jobs may fail. Update it as the first command of a session: docker compose exec postgres psql -X -U postgres -d sermon -c \"ALTER EXTENSION timescaledb UPDATE\" (SerMon's compose does it in the health check of postgres, ADR 0046)."
 	}
 	return fmt.Sprintf("SerMon: %s – %s", p.Level, what), fmt.Sprintf("%s (%s since %s).\n\n%s\n", what, p.Level, p.Since.UTC().Format(time.RFC3339), detail)
 }

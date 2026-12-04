@@ -82,6 +82,9 @@ TLS-Handshake und die Suche eines Users per E-Mail beim Login. Dafür gilt:
     werden. `sermon_app` darf die Metrik-Tabellen nur beschreiben (INSERT), nicht lesen, weil TimescaleDB auf
     komprimierten Hypertables und Continuous Aggregates keine RLS kann. Gegenprobe: Mit einer `definer_read`-Policy
     auf `series` sieht eine fremde Org die Punkte.
+    Seit V1-33 sind sie PL/pgSQL mit `EXECUTE … USING` (geplant mit den Werten, ADR 0001) und filtern die Zeilen
+    zusätzlich direkt nach den übergebenen IDs; die Mandantenprüfung bleibt der Join mit `series`, getestet für alle
+    drei.
 
   Suchen per Token gehen nur über den Hash; eine Liste lässt sich damit nicht abfragen. Die Berechtigung
   (z. B. Superadmin) prüft die App-Schicht vor dem Aufruf.

@@ -1,6 +1,6 @@
 # Threat Model v1
 
-- Stand: 2026-11-29 (nach M5-33, V1-05, V1-03, V1-04, Pentest V1-12)
+- Stand: 2026-12-04 (nach M5-33, V1-05, V1-03, V1-04, Pentest V1-12, V1-33)
 - Bezug: KONZEPT.md §18; IMPLEMENTIERUNGSPLAN M0-12, M1-35; Skill `sermon-security-review`
 - Pflege: Bei jeder Änderung an einer Vertrauensgrenze (Protokoll, Rechte, Helper-Operationen, Secrets, ausgehende
   Verbindungen) wird dieses Dokument im selben Commit angepasst. Das Security-Review M1-35 und jedes spätere Review
@@ -192,6 +192,7 @@ flowchart LR
 | T36 | I | Telemetrie von TimescaleDB oder Loki | in jeder Compose-Datei abgeschaltet, Test; Dev und Produktion teilen `deploy/compose/loki.yaml` | M0-07, M3-06 | ✓ |
 | T37 | D | Schreiblast füllt WAL/Platte | 10 s in der DB, Kompression, Retention-Policies, Self-Monitoring (Ingest-Lag, verworfene Samples, DB-Größe gegen `SERMON_DATABASE_SIZE_LIMIT`; Mail an Superadmins und Hinweis in der UI, ADR 0027); Regel „Agent hat Daten verworfen“ | M0-09, M1-22, M2-24 | ✓ |
 | T78 | D/R | Ein Sprung der Server-Uhr oder ein Fehler löscht über `security_events_expire` die Security-Events aller Orgs und verhindert weitere Inserts | Die Definer-Funktion löscht nie etwas der letzten 365 Tage, nach der Uhr der Datenbank (Migration 00037, wie die Löschgrenze von `alert_history`) | M2-28 | ✓ |
+| T137 | D/I | Eine große Organisation verlangsamt die Charts aller anderen: die Lesefunktionen der Metriken (`SECURITY DEFINER`) wurden generisch geplant und lasen jede Zeile des Zeitraums aller Serien aller Orgs, bevor der Join mit `series` (RLS) filterte (im Testbetrieb 818 450 Zeilen für 8 Serien) | PL/pgSQL mit `EXECUTE … USING`, je Aufruf mit Serien und Zeitraum geplant, Zeilen direkt nach den übergebenen Serien gefiltert; Mandantenprüfung weiter der Join mit `series`; Plan in der Funktion per `auto_explain` getestet, Mandantenprüfung für alle drei Funktionen (ADR 0001 Nachtrag V1-33) | V1-33 | ✓ |
 
 ### TB4 – Agent ↔ Helper (ab M4)
 

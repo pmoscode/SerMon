@@ -219,3 +219,21 @@ Das reduziert die Last um den Faktor 5–10. Erst danach wäre ein Wechsel auf O
   statt 0,5 s für 300 Serien; Charts im Lasttest p95 9 bis 16 ms.
 - **Grenze:** Die Chunk-Größe von `metrics_1h` gilt nur für neue Chunks; bestehende Installationen komprimieren ihre
   alten 10-h-Chunks schlechter, bis die Aufbewahrung sie entfernt.
+
+## Nachtrag V1-33: Die Leser planen mit den Werten
+
+- **Anlass:** Im Testbetrieb (V1-18) wurde das 24-h-Chart von Tag zu Tag langsamer, bis p50 ~190 ms bei 2 Nodes,
+  während dieselbe Abfrage mit festen Werten 20 ms brauchte. `metric_points_raw/_1m/_1h` waren SQL-Funktionen mit
+  `SECURITY DEFINER` – solche werden nie eingebettet, und PostgreSQL 17 plant ihre Abfrage ohne die Parameter
+  (generisch). Der generische Plan las alle Zeilen des Zeitraums **aller Serien aller Organisationen** und filterte
+  danach (818 450 Zeilen für 8 Serien); die Zeit wuchs mit der Zahl der Serien in der Datenbank. Lasttests mit
+  frischer Datenbank (V1-08, V1-21) sahen das nicht.
+- **Entscheidung (Migration 00086):** Die drei Funktionen sind PL/pgSQL mit `RETURN QUERY EXECUTE … USING`: Jeder
+  Aufruf wird mit seinen Serien und seinem Zeitraum geplant (etwa 1 ms Planung). Die Zeilen werden zusätzlich direkt
+  nach den übergebenen Serien gefiltert (`series_id = ANY`): als Konstante erreicht der Filter die komprimierten
+  Segmente auch dort, wo dem Planer gleich nach einer Kompression die Statistik fehlt. Die Mandantenprüfung bleibt der
+  Join mit `series` (RLS, ADR 0007).
+- **Test:** `TestTimescaleStore_ReaderFunctionsReadOnlyTheSeriesAsked` schreibt 2 eigene und 100 fremde Serien und
+  liest über alle drei Funktionen, unkomprimiert und komprimiert; `auto_explain` zeigt den Plan in der Funktion: Er
+  muss die Serien als Konstante nennen und die Chunks dürfen nur deren Zeilen liefern. Die Mandantenprüfung testet
+  `…IgnoreForeignSeriesIDs` jetzt für alle drei Funktionen.

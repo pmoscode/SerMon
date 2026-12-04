@@ -7,12 +7,15 @@ import (
 	"encoding/hex"
 	"fmt"
 	"reflect"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/pmoscode/SerMon/server/internal/adapters/postgres"
 	"github.com/pmoscode/SerMon/server/internal/adapters/postgres/pgtest"
@@ -152,7 +155,15 @@ func TestTimescaleStore_ReaderFunctionsIgnoreForeignSeriesIDs(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = conn.Close(context.Background()) }()
-	count := func(org string) int {
+	for _, sql := range []string{
+		"CALL refresh_continuous_aggregate('metrics_1m', NULL, NULL)",
+		"CALL refresh_continuous_aggregate('metrics_1h', NULL, NULL)",
+	} {
+		if _, err := f.owner.Exec(context.Background(), sql); err != nil {
+			t.Fatalf("%s: %v", sql, err)
+		}
+	}
+	count := func(fn, step, org string) int {
 		t.Helper()
 		tx, err := conn.Begin(context.Background())
 		if err != nil {
@@ -165,21 +176,23 @@ func TestTimescaleStore_ReaderFunctionsIgnoreForeignSeriesIDs(t *testing.T) {
 			}
 		}
 		var n int
-		err = tx.QueryRow(context.Background(), "SELECT count(*) FROM metric_points_raw($1, $2, $3, '10 seconds')",
-			ids, start.Add(-time.Hour), start.Add(time.Hour)).Scan(&n)
+		err = tx.QueryRow(context.Background(), fmt.Sprintf("SELECT count(*) FROM %s($1, $2, $3, $4::interval)", fn),
+			ids, start.Add(-time.Hour), start.Add(time.Hour), step).Scan(&n)
 		if err != nil {
 			t.Fatal(err)
 		}
 		return n
 	}
-	if got := count(orgA.String()); got != 1 {
-		t.Fatalf("own organization sees %d points, want 1", got)
-	}
-	if got := count(orgB.String()); got != 0 {
-		t.Errorf("organization B sees %d points of A", got)
-	}
-	if got := count(""); got != 0 {
-		t.Errorf("without tenant %d points are visible", got)
+	for fn, step := range map[string]string{"metric_points_raw": "10 seconds", "metric_points_1m": "1 minute", "metric_points_1h": "1 hour"} {
+		if got := count(fn, step, orgA.String()); got != 1 {
+			t.Fatalf("%s: own organization sees %d points, want 1", fn, got)
+		}
+		if got := count(fn, step, orgB.String()); got != 0 {
+			t.Errorf("%s: organization B sees %d points of A", fn, got)
+		}
+		if got := count(fn, step, ""); got != 0 {
+			t.Errorf("%s: without tenant %d points are visible", fn, got)
+		}
 	}
 }
 
@@ -389,4 +402,122 @@ func setJobScheduled(t *testing.T, conn *pgx.Conn, proc, hypertable string, sche
 	if err != nil || tag.RowsAffected() != 1 {
 		t.Fatalf("alter_job(%s of %s): %v, %d jobs", proc, hypertable, err, tag.RowsAffected())
 	}
+}
+
+// V1-18: the readers plan with the series and range of each call. As plain SQL functions they were
+// planned without them (generically): a chart read every row of its range, of every series of
+// every organization, and filtered afterwards – 818,450 rows and 250 ms for 8 series on two nodes
+// in the test operation. auto_explain shows the plan inside the function: it names the series
+// asked (a generic plan only $1; whether that one goes wrong depends on the statistics), and the
+// chunk scans return only their rows.
+func TestTimescaleStore_ReaderFunctionsReadOnlyTheSeriesAsked(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	f := &fixture{t: t, owner: owner(t, e), orgs: map[tenant.OrgID]bool{}, group: map[tenant.GroupID]bool{}}
+	org, other := tenant.OrgID(uuid.New()), tenant.OrgID(uuid.New())
+	node := f.Node(t, org, tenant.GroupID(uuid.New()))
+	crowd := f.Node(t, other, tenant.GroupID(uuid.New()))
+	store := timescale.New(e.db)
+	const minutes, foreign = 120, 100
+	start := time.Now().Add(-4 * time.Hour).Truncate(time.Hour)
+	write := func(o tenant.OrgID, n identity.NodeID, devices int) {
+		t.Helper()
+		var aggregates []metrics.Aggregate
+		for m := range minutes {
+			for d := range devices {
+				aggregates = append(aggregates, metrics.Aggregate{
+					Node: n, Metric: "sermon_disk_reads_per_second", Labels: metrics.Labels{"device": fmt.Sprintf("d%d", d)},
+					Start: start.Add(time.Duration(m) * time.Minute), Avg: 1, Min: 1, Max: 1,
+				})
+			}
+		}
+		if err := store.Write(ctx, o, aggregates, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(org, node, 2)
+	write(other, crowd, foreign)
+	var ids []int64
+	if err := f.owner.QueryRow(ctx, "SELECT array_agg(id) FROM series WHERE node_id = $1", uuid.UUID(node)).Scan(&ids); err != nil {
+		t.Fatal(err)
+	}
+
+	parts := make([]string, len(ids))
+	for i, id := range ids {
+		parts[i] = strconv.FormatInt(id, 10)
+	}
+	literal := "{" + strings.Join(parts, ",") + "}"
+
+	var plans []string
+	cfg, err := pgx.ParseConfig(e.ownerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.OnNotice = func(_ *pgconn.PgConn, n *pgconn.Notice) { plans = append(plans, n.Message) }
+	conn, err := pgx.ConnectConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close(context.Background()) })
+	for _, sql := range []string{
+		"LOAD 'auto_explain'", "SET auto_explain.log_min_duration = 0", "SET auto_explain.log_analyze = on",
+		"SET auto_explain.log_timing = off", "SET auto_explain.log_nested_statements = on",
+		"SET auto_explain.log_level = notice", "SELECT set_config('sermon.org_id', $1, false)",
+	} {
+		var args []any
+		if strings.Contains(sql, "$1") {
+			args = append(args, org.String())
+		}
+		if _, err := conn.Exec(ctx, sql, args...); err != nil {
+			t.Fatalf("%s: %v", sql, err)
+		}
+	}
+	// The scans of the chunks themselves (not of their indexes, compressed batches or the hypertable).
+	scanned := regexp.MustCompile(` on _hyper_[0-9]+_[0-9]+_chunk .*\(actual rows=([0-9.]+) loops=([0-9]+)\)`)
+	check := func(state string) {
+		t.Helper()
+		for _, tier := range []struct {
+			fn   string
+			step string
+			rows int // of the series asked
+		}{{"metric_points_raw", "10 seconds", 2 * minutes}, {"metric_points_1m", "1 minute", 2 * minutes}, {"metric_points_1h", "1 hour", 2 * 2}} {
+			plans = nil
+			var n int
+			sql := fmt.Sprintf("SELECT count(*) FROM %s($1, $2, $3, $4::interval)", tier.fn)
+			if err := conn.QueryRow(ctx, sql, ids, start, start.Add(minutes*time.Minute), tier.step).Scan(&n); err != nil {
+				t.Fatalf("%s: %v", tier.fn, err)
+			}
+			if n != tier.rows {
+				t.Fatalf("%s (%s): %d points, want %d", tier.fn, state, n, tier.rows)
+			}
+			// Planned with the values, the plan names the series; a generic plan only $1.
+			if !strings.Contains(strings.Join(plans, "\n"), "'"+literal+"'::bigint[]") {
+				t.Errorf("%s (%s): planned without the series asked (%s):\n%s", tier.fn, state, literal, strings.Join(plans, "\n"))
+			}
+			read := 0.0
+			for _, plan := range plans {
+				for _, m := range scanned.FindAllStringSubmatch(plan, -1) {
+					rows, _ := strconv.ParseFloat(m[1], 64)
+					loops, _ := strconv.Atoi(m[2])
+					read += rows * float64(loops)
+				}
+			}
+			if read == 0 || read > float64(2*tier.rows) {
+				t.Errorf("%s (%s): the chunks returned %.0f rows for %d points of the series asked (%d foreign series in the range):\n%s",
+					tier.fn, state, read, tier.rows, foreign, strings.Join(plans, "\n"))
+			}
+		}
+	}
+	for _, sql := range []string{
+		"CALL refresh_continuous_aggregate('metrics_1m', NULL, NULL)",
+		"CALL refresh_continuous_aggregate('metrics_1h', NULL, NULL)",
+		"ANALYZE",
+	} {
+		if _, err := f.owner.Exec(ctx, sql); err != nil {
+			t.Fatalf("%s: %v", sql, err)
+		}
+	}
+	check("uncompressed")
+	f.Settle(t)
+	check("compressed")
 }

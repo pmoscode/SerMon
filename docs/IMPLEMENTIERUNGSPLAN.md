@@ -7093,6 +7093,24 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
     (eine Flut aus einer Sitzung endet bei 20/s); danach die Orgs „Pentest A“ und „Pentest B“ löschen.
 - **Abhängig von:** V1-12, rc.3 (Nachtest)
 
+#### ☑ V1-33 – Metrik-Abfragen mit den Werten planen · S · S
+> Erledigt (2026-12-04):
+> - **Befund im Testbetrieb (V1-18):** Das 24-h-Chart wurde über die Woche langsamer (p50 25 → ~190 ms bei 2 Nodes),
+>   die Abfrage selbst brauchte mit festen Werten 20 ms. Die Leser `metric_points_raw/_1m/_1h` waren SQL-Funktionen
+>   mit `SECURITY DEFINER`; PostgreSQL plante sie generisch und las alle Zeilen des Zeitraums aller Serien aller Orgs
+>   (818 450 Zeilen für 8 Serien). Die Zeit wuchs mit den Serien der Datenbank, auf größeren Installationen Sekunden.
+> - **Umsetzung (Migration 00086):** PL/pgSQL mit `RETURN QUERY EXECUTE … USING`, je Aufruf mit den Werten geplant;
+>   zusätzlich direkter Filter `series_id = ANY` (erreicht die komprimierten Segmente auch ohne Statistik); die
+>   Mandantenprüfung bleibt der Join mit `series`. Signaturen, Eigentümerin, `search_path` und Rechte unverändert.
+>   ADR 0001 (Nachtrag), ADR 0007.
+> - **Tests:** Plan in der Funktion über `auto_explain` (Serien als Konstante, die Chunks liefern nur deren Zeilen;
+>   2 eigene, 100 fremde Serien, unkomprimiert und komprimiert); Mandantenprüfung jetzt für alle drei Funktionen.
+>   Gegenproben: 7 von 9 Mutationen fallen auf; offen bleibt der direkte Filter bei `_1m` und `_1h` (dort findet der
+>   Planer die Segmente im Test auch ohne ihn).
+- **Ziel:** Charts lesen nur die Zeilen ihrer Serien, unabhängig von der Größe der Instanz (Product Owner,
+  2026-12-04: noch in rc.3).
+- **Abhängig von:** –
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

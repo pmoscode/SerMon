@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc.7](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.6...v1.0.0-rc.7) (2026-12-05)
+
+
+### Features
+
+* **web:** show the server version at the bottom of the sidebar ([0fab6b5](https://github.com/pmoscode/SerMon/commit/0fab6b535a84b53ec60e4deaf9addc0b4b8f1d0c))
+
 ## [1.0.0-rc.6](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.5...v1.0.0-rc.6) (2026-12-05)
 
 

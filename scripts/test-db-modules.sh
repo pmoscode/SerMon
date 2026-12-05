@@ -98,9 +98,11 @@ my_name() { printf '%s' "$1" | tr ':' '-'; }
 my_client() { case $1 in mariadb:*) echo mariadb ;; *) echo mysql ;; esac; }
 my_sql() { docker exec "$1" "$(my_client "$2")" -uroot -p"$admin" -N -e "$3" 2>/dev/null; }
 my_port() { docker port "$1" 3306/tcp | head -n 1 | sed 's/.*://'; }
+# The images start a server without TCP for their setup first, then the real one: only an answer
+# over TCP is the real server (asked over the socket, the setup below once ran into the restart).
 my_wait() {
 	i=0
-	until my_sql "$1" "$2" 'SELECT 1' >/dev/null; do
+	until docker exec "$1" "$(my_client "$2")" -uroot -p"$admin" -h127.0.0.1 --protocol=TCP -N -e 'SELECT 1' >/dev/null 2>&1; do
 		i=$((i + 1))
 		[ $i -lt 90 ] || { echo "✗ $1 did not start" >&2; docker logs "$1" 2>&1 | tail -20 >&2; exit 1; }
 		sleep 1
@@ -126,7 +128,8 @@ for image in $mysql; do
 		CREATE USER 'plain'@'%' IDENTIFIED BY '$password'; CREATE USER 'fresh'@'%' IDENTIFIED BY '$password';
 		GRANT $monitor ON *.* TO 'fresh'@'%'; CREATE USER 'repl'@'%' IDENTIFIED BY '$password';
 		GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%'; SET GLOBAL long_query_time = 0.2;
-		CREATE DATABASE app; CREATE TABLE app.t (id INT AUTO_INCREMENT PRIMARY KEY, v TEXT);"
+		CREATE DATABASE app; CREATE TABLE app.t (id INT AUTO_INCREMENT PRIMARY KEY, v TEXT);" ||
+		{ echo "✗ setting up $name failed" >&2; docker logs "$name" 2>&1 | tail -20 >&2; exit 1; }
 	# Load: inserts, reads and slow statements while the tests read.
 	docker exec -d "$name" sh -c "while :; do $(my_client "$image") -uroot -p'$admin' -e \"INSERT INTO app.t (v) VALUES (REPEAT('x', 1000)); SELECT COUNT(*) FROM app.t; SELECT SLEEP(0.3);\" >/dev/null 2>&1; done"
 	mytargets="$mytargets${mytargets:+,}$(my_name "$image")@127.0.0.1:$(my_port "$name")"

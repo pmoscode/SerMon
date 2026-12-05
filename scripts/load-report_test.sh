@@ -29,8 +29,6 @@ awk -v t0=1795000000 'BEGIN {
 		printf "%d\tcpu.total\t%d\n%d\tmem.server\t300\n%d\tmem.total\t2000\n", t, 36 + i % 3, t, t
 		printf "%d\tq.chart_1h\t%d\n%d\tq.fleet\t50\n%d\tq.errors\t0\n", t, i + 1, t, t
 		printf "%d\tfleet.online\t50\n%d\tm.sermon_server_ingest_lag_seconds\t0.3\n", t, t
-		# A tab of the UI open in the second hour: its reads are part of the load.
-		printf "%d\tm.sermon_server_live_streams\t%d\n", t, (i > 60 ? 2 : 0)
 		printf "%d\tm.sermon_server_ingest_samples_total\t%d\n%d\tingest.dropped\t0\n", t, i * 60 * 2000, t
 		printf "%d\tdb.total\t%d\n%d\tdb.raw\t%d\n%d\tdb.1m\t%d\n", t, 100 * mib + h * gib, t, h * gib / 2, t, h * 10 * mib
 		printf "%d\tdb.rest\t%d\n%d\tdisk.loki\t%d\n", t, 50 * mib, t, h * 100 * mib
@@ -45,7 +43,6 @@ printf 'host\tLinux 6.12 x86_64\n' >"$work/run/info.tsv"
 out=$(report "$work/run") || fail "the default limits failed: $out"
 has "$out" "**Result: every measured limit kept.**"
 has "$out" "| chart_1h | 61 | 115 | 121 | 121 |"
-has "$out" "- **Live streams of the UI:** at most 2, open in 50 % of the samples (open pages read along; their load is in the resources)"
 has "$out" "| total | 37.0 | 38.0 | 38.0 | 2000 | 2000 |"
 has "$out" "| Samples per second | 2000 |"
 has "$out" "| Database | 100.0 | 2148.0 | 1024.0 | 1024.0 |"

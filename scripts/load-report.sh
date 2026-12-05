@@ -606,10 +606,6 @@ report() {
 		echo "- **Excluded:** $(iso "${window%-*}") – $(iso "${window#*-}") ($(fmt $((${window#*-} - ${window%-*})) 3600 2) h)"
 	done
 	echo "- **Nodes online:** median $(fmt "$(value fleet.online p50)" 1 0), minimum $(fmt "$(value fleet.online min)" 1 0); agent sessions median $(fmt "$(value m.sermon_server_agent_sessions p50)" 1 0)"
-	if [ -n "$(value m.sermon_server_live_streams n)" ]; then
-		open=$(awk -F '\t' '$2 == "m.sermon_server_live_streams" { n++; if ($3 > 0) o++ } END { printf "%.0f", n ? 100 * o / n : 0 }' "$work/samples")
-		echo "- **Live streams of the UI:** at most $(fmt "$(value m.sermon_server_live_streams max)" 1 0), open in $open % of the samples (open pages read along; their load is in the resources)"
-	fi
 	[ -z "$(info setup)" ] || echo "- **Load:** $(info setup)"
 	[ -z "$(info machine)" ] || echo "- **Machine:** $(info machine)"
 	[ -z "$(info compressed)" ] || echo "- **Compression:** $(info compressed)"

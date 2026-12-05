@@ -41,6 +41,10 @@ takes a window out of every value, such as a pentest or maintenance; the report 
 across a window left out, from 0 after a server restart (the counter starts at 0 again). So a restart does not
 distort the counters even without `--exclude`; only the increment up to the first sample after it is lost.
 
+**Open pages of the UI:** an open page reads along (fleet, charts, live values), and its load is part of the resources.
+So the head of the report names the UI's live streams (`sermon_server_live_streams`): at most how many, and in what
+share of the samples they were open.
+
 **Limits:** `load-report.sh limits` shows the defaults (the guideline with room for the host, the criteria of the spike
 in [ADR 0001](../../adr/0001-zeitreihen-speicher-timescaledb.md), nothing dropped). Own ones with
 `--limit 'KEY.STATISTIC<=VALUE'` or `>=`; a limit replaces the default of the same key. The report ends with a

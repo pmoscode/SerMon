@@ -41,6 +41,10 @@ Zuwächse: über einen ausgelassenen Zeitraum hinweg nichts, nach einem Neustart
 von 0 an. Ein Neustart verfälscht die Zähler also auch ohne `--exclude` nicht; verloren geht nur der Zuwachs bis zur
 ersten Messung danach.
 
+**Offene Seiten der UI:** Eine offene Seite liest mit (Flotte, Charts, Live-Werte), ihre Last steckt in den Ressourcen.
+Der Kopf des Berichts nennt deshalb die Live-Streams der UI (`sermon_server_live_streams`): höchstens wie viele und in
+welchem Anteil der Messungen sie offen waren.
+
 **Grenzen:** `load-report.sh limits` zeigt die Standardwerte (Richtwert mit Luft für den Host, die Kriterien des
 Spikes aus [ADR 0001](../../adr/0001-zeitreihen-speicher-timescaledb.md), nichts verworfen). Eigene mit
 `--limit 'SCHLÜSSEL.STATISTIK<=WERT'` oder `>=`; eine Grenze ersetzt die Standardgrenze desselben Schlüssels. Der

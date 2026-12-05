@@ -43,4 +43,22 @@ test.describe('app shell (mocked API)', () => {
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
 	});
+
+	// V1-37: the server's version at the bottom of the sidebar, below the navigation.
+	test('shows the version of the server at the bottom of the sidebar', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await mockApi(page, {
+			...installed(true),
+			'SystemService/GetVersion': () => ({ json: { version: '1.0.0-rc.6' } })
+		});
+		await page.goto('/fleet');
+
+		const sidebar = page.getByRole('complementary');
+		const version = sidebar.getByText('SerMon 1.0.0-rc.6');
+		await expect(version).toBeVisible();
+		const nav = await sidebar.getByRole('navigation', { name: 'Main navigation' }).boundingBox();
+		const box = await version.boundingBox();
+		expect(box?.y ?? 0).toBeGreaterThan((nav?.y ?? 0) + (nav?.height ?? 0));
+		expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(800 - 40);
+	});
 });

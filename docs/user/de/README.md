@@ -73,7 +73,8 @@ Tag grenzen die Liste ein; ein Klick öffnet den Node. Vorschläge für Module s
 Die Navigation links ordnet die Seiten in **Überwachen** (Flotte, Alerts mit der Zahl offener Alerts),
 **Auswerten** (Dashboards, Kapazität, Heatmap, Vergleich, Anomalien), **Ereignisse** (Logs, Security, Updates) und
 **Verwalten**. **Strg+K** (⌘K) öffnet die Befehlspalette: Seite, Node (Name, Gruppe, System) oder Aktion eintippen
-und mit Enter springen.
+und mit Enter springen. Unten in der Navigation steht die Version von SerMon (bei Fragen an den Betreiber oder
+in Fehlermeldungen angeben).
 
 - [Flotte](../../help/de/pages/fleet.md)
 - [Tags](../../help/de/concepts/tags.md)

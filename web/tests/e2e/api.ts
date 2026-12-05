@@ -48,6 +48,8 @@ export function installed(loggedIn: boolean): Record<string, Handler> {
 		'AuthService/ListOidcIdentities': () => ({ json: {} }),
 		'PasskeyService/ListPasskeys': () => ({ json: {} }),
 		'FleetService/GetFleetSummary': () => ({ json: {} }),
+		// The version at the bottom of the sidebar (V1-37).
+		'SystemService/GetVersion': () => ({ json: { version: '0.0.0-e2e' } }),
 		// The anomaly band of the node pages (M4-25): none, the node learnt.
 		'AnomalyService/GetNodeAnomalies': () => ({ json: {} }),
 		// The fleet's suggested modules (M5-07): none.

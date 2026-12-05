@@ -17,6 +17,7 @@
 	import AccountMenu from './AccountMenu.svelte';
 	import InstanceHealth from './InstanceHealth.svelte';
 	import SideNav from './SideNav.svelte';
+	import ServerVersion from './ServerVersion.svelte';
 
 	let { children, onLogout }: { children: Snippet; onLogout: () => void } = $props();
 
@@ -112,6 +113,7 @@
 		<a href={resolve('/(app)/fleet')} class="px-2 text-lg font-semibold tracking-tight">SerMon</a>
 		<div class="px-2"><OrgSwitcher /></div>
 		<SideNav badges={{ alerts: openCount }} />
+		<div class="mt-auto"><ServerVersion /></div>
 	</aside>
 
 	<div class="flex min-w-0 flex-col">
@@ -160,6 +162,7 @@
 				<div id="mobile-nav" class="flex flex-col gap-4 border-t px-4 py-4 lg:hidden">
 					<OrgSwitcher id="org-switcher-mobile" />
 					<SideNav badges={{ alerts: openCount }} onNavigate={() => (menuOpen = false)} />
+					<ServerVersion />
 				</div>
 			{/if}
 		</header>

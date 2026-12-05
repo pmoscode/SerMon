@@ -34,6 +34,7 @@
 	"setup_to_login": "Zur Anmeldung",
 	"shell_skip_to_content": "Zum Inhalt springen",
 	"shell_navigation": "Hauptnavigation",
+	"shell_version": "SerMon {version}",
 	"shell_settings": "Einstellungen",
 	"nav_fleet": "Flotte",
 	"command_palette": "Suchen",

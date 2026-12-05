@@ -73,6 +73,7 @@ are folded into one line.
 The navigation on the left orders the pages into **Monitor** (fleet, alerts with the number of open alerts),
 **Analyze** (dashboards, capacity, heatmap, compare, anomalies), **Events** (logs, security, updates) and **Manage**.
 **Ctrl+K** (⌘K) opens the command palette: type a page, a node (name, group, system) or an action and press Enter.
+The bottom of the navigation shows the version of SerMon (give it when asking the operator or reporting a bug).
 
 - [Fleet](../../help/en/pages/fleet.md)
 - [Tags](../../help/en/concepts/tags.md)

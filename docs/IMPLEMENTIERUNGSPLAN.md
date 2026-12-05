@@ -7171,6 +7171,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Ziel:** Was der Agent nach dem Empfang tut, liegt immer nach `sent_at`.
 - **Abhängig von:** M4-19
 
+#### ☑ V1-37 – Version des Servers in der Seitenleiste · W · S
+> Erledigt (2026-12-05): `ServerVersion` unten in der Seitenleiste (und im Menü unter `lg`) zeigt „SerMon
+> {version}“ aus `SystemService.GetVersion` (gab es seit M0, nur angemeldet; ohne Server-Änderung). Der Client
+> (`#lib/api/system.js`) lädt erst nach dem ersten Rendern, fragt einmal je Seitenaufruf für beide Navigationen,
+> nach einem Fehler beim nächsten Mal erneut, und gar nicht, solange die Org die Einrichtung des zweiten Faktors
+> verlangt (der Server lehnt dann ab). Ohne Antwort bleibt die Zeile leer.
+> - **Tests:** Komponente (Anzeige, einmal fragen, Fehler und erneut, nicht ohne zweiten Faktor; die Mutationen am
+>   Cache fallen auf), E2E (unten in der Seitenleiste unter der Navigation bei 1280 px; der Mock `installed()`
+>   antwortet jetzt mit einer Version), Budgets unverändert eingehalten (Flotte 164,8 KiB, alle Bundles 534,5 KiB).
+>   Benutzerhandbuch DE/EN.
+- **Ziel:** Wer angemeldet ist, sieht, welche Version von SerMon läuft – für Rückfragen an den Betreiber und
+  Fehlermeldungen (Product Owner, 2026-12-05). Nur angemeldet, wie die RPC (keine Version für Fremde, Fingerprinting).
+- **Abhängig von:** V1-03
+
 **v1.0 fertig, wenn:**
 
 - Ein Release ist veröffentlicht: Images, Binaries, Pakete und Repos signiert, mit SBOM und Provenance.

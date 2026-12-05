@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.6](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.5...v1.0.0-rc.6) (2026-12-05)
+
+
+### Bug Fixes
+
+* **server:** record a run as sent before sending it ([c1ea490](https://github.com/pmoscode/SerMon/commit/c1ea490a7562810ad9323d54eb5522d5dd7b4b71))
+
+
+### Reverts
+
+* **load-test:** no live streams in the report ([13a3b30](https://github.com/pmoscode/SerMon/commit/13a3b308b7fbbf005ae984eab9907ef98b2fa0b6))
+
 ## [1.0.0-rc.5](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.4...v1.0.0-rc.5) (2026-12-04)
 
 

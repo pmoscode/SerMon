@@ -30,6 +30,8 @@ type fakeCommands struct {
 	// cancels are the sent runs withdrawn; cancelSent those whose cancel went out (M4-31).
 	cancels    []uuid.UUID
 	cancelSent map[uuid.UUID]bool
+	// sentAt is the time of the last MarkSent.
+	sentAt time.Time
 }
 
 func (f *fakeCommands) Cancels(_ context.Context, _ tenant.OrgID, _ identity.NodeID, resend bool) ([]uuid.UUID, error) {
@@ -76,9 +78,10 @@ func (f *fakeCommands) Deliverable(_ context.Context, _ tenant.OrgID, node ident
 	return out, nil
 }
 
-func (f *fakeCommands) MarkSent(_ context.Context, _ tenant.OrgID, _ identity.NodeID, ids []uuid.UUID, _ time.Time) error {
+func (f *fakeCommands) MarkSent(_ context.Context, _ tenant.OrgID, _ identity.NodeID, ids []uuid.UUID, now time.Time) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.sentAt = now
 	for i := range f.commands {
 		for _, id := range ids {
 			if f.commands[i].ID == id {
@@ -222,6 +225,45 @@ func TestSession_DeliversTheNodesCommands(t *testing.T) {
 		if c.ID == expired.ID && c.State != command.Pending || c.ID == foreign.ID && c.State != command.Pending {
 			t.Errorf("%v went out: %+v", c.ID, c)
 		}
+	}
+}
+
+// The time a run went out is before the agent could act on it: a self-update reconnects within a
+// second, and the health check of a rollout waits for a session begun after the sending. Recorded
+// after the sending, it once came 33 ms after the new session, and the check failed a healthy node
+// (test operation, V1-36). Many commands make the gap wide.
+func TestSession_RecordsTheSendingBeforeTheAgentCanAct(t *testing.T) {
+	commands := &fakeCommands{}
+	for range 200 {
+		commands.add(newRun(command.Refresh, nodeX, time.Hour))
+	}
+	s := startServerFull(t, newTestCA(t), 0, nil, []agentapi.HandlerOption{agentapi.WithCommands(commands, time.Hour)})
+	cert, _ := s.ca.agentCert(t, orgX, nodeX)
+	stream := s.client(t, &cert, tls.VersionTLS13).Session(context.Background())
+	defer func() { _ = stream.CloseRequest() }()
+	if err := stream.Send(helloMsg()); err != nil {
+		t.Fatal(err)
+	}
+	nextCommand(t, stream)
+	received := time.Now()
+	for range 199 {
+		nextCommand(t, stream)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		commands.mu.Lock()
+		sentAt := commands.sentAt
+		commands.mu.Unlock()
+		if !sentAt.IsZero() {
+			if sentAt.After(received) {
+				t.Errorf("recorded as sent at %v, after the agent had the first run at %v", sentAt, received)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("never recorded as sent")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 

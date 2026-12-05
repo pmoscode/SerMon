@@ -94,6 +94,9 @@ func (h *SessionHandler) deliverCommands(ctx context.Context, id Identity, resen
 		return nil
 	}
 	sent := make([]uuid.UUID, 0, len(waiting))
+	// The time before the first send: the agent may act at once (a self-update reconnects within a
+	// second), and the health check of a rollout wants a session begun after the sending (V1-36).
+	at := time.Now()
 	for _, c := range waiting {
 		msg, ok := commandMessage(c, time.Now())
 		if !ok {
@@ -105,7 +108,7 @@ func (h *SessionHandler) deliverCommands(ctx context.Context, id Identity, resen
 		sent = append(sent, c.ID)
 		h.logger.InfoContext(ctx, "command sent", "node", id.Node.String(), "run_id", c.ID.String(), "kind", int(c.Kind))
 	}
-	if err := h.commands.MarkSent(ctx, id.Org, id.Node, sent, time.Now()); err != nil {
+	if err := h.commands.MarkSent(ctx, id.Org, id.Node, sent, at); err != nil {
 		h.logger.WarnContext(ctx, "record sent commands failed", "node", id.Node.String(), "error", err)
 	}
 	return nil

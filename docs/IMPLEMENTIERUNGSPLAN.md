@@ -6622,7 +6622,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Orgs ohne eigene Einstellung nur noch 90 Tage statt eines Jahres, Älteres geht beim ersten Lauf
   (`SERMON_EVENT_RETENTION`, V1-22); das Log-Histogramm über lange Zeiträume zählt erst ab dem Update, über die Tage
   davor zeigt es bis zu 14 Tage lang weniger Zeilen, als Loki hat (V1-24).
-- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 bis V1-35 (V1-24 vor dem Release: Product Owner, 2026-11-27)
+- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 bis V1-36 (V1-24 vor dem Release: Product Owner, 2026-11-27)
 
 #### ☑ V1-18 – Performance-Nachweis im Testbetrieb · X · M
 > Erledigt (2026-12-04): `1.0.0-rc.2` im Homelab des Product Owners vom 2026-11-28 bis 2026-12-04 (157 h,
@@ -7157,6 +7157,19 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   stundenlang unbemerkt. Ein einzelner gescheiterter Lauf nach einem Neustart soll nicht melden; eine Meldung nennt den
   Job und den Fehler (soweit lesbar) und verweist auf die Fehlersuche (Product Owner, 2026-12-04: vor v1.0).
 - **Abhängig von:** V1-34
+
+#### ☑ V1-36 – Zeitpunkt „gesendet“ vor dem Senden · S · S
+> Erledigt (2026-12-05): Der Server nimmt den Zeitpunkt für `sent_at` vor dem ersten Senden der Kommandos einer
+> Session, nicht danach. Test `TestSession_RecordsTheSendingBeforeTheAgentCanAct` (200 Kommandos auf einmal: vorher
+> 5 von 5 rot, ~3 ms nach dem ersten Empfang, danach grün; die Mutation zurück auf „danach“ fällt auf).
+- **Befund (Testbetrieb, 2026-12-05):** Im nächtlichen Fenster aktualisierte sich der Agent eines Hosts (Auftrag 03:00:08,
+  Ende 03:00:13 mit Exit-Code 0) und verband sich neu (Session 03:00:12.051). Der Server hatte `sent_at` aber erst
+  nach dem Senden und der Log-Zeile notiert (03:00:12.084, 33 ms nach der neuen Session). Der Health-Check des Rollouts
+  verlangt eine Session, die nach dem Senden begann, wartete 10 min vergeblich und stoppte den Rollout („health check:
+  not back online in time“) – der Host war die ganze Zeit online. Jeder schnelle Host konnte das treffen, nicht nur
+  bei Agent-Updates (Reboot-Läufe prüfen dasselbe).
+- **Ziel:** Was der Agent nach dem Empfang tut, liegt immer nach `sent_at`.
+- **Abhängig von:** M4-19
 
 **v1.0 fertig, wenn:**
 

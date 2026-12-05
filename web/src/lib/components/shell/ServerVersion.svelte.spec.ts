@@ -21,15 +21,15 @@ describe('ServerVersion', () => {
 
 	it('shows the version of the server', async () => {
 		vi.spyOn(systemApi, 'getVersion').mockResolvedValue({ version: '1.0.0-rc.6' } as never);
-		render(ServerVersion);
+		render(ServerVersion, { delay: 0 });
 
 		await expect.element(page.getByText('SerMon 1.0.0-rc.6')).toBeVisible();
 	});
 
 	it('asks the server once for both navigations', async () => {
 		const get = vi.spyOn(systemApi, 'getVersion').mockResolvedValue({ version: '1.2.3' } as never);
-		render(ServerVersion);
-		render(ServerVersion);
+		render(ServerVersion, { delay: 0 });
+		render(ServerVersion, { delay: 0 });
 
 		await expect.poll(() => page.getByText('SerMon 1.2.3').elements()).toHaveLength(2);
 		expect(get).toHaveBeenCalledTimes(1);
@@ -40,12 +40,20 @@ describe('ServerVersion', () => {
 			.spyOn(systemApi, 'getVersion')
 			.mockRejectedValueOnce(new ConnectError('down', Code.Unavailable))
 			.mockResolvedValueOnce({ version: '1.2.3' } as never);
-		const first = await render(ServerVersion);
+		const first = await render(ServerVersion, { delay: 0 });
 		await expect.poll(() => get.mock.calls.length).toBe(1);
 		expect(page.getByText(/SerMon/).elements()).toHaveLength(0);
 		await first.unmount();
 
-		render(ServerVersion);
+		render(ServerVersion, { delay: 0 });
+		await expect.element(page.getByText('SerMon 1.2.3')).toBeVisible();
+	});
+
+	it('waits until after the first paint', async () => {
+		const get = vi.spyOn(systemApi, 'getVersion').mockResolvedValue({ version: '1.2.3' } as never);
+		render(ServerVersion, { delay: 200 });
+		await new Promise((r) => setTimeout(r, 50));
+		expect(get).not.toHaveBeenCalled();
 		await expect.element(page.getByText('SerMon 1.2.3')).toBeVisible();
 	});
 
@@ -53,7 +61,7 @@ describe('ServerVersion', () => {
 	it('does not ask while the second factor must be set up', async () => {
 		sessionState.current = { ...fakeSession('Alpha'), secondFactorSetupRequired: true };
 		const get = vi.spyOn(systemApi, 'getVersion').mockResolvedValue({ version: '1.2.3' } as never);
-		render(ServerVersion);
+		render(ServerVersion, { delay: 0 });
 		await new Promise((r) => setTimeout(r, 50));
 		expect(get).not.toHaveBeenCalled();
 

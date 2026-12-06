@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # breaking check compares against origin/main
+          fetch-depth: 0 # breaking check compares against origin/main, the migrations against the last release
       - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
         with:
           version: ${{ env.BUF_VERSION }}
@@ -74,6 +74,8 @@ jobs:
           tool: just@${{ env.JUST_VERSION }}
       - run: just lint-proto
       - run: just breaking-proto origin/main
+      # Released migrations stay as they are (V1-06): an installation runs only what it lacks.
+      - run: just check-migrations
 
   generated-code:
     name: generated code up to date

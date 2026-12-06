@@ -190,6 +190,11 @@ test-scripts:
     sh scripts/release-keys_test.sh
     sh scripts/verify-release_test.sh
     sh scripts/use-release_test.sh
+    sh scripts/check-migrations_test.sh
+
+# Released migrations unchanged, new ones after them (V1-06); against REF or the newest release before HEAD
+check-migrations ref="":
+    sh scripts/check-migrations.sh {{ ref }}
 
 # A release without GitHub, with keys of this run: binaries, signatures, packages, repositories, offline checks; IMAGE=1 also builds the server image of the release (V1-03; Docker required)
 release-dry-run version="0.0.1-rc.1":

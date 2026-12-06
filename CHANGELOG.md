@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0-rc.7](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.6...v1.0.0-rc.7) (2026-12-06)
+
+
+### Features
+
+* **web:** show the server version at the bottom of the sidebar ([0fab6b5](https://github.com/pmoscode/SerMon/commit/0fab6b535a84b53ec60e4deaf9addc0b4b8f1d0c))
+
+
+### Bug Fixes
+
+* **server:** a run keeps the time it was first sent ([59de333](https://github.com/pmoscode/SerMon/commit/59de333209b75a4855ac376f476d36964143538b))
+* **web:** load the server version after the first paint ([7fbe490](https://github.com/pmoscode/SerMon/commit/7fbe4907bc7e3a5b2814ebe104f82d0267935f48))
+
 ## [1.0.0-rc.6](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.5...v1.0.0-rc.6) (2026-12-05)
 
 

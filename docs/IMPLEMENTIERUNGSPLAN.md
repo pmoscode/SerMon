@@ -7158,34 +7158,21 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Job und den Fehler (soweit lesbar) und verweist auf die Fehlersuche (Product Owner, 2026-12-04: vor v1.0).
 - **Abhängig von:** V1-34
 
-#### ☑ V1-36 – Zeitpunkt „gesendet“ vor dem Senden · S · S
-> Erledigt (2026-12-05): Der Server nimmt den Zeitpunkt für `sent_at` vor dem ersten Senden der Kommandos einer
-> Session, nicht danach. Test `TestSession_RecordsTheSendingBeforeTheAgentCanAct` (200 Kommandos auf einmal: vorher
-> 5 von 5 rot, ~3 ms nach dem ersten Empfang, danach grün; die Mutation zurück auf „danach“ fällt auf).
-- **Befund (Testbetrieb, 2026-12-05):** Im nächtlichen Fenster aktualisierte sich der Agent eines Hosts (Auftrag 03:00:08,
-  Ende 03:00:13 mit Exit-Code 0) und verband sich neu (Session 03:00:12.051). Der Server hatte `sent_at` aber erst
-  nach dem Senden und der Log-Zeile notiert (03:00:12.084, 33 ms nach der neuen Session). Der Health-Check des Rollouts
-  verlangt eine Session, die nach dem Senden begann, wartete 10 min vergeblich und stoppte den Rollout („health check:
-  not back online in time“) – der Host war die ganze Zeit online. Jeder schnelle Host konnte das treffen, nicht nur
-  bei Agent-Updates (Reboot-Läufe prüfen dasselbe).
-- **Ziel:** Was der Agent nach dem Empfang tut, liegt immer nach `sent_at`.
+#### ☑ V1-36 – Zeitpunkt „gesendet“ bleibt der erste · S · S
+> Erledigt (2026-12-06): `MarkNodeCommandsSent` behält beim erneuten Senden nach einem Reconnect das erste `sent_at`
+> (`COALESCE`); dazu nimmt der Server den Zeitpunkt vor dem ersten Senden einer Session, nicht danach (rc.6). Tests:
+> Store gegen PostgreSQL (zweites Senden nach dem Reconnect, `sent_at` bleibt; vorher rot), Session mit 200 Kommandos
+> (Zeitpunkt vor dem ersten Empfang; vorher 5 von 5 rot).
+- **Befund (Testbetrieb, 2026-12-05 und -06):** Im nächtlichen Fenster aktualisierte sich der Agent eines Hosts
+  (Auftrag 03:00:08, Ende 03:00:13 mit Exit-Code 0) und verband sich neu (Session 03:00:12.051). Die neue Session
+  schickte den Lauf, der noch kein Ergebnis hatte, ein zweites Mal und überschrieb dabei `sent_at` (03:00:12.084,
+  33 ms nach ihrem Beginn). Der Health-Check des Rollouts verlangt eine Session, die nach dem Senden begann, wartete
+  10 min vergeblich und stoppte den Rollout („health check: not back online in time“) – der Host war die ganze Zeit
+  online. Das trifft jedes Agent-Update im Rollout, dessen Ergebnis erst die neue Session meldet. Die erste Diagnose
+  (Zeitpunkt nach statt vor dem Senden, rc.6) war zu kurz gegriffen: in der zweiten Nacht scheiterte derselbe Host
+  mit rc.6 gleich.
+- **Ziel:** `sent_at` ist das erste Senden; was der Agent danach tut, liegt immer dahinter.
 - **Abhängig von:** M4-19
-
-#### ☑ V1-37 – Version des Servers in der Seitenleiste · W · S
-> Erledigt (2026-12-05): `ServerVersion` unten in der Seitenleiste (und im Menü unter `lg`) zeigt „SerMon
-> {version}“ aus `SystemService.GetVersion` (gab es seit M0, nur angemeldet; ohne Server-Änderung). Der Client
-> (`#lib/api/system.js`) lädt erst 1,5 s nach dem ersten Rendern wie die Zahl der offenen Alerts (die Node-Seite lag
-> unter Linux sonst 0,4 KiB über der Reserve von M2-34), fragt einmal je Seitenaufruf für beide Navigationen,
-> nach einem Fehler beim nächsten Mal erneut, und gar nicht, solange die Org die Einrichtung des zweiten Faktors
-> verlangt (der Server lehnt dann ab). Ohne Antwort bleibt die Zeile leer.
-> - **Tests:** Komponente (Anzeige, erst nach dem ersten Rendern, einmal fragen, Fehler und erneut, nicht ohne zweiten
->   Faktor; die Mutationen an Cache und Verzögerung fallen auf), E2E (unten in der Seitenleiste unter der Navigation
->   bei 1280 px; der Mock `installed()` antwortet jetzt mit einer Version), Budgets unverändert (Node-Seite 189,3 KiB
->   unter macOS, alle Bundles 534,5 KiB).
->   Benutzerhandbuch DE/EN.
-- **Ziel:** Wer angemeldet ist, sieht, welche Version von SerMon läuft – für Rückfragen an den Betreiber und
-  Fehlermeldungen (Product Owner, 2026-12-05). Nur angemeldet, wie die RPC (keine Version für Fremde, Fingerprinting).
-- **Abhängig von:** V1-03
 
 **v1.0 fertig, wenn:**
 

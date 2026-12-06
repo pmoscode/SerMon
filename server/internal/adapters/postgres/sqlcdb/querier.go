@@ -412,7 +412,8 @@ type Querier interface {
 	LogCountsRange(ctx context.Context, arg LogCountsRangeParams) ([]LogCountsRangeRow, error)
 	MarkCancelsSent(ctx context.Context, arg MarkCancelsSentParams) error
 	MarkLogsErased(ctx context.Context, at *time.Time) error
-	// A refresh has no result: sent is done.
+	// A refresh has no result: sent is done. A run sent again after a reconnect keeps the time it first
+	// went out: the health check of a rollout wants a session begun after that (V1-36).
 	MarkNodeCommandsSent(ctx context.Context, arg MarkNodeCommandsSentParams) error
 	// Moves seen_at forward to the newest data time of a write (never back).
 	MarkSeriesSeen(ctx context.Context, arg MarkSeriesSeenParams) error

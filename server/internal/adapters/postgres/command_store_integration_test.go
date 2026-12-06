@@ -91,6 +91,15 @@ func TestCommandStore_DeliversOnceAndAgainAfterAReconnect(t *testing.T) {
 	if ids := commandIDs(resend); len(ids) != 1 || ids[0] != update.ID {
 		t.Errorf("after a reconnect = %+v, want the update only (the refresh is done)", resend)
 	}
+	// Sent again in the new session, it keeps the time it first went out: the health check of a
+	// rollout wants a session begun after that, and the new session of an agent that updated itself
+	// is older than the resending (test operation, V1-36).
+	if err := s.MarkSent(ctx, f.org, f.node, commandIDs(resend), updatesNow.Add(6*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if c, _, _ := s.Get(ctx, f.org, update.ID); c.SentAt == nil || !c.SentAt.Equal(updatesNow.Add(3*time.Second)) {
+		t.Errorf("sent at %v after the resending, want the first sending at %v", c.SentAt, updatesNow.Add(3*time.Second))
+	}
 	for id, want := range map[uuid.UUID]command.State{update.ID: command.Sent, refresh.ID: command.Done, old.ID: command.Expired} {
 		c, ok, err := s.Get(ctx, f.org, id)
 		if err != nil || !ok || c.State != want {

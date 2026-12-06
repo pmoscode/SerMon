@@ -74,8 +74,9 @@ WHERE n.node_id = ANY (sqlc.arg(node_ids)::uuid[]) AND n.state IN (2, 3, 4, 8);
 SELECT updates_paused_at FROM organizations WHERE id = current_org_id();
 
 -- name: MarkNodeCommandsSent :exec
--- A refresh has no result: sent is done.
-UPDATE node_commands SET state = CASE WHEN kind = 1 THEN 4 ELSE 2 END, sent_at = sqlc.arg(now)
+-- A refresh has no result: sent is done. A run sent again after a reconnect keeps the time it first
+-- went out: the health check of a rollout wants a session begun after that (V1-36).
+UPDATE node_commands SET state = CASE WHEN kind = 1 THEN 4 ELSE 2 END, sent_at = COALESCE(sent_at, sqlc.arg(now))
 WHERE node_id = sqlc.arg(node_id) AND id = ANY (sqlc.arg(ids)::uuid[]) AND state IN (1, 2);
 
 -- name: RecordNodeCommandResult :one

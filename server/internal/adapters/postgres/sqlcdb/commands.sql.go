@@ -366,7 +366,7 @@ func (q *Queries) MarkCancelsSent(ctx context.Context, arg MarkCancelsSentParams
 }
 
 const markNodeCommandsSent = `-- name: MarkNodeCommandsSent :exec
-UPDATE node_commands SET state = CASE WHEN kind = 1 THEN 4 ELSE 2 END, sent_at = $1
+UPDATE node_commands SET state = CASE WHEN kind = 1 THEN 4 ELSE 2 END, sent_at = COALESCE(sent_at, $1)
 WHERE node_id = $2 AND id = ANY ($3::uuid[]) AND state IN (1, 2)
 `
 
@@ -376,7 +376,8 @@ type MarkNodeCommandsSentParams struct {
 	Ids    []uuid.UUID
 }
 
-// A refresh has no result: sent is done.
+// A refresh has no result: sent is done. A run sent again after a reconnect keeps the time it first
+// went out: the health check of a rollout wants a session begun after that (V1-36).
 func (q *Queries) MarkNodeCommandsSent(ctx context.Context, arg MarkNodeCommandsSentParams) error {
 	_, err := q.db.Exec(ctx, markNodeCommandsSent, arg.Now, arg.NodeID, arg.Ids)
 	return err

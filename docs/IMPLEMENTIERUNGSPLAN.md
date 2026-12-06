@@ -6380,7 +6380,23 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   in der Sicherung.
 - **Abhängig von:** –
 
-#### ☐ V1-06 – Upgrade-Test · X · M
+#### ☑ V1-06 – Upgrade-Test · X · M
+> Erledigt (2026-12-06): Zwei Teile.
+> - **`just check-migrations`** (jeder Push, im Job des Protokolls mit den Tags): jede Migration des letzten Releases
+>   vor HEAD Byte für Byte, neue danach, jede Nummer einmal (Test: 6 von 6 Mutationen fallen auf). Damit gilt die
+>   Regel unten mechanisch.
+> - **`scripts/e2e-upgrade.sh`** (`just e2e-upgrade`, nightly als Job `e2e-upgrade` neben der arm64-Demo, vor jedem
+>   Release, `docs/release.md`): die Demo der Vorversion von ihrem Tag (eigener Agent und Server aus deren Quelle),
+>   Server stoppen und jede Tabelle außer Metriken zählen, dann die Compose dieses Stands über dieselben Volumes und
+>   Secrets – erst die Datenbank (neues Image: ihr Health-Check hebt TimescaleDB an), dann `migrate`, dann der Rest;
+>   die Agent-Hosts bleiben unberührt (`N-1`). Geprüft: dieselben Zeilen in allen Tabellen, alle Migrationen
+>   angewandt, `FORCE ROW LEVEL SECURITY`, Anmeldung, ein Kiosk-Token von vorher, neue Metriken jedes Agents der
+>   Vorversion, Module mit Zugangsdaten nach einem Neustart ihres Agents; zuletzt der Rollback (voriger Server gegen
+>   die migrierte Datenbank: Anmeldung, Agents, Module).
+> - **Lauf lokal** (arm64) von `v1.0.0-rc.3`: Demo grün (8 Tests), 56 Tabellen gleich, Migration 00087 angewandt,
+>   TimescaleDB 2.32.0 → 2.32.1 ohne gescheiterten Job, 7 Agents von rc.3 senden, 2 Module mit Zugangsdaten, Rollback
+>   auf rc.3 läuft. Der erste Lauf zählte wegen einer Schleife über `psql` nur eine Tabelle und war trotzdem grün –
+>   jetzt eine Abfrage für alle und mindestens 20 Tabellen verlangt.
 - **Ziel:** CI installiert die Vorversion (Probe-Release), legt Daten an und Agents verbinden sich, aktualisiert auf
   den aktuellen Stand per `docker compose pull && up -d`; Migrationen mit Lock, Agents N-1 arbeiten mit Server N
   (KONZEPT §5); Rollback-Hinweis geprüft. Ab hier gilt: Migrationen nur noch aufsteigend und nie umnummeriert.

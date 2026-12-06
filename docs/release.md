@@ -86,6 +86,12 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
   ```
 
   Auch „nichts zu tun“ wird hingeschrieben.
+- **Upgrade-Test:** Der Job `e2e-upgrade` in `nightly.yml` (V1-06) muss für den Stand des Release-PRs grün sein,
+  sonst vor dem Merge von Hand starten: `gh workflow run nightly.yml`, lokal `just e2e-upgrade` (`PREV=vX.Y.Z` für
+  eine andere Vorversion). Er spielt die Demo der vorigen Version von ihrem Tag ein, aktualisiert mit der Compose des
+  Release-PRs (Agents der Vorversion bleiben), prüft Zeilen, Migrationen, Anmeldung, Kiosk, Agents und Module und
+  startet zuletzt den vorigen Server gegen die migrierte Datenbank – das ist der Rollback, den der Abschnitt Upgrade
+  verspricht. Dass veröffentlichte Migrationen unverändert bleiben, prüft `just check-migrations` bei jedem Push.
 - **Freigabe:** Actions → Lauf `release` → *Review deployments* → `release` → Approve. Vorher die Jobs `gate`,
   `agent` und `tools` ansehen: Version, Commit.
 - **Danach:** Der Job `verify` muss grün sein. Lokal nachprüfen: `just verify-release X.Y.Z` (braucht cosign,

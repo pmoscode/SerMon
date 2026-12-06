@@ -1,7 +1,8 @@
 # Nightly checks that take too long for every push (M2-21): the whole E2E demo on a native arm64
 # runner (ci.yml runs the fast one on amd64 for every change; since M4-28 only this one has the
 # anomalies, the rollout and the budget during a listing), then its backup restored into a new
-# environment (V1-07), and the agent packages for arm64.
+# environment (V1-07), and the agent packages for arm64; next to it the upgrade from the previous
+# release (V1-06).
 name: nightly
 
 on:
@@ -32,6 +33,72 @@ defaults:
     shell: bash
 
 jobs:
+  e2e-upgrade:
+    name: upgrade from the previous release (real stack, its agents kept)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the release tags: the previous release is built from its tag
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Install pinned Rust toolchain (agent/rust-toolchain.toml)
+        working-directory: agent
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: agent
+          key: release
+      - name: Cache zig archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: zig-archive
+          key: zig-${{ env.ZIG_VERSION }}-aarch64-linux
+      - name: Install zig (pinned version, checksum verified on every run)
+        run: |
+          archive="zig-archive/zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
+          if [ ! -f "$archive" ]; then
+            mkdir -p zig-archive
+            curl -fsSLo "$archive" "https://ziglang.org/download/${ZIG_VERSION}/zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
+          fi
+          echo "${ZIG_SHA256_AARCH64}  ${archive}" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/zig"
+          tar -xJf "$archive" -C "$RUNNER_TEMP/zig" --strip-components=1
+          echo "$RUNNER_TEMP/zig" >> "$GITHUB_PATH"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.node-version
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - run: ../scripts/ci-playwright-install.sh
+        working-directory: web
+      - uses: taiki-e/install-action@4a76afe23f9e08d2d9550fb56e556444e8611d21 # v2.90.4
+        with:
+          tool: just@${{ env.JUST_VERSION }},cargo-zigbuild@${{ env.CARGO_ZIGBUILD_VERSION }}
+      # The demo of the previous release from its tag, then the compose of this checkout over it
+      # with that release's agents kept, the checks and the rollback (scripts/e2e-upgrade.sh).
+      - run: just e2e-upgrade
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-upgrade
+          path: |
+            deploy/e2e/.upgrade/*.log
+            deploy/e2e/.upgrade/*.txt
+            deploy/e2e/.upgrade/prev/web/test-results/
+            deploy/e2e/.build/server.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   e2e-demo-arm64:
     name: e2e demo on arm64 (real stack, agents in systemd and OpenRC containers)
     runs-on: ubuntu-24.04-arm

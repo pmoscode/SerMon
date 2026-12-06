@@ -1738,7 +1738,11 @@ SerMon/
 ### Versionierung
 
 - SemVer für Server und Agent (gemeinsame Version). Der Server unterstützt Agent-Versionen `N` und `N-1` (Minor).
-- Datenbankmigrationen nur vorwärts, mit Upgrade-Tests (Fixture-DB der Vorversion → Migration → Tests).
+- Datenbankmigrationen nur vorwärts: Veröffentlichte bleiben Byte für Byte, neue kommen danach (`just check-migrations`
+  bei jedem Push gegen den letzten Release-Tag). Upgrade-Test nightly (V1-06, `scripts/e2e-upgrade.sh`): die Demo
+  der Vorversion von ihrem Tag, darüber die Compose des aktuellen Stands mit den Agents der Vorversion (`N-1`); geprüft
+  werden die Zeilen jeder Tabelle, die Migrationen, Anmeldung, Kiosk, Agents und Module, zuletzt der Rollback auf den
+  vorigen Server gegen die migrierte Datenbank.
 
 ---
 

@@ -139,6 +139,10 @@ e2e-demo-full:
 e2e-restore:
     scripts/e2e-restore.sh
 
+# The previous release in use, then this checkout over it with its agents kept, checks and rollback (V1-06); PREV=vX to choose it; nightly
+e2e-upgrade:
+    scripts/e2e-upgrade.sh
+
 # Load test (V1-08): virtual nodes with modules, scenarios and logs against the production compose,
 # sampled by scripts/load-report.sh into a Markdown report with limits (KEEP=1, SKIP_BUILD=1 as for the demo)
 load-test duration="3h" nodes="50":

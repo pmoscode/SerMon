@@ -7078,14 +7078,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   welchem (Product Owner, 2026-11-29).
 - **Abhängig von:** –
 
-#### ☐ V1-32 – Hinweise und Nachtest aus dem Pentest · S+X · S 🔒
-> Stand (2026-12-04): Nachtest mit rc.4 im Testbetrieb (`docs/security/pentest-v1.md`, Abschnitt Nachtest): B1
-> bestanden; B2 hält 20/s, aber die abgewiesenen Anfragen einer Sitzung verbrauchten das Budget der Adresse – behoben
-> (zuerst die Sitzung, dann die Adresse). V1-33 gemessen: `chart_24h` p50/p95 von 182/208 auf 62/95 ms, PostgreSQL
-> p95 von 51 auf 9 % (8 h). B4 behoben (Verbindungsfehler ohne Ursache, T139), B5 behoben (keine Nummer der Events in
-> der API, Seitentoken versiegelt, T140), B6 behoben (Empfänger nur an Domains); alles in rc.5, Nachtest der
-> Nachbesserung von B2 mit rc.5 bestanden (zweite Sitzung derselben Adresse 20/20). Pentest-Orgs gelöscht, Test-Agents
-> und Zugangsdaten entfernt. Offen: Lauf über einen Tag (`/root/load/rc5`) für die Wirkung von V1-33.
+#### ☑ V1-32 – Hinweise und Nachtest aus dem Pentest · S+X · S 🔒
+> Erledigt (2026-12-06): Nachtest und restliche Befunde (`docs/security/pentest-v1.md`, Abschnitt Nachtest):
+> - **B1** mit rc.4 bestanden: zurückgespielter Puffer, der Agent macht sofort weiter.
+> - **B2** mit rc.4: 20/s je Sitzung, aber die abgewiesenen Anfragen verbrauchten das Budget der Adresse – behoben
+>   (zuerst die Sitzung), Nachtest mit rc.5 bestanden (zweite Sitzung derselben Adresse 20 von 20).
+> - **B4** (Verbindungsfehler ohne Ursache, T139), **B5** (keine Nummer der Security-Events in der API, Seitentoken
+>   versiegelt, T140), **B6** (E-Mail-Empfänger nur an Domains) in rc.5.
+> - Pentest-Orgs am 2026-12-05 gelöscht (mit ihren Konten), Test-Agents und Zugangsdaten entfernt.
+> - **Wirkung von V1-33** über 32 h mit rc.5 (`/root/load/rc5`): `chart_24h` p50/p95 62/86 ms statt 182/208 ms;
+>   die Abfrage selbst 19 ms (`EXPLAIN ANALYZE` im Testbetrieb, 8 Serien × 1 438 Punkte). Der Rest bis 60 ms ist die
+>   Antwort (~1 MB JSON für einen Tag in Minutenauflösung) – kein Datenbank-Thema. Alle 21 Grenzen gehalten.
+> - **Nebenbefunde:** Eine angemeldete, offene UI (Flotte und Node-Seite, alle 10 s) kostet im Testbetrieb ~5 %
+>   PostgreSQL und ~1,5 % Server eines Kerns, ohne sie läuft der Server fast leer – erklärt die Mehrlast der ersten
+>   Nacht. Der gescheiterte Update-Rollout beider Nächte wurde V1-36.
 - **Ziel:** Die restlichen Befunde aus V1-12 (`docs/security/pentest-v1.md`) und der Nachtest der behobenen:
   - **B4:** Die Meldung einer gescheiterten Zustellung nennt keine Ursache der Verbindung mehr (offen, abgewiesen,
     Timeout), nur Ziel und Status; die Ursache steht im Server-Log. Sonst tastet ein Admin über Test-Nachrichten

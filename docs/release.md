@@ -58,6 +58,19 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
 5. **Actions-Einstellungen:** Settings → Actions → General → *Workflow permissions*: „Read repository contents“ und
    **„Allow GitHub Actions to create and approve pull requests“** an (release-please öffnet den PR mit dem
    `GITHUB_TOKEN`).
+   *Actions permissions* (Review V1-15): „Allow pmoscode, and select non-pmoscode, actions and reusable workflows“,
+   „Allow actions created by GitHub“ an, dazu genau diese Muster – auch die Actions, die die SLSA-Generatoren selbst
+   aufrufen (sonst scheitert `release.yml` beim Start, `startup_failure`):
+
+   ```text
+   Swatinem/rust-cache@*, bufbuild/buf-action@*, golangci/golangci-lint-action@*, googleapis/release-please-action@*,
+   ossf/scorecard-action@*, pnpm/action-setup@*, taiki-e/install-action@*, zizmorcore/zizmor-action@*,
+   slsa-framework/*, softprops/action-gh-release@*, google-github-actions/auth@*, sigstore/cosign-installer@*
+   ```
+
+   Eine neue Action eines Dritten (Renovate, eigene Änderung) kommt erst nach ihrem Eintrag hier durch. „Require
+   actions to be pinned to a full-length commit SHA“ bleibt aus: die SLSA-Generatoren hängen am Tag (ADR 0006).
+   In der Environment `release` „Allow administrators to bypass“ ausschalten: jede Freigabe ist ausdrücklich.
 6. **Tags schützen:** Settings → Rules → Rulesets → New tag ruleset `release tags`, Ziel `v*`: *Restrict updates* und
    *Restrict deletions* (ein veröffentlichter Tag wird nie verschoben). Das Anlegen bleibt frei, release-please legt
    die Tags an.

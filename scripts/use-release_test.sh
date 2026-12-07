@@ -174,8 +174,13 @@ export FAKE_COSIGN_VERSION=v2.5.3
 PATH="$work/bin:$work/docker-bin:$work/tools:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1 || fail "cosign 2 and docker: $(cat "$work/out")"
 grep -qx "SERMON_IMAGE_DIGEST=$d1" "$work/.env" || fail "with cosign 2 the container's digest is not in .env"
 grep -q "cosign v2.5.3" "$work/out" || fail "the old cosign is not named: $(cat "$work/out")"
+# Without docker: a PATH of only the tools the script uses (CI runners have docker in /usr/bin).
+mkdir "$work/sys"
+for tool in sh cat chmod curl cut date dd dirname grep head mkdir mktemp mv od openssl rm sed sort stat tr wc; do
+	ln -s "$(command -v "$tool")" "$work/sys/$tool"
+done
 fresh
-if PATH="$work/bin:$work/tools:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1; then fail "cosign 2 without docker passed"; fi
+if PATH="$work/bin:$work/sys" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1; then fail "cosign 2 without docker passed"; fi
 grep -q "cosign 3 or later" "$work/out" || fail "cosign 2 without docker: $(cat "$work/out")"
 unset FAKE_COSIGN_VERSION
 

@@ -90,14 +90,16 @@ ORDER BY rn.rollout_id, rn.position;
 
 -- name: ListRolloutNodeViews :many
 -- The nodes with what a rollout needs: online, their session, their report and whether a
--- critical alert other than offline or rebooted fires.
+-- critical alert fires other than offline, rebooted and the alerts about updates themselves (a
+-- pending reboot is what an update leaves, V1-38).
 SELECT n.id, n.group_id, n.hostname, n.last_seen_at, n.connected_at,
        coalesce(n.agent_version, '')::text AS agent_version, n.install_method, n.architecture,
        s.received_at, s.availability, s.package_manager, s.total_count, s.security_count, s.reboot_required,
        s.allow_remote_updates, s.allow_remote_reboot, s.allow_self_update,
        EXISTS (SELECT 1 FROM alert_instances a
                WHERE a.node_id = n.id AND a.state = 3
-                 AND a.rule_id NOT IN ('system.node.offline', 'system.node.rebooted'))::boolean AS critical
+                 AND a.rule_id NOT IN ('system.node.offline', 'system.node.rebooted')
+                 AND a.rule_id NOT LIKE 'system.updates.%')::boolean AS critical
 FROM nodes n LEFT JOIN node_update_state s ON s.org_id = n.org_id AND s.node_id = n.id
 ORDER BY n.hostname, n.id;
 

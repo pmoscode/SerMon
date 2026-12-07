@@ -13,7 +13,8 @@ Paketen, den Läufen und „Jetzt aktualisieren“.
 
 Ein Rollout installiert die Updates einer Gruppe – nach ihrer Policy in einem Fenster oder von Hand. Jeder Node geht
 durch „wartet“, „aktualisiert“, „startet neu“ und „Health-Check“ bis „fertig“; sonst steht dort, warum er
-fehlgeschlagen ist oder übersprungen wurde (offline, ohne Root-Helper, vom Host verboten, Fensterende).
+fehlgeschlagen ist oder übersprungen wurde (offline, schon ein kritischer Alert, ohne Root-Helper, vom Host verboten,
+Fensterende).
 
 **Abbrechen** stoppt einen laufenden Rollout (Recht „Updates ausführen“ auf der Gruppe, mit erneuter Anmeldung):
 wartende Nodes werden übersprungen, Läufe, die der Node noch nicht begonnen hat, zurückgezogen; Nodes, die gerade

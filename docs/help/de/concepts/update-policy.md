@@ -19,7 +19,9 @@ Fensterende startet kein Node mehr; laufende werden fertig.
 - **Neustart nach Updates:** nur wenn der Node ihn braucht, der Host ihn erlaubt (`allow_remote_reboot`) und das
   Fenster offen ist.
 - **Health-Check:** In dieser Zeit muss der Node wieder online sein – nach einem Neustart mit einer neuen Verbindung –
-  und eine Minute lang ohne kritischen Alert.
+  und eine Minute lang ohne kritischen Alert. Nicht mit zählen „offline“, „neu gestartet“ und die Alerts über Updates
+  selbst („Neustart nötig“, „Update fehlgeschlagen“, „Rollout gestoppt“). Ein Node, der schon vor seinem Zug einen
+  kritischen Alert hat, wird übersprungen, statt aktualisiert – das stoppt den Rollout nicht.
 - **Beim ersten Fehlschlag stoppen:** Danach startet kein weiterer Node; das Ereignis „Rollout gestoppt“ entsteht.
 
 Ändern braucht Admin-Rechte auf allen Gruppen und eine erneute Anmeldung; jede Änderung steht im Audit-Log. Als YAML

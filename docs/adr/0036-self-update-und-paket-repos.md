@@ -262,3 +262,19 @@ Version, Kanäle aus dem Download-Verzeichnis, Repos vom Server.**
   Namens; die billigen Prüfungen (neuer, Vorabversion) vor dem Lesen der bereitgelegten Dateien; nach einer Ablehnung
   prüft der Helper 5 min lang kein Self-Update mehr (keine wiederholte Prüfung von 64 MiB auf Wunsch des Servers).
 
+
+## Nachtrag V1-36 und V1-38 (Testbetrieb)
+
+Drei Nächte mit Update-Fenster im Testbetrieb, zweimal scheiterte der Health-Check eines gesunden Hosts:
+
+- **V1-36 – „gesendet“ ist das erste Senden:** Nach seinem Self-Update verbindet sich der neue Agent; die neue Session
+  schickt den Lauf, der noch kein Ergebnis hat, erneut und überschrieb dabei `sent_at` – 33 ms nach ihrem eigenen
+  Beginn. Der Health-Check („eine Session nach dem Senden“, Nachtrag M4-30) wartete vergeblich. Jetzt behält ein
+  erneutes Senden das erste `sent_at`, und die Session nimmt die Zeit vor dem ersten Senden.
+- **V1-38 – welche kritischen Alerts zählen (Product Owner, 2026-12-07):** Der Health-Check scheiterte an
+  `system.updates.reboot_required`, das seit Tagen feuerte. Die Alerts über Updates selbst (`system.updates.*`: Neustart
+  nötig, Lauf gescheitert, Rollout gestoppt) zählen nicht mehr – ein offener Neustart ist, was ein Update ohne
+  automatischen Neustart hinterlässt. Ein Node, der schon vor seinem Zug einen anderen kritischen Alert hat, wird
+  übersprungen („the node has a critical alert“), auch sein Agent: Sonst gäbe der Health-Check dem Update die Schuld,
+  und ein einziges altes Problem stoppte jeden Rollout der Gruppe. Verworfen: nur Alerts zählen, die nach dem Beginn
+  des Updates kritisch wurden – dann würde ein Host aktualisiert, der schon in Schwierigkeiten ist.

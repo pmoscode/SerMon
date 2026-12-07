@@ -100,7 +100,8 @@ type NodeView struct {
 	// Report is its latest update report (nil: none); ReportAt when the server stored it.
 	Report   *update.Report
 	ReportAt time.Time
-	// Critical: an alert of the node is critical now (the maintenance rules excluded).
+	// Critical: an alert of the node is critical now (offline, rebooted and the alerts about updates
+	// themselves excluded, V1-38).
 	Critical bool
 	// AgentTarget is the release its agent updates itself to ("" if none, M4-19).
 	AgentTarget string
@@ -211,6 +212,9 @@ func Plan(now time.Time, p Policy, current *RolloutRun, nodes []NodeView, runs m
 			n.State, n.Reason = NodeSkipped, "the node is gone"
 		case !v.Online:
 			n.State, n.Reason = NodeSkipped, "the node is offline"
+		case v.Critical:
+			// Its health check would blame the update for what was wrong before (V1-38).
+			n.State, n.Reason = NodeSkipped, "the node has a critical alert"
 		case v.Report == nil || v.Report.Permissions == nil:
 			n.State, n.Reason = NodeSkipped, "the node has no root helper"
 		case p.AgentUpdate == AgentAuto && v.AgentTarget != "" && v.Report.Permissions.SelfUpdate:

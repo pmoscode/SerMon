@@ -6638,7 +6638,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Orgs ohne eigene Einstellung nur noch 90 Tage statt eines Jahres, Älteres geht beim ersten Lauf
   (`SERMON_EVENT_RETENTION`, V1-22); das Log-Histogramm über lange Zeiträume zählt erst ab dem Update, über die Tage
   davor zeigt es bis zu 14 Tage lang weniger Zeilen, als Loki hat (V1-24).
-- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 bis V1-36 (V1-24 vor dem Release: Product Owner, 2026-11-27)
+- **Abhängig von:** V1-03 bis V1-12, V1-17 bis V1-26, V1-32 bis V1-36, V1-38 (V1-24 vor dem Release: Product Owner, 2026-11-27)
 
 #### ☑ V1-18 – Performance-Nachweis im Testbetrieb · X · M
 > Erledigt (2026-12-04): `1.0.0-rc.2` im Homelab des Product Owners vom 2026-11-28 bis 2026-12-04 (157 h,
@@ -7195,6 +7195,18 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   mit rc.6 gleich.
 - **Ziel:** `sent_at` ist das erste Senden; was der Agent danach tut, liegt immer dahinter.
 - **Abhängig von:** M4-19
+
+#### ☑ V1-38 – Health-Check: welche kritischen Alerts zählen · S · S
+> Erledigt (2026-12-07): `ListRolloutNodeViews` zählt `system.updates.*` nicht mehr als kritisch (neben offline und
+> neu gestartet); der Orchestrator überspringt einen Node, der vor seinem Zug schon kritisch ist („the node has a
+> critical alert“), auch sein Agent-Update, ohne den Rollout zu stoppen. Tests: Plan (`…LeavesANodeThatIsAlreadyCritical`,
+> `…SkipsWhatCannotUpdate`; vorher rot: der Node wurde aktualisiert bzw. sein Agent), Store gegen PostgreSQL mit den
+> drei Update-Alerts (ohne die neue Bedingung rot). ADR 0036 Nachtrag V1-36/V1-38, KONZEPT §14.2, Hilfe DE/EN.
+- **Befund (Testbetrieb, 2026-12-07):** Mit V1-36 lief das Agent-Update beider Hosts durch; der Health-Check von
+  `apps-node-1` scheiterte aber an „a critical alert is firing“: `system.updates.reboot_required`, kritisch seit Tagen.
+  Ohne automatischen Neustart hätte jedes Paket-Update, das einen Neustart verlangt, seinen Rollout gestoppt.
+- **Entscheidung (Product Owner, 2026-12-07):** Update-Alerts zählen nicht; wer schon kritisch ist, wird übersprungen.
+- **Abhängig von:** V1-36
 
 **v1.0 fertig, wenn:**
 

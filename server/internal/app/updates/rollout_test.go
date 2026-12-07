@@ -318,10 +318,11 @@ func TestPlan_AMissedHealthCheckFails(t *testing.T) {
 	}
 }
 
-// Offline nodes, nodes without helper or with the host's veto and Alpine in security-auto are
-// skipped with their reason; a node with nothing left is done.
+// Offline nodes, nodes with a critical alert already, nodes without helper or with the host's veto
+// and Alpine in security-auto are skipped with their reason; a node with nothing left is done.
 func TestPlan_SkipsWhatCannotUpdate(t *testing.T) {
-	w := newWorld(t, policy(updates.ModeSecurityAuto, 10, false, false), 5)
+	w := newWorld(t, policy(updates.ModeSecurityAuto, 10, false, false), 6)
+	w.view("web-06").Critical = true
 	w.view("web-05").Online = false
 	w.view("web-04").Report.Permissions = nil
 	w.view("web-03").Report.Permissions.RemoteUpdates = false
@@ -329,7 +330,7 @@ func TestPlan_SkipsWhatCannotUpdate(t *testing.T) {
 	w.view("web-02").Report.Security = 0
 	w.at(0).step()
 	for host, reason := range map[string]string{
-		"web-05": "offline", "web-04": "no root helper", "web-03": "allow_remote_updates", "web-02": "Alpine",
+		"web-06": "critical alert", "web-05": "offline", "web-04": "no root helper", "web-03": "allow_remote_updates", "web-02": "Alpine",
 	} {
 		if n := w.run(host); n.State != updates.NodeSkipped || !strings.Contains(n.Reason, reason) {
 			t.Errorf("%s: %+v", host, n)
@@ -337,6 +338,24 @@ func TestPlan_SkipsWhatCannotUpdate(t *testing.T) {
 	}
 	if n := w.run("web-01"); n.State != updates.NodeUpdating {
 		t.Errorf("web-01: %+v", n)
+	}
+}
+
+// A node with a critical alert before its turn is left alone, its agent too: the health check would
+// blame the update for it (test operation, V1-38). Skipping it doesn't stop the rollout.
+func TestPlan_LeavesANodeThatIsAlreadyCritical(t *testing.T) {
+	p := policy(updates.ModeAllAuto, 1, false, true)
+	p.AgentUpdate = updates.AgentAuto
+	w := newWorld(t, p, 2)
+	w.view("web-01").Critical = true
+	w.view("web-01").AgentTarget = "1.0.1"
+	w.view("web-01").Report.Permissions.SelfUpdate = true
+	got := commands(w.at(0).step())
+	if n := w.run("web-01"); n.State != updates.NodeSkipped || !strings.Contains(n.Reason, "critical alert") {
+		t.Errorf("web-01: %+v", n)
+	}
+	if n := w.run("web-02"); n.State != updates.NodeUpdating || len(got) != 1 || w.rollout.State != updates.RolloutRunning {
+		t.Errorf("web-02: %+v, commands %v, rollout %d", n, got, w.rollout.State)
 	}
 }
 

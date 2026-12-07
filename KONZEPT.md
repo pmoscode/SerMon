@@ -1236,9 +1236,12 @@ spec:
 - **Orchestrator (M4-13):** Je Org läuft er unter einem Lease auf einer Instanz und plant alle 15 s. Beginnt ein Fenster,
   entsteht für die Gruppe ein Rollout mit den Nodes, die etwas zu installieren haben, nach Hostname. Ein Node geht durch
   „wartend → aktualisiert → startet neu → Health-Check → fertig“, sonst „fehlgeschlagen“ oder „übersprungen“ (offline,
-  ohne Helper, Veto des Hosts, Alpine in `security-auto`). Den Reboot entscheidet der Bericht nach dem Update (höchstens
-  5 min abwarten). Gesund ist ein Node, wenn er online ist (nach einem Reboot mit einer Session, die danach begann), seit
-  einer Minute ohne kritischen Alert (außer offline und neu gestartet). Grenzen: 100 Läufe je Org, 500 je Instanz, die
+  schon ein kritischer Alert, ohne Helper, Veto des Hosts, Alpine in `security-auto`). Den Reboot entscheidet der
+  Bericht nach dem Update (höchstens 5 min abwarten). Gesund ist ein Node, wenn er online ist (nach einem Reboot oder
+  Agent-Update mit einer Session, die nach dem ersten Senden begann), seit einer Minute ohne kritischen Alert – außer
+  offline, neu gestartet und den Alerts über Updates selbst (`system.updates.*`: ein offener Neustart ist, was ein
+  Update hinterlässt). Wer schon vor seinem Zug kritisch ist, wird übersprungen statt aktualisiert (V1-38): sonst gäbe
+  der Health-Check dem Update die Schuld. Grenzen: 100 Läufe je Org, 500 je Instanz, die
   Orgs kommen reihum zuerst. Fehlschläge schreiben die Server-Ereignisse `updates.run_failed` bzw.
   `updates.rollout_stopped`; Reboot- und Offline-Alerts des Nodes sind bis Fensterende plus Health-Check stumm, höchstens
   bis sein Teil des Rollouts endet. Ein gestoppter Rollout führt seine laufenden Nodes zu Ende, startet aber weder Reboot

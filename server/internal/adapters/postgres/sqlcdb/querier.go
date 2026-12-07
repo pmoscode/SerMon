@@ -374,7 +374,8 @@ type Querier interface {
 	ListRecentRollouts(ctx context.Context, arg ListRecentRolloutsParams) ([]ListRecentRolloutsRow, error)
 	ListRoleBindings(ctx context.Context) ([]ListRoleBindingsRow, error)
 	// The nodes with what a rollout needs: online, their session, their report and whether a
-	// critical alert other than offline or rebooted fires.
+	// critical alert fires other than offline, rebooted and the alerts about updates themselves (a
+	// pending reboot is what an update leaves, V1-38).
 	ListRolloutNodeViews(ctx context.Context) ([]ListRolloutNodeViewsRow, error)
 	// The nodes of the rollouts the scope may still view: one that moved to another group leaves the
 	// history of its old group for those who can't view the new one (M4-31).

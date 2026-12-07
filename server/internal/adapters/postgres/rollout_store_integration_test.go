@@ -200,8 +200,12 @@ func TestRolloutStore_ReadsCriticalAlertsAndFencesTheSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	owner := setup(t).db.OwnerDSN
-	for rule, counts := range map[string]bool{"system.cpu.usage_high": true, "system.node.offline": false, "system.node.rebooted": false} {
-		// Offline and rebooted are muted during a rollout and don't count.
+	for rule, counts := range map[string]bool{
+		"system.cpu.usage_high": true, "system.node.offline": false, "system.node.rebooted": false,
+		"system.updates.reboot_required": false, "system.updates.run_failed": false, "system.updates.rollout_stopped": false,
+	} {
+		// Offline and rebooted are muted during a rollout and don't count; neither do the alerts about
+		// updates themselves: a pending reboot is what an update leaves (V1-38).
 		ownerExec(t, owner, "DELETE FROM alert_instances WHERE org_id = $1", uuid.UUID(f.org))
 		ownerExec(t, owner, "INSERT INTO alert_instances (org_id, rule_id, node_id, state, since) VALUES ($1, $2, $3, 3, now())",
 			uuid.UUID(f.org), rule, uuid.UUID(f.node))

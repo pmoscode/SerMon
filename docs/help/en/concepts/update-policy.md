@@ -19,7 +19,9 @@ no node starts; running ones finish.
 - **Reboot after updates:** only if the node needs it, the host allows it (`allow_remote_reboot`) and the window is
   open.
 - **Health check:** within this time the node must be back online – after a reboot with a new connection – and a
-  minute without critical alerts.
+  minute without critical alerts. Not counted are "offline", "rebooted" and the alerts about updates themselves
+  ("reboot required", "update failed", "rollout stopped"). A node with a critical alert before its turn is skipped
+  instead of updated – that doesn't stop the rollout.
 - **Stop at the first failure:** then no further node starts; the event "rollout stopped" arises.
 
 Changing needs admin rights on all groups and a fresh sign-in; every change is in the audit log. The policy can be

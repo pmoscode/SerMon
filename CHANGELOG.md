@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0-rc.9](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.8...v1.0.0-rc.9) (2026-12-07)
+
+
+### Bug Fixes
+
+* **release:** bind the image digest to the approval ([0d22a0f](https://github.com/pmoscode/SerMon/commit/0d22a0f45da39bed9eb75eb958c6585fddbb39cf))
+* **release:** no A && B || C in the release scripts ([617d28d](https://github.com/pmoscode/SerMon/commit/617d28d2bbc40d44bd86a88ad1d6f8ea9fd90db9))
+
 ## [1.0.0-rc.8](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.7...v1.0.0-rc.8) (2026-12-07)
 
 

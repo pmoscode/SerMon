@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc.8](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.7...v1.0.0-rc.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* **server:** update alerts do not fail the health check of a rollout ([bd5f22b](https://github.com/pmoscode/SerMon/commit/bd5f22b1a569876823947c56afe8a950237eb1ae))
+
 ## [1.0.0-rc.7](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.6...v1.0.0-rc.7) (2026-12-06)
 
 

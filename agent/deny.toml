@@ -10,7 +10,14 @@ feature-depth = 1
 
 [advisories]
 # Every ignored advisory needs a reason and an issue/ADR reference.
-ignore = []
+ignore = [
+  # serde_json < 1.0.157 (V1-15, 2026-12-07): the fix was released the same day, after .155 and .156
+  # within 8 hours; dependencies are taken only 3 days old (renovate.json, Product Owner). The agent
+  # uses no RawValue (0649); deeply nested JSON (0650) reaches it from journalctl and the services
+  # of its modules on the host. Remove on 2026-12-10 with serde_json = "=1.0.157" in Cargo.toml.
+  { id = "RUSTSEC-2026-0649", reason = "fixed in serde_json 1.0.157, taken after 3 days (2026-12-10)" },
+  { id = "RUSTSEC-2026-0650", reason = "fixed in serde_json 1.0.157, taken after 3 days (2026-12-10)" },
+]
 
 [licenses]
 # Permissive and weak-copyleft licenses compatible with AGPL-3.0.

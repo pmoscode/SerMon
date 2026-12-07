@@ -15,8 +15,9 @@ veröffentlichte, signierte Server-Image eines Releases (`ghcr.io/pmoscode/sermo
 - Offene Ports: **80** und **443** (Web-UI, Zertifikat von Let's Encrypt) sowie **8443** (Agents, mTLS).
 - Ein Mailserver mit STARTTLS (Port 587) oder TLS (Port 465). Ohne Mail geht es in Produktion nicht: Einladungen gehen
   nur per Mail raus, damit die Adresse bewiesen ist.
-- `openssl` für `secrets.sh`, `git` zum Holen der Compose-Dateien. `cosign` zum Prüfen der Signatur ist optional:
-  Ohne startet `use-release.sh` es als Container (gepinnt per Digest).
+- `openssl` 3 oder neuer (für `secrets.sh` und die Signatur des Releases; LibreSSL unter macOS kann kein Ed25519),
+  `curl`, `git` zum Holen der Compose-Dateien. `cosign` (ab v3) zum Prüfen der Signatur ist optional: Ohne – oder mit
+  einem älteren – startet `use-release.sh` es als Container (gepinnt per Digest).
 
 ## Was läuft
 
@@ -66,9 +67,11 @@ docker compose up -d
 ```
 
 `use-release.sh` lässt cosign prüfen, dass `ghcr.io/pmoscode/sermon-server:VERSION` vom Release-Workflow von SerMon
-auf genau dem Tag `vVERSION` signiert ist (Sigstore, ohne Schlüssel beim Admin), und schreibt nur den so geprüften
-Digest als `SERMON_IMAGE_DIGEST` in `.env`. Compose startet nichts ohne ihn, und ein Tag kann den Digest nicht mehr
-ändern. Wer selbst prüfen will:
+auf genau dem Tag `vVERSION` signiert ist (Sigstore, ohne Schlüssel beim Admin). Weil dieser Workflow auf jedem Tag
+läuft, verlangt es zusätzlich die Datei `sermon-server-VERSION.digest` des Releases, signiert mit dem Release-Schlüssel
+nach der Freigabe des Releases, geprüft gegen `release.pub` neben dem Skript (kommt mit den Compose-Dateien des Tags):
+Sie muss genau den Digest nennen, den cosign geprüft hat. Nur dieser Digest kommt als `SERMON_IMAGE_DIGEST` in `.env`.
+Compose startet nichts ohne ihn, und ein Tag kann den Digest nicht mehr ändern. Wer selbst prüfen will:
 
 ```sh
 cosign verify ghcr.io/pmoscode/sermon-server:$VERSION \

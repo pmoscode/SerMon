@@ -6629,6 +6629,14 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Abhängig von:** Konten des Product Owners
 
 #### ☐ V1-15 – Release-Abnahme · X · S
+> Stand (2026-12-07): **Abnahme der Artefakte** über den Testbetrieb (Product Owner, 2026-12-07: kein eigener Test
+> gegen das Artefakt): seit 2026-11-28 laufen im Homelab die Release-Images per Digest, Agents aus dem Release und
+> Self-Updates rc.2 → rc.7 per Rollout mit dem echten Schlüssel (V1-18, V1-36, V1-38). **Upgrade** aus der Vorversion
+> nightly (V1-06), **Restore** nightly (V1-07). **Review des Release-Prozesses** (`docs/security/release-review-v1.md`):
+> kein kritischer Befund; Befund 1 (Image ohne Freigabe signierbar) behoben – zweite Freigabe `sign-digest`, signierter
+> Digest in `use-release.sh` und `verify-release.sh` (T141, ADR 0043 Nachtrag V1-15); dazu cosign ab v3, OpenSSL mit
+> Ed25519, `*.age`, `version.txt` im Gate, Doku. Offen: zwei Einstellungen (Environment ohne Admin-Bypass, nur
+> ausgewählte Actions), der Abschnitt Upgrade für v1.0 (Entwurf liegt vor), das Release selbst.
 - **Ziel:** Demo gegen das Release-Kandidat-Artefakt (Images, Pakete, `install.sh` aus dem Release), Upgrade aus der
   Vorversion, Restore; Security-Review des Release-Prozesses (Skill `sermon-security-review`); Release. Die
   Release-Notes nennen, was das Upgrade auf v1.0 ändert: Konten ohne Mitgliedschaft werden 30 Tage nach der Migration

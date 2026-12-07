@@ -176,3 +176,23 @@ Owner in [`docs/release.md`](../release.md).
   (kein Tag daneben, keine andere Registry) oder einen Build; `just lint-compose` prüft die Produktionsdatei mit einem
   Test-Digest und mit `source.yaml`.
 - **Kanal `beta`:** ein eigenes Verzeichnis per `compose.override.yaml` nach `/srv/downloads/beta`.
+
+## Nachtrag V1-15: Der Digest des Images braucht die Freigabe
+
+- **Anlass (Review des Release-Prozesses):** Die Sigstore-Identität eines Releases ist nur
+  `release.yml@refs/tags/vX.Y.Z`. Der Workflow läuft im Commit des Tags; wer einen Zweig mit geändertem `release.yml`
+  und einen Tag `v*` pushen kann, hat kein Gate und braucht keine Environment, um `id-token` und `packages: write` zu
+  bekommen – er signiert ein eigenes Image mit derselben Identität, und `use-release.sh` nahm es an. Binaries, Pakete und
+  Repos waren sicher: minisign nur im freigegebenen Job `sign`.
+- **Entscheidung (Product Owner, 2026-12-07):** Ein zweiter Job `sign-digest` in der Environment `release` signiert nach
+  dem Push `sermon-server-VERSION.digest` (`ghcr.io/pmoscode/sermon-server@sha256:…`) mit dem Release-Schlüssel – nur
+  dieser Schlüssel, nichts sonst. `publish` hängt Datei und Signatur an, wenn sie das gepushte Image nennen.
+  `use-release.sh` holt beide vom Release und prüft sie gegen `deploy/compose/release.pub` (Kopie von
+  `packaging/release.pub`, ein Test vergleicht beide), `verify-release.sh` gegen `packaging/`; beide verlangen, dass
+  der signierte Digest der ist, den cosign geprüft hat. Ein Release braucht damit zwei Freigaben; vor jeder vergleicht
+  der Product Owner den Commit des Laufs mit dem Merge auf `main` (`docs/release.md`).
+- **Verworfen:** den Commit im Zertifikat gegen `main` prüfen (braucht die GitHub-API beim Admin und hilft nicht, solange
+  `main` offen ist); das Anlegen von Tags beschränken (release-please legt sie mit dem `GITHUB_TOKEN` an, eine Ausnahme
+  für den Actions-Bot gälte für jeden Workflow).
+- **Nebenbei:** `use-release.sh` nimmt cosign erst ab v3 (ältere melden „keine Signaturen“) und verlangt OpenSSL mit
+  Ed25519 (LibreSSL unter macOS kann es nicht), statt eine gefälschte Signatur zu melden.

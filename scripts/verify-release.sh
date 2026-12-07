@@ -225,7 +225,14 @@ fi
 # --- Sigstore (cosign keyless) and SLSA --------------------------------------------------------
 
 command -v cosign >/dev/null 2>&1 || die "cosign is needed for the online checks (or --offline)"
+# A cosign before v3 can't read the release's signatures and would report none at all.
+cosign_major=$(cosign version 2>/dev/null | sed -n 's/^GitVersion: *v\{0,1\}\([0-9][0-9]*\)\..*/\1/p' | head -1)
+[ -n "$cosign_major" ] && [ "$cosign_major" -ge 3 ] ||
+	die "cosign 3 or later is needed (found $(cosign version 2>/dev/null | sed -n 's/^GitVersion: *//p' | head -1))"
 [ -f "$dir/sermon-server-$version.digest" ] || die "missing: sermon-server-$version.digest"
+# Signed with the release key after the approval of the digest (V1-15): cosign alone proves only
+# the workflow, which a tag of any commit runs.
+signed "$dir/sermon-server-$version.digest"
 [ -f "$dir/sermon-server-$version.cdx.json" ] || die "missing: sermon-server-$version.cdx.json"
 [ -f "$dir/sermon-$version.intoto.jsonl" ] || die "missing: sermon-$version.intoto.jsonl"
 cyclonedx "$dir/sermon-server-$version.cdx.json"
@@ -257,11 +264,11 @@ cosign verify-attestation --type cyclonedx --certificate-identity "$identity" --
 ok "image $image@$digest: signed, tag $version, SBOM attested"
 
 if command -v slsa-verifier >/dev/null 2>&1; then
-	# Everything but the digest file, which is written after the image is pushed: the image has a
-	# provenance of its own.
+	# Everything but the digest file and its signature, written after the image is pushed: the image
+	# has a provenance of its own.
 	set --
 	for name in $files; do
-		[ "$name" = "sermon-server-$version.digest" ] || set -- "$@" "$dir/$name"
+		case $name in "sermon-server-$version.digest" | "sermon-server-$version.digest.minisig") ;; *) set -- "$@" "$dir/$name" ;; esac
 	done
 	slsa-verifier verify-artifact --provenance-path "$dir/sermon-$version.intoto.jsonl" --source-uri "github.com/$repo" \
 		--source-tag "$tag" "$@" >/dev/null 2>&1 || die "the SLSA provenance does not cover the files"

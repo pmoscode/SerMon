@@ -74,11 +74,13 @@ make_release() {
 	resign "$out" "$key"
 }
 
-# The files the workflow adds after signing: image digest and SBOM, provenance, a Sigstore bundle
-# for each file (the fake cosign takes the word "good" in it as a valid one).
+# The files the workflow adds after signing: image digest (signed with the release key after the
+# second approval, V1-15) and SBOM, provenance, a Sigstore bundle for each file (the fake cosign
+# takes the word "good" in it as a valid one).
 online_files() {
 	out=$1
 	printf '%s@%s\n' "$image" "$digest" >"$out/sermon-server-$V.digest"
+	sh "$dir/release-sign.sh" sign "${DIGEST_KEY:-$work/release.pem}" --version "${DIGEST_VERSION:-$V}" "$out/sermon-server-$V.digest"
 	printf '{"bomFormat":"CycloneDX","specVersion":"1.6","components":[{"type":"library","name":"connectrpc.com/connect"}]}\n' >"$out/sermon-server-$V.cdx.json"
 	printf '{}\n' >"$out/sermon-$V.intoto.jsonl"
 	for f in "$out"/*; do
@@ -232,6 +234,10 @@ cat >"$work/bin/cosign" <<'EOF'
 #!/bin/sh
 cmd=$1
 shift
+if [ "$cmd" = version ]; then
+	printf 'GitVersion:    %s\n' "${FAKE_COSIGN_VERSION:-v3.1.4}"
+	exit 0
+fi
 id='' iss='' bundle=''
 while [ $# -gt 1 ]; do
 	case $1 in
@@ -273,7 +279,12 @@ copy && online_files "$work/r" && rm "$work/r/SHA256SUMS.minisig.sigstore.json"
 online_refused "a file without a Sigstore bundle"
 copy && online_files "$work/r" && printf '%s@sha256:%s\n' "ghcr.io/evil/sermon-server" "${digest#sha256:}" >"$work/r/sermon-server-$V.digest" &&
 	printf 'good\n' >"$work/r/sermon-server-$V.digest.sigstore.json"
-online_refused "a digest of another image" "digest names ghcr.io/evil"
+online_refused "a digest of another image" "sermon-server-$V.digest: no valid signature"
+# The digest is bound to the approval: signed with the release key, for this version (V1-15).
+copy && online_files "$work/r" && rm "$work/r/sermon-server-$V.digest.minisig" "$work/r/sermon-server-$V.digest.minisig.sigstore.json"
+online_refused "a digest without its signature" "no signature sermon-server-$V.digest.minisig"
+(export DIGEST_KEY="$work/other.pem" && copy && online_files "$work/r" && online_refused "a digest signed with another key" "no valid signature")
+(export DIGEST_VERSION=1.2.2 && copy && online_files "$work/r" && online_refused "a digest signed for another version" "another version")
 copy && online_files "$work/r"
 # In subshells: an assignment before a function call stays in some shells.
 other_digest=sha256:$(printf 'b%.0s' $(seq 64))
@@ -281,6 +292,8 @@ other_digest=sha256:$(printf 'b%.0s' $(seq 64))
 (export FAKE_NO_ATTESTATION=1 && online_refused "an image without an attested SBOM")
 (export FAKE_SLSA_EXIT=1 && online_refused "provenance that does not verify")
 (export FAKE_VERSION=1.2.2 && online_refused "signatures of the workflow on another tag")
+# A cosign before v3 reports no signatures at all: named, not taken for an unsigned release.
+(export FAKE_COSIGN_VERSION=v2.5.3 && copy && online_files "$work/r" && online_refused "cosign 2" "cosign 3 or later")
 copy && online_files "$work/r" && rm "$work/r/sermon-$V.intoto.jsonl"
 online_refused "a release without provenance"
 copy

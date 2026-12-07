@@ -1,10 +1,10 @@
 #!/bin/sh
 # Tests for deploy/compose/use-release.sh with a fake cosign (and a fake docker for the cosign
-# container). Run: sh scripts/use-release_test.sh
+# container), a release key of this run and the files of a release in a directory (file://).
+# Run: sh scripts/use-release_test.sh
 set -eu
 
 dir=$(cd "$(dirname "$0")" && pwd)
-script=$dir/../deploy/compose/use-release.sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail() {
@@ -14,12 +14,45 @@ fail() {
 d1=sha256:$(printf '1%.0s' $(seq 64))
 d2=sha256:$(printf '2%.0s' $(seq 64))
 
+# The compose directory has the release key next to use-release.sh (V1-15): the one of SerMon.
+cmp -s "$dir/../deploy/compose/release.pub" "$dir/../packaging/release.pub" ||
+	fail "deploy/compose/release.pub is not packaging/release.pub"
+# Here a copy of the script next to a key of this run.
+mkdir "$work/compose" "$work/releases"
+cp "$dir/../deploy/compose/use-release.sh" "$work/compose/"
+script=$work/compose/use-release.sh
+sh "$dir/release-sign.sh" generate "$work/release.pem" >/dev/null
+sh "$dir/release-sign.sh" pubkey "$work/release.pem" >"$work/compose/release.pub"
+sh "$dir/release-sign.sh" generate "$work/other.pem" >/dev/null
+export SERMON_RELEASES_URL="file://$work/releases"
+# The tests with a narrow PATH get this machine's OpenSSL (on macOS /usr/bin has LibreSSL).
+mkdir "$work/tools" "$work/libressl"
+ln -s "$(command -v openssl)" "$work/tools/openssl"
+cat >"$work/libressl/openssl" <<'EOF'
+#!/bin/sh
+[ "$1" = version ] && echo "LibreSSL 3.3.6"
+exit 1
+EOF
+chmod +x "$work/libressl/openssl"
+# publish VERSION DIGEST [KEY [SIGNED_VERSION]]: the release names the image by its digest, signed.
+publish() {
+	rm -rf "$work/releases/v$1"
+	mkdir -p "$work/releases/v$1"
+	printf 'ghcr.io/pmoscode/sermon-server@%s\n' "$2" >"$work/releases/v$1/sermon-server-$1.digest"
+	sh "$dir/release-sign.sh" sign "${3:-$work/release.pem}" --version "${4:-$1}" "$work/releases/v$1/sermon-server-$1.digest" >/dev/null
+}
+publish 1.2.3-rc.4 "$d1"
+
 # The fake cosign signs only for the identity of the tag FAKE_TAG, the image FAKE_IMAGE and
 # prints the digests in FAKE_DIGESTS as cosign verify does.
 mkdir "$work/bin" "$work/docker-bin"
 cat >"$work/bin/cosign" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >>"$FAKE_LOG"
+if [ "$1" = version ]; then
+	printf 'GitVersion:    %s\n' "${FAKE_COSIGN_VERSION:-v3.1.4}"
+	exit 0
+fi
 [ "$1" = verify ] || exit 1
 shift
 id='' iss='' target=''
@@ -80,6 +113,7 @@ mode=$(stat -c %a "$work/.env" 2>/dev/null || stat -f %Lp "$work/.env")
 
 # An upgrade replaces the digest and keeps the previous one as a note.
 export FAKE_TAG=v1.2.3 FAKE_IMAGE=ghcr.io/pmoscode/sermon-server:1.2.3 FAKE_DIGESTS="$d2"
+publish 1.2.3 "$d2"
 cp "$work/.env" "$work/.env.before"
 use 1.2.3 || fail "the upgrade was refused: $(cat "$work/out")"
 grep -qx "SERMON_IMAGE_DIGEST=$d2" "$work/.env" || fail "the new digest is not in .env"
@@ -97,6 +131,30 @@ refused "no digest" "named no digest" 1.2.3
 export FAKE_DIGESTS="sha256:short"
 refused "a digest that is none" "no image digest" 1.2.3
 export FAKE_DIGESTS="$d1"
+publish 1.2.3 "$d1"
+
+# The digest is bound to the approval of the release (V1-15): the release names it in a file signed
+# with the release key – cosign alone proves only the workflow, which a tag of any commit runs.
+rm -rf "$work/releases/v1.2.3"
+refused "no signed digest in the release" "no signed digest" 1.2.3
+publish 1.2.3 "$d1"
+rm "$work/releases/v1.2.3/sermon-server-1.2.3.digest.minisig"
+refused "a digest without its signature" "no signed digest" 1.2.3
+publish 1.2.3 "$d1" "$work/other.pem"
+refused "a digest signed with another key" "not signed with the release key" 1.2.3
+publish 1.2.3 "$d1" "$work/release.pem" 1.2.2
+refused "a digest signed for another version" "signed for version 1.2.2" 1.2.3
+# The trusted comment changed to this version: the global signature no longer fits.
+sed -i.bak '3s/version:1.2.2/version:1.2.3/' "$work/releases/v1.2.3/sermon-server-1.2.3.digest.minisig"
+grep -q 'version:1.2.3' "$work/releases/v1.2.3/sermon-server-1.2.3.digest.minisig" || fail "the comment was not changed"
+refused "a trusted comment changed after signing" "not signed with the release key" 1.2.3
+publish 1.2.3 "$d2"
+refused "another digest than cosign checked" "names ghcr.io/pmoscode/sermon-server@$d2" 1.2.3
+publish 1.2.3 "$d1"
+printf 'ghcr.io/pmoscode/sermon-server@%s\n' "$d2" >"$work/releases/v1.2.3/sermon-server-1.2.3.digest"
+refused "a digest file changed after signing" "not signed with the release key" 1.2.3
+publish 1.2.3 "$d1"
+
 refused "no release version" "not a release version" latest
 refused "a version that is no release version" "not a release version" 1.2.3-beta.1
 rm "$work/.env"
@@ -105,6 +163,25 @@ if PATH="$work/bin:$PATH" sh "$script" 1.2.3 "$work/.env" >/dev/null 2>&1; then 
 # Without cosign: the pinned cosign container (PATH without the fake cosign, with a fake docker).
 fresh
 : >"$work/log"
-PATH="$work/docker-bin:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1 || fail "the cosign container was not used: $(cat "$work/out")"
+PATH="$work/docker-bin:$work/tools:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1 || fail "the cosign container was not used: $(cat "$work/out")"
 grep -qx "SERMON_IMAGE_DIGEST=$d1" "$work/.env" || fail "the digest from the container is not in .env"
+
+# A cosign before v3 can't read the signatures of the release and would say "no signatures": the
+# pinned container instead, or a clear refusal without docker.
+fresh
+export FAKE_COSIGN_VERSION=v2.5.3
+: >"$work/log"
+PATH="$work/bin:$work/docker-bin:$work/tools:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1 || fail "cosign 2 and docker: $(cat "$work/out")"
+grep -qx "SERMON_IMAGE_DIGEST=$d1" "$work/.env" || fail "with cosign 2 the container's digest is not in .env"
+grep -q "cosign v2.5.3" "$work/out" || fail "the old cosign is not named: $(cat "$work/out")"
+fresh
+if PATH="$work/bin:$work/tools:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1; then fail "cosign 2 without docker passed"; fi
+grep -q "cosign 3 or later" "$work/out" || fail "cosign 2 without docker: $(cat "$work/out")"
+unset FAKE_COSIGN_VERSION
+
+# An OpenSSL without Ed25519 (LibreSSL) is named, not taken for a forged release.
+fresh
+if PATH="$work/libressl:$work/bin:/usr/bin:/bin" sh "$script" 1.2.3 "$work/.env" >"$work/out" 2>&1; then fail "LibreSSL passed"; fi
+grep -q "OpenSSL 3 or later" "$work/out" || fail "LibreSSL: $(cat "$work/out")"
+cmp -s "$work/.env" "$work/.env.before" || fail "LibreSSL: .env changed"
 echo "✓ use-release: only a digest signed by the release workflow of the tag goes into .env"

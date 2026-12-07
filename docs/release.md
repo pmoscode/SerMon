@@ -14,16 +14,16 @@ Für den Product Owner: einmal einrichten, dann jedes Release. Entscheidungen:
 3. Der Merge legt den **Draft-Release** und den Tag `vX.Y.Z` an und startet `release.yml` auf dem Tag.
 4. `release.yml`: Gate (Tag, Manifest, `main`, Release-PR, Upgrade) → Build von Agent, Helper und Werkzeugen (ohne
    Secrets) → **Signier-Job in der Environment `release`: wartet auf die Freigabe des Product Owners** → Server-Image
-   (amd64, arm64) mit den signierten Dateien → Push nach `ghcr.io/pmoscode/sermon-server`, cosign, SBOM →
-   SLSA-Provenance → Dateien hochladen, Release veröffentlichen → `scripts/verify-release.sh` gegen den
-   veröffentlichten Release.
+   (amd64, arm64) mit den signierten Dateien → Push nach `ghcr.io/pmoscode/sermon-server`, cosign, SBOM → **zweite
+   Freigabe: `sign-digest` signiert den Digest des Images mit dem Release-Schlüssel** → SLSA-Provenance → Dateien
+   hochladen, Release veröffentlichen → `scripts/verify-release.sh` gegen den veröffentlichten Release.
 
 Ohne Freigabe passiert nichts mit den Schlüsseln; abgelehnt bleibt der Draft ohne Dateien liegen.
 
 ## Einmal einrichten
 
-Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und geprüft am 2026-11-27: Schritte 2
-(ohne die Secrets), 5 und 6.
+Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und geprüft am 2026-11-27: Schritte 1 bis
+6 (Schlüssel, Secrets der Environment, Actions, Tag-Ruleset); Schritt 7 (Branch-Schutz) folgt mit V1-16.
 
 1. **Schlüssel erzeugen** auf einem vertrauenswürdigen Rechner mit `openssl` (≥ 3.0), `gpg` und `age` (oder Go) im
    Checkout von `main`:
@@ -92,8 +92,12 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
   Release-PRs (Agents der Vorversion bleiben), prüft Zeilen, Migrationen, Anmeldung, Kiosk, Agents und Module und
   startet zuletzt den vorigen Server gegen die migrierte Datenbank – das ist der Rollback, den der Abschnitt Upgrade
   verspricht. Dass veröffentlichte Migrationen unverändert bleiben, prüft `just check-migrations` bei jedem Push.
-- **Freigabe:** Actions → Lauf `release` → *Review deployments* → `release` → Approve. Vorher die Jobs `gate`,
-  `agent` und `tools` ansehen: Version, Commit.
+- **Freigabe, zweimal:** Actions → Lauf `release` → *Review deployments* → `release` → Approve – zuerst für `sign`
+  (Binaries, Pakete, Repos), nach dem Push des Images für `sign-digest` (der Digest des Images, V1-15). Vor jeder
+  Freigabe prüfen, was der Lauf nicht über sich selbst behaupten kann: Der Commit des Laufs (*Summary*, oben) ist der
+  Merge des Release-PRs auf `main` (`gh api repos/pmoscode/SerMon/commits/main --jq .sha` direkt nach dem Merge), der
+  Lauf kam per `workflow_dispatch` von `github-actions[bot]`, und die Version stimmt. Ein Lauf, den du nicht erwartest,
+  wird abgelehnt – auch ein Tag, den niemand angelegt haben sollte.
 - **Danach:** Der Job `verify` muss grün sein. Lokal nachprüfen: `just verify-release X.Y.Z` (braucht cosign,
   optional slsa-verifier).
 

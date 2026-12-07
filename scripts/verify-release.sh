@@ -227,8 +227,9 @@ fi
 command -v cosign >/dev/null 2>&1 || die "cosign is needed for the online checks (or --offline)"
 # A cosign before v3 can't read the release's signatures and would report none at all.
 cosign_major=$(cosign version 2>/dev/null | sed -n 's/^GitVersion: *v\{0,1\}\([0-9][0-9]*\)\..*/\1/p' | head -1)
-[ -n "$cosign_major" ] && [ "$cosign_major" -ge 3 ] ||
+if [ -z "$cosign_major" ] || [ "$cosign_major" -lt 3 ]; then
 	die "cosign 3 or later is needed (found $(cosign version 2>/dev/null | sed -n 's/^GitVersion: *//p' | head -1))"
+fi
 [ -f "$dir/sermon-server-$version.digest" ] || die "missing: sermon-server-$version.digest"
 # Signed with the release key after the approval of the digest (V1-15): cosign alone proves only
 # the workflow, which a tag of any commit runs.

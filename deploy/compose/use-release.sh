@@ -73,8 +73,9 @@ minisign_ok() {
 	printf '%s' "$1" | b64decode >"$m/key" 2>/dev/null || return 1
 	sed -n 2p "$3" | b64decode >"$m/sig" 2>/dev/null || return 1
 	sed -n 4p "$3" | b64decode >"$m/global" 2>/dev/null || return 1
-	[ "$(wc -c <"$m/key" | tr -d ' ')" = 42 ] && [ "$(wc -c <"$m/sig" | tr -d ' ')" = 74 ] &&
-		[ "$(wc -c <"$m/global" | tr -d ' ')" = 64 ] || return 1
+	[ "$(wc -c <"$m/key" | tr -d ' ')" = 42 ] || return 1
+	[ "$(wc -c <"$m/sig" | tr -d ' ')" = 74 ] || return 1
+	[ "$(wc -c <"$m/global" | tr -d ' ')" = 64 ] || return 1
 	# Algorithm "Ed" (not pre-hashed) and the key ID of this key.
 	[ "$(dd if="$m/sig" bs=1 count=2 2>/dev/null | hex)" = 4564 ] || return 1
 	[ "$(dd if="$m/sig" bs=1 skip=2 count=8 2>/dev/null | hex)" = "$(dd if="$m/key" bs=1 skip=2 count=8 2>/dev/null | hex)" ] || return 1

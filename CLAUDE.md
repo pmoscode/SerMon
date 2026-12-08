@@ -222,7 +222,7 @@ Web-Besonderheiten:
 - JavaScript-Budget (KONZEPT §17): unter 200 KiB pro Seite, Flotte und Node-Seite mit 10 KiB Luft (`budget.e2e.ts`).
   Was erst beim Öffnen gebraucht wird (Popover wie `HelpTip`, Formulare), mit `{#await import(…)}` bzw. `import()` bei
   Bedarf laden. Die vollen Hilfetexte sind im Build JSON-Dateien (`scripts/help.js`), kein JavaScript; die Summe aller
-  Bundles prüft `pnpm run check:size` (540 KiB, V1-27; gemessen unter Linux ~0,3 % mehr als unter macOS).
+  Bundles prüft `pnpm run check:size` (560 KiB, V1-27, V1-15; gemessen unter Linux ~0,3 % mehr als unter macOS).
 - Hilfetexte und Handbuch (V1-10): `docs/help/{de,en}/…` (Format und Prüfungen in `docs/help/README.md`),
   Benutzerhandbuch `docs/user/{de,en}/README.md` verlinkt sie statt sie zu wiederholen. `pnpm run lint:help` verlangt,
   dass jedes Thema auch gezeigt wird (UI, Link oder ein vom Server gebildeter Name `metrics/`, `modules/`,

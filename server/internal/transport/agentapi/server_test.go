@@ -343,15 +343,20 @@ func TestAgentAPI_NegotiatesThePostQuantumKeyExchange(t *testing.T) {
 	for _, r := range s.ca.TrustAnchors() {
 		roots.AddCert(r)
 	}
-	conn, err := tls.Dial("tcp", s.addr, &tls.Config{
+	dialer := &tls.Dialer{Config: &tls.Config{
 		RootCAs: roots, ServerName: "localhost", Certificates: []tls.Certificate{cert}, NextProtos: []string{"h2"},
 		MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
-	})
+	}}
+	conn, err := dialer.DialContext(context.Background(), "tcp", s.addr)
 	if err != nil {
 		t.Fatalf("handshake with only X25519MLKEM768: %v", err)
 	}
 	defer conn.Close()
-	if got := conn.ConnectionState().CurveID; got != tls.X25519MLKEM768 {
+	tlsConn, ok := conn.(*tls.Conn)
+	if !ok {
+		t.Fatalf("connection %T, want *tls.Conn", conn)
+	}
+	if got := tlsConn.ConnectionState().CurveID; got != tls.X25519MLKEM768 {
 		t.Errorf("key exchange %v, want X25519MLKEM768", got)
 	}
 }

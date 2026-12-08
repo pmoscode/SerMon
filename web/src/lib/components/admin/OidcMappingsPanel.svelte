@@ -116,8 +116,9 @@
 						<th scope="col" class="px-3 py-2 font-medium">{m.oidcmap_group()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.admin_role()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.admin_scope()}</th>
-						<th scope="col" class="px-3 py-2"><span class="sr-only">{m.oidcmap_actions()}</span></th
-						>
+						<th scope="col" class="px-3 py-2">
+							<span class="sr-only">{m.oidcmap_actions()}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -134,25 +135,29 @@
 										disabled={busy}
 										onclick={() =>
 											run(() => adminApi.oidcMappings.deleteOidcMapping({ id: mapping.id }))}
-										>{m.admin_delete_confirm()}</Button
 									>
-									<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}
-										>{m.stepup_cancel()}</Button
-									>
+										{m.admin_delete_confirm()}
+									</Button>
+									<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}>
+										{m.stepup_cancel()}
+									</Button>
 								{:else}
 									<Button
 										size="sm"
 										variant="ghost"
 										aria-label={m.oidcmap_delete({ group: mapping.oidcGroup })}
-										onclick={() => (confirmDelete = mapping.id)}>{m.admin_delete()}</Button
+										onclick={() => (confirmDelete = mapping.id)}
 									>
+										{m.admin_delete()}
+									</Button>
 								{/if}
 							</td>
 						</tr>
 					{:else}
 						<tr>
-							<td colspan="4" class="px-3 py-4 text-sm text-muted-foreground">{m.oidcmap_none()}</td
-							>
+							<td colspan="4" class="px-3 py-4 text-sm text-muted-foreground">
+								{m.oidcmap_none()}
+							</td>
 						</tr>
 					{/each}
 				</tbody>

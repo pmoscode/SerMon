@@ -47,8 +47,9 @@
 				<a
 					href={resolve('/(app)/nodes/[id]', { id: node.nodeId })}
 					class="outline-none after:absolute after:inset-0 after:content-[''] hover:underline"
-					>{node.hostname}</a
 				>
+					{node.hostname}
+				</a>
 			</svelte:element>
 			<p class="truncate text-xs text-muted-foreground">
 				{node.osId}
@@ -65,11 +66,11 @@
 		</div>
 		<!-- KONZEPT §16: uptime and the CPU of the last 15 minutes, in one quiet line. -->
 		<div class="flex items-center gap-3 text-xs text-muted-foreground">
-			<span class="shrink-0"
-				>{m.figure_uptime()}: {f?.uptimeSeconds === undefined
+			<span class="shrink-0">
+				{m.figure_uptime()}: {f?.uptimeSeconds === undefined
 					? m.value_missing()
-					: formatDuration(f.uptimeSeconds, locale)}</span
-			>
+					: formatDuration(f.uptimeSeconds, locale)}
+			</span>
 			{#if sparkline.length > 1}
 				<span class="sr-only">{m.fleet_col_trend()}</span>
 				<div class="min-w-0 flex-1"><Sparkline values={sparkline} height={18} /></div>

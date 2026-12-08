@@ -32,9 +32,9 @@
 		{#each active.slice(0, MAX_ALERTS) as a, i (i)}
 			<li class="flex min-w-0 flex-wrap items-center gap-x-2">
 				<AlertStateBadge state={a.state} />
-				<span class="min-w-0 truncate font-medium"
-					>{displayText(ruleName(a, localeState.current))}</span
-				>
+				<span class="min-w-0 truncate font-medium">
+					{displayText(ruleName(a, localeState.current))}
+				</span>
 				<span class="min-w-0 truncate text-muted-foreground">
 					{displayText(a.hostname)}{#if dimensionText(a)}
 						· {displayText(dimensionText(a))}{/if}

@@ -144,15 +144,15 @@
 	<Dialog.Content closeLabel={m.stepup_cancel()} class="sm:max-w-md">
 		<Dialog.Header>
 			<Dialog.Title>{m.stepup_title()}</Dialog.Title>
-			<Dialog.Description
-				>{local
+			<Dialog.Description>
+				{local
 					? withCode
 						? m.stepup_text_code()
 						: m.stepup_text()
 					: withPasskey
 						? m.stepup_text_passkey()
-						: m.stepup_text_sso()}</Dialog.Description
-			>
+						: m.stepup_text_sso()}
+			</Dialog.Description>
 		</Dialog.Header>
 		<form class="flex flex-col gap-4" novalidate onsubmit={submit}>
 			{#if failureText}
@@ -165,8 +165,9 @@
 			{/if}
 			{#if local}
 				<div class="flex flex-col gap-2">
-					<Label for="stepup-password">{withCode ? m.field_code() : m.field_password_label()}</Label
-					>
+					<Label for="stepup-password">
+						{withCode ? m.field_code() : m.field_password_label()}
+					</Label>
 					<Input
 						id="stepup-password"
 						type={withCode ? 'text' : 'password'}
@@ -194,8 +195,9 @@
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={cancel}>{m.stepup_cancel()}</Button>
 				{#if local}
-					<Button type="submit" disabled={busy}>{busy ? m.stepup_busy() : m.stepup_submit()}</Button
-					>
+					<Button type="submit" disabled={busy}>
+						{busy ? m.stepup_busy() : m.stepup_submit()}
+					</Button>
 				{/if}
 			</Dialog.Footer>
 		</form>

@@ -174,9 +174,9 @@
 				</div>
 			</div>
 			<p class="text-sm text-muted-foreground">{m.addnode_uses_hint()}</p>
-			<Button type="submit" class="self-start" disabled={busy || !groupId}
-				>{m.addnode_create()}</Button
-			>
+			<Button type="submit" class="self-start" disabled={busy || !groupId}>
+				{m.addnode_create()}
+			</Button>
 		</form>
 	{:else}
 		<section class="flex flex-col gap-3" aria-labelledby="addnode-command">
@@ -263,9 +263,9 @@
 				</li>
 			</ul>
 			{#if arrived}
-				<Button href={resolve('/(app)/nodes/[id]', { id: arrived.nodeId })} class="self-start"
-					>{m.addnode_open()}</Button
-				>
+				<Button href={resolve('/(app)/nodes/[id]', { id: arrived.nodeId })} class="self-start">
+					{m.addnode_open()}
+				</Button>
 			{/if}
 		</section>
 	{/if}

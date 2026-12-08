@@ -6,7 +6,6 @@
 	import { untrack, type Component, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import HelpPanel from '#lib/components/help/HelpPanel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { pageHelp } from '#lib/help/pages.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,6 +25,13 @@
 	let stepUpWanted = $state(false);
 	$effect(() => {
 		if (stepUpState.open) stepUpWanted = true;
+	});
+
+	// The help panel (a sheet) likewise loads when help is opened first and stays, so it can close
+	// with its transition.
+	let helpWanted = $state(false);
+	$effect(() => {
+		if (helpState.topic !== undefined) helpWanted = true;
 	});
 
 	// The open alerts for the count in the navigation (V1-27), after the first paint (budget).
@@ -173,7 +179,11 @@
 	</div>
 </div>
 
-<HelpPanel />
+{#if helpWanted}
+	{#await import('#lib/components/help/HelpPanel.svelte') then { default: HelpPanel }}
+		<HelpPanel />
+	{/await}
+{/if}
 {#if Palette}
 	<Palette bind:open={paletteOpen} {helpTopic} />
 {/if}

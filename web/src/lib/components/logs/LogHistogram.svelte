@@ -96,9 +96,9 @@
 			<span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
 				<span class="size-2.5 rounded-sm {swatch[g]}" aria-hidden="true"></span>
 				{groupLabel(g)}
-				<span class="font-medium text-foreground tabular-nums"
-					>{formatNumber(totals[g], localeState.current)}</span
-				>
+				<span class="font-medium text-foreground tabular-nums">
+					{formatNumber(totals[g], localeState.current)}
+				</span>
 			</span>
 		{/each}
 	</figcaption>

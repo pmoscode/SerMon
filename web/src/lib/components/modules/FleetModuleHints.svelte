@@ -87,18 +87,19 @@
 			<ul id="module-hints-list" class="flex flex-col gap-1 text-sm">
 				{#each hints.slice(0, SHOWN) as h (h.nodeId + h.hint?.moduleId)}
 					<li class="flex flex-wrap items-center gap-2" data-testid="fleet-module-hint">
-						<span
-							>{m.modules_hint_on({
+						<span>
+							{m.modules_hint_on({
 								module: moduleLabel(h.hint?.moduleId ?? ''),
 								host: displayText(h.hostname)
-							})}</span
-						>
+							})}
+						</span>
 						{#if sessionState.current?.orgAdmin}
 							<a
 								class="text-primary underline-offset-2 hover:underline"
 								href={`${resolve('/(app)/admin')}?${enableQuery(h.groupId, h.hint?.moduleId ?? '', h.hint?.suggestedConfigJson)}`}
-								>{m.modules_hint_enable()}</a
 							>
+								{m.modules_hint_enable()}
+							</a>
 							<Button
 								variant="ghost"
 								size="sm"
@@ -108,14 +109,17 @@
 									module: moduleLabel(h.hint?.moduleId ?? ''),
 									host: displayText(h.hostname)
 								})}
-								onclick={() => dismiss(h)}>{m.modules_hint_dismiss()}</Button
+								onclick={() => dismiss(h)}
 							>
+								{m.modules_hint_dismiss()}
+							</Button>
 						{:else}
 							<a
 								class="text-primary underline-offset-2 hover:underline"
 								href={`${resolve('/(app)/nodes/[id]', { id: h.nodeId })}?tab=modules`}
-								>{displayText(h.hostname)}</a
 							>
+								{displayText(h.hostname)}
+							</a>
 						{/if}
 					</li>
 				{/each}

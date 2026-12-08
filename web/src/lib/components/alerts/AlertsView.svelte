@@ -112,12 +112,12 @@
 				>
 					<option value="">{m.alerts_state_all({ count: String(list.length) })}</option>
 					<option value="firing">{m.alerts_state_firing({ count: String(counts.firing) })}</option>
-					<option value="pending"
-						>{m.alerts_state_pending({ count: String(counts.pending) })}</option
-					>
-					<option value="resolved"
-						>{m.alerts_state_resolved({ count: String(counts.resolved) })}</option
-					>
+					<option value="pending">
+						{m.alerts_state_pending({ count: String(counts.pending) })}
+					</option>
+					<option value="resolved">
+						{m.alerts_state_resolved({ count: String(counts.resolved) })}
+					</option>
 				</select>
 			</div>
 			{#if groups.length > 1}

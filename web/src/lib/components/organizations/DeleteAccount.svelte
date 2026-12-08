@@ -96,8 +96,8 @@
 				required
 			/>
 		</div>
-		<Button type="submit" variant="destructive" disabled={busy || !same}
-			>{m.orgs_account_delete()}</Button
-		>
+		<Button type="submit" variant="destructive" disabled={busy || !same}>
+			{m.orgs_account_delete()}
+		</Button>
 	</form>
 </section>

@@ -99,9 +99,9 @@
 				<tbody class="divide-y">
 					{#each deliveries as d (d.id)}
 						<tr>
-							<td class="px-3 py-2 whitespace-nowrap tabular-nums"
-								>{d.createTime ? timeFormat.format(timestampDate(d.createTime)) : '–'}</td
-							>
+							<td class="px-3 py-2 whitespace-nowrap tabular-nums">
+								{d.createTime ? timeFormat.format(timestampDate(d.createTime)) : '–'}
+							</td>
 							<td class="px-3 py-2">{nameOf(d.channelId)}</td>
 							<td class="px-3 py-2">{d.test ? m.deliveries_test() : d.kind}</td>
 							<td class="px-3 py-2 break-all">{d.ruleId || '–'}</td>
@@ -113,9 +113,9 @@
 			</table>
 		</div>
 		{#if more}
-			<Button variant="outline" class="self-start" onclick={() => load(true)}
-				>{m.deliveries_more()}</Button
-			>
+			<Button variant="outline" class="self-start" onclick={() => load(true)}>
+				{m.deliveries_more()}
+			</Button>
 		{/if}
 	{/if}
 </div>

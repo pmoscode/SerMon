@@ -208,17 +208,18 @@
 		<p class="text-sm" role="note">{m.policy_need_window()}</p>
 	{/if}
 	<div class="flex flex-wrap gap-2">
-		<Button type="submit" size="sm" disabled={busy || !complete || (windowed && days.length === 0)}
-			>{m.policy_save()}</Button
-		>
+		<Button type="submit" size="sm" disabled={busy || !complete || (windowed && days.length === 0)}>
+			{m.policy_save()}
+		</Button>
 		<Button
 			type="button"
 			size="sm"
 			variant="outline"
 			disabled={busy}
 			onclick={() => act(() => updatesApi.policies.resetUpdatePolicy({ groupId: policy.groupId }))}
-			>{m.policy_reset()}</Button
 		>
+			{m.policy_reset()}
+		</Button>
 		<Button type="button" size="sm" variant="ghost" onclick={exportYaml}>{m.policy_yaml()}</Button>
 	</div>
 	{#if yaml}
@@ -237,8 +238,9 @@
 				disabled={busy || yaml.trim() === ''}
 				onclick={() =>
 					act(() => updatesApi.policies.importUpdatePolicy({ groupId: policy.groupId, yaml }))}
-				>{m.policy_import()}</Button
 			>
+				{m.policy_import()}
+			</Button>
 		</div>
 	{/if}
 	{#if done}<p class="text-sm" aria-live="polite">{done}</p>{/if}

@@ -60,6 +60,13 @@
 			"groupName": "web dependencies"
 		},
 		{
+			"description": "engines state the minimum (engineStrict): pinned, every install on another patch version fails. .node-version and packageManager pin the exact versions.",
+			"matchDepTypes": [
+				"engines"
+			],
+			"rangeStrategy": "replace"
+		},
+		{
 			"matchManagers": [
 				"github-actions"
 			],

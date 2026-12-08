@@ -164,8 +164,10 @@
 						onclick={() => {
 							confirm = '';
 							typed = '';
-						}}>{m.lifecycle_cancel()}</Button
+						}}
 					>
+						{m.lifecycle_cancel()}
+					</Button>
 				</div>
 			</div>
 		{/if}

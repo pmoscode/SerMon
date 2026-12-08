@@ -119,23 +119,25 @@
 			{#each areas as area (area.id)}
 				<span
 					class="px-2 pt-3 pb-1 text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase first:pt-0"
-					aria-hidden="true">{area.label()}</span
+					aria-hidden="true"
 				>
+					{area.label()}
+				</span>
 				{#each area.tabs as t (t.value)}
 					<Tabs.Trigger value={t.value} class="flex-none justify-start">{t.label()}</Tabs.Trigger>
 				{/each}
 			{/each}
 		</Tabs.List>
 		<div class="min-w-0">
-			<Tabs.Content value="members" class="pt-0"
-				><MembersPanel {members} {groups} onChange={load} /></Tabs.Content
-			>
+			<Tabs.Content value="members" class="pt-0">
+				<MembersPanel {members} {groups} onChange={load} />
+			</Tabs.Content>
 			<Tabs.Content value="invitations" class="pt-0">
 				<InvitationsPanel {invitations} {groups} onChange={load} />
 			</Tabs.Content>
-			<Tabs.Content value="groups" class="pt-0"
-				><GroupsPanel {groups} onChange={load} /></Tabs.Content
-			>
+			<Tabs.Content value="groups" class="pt-0">
+				<GroupsPanel {groups} onChange={load} />
+			</Tabs.Content>
 			<Tabs.Content value="security" class="pt-0"><SecurityPolicyPanel /></Tabs.Content>
 			<!-- Loaded on demand like the log settings (budget). -->
 			<Tabs.Content value="sso" class="pt-0">

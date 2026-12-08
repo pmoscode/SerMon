@@ -48,9 +48,9 @@
 </script>
 
 {#snippet na()}
-	<span class="inline-flex items-center gap-0.5 text-muted-foreground"
-		>{m.procs_na()}<HelpTip topic="concepts/process-na" /></span
-	>
+	<span class="inline-flex items-center gap-0.5 text-muted-foreground">
+		{m.procs_na()}<HelpTip topic="concepts/process-na" />
+	</span>
 {/snippet}
 
 {#snippet field(label: string, value: string | undefined)}

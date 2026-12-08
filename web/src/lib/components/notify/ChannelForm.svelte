@@ -178,9 +178,9 @@
 	{/if}
 
 	<div class="flex gap-2">
-		<Button type="submit" disabled={busy || !complete}
-			>{editing ? m.admin_save() : m.channel_create()}</Button
-		>
+		<Button type="submit" disabled={busy || !complete}>
+			{editing ? m.admin_save() : m.channel_create()}
+		</Button>
 		<Button type="button" variant="ghost" onclick={onCancel}>{m.notify_cancel()}</Button>
 	</div>
 </form>

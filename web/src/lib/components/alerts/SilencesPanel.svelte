@@ -252,9 +252,9 @@
 				</div>
 				<div class="flex gap-2">
 					<Button type="submit" disabled={busy || !complete}>{m.silence_create()}</Button>
-					<Button type="button" variant="ghost" onclick={() => (creating = false)}
-						>{m.notify_cancel()}</Button
-					>
+					<Button type="button" variant="ghost" onclick={() => (creating = false)}>
+						{m.notify_cancel()}
+					</Button>
 				</div>
 			</form>
 		{:else if mayCreate}
@@ -274,9 +274,9 @@
 								: ''}
 						</span>
 						<span class="block break-words">{selector(s)}</span>
-						<span class="block text-xs whitespace-pre-line text-muted-foreground"
-							>{s.spec?.comment}</span
-						>
+						<span class="block text-xs whitespace-pre-line text-muted-foreground">
+							{s.spec?.comment}
+						</span>
 					</span>
 					{#if !ended(s) && coversGroups(allowed, s.spec?.matchers?.groupIds ?? [])}
 						<Button size="sm" variant="ghost" disabled={busy} onclick={() => expire(s)}>

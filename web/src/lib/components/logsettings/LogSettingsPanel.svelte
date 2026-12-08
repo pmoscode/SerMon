@@ -117,8 +117,10 @@
 			onclick={() => {
 				status = 'loading';
 				void load();
-			}}>{m.retry()}</Button
+			}}
 		>
+			{m.retry()}
+		</Button>
 	</div>
 {:else}
 	<div class="flex max-w-4xl flex-col gap-8">

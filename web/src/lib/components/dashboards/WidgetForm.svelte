@@ -208,8 +208,9 @@
 						<Label for="widget-group">{m.dashboard_form_target_group()}</Label>
 						<select id="widget-group" class={selectClass} bind:value={form.groupId}>
 							<option value="">{m.dashboard_form_choose()}</option>
-							{#each groups as [id, name] (id)}<option value={id}>{displayText(name)}</option
-								>{/each}
+							{#each groups as [id, name] (id)}<option value={id}>
+									{displayText(name)}
+								</option>{/each}
 						</select>
 					</div>
 				{:else if form.target === 'variable'}
@@ -249,9 +250,9 @@
 				<p role="alert" class="text-sm text-destructive">{errors[error]()}</p>
 			{/if}
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={oncancel}
-					>{m.dashboard_form_cancel()}</Button
-				>
+				<Button type="button" variant="outline" onclick={oncancel}>
+					{m.dashboard_form_cancel()}
+				</Button>
 				<Button type="submit">{m.dashboard_form_apply()}</Button>
 			</Dialog.Footer>
 		</form>

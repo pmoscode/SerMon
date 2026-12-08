@@ -61,8 +61,10 @@
 						<p class="font-medium">
 							{member.displayName}
 							{#if member.userId === sessionState.current?.userId}<span
-									class="text-xs text-muted-foreground">({m.admin_you()})</span
-								>{/if}
+									class="text-xs text-muted-foreground"
+								>
+									({m.admin_you()})
+								</span>{/if}
 						</p>
 						<p class="text-sm text-muted-foreground">{member.email}</p>
 					</div>
@@ -83,13 +85,13 @@
 							>
 								{m.admin_remove_confirm()}
 							</Button>
-							<Button size="sm" variant="ghost" onclick={() => (confirmRemove = undefined)}
-								>{m.stepup_cancel()}</Button
-							>
+							<Button size="sm" variant="ghost" onclick={() => (confirmRemove = undefined)}>
+								{m.stepup_cancel()}
+							</Button>
 						{:else}
-							<Button size="sm" variant="ghost" onclick={() => (confirmRemove = member.userId)}
-								>{m.admin_remove()}</Button
-							>
+							<Button size="sm" variant="ghost" onclick={() => (confirmRemove = member.userId)}>
+								{m.admin_remove()}
+							</Button>
 						{/if}
 					</span>
 				</div>
@@ -103,8 +105,10 @@
 							{#if binding.fromOidc}
 								<span
 									class="rounded bg-muted px-1 text-[0.65rem] uppercase"
-									title={m.admin_from_sso_hint()}>{m.admin_from_sso()}</span
+									title={m.admin_from_sso_hint()}
 								>
+									{m.admin_from_sso()}
+								</span>
 							{/if}
 							<button
 								type="button"

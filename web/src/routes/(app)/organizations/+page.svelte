@@ -126,9 +126,9 @@
 							<th scope="col" class="px-3 py-2 text-right font-medium">{m.orgs_col_storage()}</th>
 							<th scope="col" class="px-3 py-2 font-medium">{m.orgs_col_status()}</th>
 							<th scope="col" class="px-3 py-2 font-medium">{m.orgs_col_quotas()}</th>
-							<th scope="col" class="px-3 py-2"
-								><span class="sr-only">{m.orgs_col_actions()}</span></th
-							>
+							<th scope="col" class="px-3 py-2">
+								<span class="sr-only">{m.orgs_col_actions()}</span>
+							</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y">
@@ -138,20 +138,21 @@
 								<td class="px-3 py-2 whitespace-nowrap">
 									{o.createTime ? timestampDate(o.createTime).toLocaleDateString(locale) : '–'}
 								</td>
-								<td class="px-3 py-2 text-right tabular-nums"
-									>{formatNumber(Number(o.memberCount), locale)}</td
-								>
-								<td class="px-3 py-2 text-right tabular-nums"
-									>{formatNumber(Number(o.nodeCount), locale)}</td
-								>
+								<td class="px-3 py-2 text-right tabular-nums">
+									{formatNumber(Number(o.memberCount), locale)}
+								</td>
+								<td class="px-3 py-2 text-right tabular-nums">
+									{formatNumber(Number(o.nodeCount), locale)}
+								</td>
 								<td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">
 									{formatBytes(Number(o.storageBytes), locale)}
 								</td>
 								<td
 									class="px-3 py-2"
 									class:text-destructive={o.status !== OrganizationStatus.ACTIVE}
-									>{statusText(o)}</td
 								>
+									{statusText(o)}
+								</td>
 								<td class="px-3 py-2 text-muted-foreground">{quotasText(o)}</td>
 								<td class="px-3 py-2 text-right whitespace-nowrap">
 									<Button
@@ -201,9 +202,9 @@
 								</tr>
 							{:else if saved === o.id}
 								<tr>
-									<td colspan="8" class="px-3 py-2 text-sm"
-										><p role="status">{m.orgs_saved()}</p></td
-									>
+									<td colspan="8" class="px-3 py-2 text-sm">
+										<p role="status">{m.orgs_saved()}</p>
+									</td>
 								</tr>
 							{/if}
 						{/each}

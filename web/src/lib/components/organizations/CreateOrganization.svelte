@@ -71,8 +71,9 @@
 				required
 			/>
 		</div>
-		<Button type="submit" disabled={busy || !name.trim() || !email.trim()}>{m.orgs_create()}</Button
-		>
+		<Button type="submit" disabled={busy || !name.trim() || !email.trim()}>
+			{m.orgs_create()}
+		</Button>
 	</form>
 	{#if sentTo}
 		<p class="rounded-md border p-3 text-sm" role="status">

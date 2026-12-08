@@ -66,12 +66,12 @@
 					<form class="flex flex-wrap items-center gap-2" onsubmit={(e) => rename(e, group.id)}>
 						<Label for="rename-{group.id}" class="sr-only">{m.admin_group_name()}</Label>
 						<Input id="rename-{group.id}" class="w-56" bind:value={editName} maxlength={100} />
-						<Button type="submit" size="sm" disabled={busy || !editName.trim()}
-							>{m.admin_save()}</Button
-						>
-						<Button type="button" size="sm" variant="ghost" onclick={() => (editing = undefined)}
-							>{m.stepup_cancel()}</Button
-						>
+						<Button type="submit" size="sm" disabled={busy || !editName.trim()}>
+							{m.admin_save()}
+						</Button>
+						<Button type="button" size="sm" variant="ghost" onclick={() => (editing = undefined)}>
+							{m.stepup_cancel()}
+						</Button>
 					</form>
 				{:else}
 					<span class="font-medium">{group.name}</span>
@@ -79,16 +79,20 @@
 						<Button
 							size="sm"
 							variant="ghost"
-							href={`${resolve('/(app)/updates')}?group=${group.id}`}>{m.policy_link()}</Button
+							href={`${resolve('/(app)/updates')}?group=${group.id}`}
 						>
+							{m.policy_link()}
+						</Button>
 						<Button
 							size="sm"
 							variant="ghost"
 							onclick={() => {
 								editing = group.id;
 								editName = group.name;
-							}}>{m.admin_rename()}</Button
+							}}
 						>
+							{m.admin_rename()}
+						</Button>
 						{#if confirmDelete === group.id}
 							<Button
 								size="sm"
@@ -98,13 +102,13 @@
 							>
 								{m.admin_delete_confirm()}
 							</Button>
-							<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}
-								>{m.stepup_cancel()}</Button
-							>
+							<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}>
+								{m.stepup_cancel()}
+							</Button>
 						{:else}
-							<Button size="sm" variant="ghost" onclick={() => (confirmDelete = group.id)}
-								>{m.admin_delete()}</Button
-							>
+							<Button size="sm" variant="ghost" onclick={() => (confirmDelete = group.id)}>
+								{m.admin_delete()}
+							</Button>
 						{/if}
 					</span>
 				{/if}

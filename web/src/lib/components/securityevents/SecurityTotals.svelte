@@ -68,8 +68,10 @@
 				<button
 					type="button"
 					class="text-xs text-primary underline-offset-2 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-					onclick={t.apply}>{t.action}</button
+					onclick={t.apply}
 				>
+					{t.action}
+				</button>
 			</dd>
 		</div>
 	{/each}

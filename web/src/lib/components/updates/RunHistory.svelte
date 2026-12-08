@@ -151,8 +151,10 @@
 									variant="ghost"
 									size="sm"
 									disabled={cancelling !== ''}
-									onclick={() => cancel(run)}>{m.runs_cancel()}</Button
+									onclick={() => cancel(run)}
 								>
+									{m.runs_cancel()}
+								</Button>
 							{/if}
 							<Button variant="ghost" size="sm" onclick={() => show(run)}>
 								{open === run.runId ? m.runs_output_hide() : m.runs_output()}

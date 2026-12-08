@@ -139,9 +139,9 @@
 											</span>
 										{/if}
 									</th>
-									<td class="px-3 py-2 text-right font-mono tabular-nums"
-										>{formatPercent(fs.usedRatio, locale)}</td
-									>
+									<td class="px-3 py-2 text-right font-mono tabular-nums">
+										{formatPercent(fs.usedRatio, locale)}
+									</td>
 									<td class="px-3 py-2 text-right font-mono tabular-nums">
 										{formatBytes(Number(fs.availBytes), locale)}
 									</td>
@@ -217,20 +217,20 @@
 							<tr>
 								<th scope="col" class="px-3 py-2 font-medium">{m.unusual_node()}</th>
 								<th scope="col" class="px-3 py-2 text-right font-medium">
-									<span class="inline-flex items-center gap-0.5"
-										>{m.capacity_cpu_recent()}<HelpTip
+									<span class="inline-flex items-center gap-0.5">
+										{m.capacity_cpu_recent()}<HelpTip
 											topic="metrics/sermon_cpu_utilization_ratio"
-										/></span
-									>
+										/>
+									</span>
 								</th>
 								<th scope="col" class="px-3 py-2 text-right font-medium">{m.capacity_change()}</th>
 								<th scope="col" class="w-32 px-3 py-2 font-medium">{m.capacity_course()}</th>
 								<th scope="col" class="px-3 py-2 text-right font-medium">
-									<span class="inline-flex items-center gap-0.5"
-										>{m.capacity_memory_recent()}<HelpTip
+									<span class="inline-flex items-center gap-0.5">
+										{m.capacity_memory_recent()}<HelpTip
 											topic="metrics/sermon_memory_utilization_ratio"
-										/></span
-									>
+										/>
+									</span>
 								</th>
 								<th scope="col" class="px-3 py-2 text-right font-medium">{m.capacity_change()}</th>
 								<th scope="col" class="w-32 px-3 py-2 font-medium">{m.capacity_course()}</th>

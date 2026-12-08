@@ -74,11 +74,11 @@
 						</td>
 					</tr>
 				{:else}
-					<tr
-						><td colspan="4" class="px-3 py-4 text-muted-foreground"
-							>{busy ? m.loading() : m.admin_audit_none()}</td
-						></tr
-					>
+					<tr>
+						<td colspan="4" class="px-3 py-4 text-muted-foreground">
+							{busy ? m.loading() : m.admin_audit_none()}
+						</td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>

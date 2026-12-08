@@ -141,9 +141,9 @@
 		<Card.Root class="max-w-2xl">
 			<Card.Header>
 				<Card.Title>
-					<span class="flex items-center gap-2"
-						><UserRound class="size-5" aria-hidden="true" />{m.account_profile()}</span
-					>
+					<span class="flex items-center gap-2">
+						<UserRound class="size-5" aria-hidden="true" />{m.account_profile()}
+					</span>
 				</Card.Title>
 				<Card.Description>
 					{m.account_since({
@@ -162,8 +162,9 @@
 					<Button
 						type="submit"
 						disabled={busy || !name.trim() || name.trim() === account.displayName}
-						>{m.account_name_save()}</Button
 					>
+						{m.account_name_save()}
+					</Button>
 				</form>
 				<div class="flex flex-col gap-3">
 					<p class="text-sm">
@@ -194,12 +195,12 @@
 										required
 									/>
 								</div>
-								<Button type="submit" disabled={busy || code.trim().length < 8}
-									>{m.account_code_confirm()}</Button
-								>
-								<Button type="button" variant="ghost" disabled={busy} onclick={cancelChange}
-									>{m.account_code_cancel()}</Button
-								>
+								<Button type="submit" disabled={busy || code.trim().length < 8}>
+									{m.account_code_confirm()}
+								</Button>
+								<Button type="button" variant="ghost" disabled={busy} onclick={cancelChange}>
+									{m.account_code_cancel()}
+								</Button>
 							</div>
 						</form>
 					{/if}
@@ -216,9 +217,9 @@
 								required
 							/>
 						</div>
-						<Button type="submit" variant="outline" disabled={busy || !email.trim()}
-							>{m.account_email_change()}</Button
-						>
+						<Button type="submit" variant="outline" disabled={busy || !email.trim()}>
+							{m.account_email_change()}
+						</Button>
 					</form>
 					<p class="text-sm text-muted-foreground">
 						{account.emailVerification

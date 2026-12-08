@@ -131,12 +131,12 @@
 		</div>
 	{/if}
 	<div class="flex flex-wrap gap-2">
-		<Button variant="outline" disabled={busy || text.trim() === ''} onclick={() => run(true)}
-			>{m.rules_check()}</Button
-		>
-		<Button disabled={busy || text.trim() === ''} onclick={() => run(false)}
-			>{m.rules_save()}</Button
-		>
+		<Button variant="outline" disabled={busy || text.trim() === ''} onclick={() => run(true)}>
+			{m.rules_check()}
+		</Button>
+		<Button disabled={busy || text.trim() === ''} onclick={() => run(false)}>
+			{m.rules_save()}
+		</Button>
 		<Button variant="ghost" onclick={onCancel}>{m.notify_cancel()}</Button>
 	</div>
 </section>

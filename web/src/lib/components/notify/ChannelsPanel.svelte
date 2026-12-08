@@ -134,9 +134,9 @@
 				onCancel={() => (editing = undefined)}
 			/>
 		{:else}
-			<Button class="self-start" onclick={() => (editing = 'new')} disabled={types.length === 0}
-				>{m.channel_new()}</Button
-			>
+			<Button class="self-start" onclick={() => (editing = 'new')} disabled={types.length === 0}>
+				{m.channel_new()}
+			</Button>
 		{/if}
 		<ul class="divide-y rounded-lg border" aria-label={m.channels_title()}>
 			{#each channels as c (c.id)}
@@ -144,13 +144,13 @@
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<span>
 							<span class="font-medium">{c.name}</span>
-							<span class="text-muted-foreground"
-								>· {channelTypeName(c.type)} · {c.language.toUpperCase()}</span
-							>
+							<span class="text-muted-foreground">
+								· {channelTypeName(c.type)} · {c.language.toUpperCase()}
+							</span>
 							{#if !c.enabled}
-								<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs"
-									>{m.channel_disabled()}</span
-								>
+								<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs">
+									{m.channel_disabled()}
+								</span>
 							{/if}
 							{#if c.secretNames.length > 0}
 								<span class="block text-xs text-muted-foreground">
@@ -159,11 +159,12 @@
 							{/if}
 						</span>
 						<span class="flex flex-wrap gap-1">
-							<Button size="sm" variant="outline" onclick={() => test(c)}>{m.channel_test()}</Button
-							>
-							<Button size="sm" variant="ghost" onclick={() => (editing = c)}
-								>{m.channel_edit()}</Button
-							>
+							<Button size="sm" variant="outline" onclick={() => test(c)}>
+								{m.channel_test()}
+							</Button>
+							<Button size="sm" variant="ghost" onclick={() => (editing = c)}>
+								{m.channel_edit()}
+							</Button>
 							<Button size="sm" variant="ghost" disabled={busy} onclick={() => toggle(c)}>
 								{c.enabled ? m.channel_disable() : m.channel_enable()}
 							</Button>

@@ -6629,6 +6629,11 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Abhängig von:** Konten des Product Owners
 
 #### ☐ V1-15 – Release-Abnahme · X · S
+> **Abweichung (Product Owner, 2026-12-08):** `check:size` steigt von 540 auf 560 KiB. Mit den Updates der UI (Renovate
+> #29: Svelte 5.60 mit ~3,1 KiB mehr Laufzeit je Seite, bits-ui, tailwind-merge) lag die Summe aller Bundles bei
+> ~539,6 KiB unter Linux. Die Budgets der Seiten bleiben, und jede Seite ist trotzdem 13–16 KiB kleiner als vorher
+> (`tailwind-variants/lite` ohne zweites tailwind-merge, Hilfe-Panel erst beim Öffnen): Node-Seite 175,8 statt 189,3,
+> Dashboard 182,7 statt 198,5, Flotte 148,6 statt 164,3 KiB. Laden auf Abruf senkt die Summe nicht, nur weniger Code.
 > Stand (2026-12-07): **Abnahme der Artefakte** über den Testbetrieb (Product Owner, 2026-12-07: kein eigener Test
 > gegen das Artefakt): seit 2026-11-28 laufen im Homelab die Release-Images per Digest, Agents aus dem Release und
 > Self-Updates rc.2 → rc.7 per Rollout mit dem echten Schlüssel (V1-18, V1-36, V1-38). **Upgrade** aus der Vorversion

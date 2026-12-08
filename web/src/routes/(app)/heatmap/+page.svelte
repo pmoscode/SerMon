@@ -206,15 +206,15 @@
 										{displayText(r.hostname)}
 									</a>
 								</th>
-								<td class="px-3 py-2 text-right font-mono tabular-nums"
-									>{s ? formatPercent(s.mean, locale) : '–'}</td
-								>
-								<td class="px-3 py-2 text-right font-mono tabular-nums"
-									>{s ? formatPercent(s.max, locale) : '–'}</td
-								>
-								<td class="px-3 py-2 tabular-nums"
-									>{s ? time.format(start + s.maxAt * step) : '–'}</td
-								>
+								<td class="px-3 py-2 text-right font-mono tabular-nums">
+									{s ? formatPercent(s.mean, locale) : '–'}
+								</td>
+								<td class="px-3 py-2 text-right font-mono tabular-nums">
+									{s ? formatPercent(s.max, locale) : '–'}
+								</td>
+								<td class="px-3 py-2 tabular-nums">
+									{s ? time.format(start + s.maxAt * step) : '–'}
+								</td>
 							</tr>
 						{/each}
 					</tbody>

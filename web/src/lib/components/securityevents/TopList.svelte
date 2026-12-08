@@ -54,15 +54,17 @@
 								? 'text-muted-foreground italic'
 								: ''}"
 							aria-label={pickLabel(shown(item.value))}
-							onclick={() => onPick(item.value)}>{shown(item.value)}</button
+							onclick={() => onPick(item.value)}
 						>
+							{shown(item.value)}
+						</button>
 						{#if item.country}
 							<span
 								class="shrink-0 text-xs text-muted-foreground"
 								title={countryName(item.country, locale)}
-								>{item.country}<span class="sr-only">: {countryName(item.country, locale)}</span
-								></span
 							>
+								{item.country}<span class="sr-only">: {countryName(item.country, locale)}</span>
+							</span>
 						{/if}
 						{#if item.unverified > 0n}
 							<span

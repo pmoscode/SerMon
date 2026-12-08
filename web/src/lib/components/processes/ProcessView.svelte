@@ -201,9 +201,9 @@
 						<option value="host">{m.procs_place_host()}</option>
 						<option value="containers">{m.procs_place_containers()}</option>
 						{#each containerList as c (c.id)}
-							<option value={c.id}
-								>{m.procs_place_container({ name: displayText(c.name ?? c.id) })}</option
-							>
+							<option value={c.id}>
+								{m.procs_place_container({ name: displayText(c.name ?? c.id) })}
+							</option>
 						{/each}
 					</select>
 				</div>

@@ -125,9 +125,9 @@
 				>
 					<td class="truncate px-2 text-right">{p.pid}</td>
 					<td class="truncate px-2 text-right">{p.ppid}</td>
-					<td class="truncate px-2"
-						>{#if userText(p) !== undefined}{userText(p)}{:else}{@render na()}{/if}</td
-					>
+					<td class="truncate px-2">
+						{#if userText(p) !== undefined}{userText(p)}{:else}{@render na()}{/if}
+					</td>
 					<td class="truncate px-2">{displayText(p.state) || m.procs_na()}</td>
 					<td class="truncate px-2 text-right">{cpuText(p, locale)}</td>
 					<td class="truncate px-2 text-right">{memoryText(p, locale) ?? m.procs_na()}</td>
@@ -140,14 +140,17 @@
 							type="button"
 							class="max-w-full truncate rounded-sm text-left underline-offset-2 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 							aria-label={m.procs_details({ name: processName(p), pid: String(p.pid) })}
-							onclick={() => onSelect(p)}>{processName(p)}</button
+							onclick={() => onSelect(p)}
 						>
+							{processName(p)}
+						</button>
 						{#if container !== undefined}
 							<span
 								class="ml-1 rounded-sm border border-border px-1 font-sans text-[0.7rem] text-muted-foreground"
 								title={m.procs_container_title({ name: container })}
-								><span class="sr-only">{`${m.procs_field_container()}: `}</span>{container}</span
 							>
+								<span class="sr-only">{`${m.procs_field_container()}: `}</span>{container}
+							</span>
 						{/if}
 						{#if row.context}<span class="sr-only">({m.procs_context_row()})</span>{/if}
 					</td>

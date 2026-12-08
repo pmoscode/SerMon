@@ -44,9 +44,9 @@
 		<header class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
 			<h1 class="text-2xl font-semibold tracking-tight">{displayText(spec.title)}</h1>
 			{#if position}
-				<span class="text-sm text-muted-foreground"
-					>{m.kiosk_position({ n: position, of: shown })}</span
-				>
+				<span class="text-sm text-muted-foreground">
+					{m.kiosk_position({ n: position, of: shown })}
+				</span>
 			{/if}
 			{#if board.staleSince !== undefined}
 				<p

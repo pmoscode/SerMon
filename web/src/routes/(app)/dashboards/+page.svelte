@@ -163,9 +163,9 @@
 								})}
 					</span>
 					{#if d.spec?.description}
-						<span class="w-full truncate text-sm text-muted-foreground"
-							>{displayText(d.spec.description)}</span
-						>
+						<span class="w-full truncate text-sm text-muted-foreground">
+							{displayText(d.spec.description)}
+						</span>
 					{/if}
 				</li>
 			{/each}

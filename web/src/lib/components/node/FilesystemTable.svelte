@@ -23,21 +23,21 @@
 			<tr>
 				<th scope="col" class="px-3 py-2 font-medium">{m.node_fs_mountpoint()}</th>
 				<th scope="col" class="w-48 px-3 py-2 font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.node_fs_used()}<HelpTip topic="metrics/sermon_filesystem_utilization_ratio" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.node_fs_used()}<HelpTip topic="metrics/sermon_filesystem_utilization_ratio" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">{m.node_fs_size()}</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">{m.node_fs_avail()}</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.node_fs_inodes()}<HelpTip topic="metrics/sermon_filesystem_inodes_used" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.node_fs_inodes()}<HelpTip topic="metrics/sermon_filesystem_inodes_used" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.node_fs_forecast()}<HelpTip topic="metrics/sermon_filesystem_avail_bytes" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.node_fs_forecast()}<HelpTip topic="metrics/sermon_filesystem_avail_bytes" />
+					</span>
 				</th>
 			</tr>
 		</thead>
@@ -56,12 +56,12 @@
 						{/if}
 					</th>
 					<td class="px-3 py-2"><Meter label={m.node_fs_used()} value={fs.usedRatio} compact /></td>
-					<td class="px-3 py-2 text-right font-mono tabular-nums"
-						>{formatBytes(Number(fs.sizeBytes), locale)}</td
-					>
-					<td class="px-3 py-2 text-right font-mono tabular-nums"
-						>{formatBytes(Number(fs.availBytes), locale)}</td
-					>
+					<td class="px-3 py-2 text-right font-mono tabular-nums">
+						{formatBytes(Number(fs.sizeBytes), locale)}
+					</td>
+					<td class="px-3 py-2 text-right font-mono tabular-nums">
+						{formatBytes(Number(fs.availBytes), locale)}
+					</td>
 					<td class="px-3 py-2 text-right font-mono tabular-nums">
 						{inodeShare === undefined ? '–' : formatPercent(inodeShare, locale)}
 					</td>

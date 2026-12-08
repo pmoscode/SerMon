@@ -195,9 +195,9 @@
 
 	{#if problem}<p role="alert" class="text-sm text-destructive">{problem}</p>{/if}
 	<div class="flex gap-2">
-		<Button type="submit" disabled={busy || !complete}
-			>{initial ? m.admin_save() : m.policy_create()}</Button
-		>
+		<Button type="submit" disabled={busy || !complete}>
+			{initial ? m.admin_save() : m.policy_create()}
+		</Button>
 		<Button type="button" variant="ghost" onclick={onCancel}>{m.notify_cancel()}</Button>
 	</div>
 </form>

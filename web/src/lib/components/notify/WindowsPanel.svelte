@@ -220,12 +220,12 @@
 					<p class="w-full text-xs text-muted-foreground">{m.window_groups_hint()}</p>
 				</fieldset>
 				<div class="flex gap-2">
-					<Button type="submit" disabled={busy || !complete}
-						>{editing === 'new' ? m.window_create() : m.admin_save()}</Button
-					>
-					<Button type="button" variant="ghost" onclick={() => (editing = undefined)}
-						>{m.notify_cancel()}</Button
-					>
+					<Button type="submit" disabled={busy || !complete}>
+						{editing === 'new' ? m.window_create() : m.admin_save()}
+					</Button>
+					<Button type="button" variant="ghost" onclick={() => (editing = undefined)}>
+						{m.notify_cancel()}
+					</Button>
 				</div>
 			</form>
 		{:else}
@@ -237,9 +237,9 @@
 				<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm">
 					<span>
 						<span class="font-medium">{s?.name}</span>
-						{#if !s?.enabled}<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs"
-								>{m.channel_disabled()}</span
-							>{/if}
+						{#if !s?.enabled}<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs">
+								{m.channel_disabled()}
+							</span>{/if}
 						<span class="block text-xs text-muted-foreground">
 							{m.window_summary({
 								days: dayNames(s?.days ?? []),

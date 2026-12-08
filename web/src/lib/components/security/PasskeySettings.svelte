@@ -118,9 +118,9 @@
 	<Card.Root class="max-w-2xl">
 		<Card.Header>
 			<Card.Title>
-				<span class="flex items-center gap-2"
-					><Fingerprint class="size-5" aria-hidden="true" />{m.passkey_title()}</span
-				>
+				<span class="flex items-center gap-2">
+					<Fingerprint class="size-5" aria-hidden="true" />{m.passkey_title()}
+				</span>
 			</Card.Title>
 			<Card.Description>{m.passkey_text()}</Card.Description>
 		</Card.Header>
@@ -151,23 +151,25 @@
 								<form class="flex flex-wrap items-center gap-2" onsubmit={(e) => rename(e, key.id)}>
 									<Label for="rename-{key.id}" class="sr-only">{m.passkey_name()}</Label>
 									<Input id="rename-{key.id}" class="w-56" bind:value={editName} maxlength={64} />
-									<Button type="submit" size="sm" disabled={busy || !editName.trim()}
-										>{m.admin_save()}</Button
-									>
+									<Button type="submit" size="sm" disabled={busy || !editName.trim()}>
+										{m.admin_save()}
+									</Button>
 									<Button
 										type="button"
 										size="sm"
 										variant="ghost"
-										onclick={() => (editing = undefined)}>{m.stepup_cancel()}</Button
+										onclick={() => (editing = undefined)}
 									>
+										{m.stepup_cancel()}
+									</Button>
 								</form>
 							{:else}
 								<div class="min-w-0">
 									<p class="flex items-center gap-1 font-medium">
 										<span class="truncate">{key.name}</span>
-										{#if key.synced}<span class="rounded bg-muted px-1 text-xs font-normal"
-												>{m.passkey_synced()}</span
-											>{/if}
+										{#if key.synced}<span class="rounded bg-muted px-1 text-xs font-normal">
+												{m.passkey_synced()}
+											</span>{/if}
 									</p>
 									<p class="text-xs text-muted-foreground">
 										{m.passkey_added_at({ at: when(key.createTime) })} ·
@@ -184,25 +186,31 @@
 										onclick={() => {
 											editing = key.id;
 											editName = key.name;
-										}}>{m.admin_rename()}</Button
+										}}
 									>
+										{m.admin_rename()}
+									</Button>
 									{#if confirmDelete === key.id}
 										<Button
 											size="sm"
 											variant="destructive"
 											disabled={busy}
-											onclick={() => remove(key.id)}>{m.admin_delete_confirm()}</Button
+											onclick={() => remove(key.id)}
 										>
-										<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}
-											>{m.stepup_cancel()}</Button
-										>
+											{m.admin_delete_confirm()}
+										</Button>
+										<Button size="sm" variant="ghost" onclick={() => (confirmDelete = undefined)}>
+											{m.stepup_cancel()}
+										</Button>
 									{:else}
 										<Button
 											size="sm"
 											variant="ghost"
 											aria-label={m.passkey_delete({ name: key.name })}
-											onclick={() => (confirmDelete = key.id)}>{m.admin_delete()}</Button
+											onclick={() => (confirmDelete = key.id)}
 										>
+											{m.admin_delete()}
+										</Button>
 									{/if}
 								</span>
 							{/if}

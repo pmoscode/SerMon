@@ -119,9 +119,9 @@
 				<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm">
 					<span>
 						<span class="font-medium">{s?.name}</span>
-						{#if !s?.enabled}<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs"
-								>{m.channel_disabled()}</span
-							>{/if}
+						{#if !s?.enabled}<span class="ml-1 rounded-md border px-1.5 py-0.5 text-xs">
+								{m.channel_disabled()}
+							</span>{/if}
 						<span class="block text-xs text-muted-foreground">
 							{m.policy_summary({ channels: names(s?.channelIds ?? []) })}
 							· {s?.grouping === PolicyGrouping.DIGEST
@@ -137,9 +137,9 @@
 						</span>
 					</span>
 					<span class="flex gap-1">
-						<Button size="sm" variant="ghost" onclick={() => (editing = p)}
-							>{m.channel_edit()}</Button
-						>
+						<Button size="sm" variant="ghost" onclick={() => (editing = p)}>
+							{m.channel_edit()}
+						</Button>
 						<Button size="sm" variant="ghost" disabled={busy} onclick={() => remove(p)}>
 							{confirmDelete === p.id ? m.admin_delete_confirm() : m.admin_delete()}
 						</Button>

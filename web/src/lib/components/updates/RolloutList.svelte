@@ -64,9 +64,9 @@
 					<span class="font-medium">{r.groupName}</span>
 					<span>{r.manual ? m.updatespage_manual() : m.updatespage_scheduled()}</span>
 					<span>{rolloutLabel(r.state)}</span>
-					{#if r.windowStart}<span class="text-muted-foreground"
-							>{dateFormat.format(timestampDate(r.windowStart))}</span
-						>{/if}
+					{#if r.windowStart}<span class="text-muted-foreground">
+							{dateFormat.format(timestampDate(r.windowStart))}
+						</span>{/if}
 					{#if mayCancel(r) && confirm !== r.rolloutId}
 						<Button
 							variant="ghost"
@@ -76,8 +76,10 @@
 							onclick={() => {
 								confirm = r.rolloutId;
 								failure = undefined;
-							}}>{m.rollout_cancel()}</Button
+							}}
 						>
+							{m.rollout_cancel()}
+						</Button>
 					{/if}
 				</div>
 				{#if r.reason}<p class="text-red-700 dark:text-red-400">
@@ -101,12 +103,12 @@
 						</p>
 						<p>{m.rollout_cancel_text()}</p>
 						<div class="flex gap-2">
-							<Button variant="destructive" size="sm" disabled={busy} onclick={() => cancel(r)}
-								>{m.rollout_cancel_confirm()}</Button
-							>
-							<Button variant="ghost" size="sm" onclick={() => (confirm = '')}
-								>{m.rollout_cancel_keep()}</Button
-							>
+							<Button variant="destructive" size="sm" disabled={busy} onclick={() => cancel(r)}>
+								{m.rollout_cancel_confirm()}
+							</Button>
+							<Button variant="ghost" size="sm" onclick={() => (confirm = '')}>
+								{m.rollout_cancel_keep()}
+							</Button>
 						</div>
 					</div>
 				{/if}

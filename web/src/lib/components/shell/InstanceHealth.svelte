@@ -56,8 +56,9 @@
 				<span>
 					{text(p)}
 					{#if p.check === 'agent_ca_expiry'}
-						– <a class="underline" href={resolve('/(app)/agent-ca')}>{m.instance_agent_ca_open()}</a
-						>
+						– <a class="underline" href={resolve('/(app)/agent-ca')}>
+							{m.instance_agent_ca_open()}
+						</a>
 					{/if}
 				</span>
 			{/each}

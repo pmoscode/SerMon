@@ -110,9 +110,9 @@
 					aria-hidden="true"
 				></span>
 				{entryName(entry.node)}
-				<span class="font-medium text-foreground tabular-nums"
-					>{formatNumber(entry.total, locale)}</span
-				>
+				<span class="font-medium text-foreground tabular-nums">
+					{formatNumber(entry.total, locale)}
+				</span>
 			</span>
 		{/each}
 	</figcaption>

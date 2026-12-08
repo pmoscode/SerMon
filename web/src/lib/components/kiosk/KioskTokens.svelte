@@ -111,9 +111,9 @@
 			<Label for="kiosk-address">{m.kiosk_token_address()}</Label>
 			<div class="flex gap-2">
 				<Input id="kiosk-address" class="font-mono text-xs" readonly value={address} />
-				<Button variant="outline" onclick={copy}
-					>{copied ? m.kiosk_token_copied() : m.kiosk_token_copy()}</Button
-				>
+				<Button variant="outline" onclick={copy}>
+					{copied ? m.kiosk_token_copied() : m.kiosk_token_copy()}
+				</Button>
 			</div>
 		</div>
 	{/if}

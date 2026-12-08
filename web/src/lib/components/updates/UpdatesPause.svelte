@@ -56,9 +56,15 @@
 			<p class="text-muted-foreground">{m.updates_paused_text()}</p>
 		</div>
 		{#if admin}
-			<Button variant="outline" size="sm" class="ml-auto" disabled={busy} onclick={() => set(false)}
-				>{m.updates_resume()}</Button
+			<Button
+				variant="outline"
+				size="sm"
+				class="ml-auto"
+				disabled={busy}
+				onclick={() => set(false)}
 			>
+				{m.updates_resume()}
+			</Button>
 		{/if}
 	</div>
 {:else if admin}
@@ -71,12 +77,12 @@
 			<p id="pause-confirm" class="font-medium">{m.updates_pause_title()}</p>
 			<p>{m.updates_pause_text()}</p>
 			<div class="flex gap-2">
-				<Button variant="destructive" size="sm" disabled={busy} onclick={() => set(true)}
-					>{m.updates_pause()}</Button
-				>
-				<Button variant="ghost" size="sm" onclick={() => (confirm = false)}
-					>{m.identity_cancel()}</Button
-				>
+				<Button variant="destructive" size="sm" disabled={busy} onclick={() => set(true)}>
+					{m.updates_pause()}
+				</Button>
+				<Button variant="ghost" size="sm" onclick={() => (confirm = false)}>
+					{m.identity_cancel()}
+				</Button>
 			</div>
 		</div>
 	{:else}

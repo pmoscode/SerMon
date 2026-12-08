@@ -74,10 +74,10 @@
 						<span class="tabular-nums">{alertValue(unit, e.value, localeState.current)}</span>
 					{/if}
 					{#each Object.entries(e.fields) as [name, value] (name)}
-						<span
-							><span class="text-muted-foreground">{fieldLabel(name)}:</span>
-							{fieldValue(name, value)}</span
-						>
+						<span>
+							<span class="text-muted-foreground">{fieldLabel(name)}:</span>
+							{fieldValue(name, value)}
+						</span>
 					{/each}
 				</li>
 			{/each}

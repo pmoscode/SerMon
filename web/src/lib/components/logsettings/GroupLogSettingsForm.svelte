@@ -112,9 +112,9 @@
 			{@const problem = tried ? found.files[i] : undefined}
 			<div class="grid gap-2 sm:grid-cols-[2fr_1fr_auto] sm:items-start">
 				<div class="flex flex-col gap-1">
-					<Label for="{id}-pattern-{i}" class="sr-only"
-						>{m.logsettings_file_pattern({ n: i + 1 })}</Label
-					>
+					<Label for="{id}-pattern-{i}" class="sr-only">
+						{m.logsettings_file_pattern({ n: i + 1 })}
+					</Label>
 					<Input
 						id="{id}-pattern-{i}"
 						bind:value={file.pattern}
@@ -130,9 +130,9 @@
 					{/if}
 				</div>
 				<div class="flex flex-col gap-1">
-					<Label for="{id}-multiline-{i}" class="sr-only"
-						>{m.logsettings_file_multiline({ n: i + 1 })}</Label
-					>
+					<Label for="{id}-multiline-{i}" class="sr-only">
+						{m.logsettings_file_multiline({ n: i + 1 })}
+					</Label>
 					<Input
 						id="{id}-multiline-{i}"
 						bind:value={file.multiline}
@@ -171,11 +171,11 @@
 	</fieldset>
 
 	<div class="flex gap-2">
-		<Button type="submit" size="sm" disabled={busy}
-			>{busy ? m.logsettings_saving() : m.logsettings_save()}</Button
-		>
-		<Button type="button" variant="ghost" size="sm" onclick={onCancel}
-			>{m.logsettings_cancel()}</Button
-		>
+		<Button type="submit" size="sm" disabled={busy}>
+			{busy ? m.logsettings_saving() : m.logsettings_save()}
+		</Button>
+		<Button type="button" variant="ghost" size="sm" onclick={onCancel}>
+			{m.logsettings_cancel()}
+		</Button>
 	</div>
 </form>

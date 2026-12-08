@@ -134,8 +134,10 @@
 			onclick={() => {
 				status = 'loading';
 				void load();
-			}}>{m.retry()}</Button
+			}}
 		>
+			{m.retry()}
+		</Button>
 	</div>
 {:else}
 	<div class="flex max-w-4xl flex-col gap-8">
@@ -162,9 +164,9 @@
 							<li class="flex flex-col gap-2 p-3">
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<div class="flex flex-col">
-										<span class="flex items-center gap-1 font-medium"
-											>{moduleLabel(id)}<HelpTip topic={`modules/${id}`} /></span
-										>
+										<span class="flex items-center gap-1 font-medium">
+											{moduleLabel(id)}<HelpTip topic={`modules/${id}`} />
+										</span>
 										<span class="text-sm text-muted-foreground">{summary(setting)}</span>
 									</div>
 									<div class="flex gap-2">
@@ -173,16 +175,19 @@
 											size="sm"
 											aria-label="{m.modules_edit()}: {moduleLabel(id)} ({group.groupName})"
 											onclick={() => (editing = { group: group.groupId, module: id })}
-											>{m.modules_edit()}</Button
 										>
+											{m.modules_edit()}
+										</Button>
 										{#if setting}
 											<Button
 												variant="ghost"
 												size="sm"
 												disabled={busy}
 												aria-label="{m.modules_remove()}: {moduleLabel(id)} ({group.groupName})"
-												onclick={() => remove(group, id)}>{m.modules_remove()}</Button
+												onclick={() => remove(group, id)}
 											>
+												{m.modules_remove()}
+											</Button>
 										{/if}
 									</div>
 								</div>
@@ -214,8 +219,10 @@
 										size="sm"
 										disabled={busy}
 										aria-label="{m.modules_dismissed_show()}: {moduleLabel(id)} ({group.groupName})"
-										onclick={() => showAgain(group, id)}>{m.modules_dismissed_show()}</Button
+										onclick={() => showAgain(group, id)}
 									>
+										{m.modules_dismissed_show()}
+									</Button>
 								</li>
 							{/each}
 						</ul>

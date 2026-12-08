@@ -49,9 +49,9 @@
 			</dt>
 			<dd class="font-mono tabular-nums">
 				{s?.cpuBusyRatio === undefined ? '–' : formatPercent(s.cpuBusyRatio, locale)}
-				<span class="text-xs text-muted-foreground"
-					>{m.procs_cpus({ count: count(s?.cpuCount) })}</span
-				>
+				<span class="text-xs text-muted-foreground">
+					{m.procs_cpus({ count: count(s?.cpuCount) })}
+				</span>
 			</dd>
 		</div>
 		<div>

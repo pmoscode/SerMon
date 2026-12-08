@@ -194,8 +194,8 @@
 				<dd>
 					{m.updates_reboot_required()}
 					{#if node.rebootReason}<span class="text-muted-foreground">
-							– {displayText(node.rebootReason)}</span
-						>{/if}
+							– {displayText(node.rebootReason)}
+						</span>{/if}
 				</dd>
 			{/if}
 			{#if collectedAt}
@@ -289,9 +289,9 @@
 					>
 						{m.updates_confirm({ count: chosen.length })}
 					</Button>
-					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}
-						>{m.identity_cancel()}</Button
-					>
+					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}>
+						{m.identity_cancel()}
+					</Button>
 				</div>
 			</div>
 		{:else if confirm === 'reboot'}
@@ -314,9 +314,9 @@
 					>
 						{m.updates_reboot_confirm()}
 					</Button>
-					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}
-						>{m.identity_cancel()}</Button
-					>
+					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}>
+						{m.identity_cancel()}
+					</Button>
 				</div>
 			</div>
 		{/if}

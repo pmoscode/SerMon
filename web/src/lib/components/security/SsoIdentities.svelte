@@ -78,9 +78,9 @@
 	<Card.Root class="max-w-2xl">
 		<Card.Header>
 			<Card.Title>
-				<span class="flex items-center gap-2"
-					><KeyRound class="size-5" aria-hidden="true" />{m.sso_title()}</span
-				>
+				<span class="flex items-center gap-2">
+					<KeyRound class="size-5" aria-hidden="true" />{m.sso_title()}
+				</span>
 			</Card.Title>
 			<Card.Description>{m.sso_text({ name: ssoState.name || 'SSO' })}</Card.Description>
 		</Card.Header>
@@ -120,11 +120,13 @@
 										size="sm"
 										variant="destructive"
 										disabled={busy}
-										onclick={() => unlink(id.issuer)}>{m.sso_unlink_confirm()}</Button
+										onclick={() => unlink(id.issuer)}
 									>
-									<Button size="sm" variant="ghost" onclick={() => (confirm = undefined)}
-										>{m.stepup_cancel()}</Button
-									>
+										{m.sso_unlink_confirm()}
+									</Button>
+									<Button size="sm" variant="ghost" onclick={() => (confirm = undefined)}>
+										{m.stepup_cancel()}
+									</Button>
 								</span>
 							{:else}
 								<Button
@@ -132,8 +134,10 @@
 									variant="ghost"
 									disabled={busy || !canUnlink}
 									aria-describedby={canUnlink ? undefined : 'sso-unlink-hint'}
-									onclick={() => (confirm = id.issuer)}>{m.sso_unlink()}</Button
+									onclick={() => (confirm = id.issuer)}
 								>
+									{m.sso_unlink()}
+								</Button>
 							{/if}
 						</li>
 					{/each}

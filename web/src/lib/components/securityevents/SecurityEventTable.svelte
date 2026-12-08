@@ -52,8 +52,9 @@
 		<thead class="bg-muted text-left text-xs">
 			<tr>
 				<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_time()}</th>
-				{#if showNode}<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_node()}</th
-					>{/if}
+				{#if showNode}<th scope="col" class="px-2 py-1.5 font-medium">
+						{m.secdash_col_node()}
+					</th>{/if}
 				<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_result()}</th>
 				<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_user()}</th>
 				<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_source()}</th>
@@ -63,9 +64,9 @@
 						{m.secdash_col_marks()}<HelpTip topic="concepts/unverified-source" />
 					</span>
 				</th>
-				<th scope="col" class="px-2 py-1.5 font-medium"
-					><span class="sr-only">{m.secdash_col_logs()}</span></th
-				>
+				<th scope="col" class="px-2 py-1.5 font-medium">
+					<span class="sr-only">{m.secdash_col_logs()}</span>
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -73,9 +74,9 @@
 				<tr class="border-t border-border align-top">
 					<td class="px-2 py-1.5 whitespace-nowrap tabular-nums">{time(e)}</td>
 					{#if showNode}
-						<td class="px-2 py-1.5 whitespace-nowrap"
-							>{names.get(e.nodeId) ?? e.nodeId.slice(0, 8)}</td
-						>
+						<td class="px-2 py-1.5 whitespace-nowrap">
+							{names.get(e.nodeId) ?? e.nodeId.slice(0, 8)}
+						</td>
 					{/if}
 					<td class="px-2 py-1.5 whitespace-nowrap">
 						<span
@@ -95,20 +96,23 @@
 					</td>
 					<td class="max-w-48 truncate px-2 py-1.5 font-mono" title={displayText(e.user)}>
 						{#if e.user === '' && e.kind.startsWith('ssh.')}<span
-								class="text-muted-foreground italic">{m.secdash_empty_user()}</span
-							>{:else}{displayText(e.user)}{/if}
+								class="text-muted-foreground italic"
+							>
+								{m.secdash_empty_user()}
+							</span>{:else}{displayText(e.user)}{/if}
 					</td>
-					<td class="px-2 py-1.5 font-mono whitespace-nowrap"
-						>{remoteText(e)}{#if e.country}
+					<td class="px-2 py-1.5 font-mono whitespace-nowrap">
+						{remoteText(e)}{#if e.country}
 							<span
 								class="ml-1 font-sans text-xs text-muted-foreground"
 								title={countryName(e.country, locale)}
-								>{e.country}<span class="sr-only">: {countryName(e.country, locale)}</span></span
-							>{/if}</td
-					>
-					<td class="max-w-80 px-2 py-1.5 break-all text-muted-foreground"
-						>{detailText(e, locale)}</td
-					>
+							>
+								{e.country}<span class="sr-only">: {countryName(e.country, locale)}</span>
+							</span>{/if}
+					</td>
+					<td class="max-w-80 px-2 py-1.5 break-all text-muted-foreground">
+						{detailText(e, locale)}
+					</td>
 					<td class="px-2 py-1.5">
 						<span class="flex flex-col gap-0.5 text-xs">
 							{#if e.newSource}
@@ -130,8 +134,10 @@
 						<a
 							href={`${resolve('/(app)/logs')}${logsQuery(e)}`}
 							class="text-xs text-primary underline-offset-2 hover:underline"
-							aria-label={m.secdash_logs_of({ time: time(e) })}>{m.secdash_col_logs()}</a
+							aria-label={m.secdash_logs_of({ time: time(e) })}
 						>
+							{m.secdash_col_logs()}
+						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</td>
 				</tr>

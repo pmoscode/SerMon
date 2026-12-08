@@ -156,8 +156,9 @@
 				<option value="failed">{m.secdash_filter_failed()}</option>
 				<option value="sudo">{m.secdash_filter_sudo()}</option>
 				{#if kind === 'many'}
-					<option value="many">{m.secdash_filter_many_kinds({ count: filter.kinds.length })}</option
-					>
+					<option value="many">
+						{m.secdash_filter_many_kinds({ count: filter.kinds.length })}
+					</option>
 				{/if}
 				{#each eventKinds as k (k)}
 					<option value={k}>{kindLabel(k)}</option>

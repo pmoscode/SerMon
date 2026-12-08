@@ -119,9 +119,9 @@
 			<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
 				<span>
 					<span class="font-medium">{inv.email}</span>
-					<span class="text-muted-foreground"
-						>· {roleName(inv.role)} · {groupName(inv.groupId)}</span
-					>
+					<span class="text-muted-foreground">
+						· {roleName(inv.role)} · {groupName(inv.groupId)}
+					</span>
 					{#if inv.expireTime}
 						<span class="block text-xs text-muted-foreground">
 							{m.admin_invite_expires({
@@ -138,11 +138,13 @@
 						size="sm"
 						variant="ghost"
 						disabled={busy}
-						onclick={() => send(inv.email, inv.role, inv.groupId)}>{m.admin_invite_again()}</Button
+						onclick={() => send(inv.email, inv.role, inv.groupId)}
 					>
-					<Button size="sm" variant="ghost" onclick={() => revoke(inv.id)}
-						>{m.admin_revoke_invitation()}</Button
-					>
+						{m.admin_invite_again()}
+					</Button>
+					<Button size="sm" variant="ghost" onclick={() => revoke(inv.id)}>
+						{m.admin_revoke_invitation()}
+					</Button>
 				</span>
 			</li>
 		{:else}

@@ -107,8 +107,10 @@
 			onclick={() => {
 				status = 'loading';
 				void load();
-			}}>{m.retry()}</Button
+			}}
 		>
+			{m.retry()}
+		</Button>
 	</div>
 {:else}
 	<div class="flex flex-col gap-6">
@@ -145,15 +147,18 @@
 						<Button
 							size="sm"
 							href={`${resolve('/(app)/admin')}?${enableQuery(data.groupId, hint.moduleId, hint.suggestedConfigJson)}`}
-							>{m.modules_hint_enable()}</Button
 						>
+							{m.modules_hint_enable()}
+						</Button>
 						<Button
 							variant="outline"
 							size="sm"
 							disabled={busy}
 							aria-label={m.modules_hint_dismiss_group({ module: moduleLabel(hint.moduleId) })}
-							onclick={() => dismiss(hint.moduleId)}>{m.modules_hint_dismiss()}</Button
+							onclick={() => dismiss(hint.moduleId)}
 						>
+							{m.modules_hint_dismiss()}
+						</Button>
 					</div>
 				{:else}
 					<p class="text-sm">{m.modules_hint_ask_admin()}</p>

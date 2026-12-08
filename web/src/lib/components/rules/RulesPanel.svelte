@@ -157,17 +157,19 @@ spec:
 					<Button
 						variant="outline"
 						onclick={() => (editing = { title: m.rules_new(), yaml: template, file: false })}
-						>{m.rules_new()}</Button
 					>
+						{m.rules_new()}
+					</Button>
 					<Button
 						variant="outline"
 						onclick={() => (editing = { title: m.rules_import(), yaml: '', file: true })}
-						>{m.rules_import()}</Button
 					>
+						{m.rules_import()}
+					</Button>
 				{/if}
-				<Button variant="ghost" onclick={() => exportRules(false)}
-					>{m.rules_export_changed()}</Button
-				>
+				<Button variant="ghost" onclick={() => exportRules(false)}>
+					{m.rules_export_changed()}
+				</Button>
 				<Button variant="ghost" onclick={() => exportRules(true)}>{m.rules_export_all()}</Button>
 			</div>
 		{/if}
@@ -178,12 +180,12 @@ spec:
 						<span class="min-w-0">
 							<span class="font-medium">{nameOf(r)}</span>
 							<span class="rounded-md border px-1.5 py-0.5 text-xs">{originText(r.origin)}</span>
-							{#if !r.enabled}<span class="rounded-md border px-1.5 py-0.5 text-xs"
-									>{m.channel_disabled()}</span
-								>{/if}
-							<span class="block font-mono text-xs break-all text-muted-foreground"
-								>{r.id} · {r.type}</span
-							>
+							{#if !r.enabled}<span class="rounded-md border px-1.5 py-0.5 text-xs">
+									{m.channel_disabled()}
+								</span>{/if}
+							<span class="block font-mono text-xs break-all text-muted-foreground">
+								{r.id} · {r.type}
+							</span>
 						</span>
 						<span class="flex flex-wrap gap-1">
 							<Button

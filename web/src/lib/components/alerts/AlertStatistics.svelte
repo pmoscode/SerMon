@@ -114,21 +114,24 @@
 						<thead class="bg-muted text-left text-xs">
 							<tr>
 								<th scope="col" class="px-2 py-1.5 font-medium">{m.alertstats_col_rule()}</th>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium"
-									>{m.alertstats_firings()}</th
-								>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium"
-									>{m.alertstats_col_nodes()}</th
-								>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium">{m.alertstats_mtta()}</th
-								>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium">{m.alertstats_mttr()}</th
-								>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium">{m.alertstats_open()}</th
-								>
-								<th scope="col" class="px-2 py-1.5 text-right font-medium"
-									>{m.alertstats_col_flapping()}</th
-								>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_firings()}
+								</th>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_col_nodes()}
+								</th>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_mtta()}
+								</th>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_mttr()}
+								</th>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_open()}
+								</th>
+								<th scope="col" class="px-2 py-1.5 text-right font-medium">
+									{m.alertstats_col_flapping()}
+								</th>
 							</tr>
 						</thead>
 						<tbody class="tabular-nums">

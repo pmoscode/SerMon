@@ -68,8 +68,9 @@
 		<SeverityBadge severity={line.severity} />
 		{#if showHost}<span class="font-medium">{line.hostname}</span>{/if}
 		{#if line.unit}<span class="text-muted-foreground"><LogText text={line.unit} /></span>{/if}
-		{#if current}<span class="font-sans font-semibold text-foreground">{m.logs_context_this()}</span
-			>{/if}
+		{#if current}<span class="font-sans font-semibold text-foreground">
+				{m.logs_context_this()}
+			</span>{/if}
 		{#if line.truncated}
 			<span class="inline-flex items-center gap-1 text-muted-foreground">
 				<Scissors class="size-3" aria-hidden="true" />

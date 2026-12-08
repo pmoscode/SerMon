@@ -175,9 +175,9 @@
 								<tr class="border-t">
 									<th scope="row" class="px-2 py-1 text-left font-medium">
 										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, with the tab -->
-										<a class="underline-offset-2 hover:underline" href={nodeHref(n)}
-											>{displayText(n.hostname)}</a
-										>
+										<a class="underline-offset-2 hover:underline" href={nodeHref(n)}>
+											{displayText(n.hostname)}
+										</a>
 									</th>
 									<td class="px-2 py-1">
 										{#if n.status === UpdateStatus.SECURITY}
@@ -188,15 +188,15 @@
 										{:else}
 											{statusLabel(n.status)}
 										{/if}
-										{#if n.reason}<span class="block text-xs text-muted-foreground"
-												>{displayText(n.reason)}</span
-											>{/if}
+										{#if n.reason}<span class="block text-xs text-muted-foreground">
+												{displayText(n.reason)}
+											</span>{/if}
 									</td>
 									<td class="px-2 py-1 text-right tabular-nums">{n.securityCount}</td>
 									<td class="px-2 py-1 text-right tabular-nums">{n.totalCount}</td>
-									<td class="px-2 py-1"
-										>{n.oldestSecuritySince ? ago(n.oldestSecuritySince) : '–'}</td
-									>
+									<td class="px-2 py-1">
+										{n.oldestSecuritySince ? ago(n.oldestSecuritySince) : '–'}
+									</td>
 									<td class="px-2 py-1">{n.rebootRequired ? m.updates_reboot_required() : '–'}</td>
 									<td class="px-2 py-1">{ago(n.collectedAt)}</td>
 								</tr>
@@ -241,8 +241,9 @@
 									size="sm"
 									class="ml-auto"
 									onclick={() => (editing = editing === p.groupId ? '' : p.groupId)}
-									>{m.updatespage_edit()}</Button
 								>
+									{m.updatespage_edit()}
+								</Button>
 							{/if}
 						</div>
 						{#if editing === p.groupId && sessionState.current?.orgAdmin}

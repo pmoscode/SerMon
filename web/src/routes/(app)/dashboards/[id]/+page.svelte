@@ -275,9 +275,9 @@
 {:else}
 	<div class="flex flex-col gap-4 pt-4">
 		<nav aria-label={m.dashboard_breadcrumb()} class="text-sm">
-			<a href={resolve('/(app)/dashboards')} class="text-muted-foreground hover:underline"
-				>{m.dashboards_title()}</a
-			>
+			<a href={resolve('/(app)/dashboards')} class="text-muted-foreground hover:underline">
+				{m.dashboards_title()}
+			</a>
 		</nav>
 		{#if draft}
 			{#await import('#lib/components/dashboards/editor.js') then { EditorHead }}
@@ -367,12 +367,13 @@
 							onchange={(e) => choose(v.name, e.currentTarget.value)}
 						>
 							{#if v.kind === VariableKind.GROUP}
-								{#each groupsOf as [gid, name] (gid)}<option value={gid}>{displayText(name)}</option
-									>{/each}
+								{#each groupsOf as [gid, name] (gid)}<option value={gid}>
+										{displayText(name)}
+									</option>{/each}
 							{:else}
-								{#each nodesByName as n (n.id)}<option value={n.id}
-										>{displayText(n.hostname)}</option
-									>{/each}
+								{#each nodesByName as n (n.id)}<option value={n.id}>
+										{displayText(n.hostname)}
+									</option>{/each}
 							{/if}
 						</select>
 					</div>

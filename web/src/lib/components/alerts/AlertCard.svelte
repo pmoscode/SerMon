@@ -90,8 +90,10 @@
 				{m.alert_on()}
 				<a
 					class="text-foreground underline-offset-4 hover:underline"
-					href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}>{alert.hostname}</a
+					href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}
 				>
+					{alert.hostname}
+				</a>
 				· {alert.groupName}
 				{#if dimension}
 					· <span class="break-all">{dimension}</span>

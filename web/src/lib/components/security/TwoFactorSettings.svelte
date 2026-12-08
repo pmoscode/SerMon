@@ -128,20 +128,20 @@
 					{m.security_2fa_on({ left: String(status.recoveryCodesLeft) })}
 				</p>
 				<div class="flex flex-wrap gap-2">
-					<Button variant="outline" disabled={busy} onclick={regenerate}
-						>{m.security_codes_new()}</Button
-					>
+					<Button variant="outline" disabled={busy} onclick={regenerate}>
+						{m.security_codes_new()}
+					</Button>
 					{#if confirmDisable}
 						<Button variant="destructive" disabled={busy} onclick={disable}>
 							{m.security_disable_confirm()}
 						</Button>
-						<Button variant="ghost" onclick={() => (confirmDisable = false)}
-							>{m.stepup_cancel()}</Button
-						>
+						<Button variant="ghost" onclick={() => (confirmDisable = false)}>
+							{m.stepup_cancel()}
+						</Button>
 					{:else}
-						<Button variant="ghost" onclick={() => (confirmDisable = true)}
-							>{m.security_disable()}</Button
-						>
+						<Button variant="ghost" onclick={() => (confirmDisable = true)}>
+							{m.security_disable()}
+						</Button>
 					{/if}
 				</div>
 				{#if confirmDisable && status.requiredByOrganization}
@@ -152,9 +152,9 @@
 					<ShieldAlert class="size-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
 					{status.requiredByOrganization ? m.security_2fa_required() : m.security_2fa_off()}
 				</p>
-				<Button class="self-start" disabled={busy} onclick={begin}
-					>{m.security_setup_start()}</Button
-				>
+				<Button class="self-start" disabled={busy} onclick={begin}>
+					{m.security_setup_start()}
+				</Button>
 			{/if}
 		{:else if view.kind === 'setup'}
 			<ol class="flex list-decimal flex-col gap-4 pl-5 text-sm">
@@ -162,9 +162,9 @@
 					{m.security_setup_scan()}
 					<QrCode value={view.uri} label={m.security_setup_qr()} />
 					<details>
-						<summary class="cursor-pointer text-muted-foreground"
-							>{m.security_setup_manual()}</summary
-						>
+						<summary class="cursor-pointer text-muted-foreground">
+							{m.security_setup_manual()}
+						</summary>
 						<code class="mt-2 block font-mono text-sm break-all select-all">{view.secret}</code>
 					</details>
 				</li>

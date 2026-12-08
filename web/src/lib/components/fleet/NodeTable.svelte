@@ -36,38 +36,38 @@
 				<th scope="col" class="px-3 py-2 font-medium">{m.fleet_col_node()}</th>
 				<th scope="col" class="px-3 py-2 font-medium">{m.fleet_col_status()}</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_cpu()}<HelpTip topic="figures/cpu_busy" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_cpu()}<HelpTip topic="figures/cpu_busy" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_memory()}<HelpTip topic="figures/memory_used" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_memory()}<HelpTip topic="figures/memory_used" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_disk()}<HelpTip topic="figures/filesystem_max_used" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_disk()}<HelpTip topic="figures/filesystem_max_used" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_load()}<HelpTip topic="figures/load_per_cpu" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_load()}<HelpTip topic="figures/load_per_cpu" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_network()}<HelpTip topic="figures/network" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_network()}<HelpTip topic="figures/network" />
+					</span>
 				</th>
 				<th scope="col" class="px-3 py-2 text-right font-medium">
-					<span class="inline-flex items-center gap-0.5"
-						>{m.figure_uptime()}<HelpTip topic="figures/uptime" /></span
-					>
+					<span class="inline-flex items-center gap-0.5">
+						{m.figure_uptime()}<HelpTip topic="figures/uptime" />
+					</span>
 				</th>
-				<th scope="col" class="px-3 py-2 font-medium"
-					><span class="sr-only">{m.fleet_col_trend()}</span></th
-				>
+				<th scope="col" class="px-3 py-2 font-medium">
+					<span class="sr-only">{m.fleet_col_trend()}</span>
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -75,9 +75,9 @@
 				{@const f = node.figures}
 				<tr class="border-t">
 					<th scope="row" class="px-3 py-2 text-left font-medium">
-						<a href={resolve('/(app)/nodes/[id]', { id: node.nodeId })} class="hover:underline"
-							>{node.hostname}</a
-						>
+						<a href={resolve('/(app)/nodes/[id]', { id: node.nodeId })} class="hover:underline">
+							{node.hostname}
+						</a>
 						<span class="block text-xs font-normal text-muted-foreground">{node.groupName}</span>
 						<TagList tags={node.tags} class="mt-1 font-normal" />
 						<UpdateBadges {node} class="mt-1 font-normal" />
@@ -85,12 +85,12 @@
 					<td class="px-3 py-2"><StatusBadge status={statusOf(node)} /></td>
 					{#if node.online}
 						<td class="px-3 py-2 text-right font-mono tabular-nums">{percent(f?.cpuBusyRatio)}</td>
-						<td class="px-3 py-2 text-right font-mono tabular-nums"
-							>{percent(f?.memoryUsedRatio)}</td
-						>
-						<td class="px-3 py-2 text-right font-mono tabular-nums"
-							>{percent(f?.filesystemMaxUsedRatio)}</td
-						>
+						<td class="px-3 py-2 text-right font-mono tabular-nums">
+							{percent(f?.memoryUsedRatio)}
+						</td>
+						<td class="px-3 py-2 text-right font-mono tabular-nums">
+							{percent(f?.filesystemMaxUsedRatio)}
+						</td>
 						<td class="px-3 py-2 text-right font-mono tabular-nums">
 							{f?.loadPerCpu === undefined ? '–' : formatValue('load', f.loadPerCpu, locale)}
 						</td>
@@ -102,9 +102,9 @@
 						<td class="px-3 py-2 text-right">
 							{f?.uptimeSeconds === undefined ? '–' : formatDuration(f.uptimeSeconds, locale)}
 						</td>
-						<td class="w-24 px-3 py-2"
-							><Sparkline values={sparklines[node.nodeId] ?? []} height={20} /></td
-						>
+						<td class="w-24 px-3 py-2">
+							<Sparkline values={sparklines[node.nodeId] ?? []} height={20} />
+						</td>
 					{:else}
 						<td colspan="7" class="px-3 py-2 text-muted-foreground">
 							{node.lastSeenAt

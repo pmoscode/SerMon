@@ -155,9 +155,9 @@
 					>
 						{confirm === 'unlock' ? m.identity_unlock_confirm() : m.identity_revoke_confirm()}
 					</Button>
-					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}
-						>{m.identity_cancel()}</Button
-					>
+					<Button variant="ghost" size="sm" onclick={() => (confirm = '')}>
+						{m.identity_cancel()}
+					</Button>
 				</div>
 			</div>
 		{/if}

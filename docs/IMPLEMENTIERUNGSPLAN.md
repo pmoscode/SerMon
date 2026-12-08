@@ -7237,6 +7237,24 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 
 ---
 
+### Nach v1.0 (vorgemerkt)
+
+#### ☐ V1.1-01 – TimescaleDB 2.32.2: Jobs von Superusern an den Eigentümer übergeben · S · S
+- **Befund (2026-12-08):** TimescaleDB 2.32.2 (timescale/timescaledb#11213) startet keinen Hintergrund-Job mehr, der
+  einem Superuser gehört, wenn die Datenbank einer normalen Rolle gehört – so in `deploy/compose` (`sermon_owner`).
+  Die eigenen Jobs der Erweiterung („Telemetry Reporter [1]“, „Job History Log Retention Policy [3]“) gehören
+  `postgres` und scheitern dann dauerhaft („permission denied to run background job as superuser“); das
+  Self-Monitoring (V1-35) meldete das, der Health-Check (V1-34) plante sie alle 5 s neu ein. Die Jobs von SerMon
+  (`sermon_owner`) sind nicht betroffen. Nachgestellt mit dem Image und einer Datenbank wie in der Compose.
+- **Lösung (erprobt):** Der Health-Check von `postgres` (ADR 0046) übergibt Jobs von Superusern an den Eigentümer der
+  Datenbank (`_timescaledb_config.bgw_job.owner`) und gibt ihm `SELECT, DELETE` auf
+  `_timescaledb_internal.bgw_job_stat_history`; danach laufen alle Jobs. Beides wiederholbar.
+- **Ziel:** Image auf 2.32.2 (oder neuer) mit dieser Übergabe; Tests mit dem echten Image (2.32.1 → 2.32.2, alle Jobs
+  laufen, das Self-Monitoring bleibt still), Nachtrag ADR 0046, Hinweis im Abschnitt Upgrade. Bis dahin hält Renovate
+  das Image zurück (Freigabe im Dependency Dashboard, `renovate.json`).
+- **Entscheidung (Product Owner, 2026-12-08):** nach v1.0; v1.0 bleibt auf 2.32.1.
+- **Abhängig von:** V1-15
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

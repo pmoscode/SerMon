@@ -41,6 +41,16 @@
 	},
 	"packageRules": [
 		{
+			"description": "TimescaleDB 2.32.2 blocks background jobs of superusers when the database owner is not one (timescale/timescaledb#11213): the extension's own jobs would fail in deploy/compose. Taken after v1.0 with a hand-over in the health check (plan V1.1-01); until then only on approval in the Dependency Dashboard.",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"timescale/timescaledb"
+			],
+			"dependencyDashboardApproval": true
+		},
+		{
 			"matchManagers": [
 				"cargo"
 			],

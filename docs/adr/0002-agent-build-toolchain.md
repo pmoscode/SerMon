@@ -107,3 +107,9 @@ nicht ab, die Bibliothek bleibt leer und der Link scheitert. `agent/.cargo/confi
 `agent/tools/ar`: für Linux-Ziele `zig ar` (zig ist ohnehin da), sonst das `ar` des Systems. Unter Linux und in der CI
 ändert sich dadurch nichts Sichtbares. `scripts/check-agent-allocator.sh` prüft nach jedem Release-Build, dass jemalloc
 mit den Einstellungen in der Binary steckt.
+
+## Nachtrag 2026-12-08 (V1-15): aws-lc-rs
+
+Die offene Frage oben ist entschieden: Der Agent nutzt `aws-lc-rs` ([ADR 0047](0047-aws-lc-rs-als-kryptografie-des-agents.md)),
+weil rustls *ring* für veraltet erklärt (kein Post-Quantum). `aws-lc-sys` baut heute mit dem `cc` von zig, ohne CMake
+und ohne bindgen, statisch für musl amd64 und arm64. Der Root-Helper bleibt bei *ring*.

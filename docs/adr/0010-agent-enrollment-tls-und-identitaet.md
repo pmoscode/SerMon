@@ -24,7 +24,8 @@ Zu entscheiden war:
 - tonics `ClientTlsConfig` erlaubt keinen eigenen Zertifikatsprüfer. Der Agent öffnet TCP und TLS deshalb selbst
   (`tokio-rustls`) und übergibt den Stream per `Endpoint::connect_with_connector`. Dasselbe Muster nutzt die
   mTLS-Verbindung (M1-14).
-- Krypto-Provider ist **ring**: kein OpenSSL, baut mit zig für musl (ADR 0002).
+- Krypto-Provider ist **ring**: kein OpenSSL, baut mit zig für musl (ADR 0002). Seit V1-15 **aws-lc-rs** mit
+  Post-Quantum-Schlüsselaustausch ([ADR 0047](0047-aws-lc-rs-als-kryptografie-des-agents.md)).
 - System-CAs kommen aus dem Betriebssystem (`rustls-native-certs`, also `ca-certificates`), nicht aus einer
   mitgelieferten Liste.
 - ALPN `h2`. Beim Enrollment ist TLS 1.2 erlaubt (öffentlicher Webserver), die Agent-API bleibt TLS 1.3.

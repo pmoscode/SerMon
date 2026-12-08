@@ -6,7 +6,7 @@
 //! [`MAX_ROWS`] rows. The decoding is sync and pure ([`Query::feed`], [`Handshake::parse`]),
 //! so it is fuzzed without a server.
 
-use ring::digest;
+use aws_lc_rs::digest;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 /// Largest packet taken.

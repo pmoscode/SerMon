@@ -50,10 +50,10 @@ impl Backoff {
 /// A random number from the operating system (for the jitter; not security relevant).
 #[must_use]
 pub fn random_u64() -> u64 {
-    use ring::rand::SecureRandom;
+    use aws_lc_rs::rand::SecureRandom;
     let mut bytes = [0; 8];
     // On failure the delay is simply the bound's lower end; reconnecting still works.
-    let _ = ring::rand::SystemRandom::new().fill(&mut bytes);
+    let _ = aws_lc_rs::rand::SystemRandom::new().fill(&mut bytes);
     u64::from_le_bytes(bytes)
 }
 

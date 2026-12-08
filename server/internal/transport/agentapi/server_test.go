@@ -333,6 +333,29 @@ func TestTLS_RejectsAgentsWithoutAValidUsableCertificate(t *testing.T) {
 	}
 }
 
+// The agent API negotiates the post-quantum hybrid key exchange (ADR 0047): an agent that offers only
+// X25519MLKEM768 – as the agent offers it first – gets it. A recording of today's traffic stays
+// unreadable later.
+func TestAgentAPI_NegotiatesThePostQuantumKeyExchange(t *testing.T) {
+	s := startServer(t)
+	cert, _ := s.ca.agentCert(t, orgX, nodeX)
+	roots := x509.NewCertPool()
+	for _, r := range s.ca.TrustAnchors() {
+		roots.AddCert(r)
+	}
+	conn, err := tls.Dial("tcp", s.addr, &tls.Config{
+		RootCAs: roots, ServerName: "localhost", Certificates: []tls.Certificate{cert}, NextProtos: []string{"h2"},
+		MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
+	})
+	if err != nil {
+		t.Fatalf("handshake with only X25519MLKEM768: %v", err)
+	}
+	defer conn.Close()
+	if got := conn.ConnectionState().CurveID; got != tls.X25519MLKEM768 {
+		t.Errorf("key exchange %v, want X25519MLKEM768", got)
+	}
+}
+
 func TestSession_RequiresHelloFirst(t *testing.T) {
 	s := startServer(t)
 	cert, _ := s.ca.agentCert(t, orgX, nodeX)

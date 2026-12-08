@@ -111,6 +111,7 @@ Ergebnis der Konzeptrunde. Für jede Entscheidung gibt es ein ADR unter `docs/ad
 | D31 | Nodes löschen  | **Erst deaktivieren, nach Frist löschen:** Deaktivieren widerruft die Zertifikate sofort; nach der Frist (Standard 7 Tage) werden Metrik-, Event-, Alert- und Loki-Daten des Nodes gelöscht, bis dahin abbrechbar; Details in [ADR 0041](docs/adr/0041-nodes-deaktivieren-loeschen.md) | Schutz vor Fehlbedienung, Daten eines aufgegebenen Hosts bleiben nicht |
 | D32 | Backup         | **Logisch per `COPY` im Server-Binary, verschlüsselt mit age:** ein Snapshot als `sermon_backup` (read-only, BYPASSRLS) ohne Metrik-Rohdaten, an öffentliche Backup-Schlüssel des Betreibers, gebunden an die Master-Keys (die nicht im Backup sind); Restore als `sermon_owner` in einer Transaktion in eine leere Datenbank; volle Sicherung mit Metriken per pgBackRest; Details in [ADR 0042](docs/adr/0042-logisches-backup-und-restore.md) | Kein `pg_dump` im distroless-Image und keine Versionsfalle; RLS bleibt für alle anderen Rollen; ein gestohlenes Backup ist ohne den geheimen Schlüssel wertlos |
 | D33 | Release        | **release-please, eine SemVer-Version für Server, Agent und Helper; Kandidaten `vX.Y.Z-rc.N` im Kanal `beta`; Image auf GHCR mit den Agents und Repos seiner Version; Signierschlüssel nur in der GitHub-Environment `release` mit Freigabe des Product Owners, cosign keyless, SBOM (CycloneDX) und SLSA L3;** Details in [ADR 0043](docs/adr/0043-release-prozess.md) | Releases ohne Handarbeit, aber nie ohne Freigabe; `pull && up -d` bringt passende Agents mit; doppelt prüfbare Artefakte |
+| D34 | Kryptografie des Agents | **aws-lc-rs statt ring für TLS und die übrige Kryptografie des Agents, Schlüsselaustausch zuerst hybrid mit Post-Quantum (`X25519MLKEM768`); der Root-Helper behält ring;** Details in [ADR 0047](docs/adr/0047-aws-lc-rs-als-kryptografie-des-agents.md) | rustls erklärt ring für veraltet; mitgeschnittener Verkehr bleibt auch gegen spätere Quantenrechner vertraulich; kein C-Code im Prozess mit root-Rechten |
 
 ---
 
@@ -1478,7 +1479,8 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 - **Betriebsmodus:** `SERMON_MODE=production` (Standard) erlaubt nur `https://`-Origins und verlangt SMTP mit
   STARTTLS oder TLS (geprüftes Zertifikat). `development` lockert beides für `just dev` (Mailpit, `http://`) und
   wird beim Start als Warnung geloggt ([ADR 0022](docs/adr/0022-betriebsmodus-und-einladungen-per-mail.md)).
-- **Agent-Kanal:** eigener Port oder eigener Hostname mit **mTLS**, **TLS 1.3 only**, Client-Zertifikat Pflicht. Die
+- **Agent-Kanal:** eigener Port oder eigener Hostname mit **mTLS**, **TLS 1.3 only**, Client-Zertifikat Pflicht,
+  Schlüsselaustausch zuerst hybrid mit Post-Quantum (`X25519MLKEM768`, Agent mit aws-lc-rs, ADR 0047). Die
   interne Agent-CA ist getrennt vom Web-Zertifikat. Der CA-Schlüssel ist verschlüsselt gespeichert; signiert wird mit
   einer Intermediate-CA. Rotation von Agent-Zertifikaten, Server-Zertifikat und CA (Trust-Bundle) regelt §6
   „Schlüsselrotation“.

@@ -47,15 +47,18 @@ hyper-util = { version = "=0.1.21", default-features = false, features = ["tokio
 pem = { version = "=4.0.0", default-features = false, features = ["std"] }
 # SCRAM of the database modules (M5-13); the version pem already brings.
 base64 = { version = "=0.23.1", default-features = false, features = ["alloc"] }
-rcgen = { version = "=0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+# The agent's cryptography is aws-lc-rs: post-quantum key exchange for TLS (ADR 0047). The root
+# helper keeps ring: it only checks Ed25519 signatures and stays without C code.
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
+rcgen = { version = "=0.14.11", default-features = false, features = ["crypto", "pem", "aws_lc_rs"] }
 ring = "=0.17.14"
-rustls = { version = "=0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "=0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-native-certs = "=0.8.5"
 # adjtimex for the time synchronisation (M2-22): rustix does not offer it; one read-only call.
 libc = "=0.2.191"
 rustix = { version = "=1.1.6", default-features = false, features = ["fs", "process", "std"] }
-rustls-webpki = { version = "=0.103.17", default-features = false, features = ["ring", "std"] }
-tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
+rustls-webpki = { version = "=0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
 tower = { version = "=0.5.3", default-features = false, features = ["util"] }
 clap = { version = "=4.6.10", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "derive", "env"] }
 http = "=1.6.0"

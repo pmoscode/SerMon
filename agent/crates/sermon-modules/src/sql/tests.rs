@@ -159,7 +159,7 @@ async fn verifies_with_the_ca_file() {
     let mut roots = RootCertStore::empty();
     roots.add(cert.der().clone()).unwrap();
     let server = rustls::ServerConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
     .unwrap()

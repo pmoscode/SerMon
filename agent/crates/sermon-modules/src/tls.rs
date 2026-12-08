@@ -186,7 +186,8 @@ fn judge(
     let parsed = ParsedCertificate::try_from(leaf).ok();
     let at = now.min(validity.not_after.saturating_sub(1)).max(0);
     let at = UnixTime::since_unix_epoch(Duration::from_secs(u64::try_from(at).unwrap_or(0)));
-    let algorithms = rustls::crypto::ring::default_provider().signature_verification_algorithms;
+    let algorithms =
+        rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms;
     let chain_valid = roots.map(|roots| {
         parsed.as_ref().is_some_and(|p| {
             verify_server_cert_signed_by_trust_anchor(

@@ -6,9 +6,9 @@
 
 use std::num::NonZeroU32;
 
+use aws_lc_rs::{digest, hmac, pbkdf2};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
-use ring::{digest, hmac, pbkdf2};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 /// Largest message taken.
@@ -735,9 +735,9 @@ pub fn md5(data: &[u8]) -> [u8; 16] {
 }
 
 fn nonce() -> Result<String, Error> {
-    use ring::rand::SecureRandom;
+    use aws_lc_rs::rand::SecureRandom;
     let mut bytes = [0u8; 18];
-    ring::rand::SystemRandom::new()
+    aws_lc_rs::rand::SystemRandom::new()
         .fill(&mut bytes)
         .map_err(|_| protocol("no randomness for SCRAM"))?;
     Ok(B64.encode(bytes))

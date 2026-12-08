@@ -6635,8 +6635,11 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 > nightly (V1-06), **Restore** nightly (V1-07). **Review des Release-Prozesses** (`docs/security/release-review-v1.md`):
 > kein kritischer Befund; Befund 1 (Image ohne Freigabe signierbar) behoben – zweite Freigabe `sign-digest`, signierter
 > Digest in `use-release.sh` und `verify-release.sh` (T141, ADR 0043 Nachtrag V1-15); dazu cosign ab v3, OpenSSL mit
-> Ed25519, `*.age`, `version.txt` im Gate, Doku. Offen: zwei Einstellungen (Environment ohne Admin-Bypass, nur
-> ausgewählte Actions), der Abschnitt Upgrade für v1.0 (Entwurf liegt vor), das Release selbst.
+> Ed25519, `*.age`, `version.txt` im Gate, Doku. **rc.9** (2026-12-07) als erstes Release mit zwei Freigaben: der
+> signierte Digest nennt genau das gepushte Image, `verify-release.sh` und `use-release.sh` vom Tag prüfen ihn, rc.8 (ohne
+> ihn) wird abgelehnt. Nur ausgewählte Actions erlaubt (Liste in `docs/release.md`; der erste Lauf scheiterte am Start an
+> den Actions der SLSA-Generatoren). Offen: serde_json 1.0.157 ab 2026-12-10 (Ausnahme in `agent/deny.toml`), der
+> Abschnitt Upgrade für v1.0 (Entwurf liegt vor), das Release selbst.
 - **Ziel:** Demo gegen das Release-Kandidat-Artefakt (Images, Pakete, `install.sh` aus dem Release), Upgrade aus der
   Vorversion, Restore; Security-Review des Release-Prozesses (Skill `sermon-security-review`); Release. Die
   Release-Notes nennen, was das Upgrade auf v1.0 ändert: Konten ohne Mitgliedschaft werden 30 Tage nach der Migration
@@ -7210,6 +7213,8 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 > critical alert“), auch sein Agent-Update, ohne den Rollout zu stoppen. Tests: Plan (`…LeavesANodeThatIsAlreadyCritical`,
 > `…SkipsWhatCannotUpdate`; vorher rot: der Node wurde aktualisiert bzw. sein Agent), Store gegen PostgreSQL mit den
 > drei Update-Alerts (ohne die neue Bedingung rot). ADR 0036 Nachtrag V1-36/V1-38, KONZEPT §14.2, Hilfe DE/EN.
+> Im Testbetrieb bestätigt (2026-12-08, rc.8): Rollout „fertig“, beide Agents per Self-Update auf rc.9, `apps-node-1`
+> mit offenem „Neustart nötig“ ebenfalls „fertig“.
 - **Befund (Testbetrieb, 2026-12-07):** Mit V1-36 lief das Agent-Update beider Hosts durch; der Health-Check von
   `apps-node-1` scheiterte aber an „a critical alert is firing“: `system.updates.reboot_required`, kritisch seit Tagen.
   Ohne automatischen Neustart hätte jedes Paket-Update, das einen Neustart verlangt, seinen Rollout gestoppt.

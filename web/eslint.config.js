@@ -38,7 +38,19 @@ export default defineConfig(
 	{
 		rules: {
 			// Security: never render untrusted HTML (KONZEPT §18.1, skill sermon-ui-component).
-			'svelte/no-at-html-tags': 'error'
+			'svelte/no-at-html-tags': 'error',
+			// JS budget (KONZEPT §17): the full entry bundles its own copy of tailwind-merge; cn() merges.
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'tailwind-variants',
+							message: "Import from 'tailwind-variants/lite' and merge with cn()."
+						}
+					]
+				}
+			]
 		}
 	},
 	{

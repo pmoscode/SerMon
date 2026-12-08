@@ -54,6 +54,7 @@ KONZEPT §2 mit angepasst.
 | [0044](0044-log-zaehlungen-fuer-das-histogramm.md) | Zählungen der Log-Zeilen für das Histogramm | accepted | D13, D12 |
 | [0045](0045-mindestrate-fuer-relative-raten.md) | Mindestrate für relative Raten-Regeln | accepted | D22 |
 | [0046](0046-timescaledb-erweiterung-im-health-check.md) | Die TimescaleDB-Erweiterung im Health-Check aktualisieren | accepted | D23, D13 |
+| [0047](0047-aws-lc-rs-als-kryptografie-des-agents.md) | aws-lc-rs als Kryptografie des Agents | accepted | D34 |
 
 ## Entscheidungslog → ADR
 
@@ -92,5 +93,6 @@ KONZEPT §2 mit angepasst.
 | D31 Nodes erst deaktivieren, dann löschen | 0041 |
 | D32 Logisches Backup, verschlüsselt mit age | 0042 |
 | D33 Release über GHCR, Schlüssel in GitHub-Environment | 0043 |
+| D34 aws-lc-rs im Agent, Post-Quantum-Schlüsselaustausch | 0047 |
 
 Die ADRs 0014 bis 0021 dokumentieren Entscheidungen der Konzeptrunde nachträglich (IMPLEMENTIERUNGSPLAN M0-11).

@@ -623,7 +623,7 @@ fn tls_setup() -> (
     let pem = dir.path().join("ca.pem");
     std::fs::write(&pem, cert.pem()).unwrap();
     let server = rustls::ServerConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
     .unwrap()

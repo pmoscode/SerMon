@@ -37,10 +37,11 @@ pub enum TlsError {
     Rustls(#[from] rustls::Error),
 }
 
-/// The crypto provider of the agent (ring; no OpenSSL, no C toolchain for musl).
+/// The crypto provider of the agent: aws-lc-rs, with the post-quantum hybrid key exchange
+/// X25519MLKEM768 first (ADR 0047); no OpenSSL.
 #[must_use]
 pub fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
 }
 
 /// TLS configuration for the enrollment request to the public HTTPS endpoint (ADR 0009).

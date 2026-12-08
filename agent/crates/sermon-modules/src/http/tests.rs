@@ -431,7 +431,7 @@ fn tls_until(names: &[&str], year: i32) -> TlsServer {
     let ca_file = ca.path().join("ca.pem");
     std::fs::write(&ca_file, cert.pem()).unwrap();
     let config = rustls::ServerConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
     .unwrap()

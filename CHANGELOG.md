@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0-rc.10](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.9...v1.0.0-rc.10) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** serde_json 1.0.157 ([fee7c8c](https://github.com/pmoscode/SerMon/commit/fee7c8cb31b91c71fdcd139a9285306ba9eea428))
+* **deps:** update agent (rust) dependencies ([#27](https://github.com/pmoscode/SerMon/issues/27)) ([d42fa73](https://github.com/pmoscode/SerMon/commit/d42fa73a415073b096b19fd290a04aebb39f42ae))
+* **deps:** update web dependencies ([#29](https://github.com/pmoscode/SerMon/issues/29)) ([494311b](https://github.com/pmoscode/SerMon/commit/494311bc4efd5e7bcb2964cd3b814fce9ca96047))
+
 ## [1.0.0-rc.9](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.8...v1.0.0-rc.9) (2026-12-07)
 
 

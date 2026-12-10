@@ -77,12 +77,29 @@ func seedNodeData(t *testing.T, ownerDSN string, org, node uuid.UUID) {
 }
 
 // compressAggregates moves every chunk of the aggregates to the columnstore (V1-21): the purge
+// compressAll compresses (or recompresses) every chunk of a hypertable or continuous aggregate.
+// The columnstore policies run meanwhile and may compress a chunk between the check and the
+// compression ("already compressed", SQLSTATE 42710; seen in CI for the release PR of rc.10): such
+// a chunk is done.
+func compressAll(relation string) string {
+	return `DO $$
+		DECLARE c regclass;
+		BEGIN
+			FOR c IN SELECT show_chunks('` + relation + `') LOOP
+				BEGIN
+					PERFORM compress_chunk(c, recompress => true);
+				EXCEPTION WHEN duplicate_object THEN NULL;
+				END;
+			END LOOP;
+		END $$`
+}
+
 // deletes from compressed chunks as the policies leave them after a few hours.
 func compressAggregates(t *testing.T, conn *pgx.Conn) {
 	t.Helper()
 	ctx := context.Background()
 	for _, view := range []string{"metrics_1m", "metrics_1h"} {
-		if _, err := conn.Exec(ctx, "SELECT compress_chunk(c, recompress => true) FROM show_chunks('"+view+"') c"); err != nil {
+		if _, err := conn.Exec(ctx, compressAll(view)); err != nil {
 			t.Fatalf("compress %s: %v", view, err)
 		}
 		var open int
@@ -95,7 +112,7 @@ func compressAggregates(t *testing.T, conn *pgx.Conn) {
 	}
 	// The counts of the log histogram (V1-24) as their policies leave them.
 	for _, table := range []string{"log_counts_1m", "log_counts_1h"} {
-		if _, err := conn.Exec(ctx, "SELECT compress_chunk(c, recompress => true) FROM show_chunks('"+table+"') c"); err != nil {
+		if _, err := conn.Exec(ctx, compressAll(table)); err != nil {
 			t.Fatalf("compress %s: %v", table, err)
 		}
 	}

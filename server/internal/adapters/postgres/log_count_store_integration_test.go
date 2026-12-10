@@ -70,6 +70,12 @@ func TestLogCounts_PerStepFromTheMinutesOrTheHours(t *testing.T) {
 	c := seedCountOrg(t, f.db.OwnerDSN)
 	store := postgres.NewLogCountStore(open(t, f.appDSN))
 	day := time.Now().UTC().Truncate(24 * time.Hour).Add(-24 * time.Hour)
+	// The steps of 7 minutes count from the epoch and move by 6 minutes a day: every seventh day
+	// 10:00 is the end of a step, and 10:00 and 10:01 fall apart (failed on 2026-12-10). Then a day
+	// earlier.
+	if day.Add(10*time.Hour).Unix()%420 == 0 {
+		day = day.Add(-24 * time.Hour)
+	}
 	at := func(h, m int) time.Time { return day.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute) }
 	if err := store.CountLogs(ctx, c.org, c.a, []ingest.LogCount{
 		count(1, at(10, 0), ingest.LogSourceJournal, 4, 3),                   // 09:59–10:00
@@ -117,7 +123,7 @@ func TestLogCounts_PerStepFromTheMinutesOrTheHours(t *testing.T) {
 	})
 	// 10:00 and 10:01 lie in one 7-minute step since the epoch.
 	point := time.Unix((at(10, 0).Unix()/420+1)*420, 0).UTC()
-	if point.Before(at(10, 1)) {
+	if at(10, 0).Unix()%420 == 0 || point.Before(at(10, 1)) {
 		t.Fatalf("10:00 and 10:01 in different steps of 7 minutes: %v", point)
 	}
 	if want = (map[string]float64{key("error", point): 15}); !maps.Equal(got, want) {
@@ -149,8 +155,8 @@ func TestLogCounts_AResendIsCountedOnceAlsoIntoCompressedChunks(t *testing.T) {
 	add(5)
 	add(5)
 	add(4)
-	ownerExec(t, f.db.OwnerDSN, "SELECT count(compress_chunk(c, recompress => true)) FROM show_chunks('log_counts_1m') c")
-	ownerExec(t, f.db.OwnerDSN, "SELECT count(compress_chunk(c, recompress => true)) FROM show_chunks('log_counts_1h') c")
+	ownerExec(t, f.db.OwnerDSN, compressAll("log_counts_1m"))
+	ownerExec(t, f.db.OwnerDSN, compressAll("log_counts_1h"))
 	add(6)
 	for _, step := range []time.Duration{time.Minute, time.Hour} {
 		series, err := store.Counts(ctx, c.org, logs.CountQuery{Nodes: c.nodes, After: minute.Add(-time.Hour), Until: minute, Step: step})

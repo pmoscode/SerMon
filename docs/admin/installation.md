@@ -84,13 +84,17 @@ Das ganze Release (Binaries, Pakete, Repos, SBOM, Provenance) prüft aus dem Che
 `gpg`, `python3`, `curl`, `cosign`, optional `slsa-verifier`).
 
 `init` läuft im Service `migrate`, legt die Master-Key-Datei an, migriert die Datenbank, erzeugt die Agent-CA und gibt ein **Setup-Token** aus.
-Es ist 30 Minuten gültig und funktioniert genau einmal. Öffnen Sie `https://<SERMON_DOMAIN>`, geben Sie das Token ein und
-legen Sie die erste Organisation und den ersten Superadmin an. Ist das Token abgelaufen, schreibt der Server bei jedem
-Start ein neues ins Log:
+Dieses Token gilt nur bis zum Start des Servers: Solange die Einrichtung offen ist, schreibt der Server bei **jedem Start**
+ein neues Setup-Token ins Log und macht das vorige ungültig, auch das von `init`. Nach `docker compose up -d` also das
+aktuelle aus dem Log nehmen:
 
 ```sh
-docker compose logs server | grep setup_token
+docker compose logs server | grep setup_token | tail -1
 ```
+
+Es ist 30 Minuten gültig und funktioniert genau einmal. Öffnen Sie `https://<SERMON_DOMAIN>`, geben Sie das Token ein und
+legen Sie die erste Organisation und den ersten Superadmin an. Ist es abgelaufen, gibt `docker compose restart server`
+ein neues aus.
 
 Nach der Einrichtung verweigert `init` jede weitere Ausführung. Danach gleich die Sicherung einrichten: Backup-Schlüssel
 und eine Kopie der Master-Keys ([Backup und Restore](backup.md#einmal-einrichten)).

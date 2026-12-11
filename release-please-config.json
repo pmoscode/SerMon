@@ -26,7 +26,8 @@
   "packages": {
     ".": {
       "package-name": "sermon",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "release-as": "1.0.0"
     }
   }
 }

@@ -6698,7 +6698,9 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 > nicht fälschbar durch andere Apps; `openssf scorecard` und die Zusammenfassung `CodeQL` nicht), nur signierte
 > Commits, kein Force-Push, kein Löschen, kein „up to date“-Zwang; die Rolle Admin darf umgehen (Product Owner,
 > 2026-12-07). Pflege der Namen in `docs/release.md` (Einmal einrichten, Schritt 7). Ab hier gehen alle Änderungen als
-> Branch und PR, wie in CLAUDE.md beschrieben.
+> Branch und PR, wie in CLAUDE.md beschrieben. Nachtrag (2026-12-11): Zwei Doku-Commits gingen per Push mit
+> Umgehung direkt auf `main` (ein lokaler Branch folgte `origin/main`); seitdem gilt die Umgehung nur beim Mergen
+> eines PRs (`bypass_mode: pull_request`), Pushes auf `main` lehnt GitHub ab (Product Owner).
 - **Ziel:** `main` nur noch per PR mit grüner CI (erforderliche Status-Checks), kein Force-Push; erst nach der
   Implementierung (Wunsch des Product Owners).
 - **Abhängig von:** V1-15

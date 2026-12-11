@@ -6628,7 +6628,14 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   sind; sonst die nicht geprüften Kanäle in den Release-Notes nennen.
 - **Abhängig von:** Konten des Product Owners
 
-#### ☐ V1-15 – Release-Abnahme · X · S
+#### ☑ V1-15 – Release-Abnahme · X · S
+> Erledigt (2026-12-11): **SerMon 1.0.0** veröffentlicht (Kanal `stable`, Image-Tag `1.0`,
+> `ghcr.io/pmoscode/sermon-server@sha256:add780a8f867c2934239ae3d9779ec8952bb311d621107baff47a994de414006`), mit zwei
+> Freigaben und signiertem Digest; `verify-release.sh` und `use-release.sh` vom Tag prüfen es. Inhalt gegen rc.10: Go
+> 1.27.5 (GO-2026-7052, -7051, -7049, -7038; als Ausnahme von der 3-Tage-Regel, Product Owner). Abnahme: Testbetrieb
+> seit 2026-11-28 mit rc.2 bis rc.10 (Rollouts der Nächte bis 2026-12-11 „fertig“, zuletzt mit aws-lc-rs), Upgrade und
+> Restore jede Nacht, Review des Release-Prozesses. Abschnitt Upgrade nach Ausgangsstand (rc.10, frühere Kandidaten,
+> vor rc.1) mit den Kanälen, die nur gegen Nachbildungen geprüft sind (V1-14). `release-as` wieder entfernt.
 > **Abweichung (Product Owner, 2026-12-08):** `check:size` steigt von 540 auf 560 KiB. Mit den Updates der UI (Renovate
 > #29: Svelte 5.60 mit ~3,1 KiB mehr Laufzeit je Seite, bits-ui, tailwind-merge) lag die Summe aller Bundles bei
 > ~539,6 KiB unter Linux. Die Budgets der Seiten bleiben, und jede Seite ist trotzdem 13–16 KiB kleiner als vorher

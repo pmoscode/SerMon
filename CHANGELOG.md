@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.10...v1.0.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** Go 1.27.5 ([fa95dd3](https://github.com/pmoscode/SerMon/commit/fa95dd34e8263a029af57df7219d3896092c58e5))
+
+
+### Miscellaneous
+
+* release 1.0.0 ([6972e14](https://github.com/pmoscode/SerMon/commit/6972e147e3f46614399047eb37ba35018e167dff))
+
 ## [1.0.0-rc.10](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.9...v1.0.0-rc.10) (2026-12-10)
 
 

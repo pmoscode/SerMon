@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { align, summarize, yRange, ySplits } from './data.js';
+import { align, seriesStyle, summarize, yRange, ySplits } from './data.js';
 
 describe('align', () => {
 	it('puts series of different nodes on one time axis with gaps', () => {
@@ -57,9 +57,21 @@ describe('summarize', () => {
 });
 
 describe('yRange', () => {
-	it('starts at zero and keeps the data range', () => {
-		expect(yRange('bytes', 100, 500)).toEqual([0, 500]);
-		expect(yRange('load', -0.5, 2)).toEqual([-0.5, 2]);
+	it('starts at zero and ends on a round step above the data', () => {
+		expect(yRange('bytes', 100, 500)).toEqual([0, 512]);
+		expect(yRange('load', -0.5, 2)).toEqual([-1, 2]);
+		expect(yRange('ratio_ppm', 0, 370_000)).toEqual([0, 400_000]);
+	});
+
+	// Byte values are labelled in steps of 1024: round binary steps instead of 977 KiB/s.
+	it('steps byte values in powers of two, bits in powers of ten', () => {
+		expect(yRange('bytes_per_second', 0, 1_000_000)).toEqual([0, 1_048_576]);
+		expect(yRange('bytes_per_second', 0, 1_000_000, { bits: true })).toEqual([0, 1_000_000]);
+	});
+
+	it('uses fewer steps on a low chart', () => {
+		expect(yRange('count', 0, 7, { ticks: 2 })).toEqual([0, 10]);
+		expect(yRange('count', 0, 7)).toEqual([0, 8]);
 	});
 
 	it('spans one unit step for flat or missing data, 100 % for shares', () => {
@@ -67,6 +79,7 @@ describe('yRange', () => {
 		expect(yRange('ratio_ppm', 0, 0)).toEqual([0, 1_000_000]);
 		expect(yRange('ratio_ppm', 300_000, 300_000)).toEqual([0, 1_000_000]);
 		expect(yRange('count', 3, 3)).toEqual([0, 4]);
+		expect(yRange('count', 0, 0)).toEqual([0, 1]);
 		expect(yRange('bytes', null, null)).toEqual([0, 1]);
 	});
 
@@ -75,16 +88,45 @@ describe('yRange', () => {
 		expect(yRange('boolean', 1, 1)).toEqual([0, 1]);
 		expect(yRange('boolean', 0, 1)).toEqual([0, 1]);
 		expect(yRange('boolean', null, null)).toEqual([0, 1]);
-		expect(yRange('boolean', 1, 1, 1)).toEqual([0, 1]);
-		expect(ySplits('boolean')).toEqual([0, 1]);
-		expect(ySplits('count')).toBeUndefined();
+		expect(yRange('boolean', 1, 1, { shared: 1 })).toEqual([0, 1]);
+		expect(ySplits('boolean', 0, 1)).toEqual([0, 1]);
 	});
 
 	// M5-28: side by side, every chart of a metric has the same scale.
 	it('reaches up to a shared maximum of other charts', () => {
-		expect(yRange('bytes', 100, 500, 2000)).toEqual([0, 2000]);
-		expect(yRange('bytes', 100, 500, 300)).toEqual([0, 500]);
-		expect(yRange('bytes', null, null, 2000)).toEqual([0, 2000]);
-		expect(yRange('ratio_ppm', 0, 0, 400_000)).toEqual([0, 400_000]);
+		expect(yRange('bytes', 100, 500, { shared: 2000 })).toEqual([0, 2048]);
+		expect(yRange('bytes', 100, 500, { shared: 300 })).toEqual([0, 512]);
+		expect(yRange('bytes', null, null, { shared: 2000 })).toEqual([0, 2048]);
+		expect(yRange('ratio_ppm', 0, 0, { shared: 400_000 })).toEqual([0, 400_000]);
+	});
+});
+
+describe('ySplits', () => {
+	it('puts a tick on every round step, the top included', () => {
+		expect(ySplits('bytes_per_second', 0, 1_048_576)).toEqual([
+			0, 262_144, 524_288, 786_432, 1_048_576
+		]);
+		expect(ySplits('bytes_per_second', 0, 1_000_000, { bits: true })).toEqual([
+			0, 250_000, 500_000, 750_000, 1_000_000
+		]);
+		expect(ySplits('ratio_ppm', 0, 400_000)).toEqual([0, 100_000, 200_000, 300_000, 400_000]);
+		expect(ySplits('load', -1, 2)).toEqual([-1, 0, 1, 2]);
+	});
+
+	// Counts (OOM kills, processes) have no halves.
+	it('steps counts in whole numbers', () => {
+		expect(ySplits('count', 0, 1)).toEqual([0, 1]);
+		expect(ySplits('count', 0, 4)).toEqual([0, 1, 2, 3, 4]);
+		expect(ySplits('count', 0, 20, { ticks: 2 })).toEqual([0, 10, 20]);
+	});
+});
+
+describe('seriesStyle', () => {
+	it('repeats the five colours with a different dash each round', () => {
+		expect(seriesStyle(0)).toEqual({ color: '--chart-1', dash: [] });
+		expect(seriesStyle(4)).toEqual({ color: '--chart-5', dash: [] });
+		expect(seriesStyle(5)).toEqual({ color: '--chart-1', dash: [6, 4] });
+		expect(seriesStyle(11)).toEqual({ color: '--chart-2', dash: [2, 3] });
+		expect(seriesStyle(20)).toEqual({ color: '--chart-1', dash: [] });
 	});
 });

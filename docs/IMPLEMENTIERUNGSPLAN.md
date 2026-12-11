@@ -7289,6 +7289,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Wochen-, Tages- und Zeitzonengrenzen (Sommerzeit), Fake-`Clock`; Anzeige in der Flotte; Hilfetexte DE/EN.
 - **Abhängig von:** V1-15
 
+#### ☑ V1.1-03 – Lesbare Charts bei vielen Linien · W · S
+- **Anlass (2026-12-11):** Die Charts des Docker-Moduls (zehn Container) zeigten eine Legende, die höher war als der
+  Chart, mit jedem Wert als „–“ und Namen wie „196eb2906c13 apache2 docker“; je zwei Container hatten dieselbe Farbe,
+  die Achsen zeigten „0,5“ OOM-Kills und Bytes in krummen Schritten (977 KiB/s), Spitzen stießen oben an.
+- **Umgesetzt:** eigene Legende (`TimeSeries.svelte`) erst ab zwei Linien, mit begrenzter Höhe; ein Klick blendet eine
+  Linie aus, Zeigen hebt sie hervor; die Werte zeigt ein Tooltip am Mauszeiger (nur im Chart unter dem Zeiger, größter
+  Wert zuerst), die Linie am Zeiger wird hervorgehoben. Namen ohne Labels, die bei allen Linien gleich sind, und die
+  Container-ID nur, wenn Namen sich wiederholen (`charts/names.ts`). Ab der sechsten Linie dieselben fünf Farben
+  gestrichelt. Die y-Achse endet auf dem nächsten runden Schritt über dem Maximum (Bytes in Zweierpotenzen, bit/s und
+  übrige in 1-2-2,5-5, Zählwerte ganzzahlig), die Zahl der Schritte richtet sich nach der Höhe.
+- **Tests zuerst:** `data.test.ts` (Skala, Schritte, Linienstil), `names.test.ts`, `TimeSeries.svelte.spec.ts`
+  (Legende, Tooltip); Hilfetext `concepts/charts` DE/EN.
+- **Abhängig von:** –
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

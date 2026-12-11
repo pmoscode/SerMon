@@ -7262,6 +7262,25 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Entscheidung (Product Owner, 2026-12-08):** nach v1.0; v1.0 bleibt auf 2.32.1.
 - **Abhängig von:** V1-15
 
+#### ☐ V1.1-02 – Nodes, die nur zeitweise laufen · X · M
+- **Anlass (2026-12-11):** Ein Backup-Server, der nur nachts ein paar Stunden läuft, meldet heute jeden Morgen
+  „Node offline“. Ohne eigenen Schalter geht das nur über Gruppen: die Standardregel `system.node.offline` per
+  Selektor auf die übrigen Gruppen beschränken (Selektoren können nicht ausschließen; jede neue Gruppe muss dort
+  ergänzt werden) und eine eigene `absence`-Regel mit langer Frist für die Gruppe des Servers, oder ein tägliches
+  Wartungsfenster (höchstens 24 h; der Alert läuft stumm weiter, ein ausgefallener Start fällt nicht auf).
+- **Ziel:** Ein Node kann als „läuft nur zeitweise“ markiert werden, mit erwarteten Online-Zeiten (Wochentage,
+  Uhrzeit, Dauer, Zeitzone) oder nur mit einer Frist („spätestens alle N Stunden“). Außerhalb seiner Zeiten kein
+  „Node offline“; stattdessen ein Alert, wenn er in seinem Zeitraum nicht kommt oder die Frist reißt. Die Flotte
+  zeigt ihn dann als „planmäßig aus“ statt „offline“; Verfügbarkeit und Statistiken zählen die Zeit nicht als
+  Ausfall.
+- **Offen:** Updates – der Rollout überspringt Nodes, die offline sind; ein Hinweis, wenn das Fenster der
+  Update-Richtlinie nie in die Online-Zeiten fällt (oder Updates beim nächsten Start nachholen). Wo die Einstellung
+  lebt (am Node, Rechte wie Tags; oder als Regel-Selektor mit Ausschluss, z. B. `exclude_tags`, was das Problem
+  „neue Gruppen vergessen“ allgemein löst). Entscheidung per ADR.
+- **Tests zuerst:** Auswertung von `system.node.offline` und dem neuen Alert mit Zeitfenstern über
+  Wochen-, Tages- und Zeitzonengrenzen (Sommerzeit), Fake-`Clock`; Anzeige in der Flotte; Hilfetexte DE/EN.
+- **Abhängig von:** V1-15
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

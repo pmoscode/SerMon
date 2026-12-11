@@ -23,7 +23,7 @@ Ohne Freigabe passiert nichts mit den Schlüsseln; abgelehnt bleibt der Draft oh
 ## Einmal einrichten
 
 Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und geprüft am 2026-11-27: Schritte 1 bis
-6 (Schlüssel, Secrets der Environment, Actions, Tag-Ruleset); Schritt 7 (Branch-Schutz) folgt mit V1-16.
+6 (Schlüssel, Secrets der Environment, Actions, Tag-Ruleset); Schritt 7 (Branch-Schutz) am 2026-12-11.
 
 1. **Schlüssel erzeugen** auf einem vertrauenswürdigen Rechner mit `openssl` (≥ 3.0), `gpg` und `age` (oder Go) im
    Checkout von `main`:
@@ -74,8 +74,12 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
 6. **Tags schützen:** Settings → Rules → Rulesets → New tag ruleset `release tags`, Ziel `v*`: *Restrict updates* und
    *Restrict deletions* (ein veröffentlichter Tag wird nie verschoben). Das Anlegen bleibt frei, release-please legt
    die Tags an.
-7. **Branch-Schutz** (V1-16): die Prüfung `release notes with a section "Upgrade"` (Workflow `release-pr`) als
-   Required Check auf `main`.
+7. **Branch-Schutz** (V1-16, seit 2026-12-11): Ruleset `main` (Settings → Rules) – Änderungen nur per PR, alle Checks
+   von `ci.yml` und `security.yml` müssen grün sein (ohne `openssf scorecard`, der auf PRs nicht läuft), dazu
+   `release notes with a section "Upgrade"` (auf anderen PRs übersprungen, das zählt als bestanden); nur signierte
+   Commits, kein Force-Push, kein Löschen; „up to date“ wird nicht verlangt. Die Rolle Admin darf umgehen (Notfall).
+   Die Checks hängen an den Namen der Jobs: Wer einen Job umbenennt oder die Matrix ändert (etwa das Image eines
+   Rauchtests), passt das Ruleset im selben PR an, sonst wartet jeder PR auf einen Check, der nie kommt.
 8. **Nach dem ersten Release:** Das Paket `sermon-server` auf GHCR ist zunächst privat: Profil → Packages →
    `sermon-server` → Package settings → *Change visibility* → Public. Unter *Manage Actions access* muss `SerMon`
    mit „Write“ stehen (kommt über das Label `org.opencontainers.image.source`).

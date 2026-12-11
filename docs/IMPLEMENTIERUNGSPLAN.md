@@ -6692,7 +6692,13 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Testbetrieb werden Aufgaben vor dem Release.
 - **Abhängig von:** V1-04 (Release-Kandidat), V1-08
 
-#### ☐ V1-16 – Branch-Schutz · X · S
+#### ☑ V1-16 – Branch-Schutz · X · S
+> Erledigt (2026-12-11): Ruleset `main` (ID 29262623, Default-Branch) – nur per PR (ohne Pflicht zum Review, es gibt
+> einen Entwickler), 25 Checks von `ci.yml`, `security.yml` und `release-pr` müssen grün sein (Actions als Quelle,
+> nicht fälschbar durch andere Apps; `openssf scorecard` und die Zusammenfassung `CodeQL` nicht), nur signierte
+> Commits, kein Force-Push, kein Löschen, kein „up to date“-Zwang; die Rolle Admin darf umgehen (Product Owner,
+> 2026-12-07). Pflege der Namen in `docs/release.md` (Einmal einrichten, Schritt 7). Ab hier gehen alle Änderungen als
+> Branch und PR, wie in CLAUDE.md beschrieben.
 - **Ziel:** `main` nur noch per PR mit grüner CI (erforderliche Status-Checks), kein Force-Push; erst nach der
   Implementierung (Wunsch des Product Owners).
 - **Abhängig von:** V1-15

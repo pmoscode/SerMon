@@ -77,7 +77,8 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
 7. **Branch-Schutz** (V1-16, seit 2026-12-11): Ruleset `main` (Settings → Rules) – Änderungen nur per PR, alle Checks
    von `ci.yml` und `security.yml` müssen grün sein (ohne `openssf scorecard`, der auf PRs nicht läuft), dazu
    `release notes with a section "Upgrade"` (auf anderen PRs übersprungen, das zählt als bestanden); nur signierte
-   Commits, kein Force-Push, kein Löschen; „up to date“ wird nicht verlangt. Die Rolle Admin darf umgehen (Notfall).
+   Commits, kein Force-Push, kein Löschen; „up to date“ wird nicht verlangt. Die Rolle Admin darf umgehen, aber nur beim
+   Mergen eines PRs (Bypass-Modus „pull request“), nicht per Push auf `main`; im Notfall das Ruleset kurz deaktivieren.
    Die Checks hängen an den Namen der Jobs: Wer einen Job umbenennt oder die Matrix ändert (etwa das Image eines
    Rauchtests), passt das Ruleset im selben PR an, sonst wartet jeder PR auf einen Check, der nie kommt.
 8. **Nach dem ersten Release:** Das Paket `sermon-server` auf GHCR ist zunächst privat: Profil → Packages →

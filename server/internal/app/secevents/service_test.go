@@ -165,7 +165,7 @@ func TestList_PageTokensAreSealedForTheOrganization(t *testing.T) {
 	}{
 		"cursor in clear":         {caller(role.Viewer, true), inClear},
 		"another organization":    {other, page.Next},
-		"changed token":           {caller(role.Viewer, true), page.Next[:len(page.Next)-2] + "AA"},
+		"changed token":           {caller(role.Viewer, true), changed(page.Next)},
 		"token of another server": {caller(role.Viewer, true), tokenOfAnotherServer(t)},
 	} {
 		req.PageToken = try.token
@@ -173,6 +173,17 @@ func TestList_PageTokensAreSealedForTheOrganization(t *testing.T) {
 			t.Errorf("%s: %v, want invalid", name, err)
 		}
 	}
+}
+
+// changed alters one character in the middle of a token, where each carries six bits of the
+// sealed bytes (the last ones of base64 carry fewer, and "AA" there was sometimes no change).
+func changed(token string) string {
+	i := len(token) / 2
+	c := byte('A')
+	if token[i] == c {
+		c = 'B'
+	}
+	return token[:i] + string(c) + token[i+1:]
 }
 
 func tokenOfAnotherServer(t *testing.T) string {

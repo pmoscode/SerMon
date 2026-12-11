@@ -1,6 +1,6 @@
 # Slack's incoming webhooks for the E2E demo (M2-27): a few lines of Go without dependencies,
 # built with the toolchain of the server image.
-FROM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS build
+FROM golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001 AS build
 WORKDIR /src
 COPY slack-mock/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /slack-mock .

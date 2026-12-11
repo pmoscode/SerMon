@@ -28,7 +28,7 @@ COPY web/ ./
 COPY docs/help/ /src/docs/help/
 RUN pnpm exec svelte-kit sync && pnpm run i18n && pnpm run build && pnpm run check:size
 
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS server
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001 AS server
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly
 WORKDIR /src/server
 COPY server/go.mod server/go.sum ./

@@ -13,6 +13,10 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   meldet die neue Standardregel „Überwachter Container läuft nicht“ nach einer Minute (kritisch).
 ## Verbessert
 
+- **Charts zeigen, dass sie neu laden** (V1.1-04): Nach dem Wechsel des Zeitraums bleibt der alte Chart stehen, und ein
+  schmaler Balken oben im Chart zeigt, dass neue Werte kommen, auf der Node-Seite, in Dashboards, im Kiosk und im
+  Vergleich. Das automatische Nachladen flackert nicht: Der Balken erscheint erst, wenn das Laden länger als eine
+  Viertelsekunde dauert.
 - **Update-Seite zeigt laufende Aufträge** (V1.1-05): Nach „Neu auflisten“, „Jetzt aktualisieren“, „Neu starten“
   oder einem Agent-Update zeigt das Band „In Arbeit“, wo der Auftrag steht: Er wartet auf den Agent, ist gesendet oder
   läuft, oder der Host ist nach dem Neustart noch nicht zurück. Die Seite fragt alle 5 Sekunden nach, auch nach dem

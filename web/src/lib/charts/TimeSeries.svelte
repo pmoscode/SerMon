@@ -21,6 +21,8 @@
 		/** Show byte rates as bit/s. */
 		bits?: boolean;
 		loading?: boolean;
+		/** Data that is shown is being replaced: marked after a moment, the chart stays (V1.1-04). */
+		refreshing?: boolean;
 		/** A message when loading failed. */
 		error?: string;
 		/** Next to the title, e.g. a HelpTip. */
@@ -40,12 +42,16 @@
 		height = 200,
 		bits = false,
 		loading = false,
+		refreshing = false,
 		error = '',
 		actions,
 		bands = [],
 		yMax,
 		quietTitle = false
 	}: Props = $props();
+
+	/** A refresh shorter than this (ms) shows nothing: the live range refreshes often and fast. */
+	const REFRESH_DELAY = 250;
 
 	/** All charts with this key share the crosshair. */
 	const SYNC_KEY = 'sermon-time';
@@ -59,6 +65,17 @@
 	/** The point under the mouse pointer of this chart (not of a synced one) for the tooltip. */
 	let hover = $state<{ idx: number; x: number; y: number } | null>(null);
 	let pointerInside = false;
+	/** The refresh is marked: it took longer than REFRESH_DELAY. */
+	let refreshShown = $state(false);
+
+	$effect(() => {
+		if (!refreshing || loading) return;
+		const timer = setTimeout(() => (refreshShown = true), REFRESH_DELAY);
+		return () => {
+			clearTimeout(timer);
+			refreshShown = false;
+		};
+	});
 
 	const data = $derived(align(series));
 	const summaries = $derived(summarize(series, timeRange.range));
@@ -256,7 +273,11 @@
 	});
 </script>
 
-<figure class="flex flex-col gap-2" aria-labelledby="{id}-title">
+<figure
+	class="flex flex-col gap-2"
+	aria-labelledby="{id}-title"
+	aria-busy={loading || refreshing ? 'true' : undefined}
+>
 	<figcaption class={quietTitle ? 'sr-only' : 'flex items-center gap-1 text-sm font-medium'}>
 		<span id="{id}-title">{title}</span>
 		{@render actions?.()}
@@ -292,6 +313,16 @@
 						</li>
 					{/if}
 				</ul>
+			</div>
+		{/if}
+		{#if refreshShown}
+			<div
+				data-refreshing
+				role="status"
+				class="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden rounded-full bg-primary/20"
+			>
+				<div class="h-full w-full animate-pulse bg-primary motion-reduce:animate-none"></div>
+				<span class="sr-only">{m.chart_refreshing()}</span>
 			</div>
 		{/if}
 		{#if loading}

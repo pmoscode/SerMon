@@ -11,5 +11,3 @@ und steht in `CHANGELOG-next.md`.
   nach, ist ein Event „52 Tage“ erst 51. Abhilfe: Alter in der Datenbank setzen (`now() - interval`) oder runden.
 
 ## Eingeplant
-
-- V1.1-04 – Ladeanzeige, wenn Charts neu laden (z. B. nach dem Umstellen des Zeitraums).

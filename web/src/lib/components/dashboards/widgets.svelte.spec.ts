@@ -276,5 +276,34 @@ describe('dashboard widgets', () => {
 			await expect.element(page.getByText('7', { exact: true })).toBeVisible();
 			expect(onstatus.mock.calls).toEqual([[true], [false]]);
 		});
+
+		it('marks a chart that refreshes', async () => {
+			const chart = create(WidgetSchema, {
+				id: 'cpu',
+				kind: WidgetKind.TIMESERIES,
+				title: 'CPU',
+				query: {}
+			});
+			const first: WidgetResult = { kind: 'metrics', unit: 'ratio_ppm', series: series(1) };
+			let release = () => {};
+			let calls = 0;
+			const source: WidgetSource = {
+				load: () =>
+					calls++ === 0
+						? Promise.resolve(first)
+						: new Promise((resolve) => (release = () => resolve(first)))
+			};
+			const { rerender } = await render(WidgetView, {
+				widget: chart,
+				source,
+				range: { from: now - 1000, to: now },
+				height: 200
+			});
+			await expect.element(page.getByRole('figure', { name: 'CPU' })).toBeInTheDocument();
+			await rerender({ range: { from: now - 500, to: now + 500 } });
+			await expect.element(page.getByText('Updating …')).toBeInTheDocument();
+			release();
+			await expect.element(page.getByText('Updating …')).not.toBeInTheDocument();
+		});
 	});
 });

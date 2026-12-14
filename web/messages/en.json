@@ -76,6 +76,7 @@
 	"chart_summary": "{label}: minimum {min}, maximum {max}, latest {last}",
 	"chart_legend": "Lines shown",
 	"chart_more_lines": "… and {count} more",
+	"chart_refreshing": "Updating …",
 	"range_label": "Time range",
 	"range_15m": "15 min",
 	"range_1h": "1 h",

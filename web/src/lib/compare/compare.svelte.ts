@@ -18,6 +18,8 @@ export interface CompareResult {
 export class CompareState {
 	results = $state<Record<string, CompareResult>>({});
 	loading = $state(false);
+	/** Charts with data wait for new data (V1.1-04). */
+	refreshing = $state(false);
 	#request = 0;
 
 	async load(nodeIds: string[], metrics: CompareMetric[], range: Range): Promise<void> {
@@ -25,10 +27,13 @@ export class CompareState {
 		if (nodeIds.length === 0) {
 			this.results = {};
 			this.loading = false;
+			this.refreshing = false;
 			return;
 		}
-		// The first load shows the spinner; refreshes keep the charts (untracked: no loop in effects).
+		// The first load covers the charts; a refresh keeps them and is marked (untracked: no loop
+		// in effects).
 		if (untrack(() => Object.keys(this.results).length === 0)) this.loading = true;
+		else this.refreshing = true;
 		const entries = await Promise.all(
 			metrics.map(async (metric): Promise<[string, CompareResult]> => {
 				try {
@@ -58,5 +63,6 @@ export class CompareState {
 		if (current !== this.#request) return;
 		this.results = Object.fromEntries(entries);
 		this.loading = false;
+		this.refreshing = false;
 	}
 }

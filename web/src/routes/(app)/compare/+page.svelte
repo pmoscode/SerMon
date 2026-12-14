@@ -133,6 +133,7 @@
 				view={selection.view}
 				results={compare.results}
 				loading={compare.loading}
+				refreshing={compare.refreshing}
 			/>
 		{/if}
 	{/if}

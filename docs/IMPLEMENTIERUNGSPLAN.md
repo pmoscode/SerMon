@@ -7303,7 +7303,14 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   (Legende, Tooltip); Hilfetext `concepts/charts` DE/EN.
 - **Abhängig von:** –
 
-#### ☐ V1.1-04 – Ladeanzeige, wenn Charts neu laden · W · S
+#### ☑ V1.1-04 – Ladeanzeige, wenn Charts neu laden · W · S
+> Erledigt (2026-12-14): `TimeSeries` hat `refreshing`: Nach 250 ms erscheint oben ein schmaler Balken
+> (`role="status"`, „Aktualisiert …“ für Screenreader, ohne Animation bei `prefers-reduced-motion`), die Figur ist
+> `aria-busy`. Den Wert setzen `MetricChart` (Node-Seite), `WidgetView` (Dashboards, Kiosk) und `CompareState`
+> (Vergleich), jeweils nur, wenn schon Daten da sind, und erst die neueste Antwort beendet ihn. Tests:
+> `TimeSeries.svelte.spec.ts` (Verzögerung, Chart bleibt, nicht beim ersten Laden), `MetricChart.svelte.spec.ts`
+> (neu), `widgets.svelte.spec.ts`, `compare.svelte.spec.ts`; vorher 5 rot, 5 von 5 Mutationen fallen auf. Hilfe
+> `concepts/charts` DE/EN.
 - **Anlass (IMPROVEMENTS.md, 2026-12-14):** Nach dem Umstellen des Zeitraums sieht man nicht, dass Daten geladen
   werden. Bisher zeigt nur das erste Laden „Lädt …“ über dem Chart (`TimeSeries.svelte`). Jedes weitere Laden
   (`MetricChart.svelte`) lässt den alten Chart bewusst stehen, damit er nicht flackert, sagt aber nichts dazu.

@@ -278,6 +278,49 @@ func (q *Queries) InsertNodeCommand(ctx context.Context, arg InsertNodeCommandPa
 	return err
 }
 
+const latestNodeRefresh = `-- name: LatestNodeRefresh :many
+SELECT id, state, created_at, expires_at, created_by, sent_at
+FROM node_commands WHERE node_id = $1 AND kind = 1
+ORDER BY created_at DESC, id DESC LIMIT 1
+`
+
+type LatestNodeRefreshRow struct {
+	ID        uuid.UUID
+	State     int16
+	CreatedAt time.Time
+	ExpiresAt time.Time
+	CreatedBy *uuid.UUID
+	SentAt    *time.Time
+}
+
+// The node's latest refresh of its update list, if any (V1.1-05).
+func (q *Queries) LatestNodeRefresh(ctx context.Context, nodeID uuid.UUID) ([]LatestNodeRefreshRow, error) {
+	rows, err := q.db.Query(ctx, latestNodeRefresh, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LatestNodeRefreshRow{}
+	for rows.Next() {
+		var i LatestNodeRefreshRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.State,
+			&i.CreatedAt,
+			&i.ExpiresAt,
+			&i.CreatedBy,
+			&i.SentAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listNodeRuns = `-- name: ListNodeRuns :many
 SELECT id, kind, scope, reason, version, state, created_at, expires_at, created_by, sent_at,
        phase, exit_code, result_reason, output_truncated, started_at, ended_at, cancelled_at
@@ -381,6 +424,31 @@ type MarkNodeCommandsSentParams struct {
 func (q *Queries) MarkNodeCommandsSent(ctx context.Context, arg MarkNodeCommandsSentParams) error {
 	_, err := q.db.Exec(ctx, markNodeCommandsSent, arg.Now, arg.NodeID, arg.Ids)
 	return err
+}
+
+const nodeConnectedAt = `-- name: NodeConnectedAt :many
+SELECT connected_at FROM nodes WHERE id = $1
+`
+
+// When the node's current or last session began (V1.1-05); NULL before the first.
+func (q *Queries) NodeConnectedAt(ctx context.Context, nodeID uuid.UUID) ([]*time.Time, error) {
+	rows, err := q.db.Query(ctx, nodeConnectedAt, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []*time.Time{}
+	for rows.Next() {
+		var connected_at *time.Time
+		if err := rows.Scan(&connected_at); err != nil {
+			return nil, err
+		}
+		items = append(items, connected_at)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const nodesUnderWay = `-- name: NodesUnderWay :many

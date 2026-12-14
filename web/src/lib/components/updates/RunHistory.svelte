@@ -1,6 +1,7 @@
 <script lang="ts">
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
+	import { untrack } from 'svelte';
 	import { codeOf, Code } from '#lib/api/client.js';
 	import {
 		UpdateRunKind,
@@ -26,7 +27,18 @@
 	 * control characters marked (it comes from the host's package manager, redacted by the agent).
 	 * A run the node hasn't started can be cancelled with the right of its kind (M4-31).
 	 */
-	let { nodeId, groupId, now }: { nodeId: string; groupId: string; now: Date } = $props();
+	let {
+		nodeId,
+		groupId,
+		now,
+		version = 0
+	}: {
+		nodeId: string;
+		groupId: string;
+		now: Date;
+		/** A change loads the runs again, keeping what is shown open (V1.1-05). */
+		version?: number;
+	} = $props();
 
 	const locale = $derived(localeState.current);
 	let runs = $state<UpdateRun[]>([]);
@@ -60,6 +72,12 @@
 
 	$effect(() => {
 		void load(nodeId);
+	});
+
+	$effect(() => {
+		if (version === 0) return;
+		const node = untrack(() => nodeId);
+		fetchRuns(node).catch(() => {});
 	});
 
 	async function show(run: UpdateRun) {

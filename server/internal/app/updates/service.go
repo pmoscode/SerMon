@@ -44,6 +44,7 @@ type Service struct {
 	newID     func() uuid.UUID
 	history   History
 	releases  Releases
+	activity  ActivityStore
 }
 
 // NewService returns the service.

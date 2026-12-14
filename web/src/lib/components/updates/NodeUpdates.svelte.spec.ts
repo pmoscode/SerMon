@@ -14,6 +14,7 @@ import {
 	StartUpdatesResponseSchema,
 	UpdateAvailability,
 	UpdateRunKind,
+	UpdateRunSchema,
 	UpdateRunState,
 	UpdateScope
 } from '#lib/api/gen/sermon/web/v1/update_pb.js';
@@ -71,8 +72,23 @@ function rights(update: string[], reboot: string[] = update) {
 	sessionState.status = 'authenticated';
 }
 
-function show() {
-	render(NodeUpdates, { nodeId, groupId: group, now: new Date(now) });
+function show(pollMs?: number) {
+	render(NodeUpdates, { nodeId, groupId: group, now: new Date(now), pollMs });
+}
+
+/** The report with a reboot that waits for the node (V1.1-05). */
+function withOpenReboot() {
+	const r = report();
+	r.openRuns = [
+		create(UpdateRunSchema, {
+			runId: 'r1',
+			nodeId,
+			kind: UpdateRunKind.REBOOT,
+			state: UpdateRunState.PENDING,
+			createTime: timestampFromMs(now - 60_000)
+		})
+	];
+	return r;
 }
 
 describe('NodeUpdates', () => {
@@ -178,11 +194,13 @@ describe('NodeUpdates', () => {
 
 	it('reboots with a reason', async () => {
 		rights([group]);
-		vi.spyOn(updatesApi.updates, 'getNodeUpdates').mockResolvedValue(report());
+		vi.spyOn(updatesApi.updates, 'getNodeUpdates')
+			.mockResolvedValueOnce(report())
+			.mockResolvedValue(withOpenReboot());
 		const reboot = vi
 			.spyOn(updatesApi.updates, 'rebootNodes')
 			.mockResolvedValue(create(RebootNodesResponseSchema, { runIds: ['x'] }));
-		show();
+		show(60_000);
 		await page.getByRole('button', { name: 'Reboot', exact: true }).click();
 		const confirm = page.getByRole('button', { name: 'Reboot in a minute' });
 		await expect.element(confirm).toBeDisabled();
@@ -191,6 +209,10 @@ describe('NodeUpdates', () => {
 		await vi.waitFor(() =>
 			expect(reboot).toHaveBeenCalledWith({ nodeIds: [nodeId], reason: 'kernel 6.12' })
 		);
+		// The run is shown at once (V1.1-05), not only with the next poll.
+		await expect
+			.element(page.getByRole('status', { name: 'In progress' }))
+			.toMatchTextContent(/Reboot: waiting for the agent/);
 	});
 
 	it("shows the agent and updates it to the channel's release after a step-up", async () => {
@@ -324,5 +346,61 @@ describe('NodeUpdates', () => {
 		);
 		show();
 		await expect.element(page.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
+	});
+
+	// V1.1-05: what runs comes from the server, so leaving the page and coming back shows it again.
+	it('shows what is under way, locks the actions and asks again until it is done', async () => {
+		rights([group]);
+		const get = vi
+			.spyOn(updatesApi.updates, 'getNodeUpdates')
+			.mockResolvedValueOnce(withOpenReboot())
+			.mockResolvedValue(report());
+		const runs = vi.spyOn(updatesApi.updates, 'listUpdateRuns');
+		show(50);
+		const band = page.getByRole('status', { name: 'In progress' });
+		await expect.element(band).toMatchTextContent(/Reboot: waiting for the agent/);
+		await expect.element(page.getByRole('button', { name: 'Update now' })).toBeDisabled();
+		await expect.element(page.getByRole('button', { name: 'Reboot', exact: true })).toBeDisabled();
+		await expect.element(page.getByText('Locked while a run is under way.')).toBeVisible();
+
+		await expect.element(page.getByText('Done – the result is in the history.')).toBeVisible();
+		expect(band.query()).toBeNull();
+		expect(get.mock.calls.length).toBeGreaterThanOrEqual(2);
+		expect(runs.mock.calls.length).toBeGreaterThanOrEqual(2);
+		await expect.element(page.getByRole('button', { name: 'Update now' })).toBeEnabled();
+	});
+
+	it('asks for the refresh at once and keeps "List again" locked while it waits', async () => {
+		rights([group]);
+		const waiting = report();
+		waiting.refresh = {
+			$typeName: 'sermon.web.v1.UpdateRefresh',
+			state: UpdateRunState.PENDING,
+			createdBy: ''
+		};
+		vi.spyOn(updatesApi.updates, 'getNodeUpdates')
+			.mockResolvedValueOnce(report())
+			.mockResolvedValue(waiting);
+		vi.spyOn(updatesApi.updates, 'refreshUpdateInfo').mockResolvedValue({} as never);
+		show(60_000);
+		await page.getByRole('button', { name: 'List again' }).click();
+		await expect
+			.element(page.getByRole('status', { name: 'In progress' }))
+			.toMatchTextContent(/List again: waiting for the agent/);
+		await expect.element(page.getByRole('button', { name: 'List again' })).toBeDisabled();
+		// A refresh blocks no update.
+		await expect.element(page.getByRole('button', { name: 'Update now' })).toBeEnabled();
+	});
+
+	it('asks nothing while the tab is hidden', async () => {
+		rights([group]);
+		const get = vi.spyOn(updatesApi.updates, 'getNodeUpdates').mockResolvedValue(withOpenReboot());
+		const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+		show(30);
+		await expect.element(page.getByRole('status', { name: 'In progress' })).toBeVisible();
+		await new Promise((r) => setTimeout(r, 200));
+		expect(get).toHaveBeenCalledTimes(1);
+		hidden.mockReturnValue(false);
+		await vi.waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(1));
 	});
 });

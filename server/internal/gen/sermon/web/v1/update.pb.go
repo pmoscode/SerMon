@@ -2113,7 +2113,16 @@ type GetNodeUpdatesResponse struct {
 	// node.total_count if packages_omitted).
 	Packages []*UpdatePackage `protobuf:"bytes,2,rep,name=packages,proto3" json:"packages,omitempty"`
 	// agent is the node's agent and its channel's release (M4-19).
-	Agent         *AgentInfo `protobuf:"bytes,3,opt,name=agent,proto3" json:"agent,omitempty"`
+	Agent *AgentInfo `protobuf:"bytes,3,opt,name=agent,proto3" json:"agent,omitempty"`
+	// open_runs are the node's runs that haven't ended (pending, sent, running), newest first, at
+	// most 10 (V1.1-05).
+	OpenRuns []*UpdateRun `protobuf:"bytes,4,rep,name=open_runs,json=openRuns,proto3" json:"open_runs,omitempty"`
+	// refresh is the asked-for refresh of the update list while no report has come since it was
+	// sent, at most 15 minutes (V1.1-05); unset otherwise.
+	Refresh *UpdateRefresh `protobuf:"bytes,5,opt,name=refresh,proto3" json:"refresh,omitempty"`
+	// reboot_waiting is the node's latest reboot when it succeeded but the node hasn't connected
+	// since it was sent, at most an hour (V1.1-05); unset otherwise.
+	RebootWaiting *UpdateRun `protobuf:"bytes,6,opt,name=reboot_waiting,json=rebootWaiting,proto3" json:"reboot_waiting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2169,6 +2178,100 @@ func (x *GetNodeUpdatesResponse) GetAgent() *AgentInfo {
 	return nil
 }
 
+func (x *GetNodeUpdatesResponse) GetOpenRuns() []*UpdateRun {
+	if x != nil {
+		return x.OpenRuns
+	}
+	return nil
+}
+
+func (x *GetNodeUpdatesResponse) GetRefresh() *UpdateRefresh {
+	if x != nil {
+		return x.Refresh
+	}
+	return nil
+}
+
+func (x *GetNodeUpdatesResponse) GetRebootWaiting() *UpdateRun {
+	if x != nil {
+		return x.RebootWaiting
+	}
+	return nil
+}
+
+// UpdateRefresh is an asked-for refresh of a node's update list (V1.1-05).
+type UpdateRefresh struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// state is PENDING while it waits for the node, SENT once it went out (the report follows).
+	State UpdateRunState `protobuf:"varint,1,opt,name=state,proto3,enum=sermon.web.v1.UpdateRunState" json:"state,omitempty"`
+	// create_time is when it was asked for.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// send_time is when it went to the node, once sent.
+	SendTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=send_time,json=sendTime,proto3" json:"send_time,omitempty"`
+	// created_by is the user who asked for it.
+	CreatedBy     string `protobuf:"bytes,4,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRefresh) Reset() {
+	*x = UpdateRefresh{}
+	mi := &file_sermon_web_v1_update_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRefresh) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRefresh) ProtoMessage() {}
+
+func (x *UpdateRefresh) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_update_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRefresh.ProtoReflect.Descriptor instead.
+func (*UpdateRefresh) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UpdateRefresh) GetState() UpdateRunState {
+	if x != nil {
+		return x.State
+	}
+	return UpdateRunState_UPDATE_RUN_STATE_UNSPECIFIED
+}
+
+func (x *UpdateRefresh) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *UpdateRefresh) GetSendTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SendTime
+	}
+	return nil
+}
+
+func (x *UpdateRefresh) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
 // ListFleetUpdatesRequest has no fields yet.
 type ListFleetUpdatesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -2178,7 +2281,7 @@ type ListFleetUpdatesRequest struct {
 
 func (x *ListFleetUpdatesRequest) Reset() {
 	*x = ListFleetUpdatesRequest{}
-	mi := &file_sermon_web_v1_update_proto_msgTypes[28]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2190,7 +2293,7 @@ func (x *ListFleetUpdatesRequest) String() string {
 func (*ListFleetUpdatesRequest) ProtoMessage() {}
 
 func (x *ListFleetUpdatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_update_proto_msgTypes[28]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2203,7 +2306,7 @@ func (x *ListFleetUpdatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFleetUpdatesRequest.ProtoReflect.Descriptor instead.
 func (*ListFleetUpdatesRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{28}
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{29}
 }
 
 // ListFleetUpdatesResponse is the overview.
@@ -2229,7 +2332,7 @@ type ListFleetUpdatesResponse struct {
 
 func (x *ListFleetUpdatesResponse) Reset() {
 	*x = ListFleetUpdatesResponse{}
-	mi := &file_sermon_web_v1_update_proto_msgTypes[29]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2241,7 +2344,7 @@ func (x *ListFleetUpdatesResponse) String() string {
 func (*ListFleetUpdatesResponse) ProtoMessage() {}
 
 func (x *ListFleetUpdatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_update_proto_msgTypes[29]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2254,7 +2357,7 @@ func (x *ListFleetUpdatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFleetUpdatesResponse.ProtoReflect.Descriptor instead.
 func (*ListFleetUpdatesResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{29}
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListFleetUpdatesResponse) GetNodes() []*NodeUpdates {
@@ -2352,7 +2455,7 @@ type NodeUpdates struct {
 
 func (x *NodeUpdates) Reset() {
 	*x = NodeUpdates{}
-	mi := &file_sermon_web_v1_update_proto_msgTypes[30]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2364,7 +2467,7 @@ func (x *NodeUpdates) String() string {
 func (*NodeUpdates) ProtoMessage() {}
 
 func (x *NodeUpdates) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_update_proto_msgTypes[30]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2377,7 +2480,7 @@ func (x *NodeUpdates) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeUpdates.ProtoReflect.Descriptor instead.
 func (*NodeUpdates) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{30}
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *NodeUpdates) GetNodeId() string {
@@ -2527,7 +2630,7 @@ type UpdatePackage struct {
 
 func (x *UpdatePackage) Reset() {
 	*x = UpdatePackage{}
-	mi := &file_sermon_web_v1_update_proto_msgTypes[31]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2539,7 +2642,7 @@ func (x *UpdatePackage) String() string {
 func (*UpdatePackage) ProtoMessage() {}
 
 func (x *UpdatePackage) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_update_proto_msgTypes[31]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2552,7 +2655,7 @@ func (x *UpdatePackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePackage.ProtoReflect.Descriptor instead.
 func (*UpdatePackage) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{31}
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdatePackage) GetName() string {
@@ -2613,7 +2716,7 @@ type HostUpdatePermissions struct {
 
 func (x *HostUpdatePermissions) Reset() {
 	*x = HostUpdatePermissions{}
-	mi := &file_sermon_web_v1_update_proto_msgTypes[32]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2625,7 +2728,7 @@ func (x *HostUpdatePermissions) String() string {
 func (*HostUpdatePermissions) ProtoMessage() {}
 
 func (x *HostUpdatePermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_update_proto_msgTypes[32]
+	mi := &file_sermon_web_v1_update_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2638,7 +2741,7 @@ func (x *HostUpdatePermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostUpdatePermissions.ProtoReflect.Descriptor instead.
 func (*HostUpdatePermissions) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{32}
+	return file_sermon_web_v1_update_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *HostUpdatePermissions) GetRemoteUpdates() bool {
@@ -2770,11 +2873,21 @@ const file_sermon_web_v1_update_proto_rawDesc = "" +
 	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\"\x1b\n" +
 	"\x19RefreshUpdateInfoResponse\":\n" +
 	"\x15GetNodeUpdatesRequest\x12!\n" +
-	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\"\xb2\x01\n" +
+	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\"\xe2\x02\n" +
 	"\x16GetNodeUpdatesResponse\x12.\n" +
 	"\x04node\x18\x01 \x01(\v2\x1a.sermon.web.v1.NodeUpdatesR\x04node\x128\n" +
 	"\bpackages\x18\x02 \x03(\v2\x1c.sermon.web.v1.UpdatePackageR\bpackages\x12.\n" +
-	"\x05agent\x18\x03 \x01(\v2\x18.sermon.web.v1.AgentInfoR\x05agent\"\x19\n" +
+	"\x05agent\x18\x03 \x01(\v2\x18.sermon.web.v1.AgentInfoR\x05agent\x125\n" +
+	"\topen_runs\x18\x04 \x03(\v2\x18.sermon.web.v1.UpdateRunR\bopenRuns\x126\n" +
+	"\arefresh\x18\x05 \x01(\v2\x1c.sermon.web.v1.UpdateRefreshR\arefresh\x12?\n" +
+	"\x0ereboot_waiting\x18\x06 \x01(\v2\x18.sermon.web.v1.UpdateRunR\rrebootWaiting\"\xd9\x01\n" +
+	"\rUpdateRefresh\x123\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1d.sermon.web.v1.UpdateRunStateR\x05state\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x127\n" +
+	"\tsend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bsendTime\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\x04 \x01(\tR\tcreatedBy\"\x19\n" +
 	"\x17ListFleetUpdatesRequest\"\x93\x02\n" +
 	"\x18ListFleetUpdatesResponse\x120\n" +
 	"\x05nodes\x18\x01 \x03(\v2\x1a.sermon.web.v1.NodeUpdatesR\x05nodes\x12\x18\n" +
@@ -2899,7 +3012,7 @@ func file_sermon_web_v1_update_proto_rawDescGZIP() []byte {
 }
 
 var file_sermon_web_v1_update_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_sermon_web_v1_update_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_sermon_web_v1_update_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_sermon_web_v1_update_proto_goTypes = []any{
 	(InstallMethod)(0),                // 0: sermon.web.v1.InstallMethod
 	(UpdateRunKind)(0),                // 1: sermon.web.v1.UpdateRunKind
@@ -2937,78 +3050,85 @@ var file_sermon_web_v1_update_proto_goTypes = []any{
 	(*RefreshUpdateInfoResponse)(nil), // 33: sermon.web.v1.RefreshUpdateInfoResponse
 	(*GetNodeUpdatesRequest)(nil),     // 34: sermon.web.v1.GetNodeUpdatesRequest
 	(*GetNodeUpdatesResponse)(nil),    // 35: sermon.web.v1.GetNodeUpdatesResponse
-	(*ListFleetUpdatesRequest)(nil),   // 36: sermon.web.v1.ListFleetUpdatesRequest
-	(*ListFleetUpdatesResponse)(nil),  // 37: sermon.web.v1.ListFleetUpdatesResponse
-	(*NodeUpdates)(nil),               // 38: sermon.web.v1.NodeUpdates
-	(*UpdatePackage)(nil),             // 39: sermon.web.v1.UpdatePackage
-	(*HostUpdatePermissions)(nil),     // 40: sermon.web.v1.HostUpdatePermissions
-	(AgentChannel)(0),                 // 41: sermon.web.v1.AgentChannel
-	(*timestamppb.Timestamp)(nil),     // 42: google.protobuf.Timestamp
-	(UpdateStatus)(0),                 // 43: sermon.web.v1.UpdateStatus
+	(*UpdateRefresh)(nil),             // 36: sermon.web.v1.UpdateRefresh
+	(*ListFleetUpdatesRequest)(nil),   // 37: sermon.web.v1.ListFleetUpdatesRequest
+	(*ListFleetUpdatesResponse)(nil),  // 38: sermon.web.v1.ListFleetUpdatesResponse
+	(*NodeUpdates)(nil),               // 39: sermon.web.v1.NodeUpdates
+	(*UpdatePackage)(nil),             // 40: sermon.web.v1.UpdatePackage
+	(*HostUpdatePermissions)(nil),     // 41: sermon.web.v1.HostUpdatePermissions
+	(AgentChannel)(0),                 // 42: sermon.web.v1.AgentChannel
+	(*timestamppb.Timestamp)(nil),     // 43: google.protobuf.Timestamp
+	(UpdateStatus)(0),                 // 44: sermon.web.v1.UpdateStatus
 }
 var file_sermon_web_v1_update_proto_depIdxs = []int32{
 	0,  // 0: sermon.web.v1.AgentInfo.install_method:type_name -> sermon.web.v1.InstallMethod
-	41, // 1: sermon.web.v1.AgentInfo.channel:type_name -> sermon.web.v1.AgentChannel
+	42, // 1: sermon.web.v1.AgentInfo.channel:type_name -> sermon.web.v1.AgentChannel
 	10, // 2: sermon.web.v1.UpdateAgentsResponse.skipped:type_name -> sermon.web.v1.SkippedNode
-	41, // 3: sermon.web.v1.AgentRelease.channel:type_name -> sermon.web.v1.AgentChannel
+	42, // 3: sermon.web.v1.AgentRelease.channel:type_name -> sermon.web.v1.AgentChannel
 	13, // 4: sermon.web.v1.ListAgentReleasesResponse.releases:type_name -> sermon.web.v1.AgentRelease
 	1,  // 5: sermon.web.v1.UpdateRun.kind:type_name -> sermon.web.v1.UpdateRunKind
 	5,  // 6: sermon.web.v1.UpdateRun.scope:type_name -> sermon.web.v1.UpdateScope
 	2,  // 7: sermon.web.v1.UpdateRun.state:type_name -> sermon.web.v1.UpdateRunState
-	42, // 8: sermon.web.v1.UpdateRun.create_time:type_name -> google.protobuf.Timestamp
-	42, // 9: sermon.web.v1.UpdateRun.start_time:type_name -> google.protobuf.Timestamp
-	42, // 10: sermon.web.v1.UpdateRun.end_time:type_name -> google.protobuf.Timestamp
+	43, // 8: sermon.web.v1.UpdateRun.create_time:type_name -> google.protobuf.Timestamp
+	43, // 9: sermon.web.v1.UpdateRun.start_time:type_name -> google.protobuf.Timestamp
+	43, // 10: sermon.web.v1.UpdateRun.end_time:type_name -> google.protobuf.Timestamp
 	15, // 11: sermon.web.v1.ListUpdateRunsResponse.runs:type_name -> sermon.web.v1.UpdateRun
 	15, // 12: sermon.web.v1.GetUpdateRunResponse.run:type_name -> sermon.web.v1.UpdateRun
 	4,  // 13: sermon.web.v1.RolloutNode.state:type_name -> sermon.web.v1.RolloutNodeState
 	3,  // 14: sermon.web.v1.Rollout.state:type_name -> sermon.web.v1.RolloutState
-	42, // 15: sermon.web.v1.Rollout.window_start:type_name -> google.protobuf.Timestamp
-	42, // 16: sermon.web.v1.Rollout.window_end:type_name -> google.protobuf.Timestamp
+	43, // 15: sermon.web.v1.Rollout.window_start:type_name -> google.protobuf.Timestamp
+	43, // 16: sermon.web.v1.Rollout.window_end:type_name -> google.protobuf.Timestamp
 	20, // 17: sermon.web.v1.Rollout.nodes:type_name -> sermon.web.v1.RolloutNode
 	21, // 18: sermon.web.v1.ListRolloutsResponse.rollouts:type_name -> sermon.web.v1.Rollout
 	5,  // 19: sermon.web.v1.StartUpdatesRequest.scope:type_name -> sermon.web.v1.UpdateScope
-	38, // 20: sermon.web.v1.GetNodeUpdatesResponse.node:type_name -> sermon.web.v1.NodeUpdates
-	39, // 21: sermon.web.v1.GetNodeUpdatesResponse.packages:type_name -> sermon.web.v1.UpdatePackage
+	39, // 20: sermon.web.v1.GetNodeUpdatesResponse.node:type_name -> sermon.web.v1.NodeUpdates
+	40, // 21: sermon.web.v1.GetNodeUpdatesResponse.packages:type_name -> sermon.web.v1.UpdatePackage
 	8,  // 22: sermon.web.v1.GetNodeUpdatesResponse.agent:type_name -> sermon.web.v1.AgentInfo
-	38, // 23: sermon.web.v1.ListFleetUpdatesResponse.nodes:type_name -> sermon.web.v1.NodeUpdates
-	43, // 24: sermon.web.v1.NodeUpdates.status:type_name -> sermon.web.v1.UpdateStatus
-	6,  // 25: sermon.web.v1.NodeUpdates.availability:type_name -> sermon.web.v1.UpdateAvailability
-	7,  // 26: sermon.web.v1.NodeUpdates.package_manager:type_name -> sermon.web.v1.PackageManager
-	42, // 27: sermon.web.v1.NodeUpdates.collected_at:type_name -> google.protobuf.Timestamp
-	42, // 28: sermon.web.v1.NodeUpdates.received_at:type_name -> google.protobuf.Timestamp
-	42, // 29: sermon.web.v1.NodeUpdates.last_upgrade_at:type_name -> google.protobuf.Timestamp
-	42, // 30: sermon.web.v1.NodeUpdates.oldest_security_since:type_name -> google.protobuf.Timestamp
-	40, // 31: sermon.web.v1.NodeUpdates.permissions:type_name -> sermon.web.v1.HostUpdatePermissions
-	42, // 32: sermon.web.v1.UpdatePackage.first_seen_at:type_name -> google.protobuf.Timestamp
-	34, // 33: sermon.web.v1.UpdateService.GetNodeUpdates:input_type -> sermon.web.v1.GetNodeUpdatesRequest
-	36, // 34: sermon.web.v1.UpdateService.ListFleetUpdates:input_type -> sermon.web.v1.ListFleetUpdatesRequest
-	32, // 35: sermon.web.v1.UpdateService.RefreshUpdateInfo:input_type -> sermon.web.v1.RefreshUpdateInfoRequest
-	24, // 36: sermon.web.v1.UpdateService.StartUpdates:input_type -> sermon.web.v1.StartUpdatesRequest
-	26, // 37: sermon.web.v1.UpdateService.RebootNodes:input_type -> sermon.web.v1.RebootNodesRequest
-	16, // 38: sermon.web.v1.UpdateService.ListUpdateRuns:input_type -> sermon.web.v1.ListUpdateRunsRequest
-	18, // 39: sermon.web.v1.UpdateService.GetUpdateRun:input_type -> sermon.web.v1.GetUpdateRunRequest
-	22, // 40: sermon.web.v1.UpdateService.ListRollouts:input_type -> sermon.web.v1.ListRolloutsRequest
-	9,  // 41: sermon.web.v1.UpdateService.UpdateAgents:input_type -> sermon.web.v1.UpdateAgentsRequest
-	28, // 42: sermon.web.v1.UpdateService.CancelRollout:input_type -> sermon.web.v1.CancelRolloutRequest
-	30, // 43: sermon.web.v1.UpdateService.CancelRun:input_type -> sermon.web.v1.CancelRunRequest
-	12, // 44: sermon.web.v1.UpdateService.ListAgentReleases:input_type -> sermon.web.v1.ListAgentReleasesRequest
-	35, // 45: sermon.web.v1.UpdateService.GetNodeUpdates:output_type -> sermon.web.v1.GetNodeUpdatesResponse
-	37, // 46: sermon.web.v1.UpdateService.ListFleetUpdates:output_type -> sermon.web.v1.ListFleetUpdatesResponse
-	33, // 47: sermon.web.v1.UpdateService.RefreshUpdateInfo:output_type -> sermon.web.v1.RefreshUpdateInfoResponse
-	25, // 48: sermon.web.v1.UpdateService.StartUpdates:output_type -> sermon.web.v1.StartUpdatesResponse
-	27, // 49: sermon.web.v1.UpdateService.RebootNodes:output_type -> sermon.web.v1.RebootNodesResponse
-	17, // 50: sermon.web.v1.UpdateService.ListUpdateRuns:output_type -> sermon.web.v1.ListUpdateRunsResponse
-	19, // 51: sermon.web.v1.UpdateService.GetUpdateRun:output_type -> sermon.web.v1.GetUpdateRunResponse
-	23, // 52: sermon.web.v1.UpdateService.ListRollouts:output_type -> sermon.web.v1.ListRolloutsResponse
-	11, // 53: sermon.web.v1.UpdateService.UpdateAgents:output_type -> sermon.web.v1.UpdateAgentsResponse
-	29, // 54: sermon.web.v1.UpdateService.CancelRollout:output_type -> sermon.web.v1.CancelRolloutResponse
-	31, // 55: sermon.web.v1.UpdateService.CancelRun:output_type -> sermon.web.v1.CancelRunResponse
-	14, // 56: sermon.web.v1.UpdateService.ListAgentReleases:output_type -> sermon.web.v1.ListAgentReleasesResponse
-	45, // [45:57] is the sub-list for method output_type
-	33, // [33:45] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	15, // 23: sermon.web.v1.GetNodeUpdatesResponse.open_runs:type_name -> sermon.web.v1.UpdateRun
+	36, // 24: sermon.web.v1.GetNodeUpdatesResponse.refresh:type_name -> sermon.web.v1.UpdateRefresh
+	15, // 25: sermon.web.v1.GetNodeUpdatesResponse.reboot_waiting:type_name -> sermon.web.v1.UpdateRun
+	2,  // 26: sermon.web.v1.UpdateRefresh.state:type_name -> sermon.web.v1.UpdateRunState
+	43, // 27: sermon.web.v1.UpdateRefresh.create_time:type_name -> google.protobuf.Timestamp
+	43, // 28: sermon.web.v1.UpdateRefresh.send_time:type_name -> google.protobuf.Timestamp
+	39, // 29: sermon.web.v1.ListFleetUpdatesResponse.nodes:type_name -> sermon.web.v1.NodeUpdates
+	44, // 30: sermon.web.v1.NodeUpdates.status:type_name -> sermon.web.v1.UpdateStatus
+	6,  // 31: sermon.web.v1.NodeUpdates.availability:type_name -> sermon.web.v1.UpdateAvailability
+	7,  // 32: sermon.web.v1.NodeUpdates.package_manager:type_name -> sermon.web.v1.PackageManager
+	43, // 33: sermon.web.v1.NodeUpdates.collected_at:type_name -> google.protobuf.Timestamp
+	43, // 34: sermon.web.v1.NodeUpdates.received_at:type_name -> google.protobuf.Timestamp
+	43, // 35: sermon.web.v1.NodeUpdates.last_upgrade_at:type_name -> google.protobuf.Timestamp
+	43, // 36: sermon.web.v1.NodeUpdates.oldest_security_since:type_name -> google.protobuf.Timestamp
+	41, // 37: sermon.web.v1.NodeUpdates.permissions:type_name -> sermon.web.v1.HostUpdatePermissions
+	43, // 38: sermon.web.v1.UpdatePackage.first_seen_at:type_name -> google.protobuf.Timestamp
+	34, // 39: sermon.web.v1.UpdateService.GetNodeUpdates:input_type -> sermon.web.v1.GetNodeUpdatesRequest
+	37, // 40: sermon.web.v1.UpdateService.ListFleetUpdates:input_type -> sermon.web.v1.ListFleetUpdatesRequest
+	32, // 41: sermon.web.v1.UpdateService.RefreshUpdateInfo:input_type -> sermon.web.v1.RefreshUpdateInfoRequest
+	24, // 42: sermon.web.v1.UpdateService.StartUpdates:input_type -> sermon.web.v1.StartUpdatesRequest
+	26, // 43: sermon.web.v1.UpdateService.RebootNodes:input_type -> sermon.web.v1.RebootNodesRequest
+	16, // 44: sermon.web.v1.UpdateService.ListUpdateRuns:input_type -> sermon.web.v1.ListUpdateRunsRequest
+	18, // 45: sermon.web.v1.UpdateService.GetUpdateRun:input_type -> sermon.web.v1.GetUpdateRunRequest
+	22, // 46: sermon.web.v1.UpdateService.ListRollouts:input_type -> sermon.web.v1.ListRolloutsRequest
+	9,  // 47: sermon.web.v1.UpdateService.UpdateAgents:input_type -> sermon.web.v1.UpdateAgentsRequest
+	28, // 48: sermon.web.v1.UpdateService.CancelRollout:input_type -> sermon.web.v1.CancelRolloutRequest
+	30, // 49: sermon.web.v1.UpdateService.CancelRun:input_type -> sermon.web.v1.CancelRunRequest
+	12, // 50: sermon.web.v1.UpdateService.ListAgentReleases:input_type -> sermon.web.v1.ListAgentReleasesRequest
+	35, // 51: sermon.web.v1.UpdateService.GetNodeUpdates:output_type -> sermon.web.v1.GetNodeUpdatesResponse
+	38, // 52: sermon.web.v1.UpdateService.ListFleetUpdates:output_type -> sermon.web.v1.ListFleetUpdatesResponse
+	33, // 53: sermon.web.v1.UpdateService.RefreshUpdateInfo:output_type -> sermon.web.v1.RefreshUpdateInfoResponse
+	25, // 54: sermon.web.v1.UpdateService.StartUpdates:output_type -> sermon.web.v1.StartUpdatesResponse
+	27, // 55: sermon.web.v1.UpdateService.RebootNodes:output_type -> sermon.web.v1.RebootNodesResponse
+	17, // 56: sermon.web.v1.UpdateService.ListUpdateRuns:output_type -> sermon.web.v1.ListUpdateRunsResponse
+	19, // 57: sermon.web.v1.UpdateService.GetUpdateRun:output_type -> sermon.web.v1.GetUpdateRunResponse
+	23, // 58: sermon.web.v1.UpdateService.ListRollouts:output_type -> sermon.web.v1.ListRolloutsResponse
+	11, // 59: sermon.web.v1.UpdateService.UpdateAgents:output_type -> sermon.web.v1.UpdateAgentsResponse
+	29, // 60: sermon.web.v1.UpdateService.CancelRollout:output_type -> sermon.web.v1.CancelRolloutResponse
+	31, // 61: sermon.web.v1.UpdateService.CancelRun:output_type -> sermon.web.v1.CancelRunResponse
+	14, // 62: sermon.web.v1.UpdateService.ListAgentReleases:output_type -> sermon.web.v1.ListAgentReleasesResponse
+	51, // [51:63] is the sub-list for method output_type
+	39, // [39:51] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_sermon_web_v1_update_proto_init() }
@@ -3025,7 +3145,7 @@ func file_sermon_web_v1_update_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sermon_web_v1_update_proto_rawDesc), len(file_sermon_web_v1_update_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   33,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

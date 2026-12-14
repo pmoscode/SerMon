@@ -14,6 +14,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/adapters/postgres"
 	"github.com/pmoscode/SerMon/server/internal/domain/command"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
+	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
 
 func newCommand(node identity.NodeID, kind command.Kind, at time.Time) command.Command {
@@ -257,5 +258,53 @@ func TestCommandStore_AFailedSelfUpdateIsAnEvent(t *testing.T) {
 	queryOwner(t, setup(t).db.OwnerDSN, "SELECT count(*) FROM security_events WHERE org_id = $1", []any{uuid.UUID(f.org)}, &n)
 	if n != 1 {
 		t.Errorf("%d events", n)
+	}
+}
+
+// V1.1-05: the node's latest refresh and when its session began, for the updates page; another
+// organization sees neither.
+func TestHistoryStore_ActivityFactsOfANode(t *testing.T) {
+	f := newUpdateFixture(t, 0)
+	db := open(t, setup(t).appDSN)
+	s, commands := postgres.NewHistoryStore(db), postgres.NewCommandStore(db)
+	ctx := context.Background()
+	facts, err := s.ActivityFacts(ctx, f.org, f.node)
+	if err != nil || facts.Refresh != nil || !facts.ConnectedAt.IsZero() {
+		t.Fatalf("a new node: %+v, %v", facts, err)
+	}
+	older := newCommand(f.node, command.Refresh, updatesNow.Add(-time.Hour))
+	newer := newCommand(f.node, command.Refresh, updatesNow)
+	update := newCommand(f.node, command.Update, updatesNow.Add(time.Minute))
+	peer := newCommand(f.peer, command.Refresh, updatesNow.Add(time.Minute))
+	for _, c := range []command.Command{older, newer, update, peer} {
+		if err := commands.Enqueue(ctx, f.org, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sent := updatesNow.Add(time.Second)
+	if err := commands.MarkSent(ctx, f.org, f.node, []uuid.UUID{newer.ID}, sent); err != nil {
+		t.Fatal(err)
+	}
+	connected := updatesNow.Add(-time.Minute)
+	ownerExec(t, setup(t).db.OwnerDSN, "UPDATE nodes SET connected_at = $1 WHERE id = $2", connected, uuid.UUID(f.node))
+
+	facts, err = s.ActivityFacts(ctx, f.org, f.node)
+	if err != nil || facts.Refresh == nil || facts.Refresh.ID != newer.ID {
+		t.Fatalf("facts = %+v, %v; want the newest refresh", facts, err)
+	}
+	r := facts.Refresh
+	if r.Kind != command.Refresh || r.State != command.Done || r.SentAt == nil || !r.SentAt.Equal(sent) || !r.CreatedAt.Equal(updatesNow) {
+		t.Errorf("refresh = %+v (sent %v)", r, r.SentAt)
+	}
+	if !facts.ConnectedAt.Equal(connected) {
+		t.Errorf("ConnectedAt = %v, want %v", facts.ConnectedAt, connected)
+	}
+	if len(facts.Runs) != 0 || !facts.ReceivedAt.IsZero() {
+		t.Errorf("runs and the report are the caller's: %+v", facts)
+	}
+
+	other, err := s.ActivityFacts(ctx, tenant.OrgID(uuid.New()), f.node)
+	if err != nil || other.Refresh != nil || !other.ConnectedAt.IsZero() {
+		t.Errorf("another organization: %+v, %v", other, err)
 	}
 }

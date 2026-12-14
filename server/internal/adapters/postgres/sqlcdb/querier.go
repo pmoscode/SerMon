@@ -296,6 +296,8 @@ type Querier interface {
 	// Replaces a previous token; false once the setup is completed (definer function, M1-40).
 	IssueSetupToken(ctx context.Context, arg IssueSetupTokenParams) (bool, error)
 	KioskTokenByHash(ctx context.Context, arg KioskTokenByHashParams) ([]KioskTokenByHashRow, error)
+	// The node's latest refresh of its update list, if any (V1.1-05).
+	LatestNodeRefresh(ctx context.Context, nodeID uuid.UUID) ([]LatestNodeRefreshRow, error)
 	// The last scheduled rollout of each group.
 	LatestUpdateRollouts(ctx context.Context) ([]LatestUpdateRolloutsRow, error)
 	// Known login sources (M3-16).
@@ -428,6 +430,8 @@ type Querier interface {
 	// The settings of a node's group (its configuration, ADR 0030).
 	ModuleSettingsForNode(ctx context.Context, nodeID uuid.UUID) ([]ModuleSettingsForNodeRow, error)
 	MoveNodeToGroup(ctx context.Context, arg MoveNodeToGroupParams) (int64, error)
+	// When the node's current or last session began (V1.1-05); NULL before the first.
+	NodeConnectedAt(ctx context.Context, nodeID uuid.UUID) ([]*time.Time, error)
 	// The node of a group with this machine-id whose takeover window is open.
 	NodeForTakeover(ctx context.Context, arg NodeForTakeoverParams) (uuid.UUID, error)
 	NodeGroupExists(ctx context.Context, groupID uuid.UUID) (bool, error)

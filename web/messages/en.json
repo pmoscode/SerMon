@@ -74,6 +74,8 @@
 	"chart_empty": "No data in the selected time range.",
 	"chart_range": "Time range {from} to {to}",
 	"chart_summary": "{label}: minimum {min}, maximum {max}, latest {last}",
+	"chart_legend": "Lines shown",
+	"chart_more_lines": "… and {count} more",
 	"range_label": "Time range",
 	"range_15m": "15 min",
 	"range_1h": "1 h",

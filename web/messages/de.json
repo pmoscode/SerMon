@@ -74,6 +74,8 @@
 	"chart_empty": "Keine Daten im gewählten Zeitraum.",
 	"chart_range": "Zeitraum {from} bis {to}",
 	"chart_summary": "{label}: Minimum {min}, Maximum {max}, zuletzt {last}",
+	"chart_legend": "Angezeigte Linien",
+	"chart_more_lines": "… und {count} weitere",
 	"range_label": "Zeitraum",
 	"range_15m": "15 Min.",
 	"range_1h": "1 Std.",

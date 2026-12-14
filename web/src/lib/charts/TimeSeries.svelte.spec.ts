@@ -99,4 +99,48 @@ describe('TimeSeries', () => {
 		await expect.element(page.getByText('unusual', { exact: true })).toBeVisible();
 		await expect.element(page.getByText(/^Unusual: .+ – .+$/)).toBeInTheDocument();
 	});
+
+	it('has a legend only for several lines, which switches them off and on', async () => {
+		const { rerender } = await render(TimeSeries, { title: 'CPU busy', unit: 'ratio_ppm', series });
+		await expect.element(page.getByRole('figure', { name: 'CPU busy' })).toBeVisible();
+		expect(page.getByRole('list', { name: 'Lines shown' }).elements()).toHaveLength(0);
+
+		await rerender({ series: [...series, { label: 'db-01', points: series[0].points }] });
+		const legend = page.getByRole('list', { name: 'Lines shown' });
+		const db = legend.getByRole('button', { name: 'db-01' });
+		await expect.element(db).toHaveAttribute('aria-pressed', 'true');
+		await db.click();
+		await expect.element(db).toHaveAttribute('aria-pressed', 'false');
+		await db.click();
+		await expect.element(db).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	it('shows time and values of the lines at the pointer, the largest first', async () => {
+		render(TimeSeries, {
+			title: 'CPU busy',
+			unit: 'ratio_ppm',
+			series: [
+				series[0],
+				{ label: 'db-01', points: series[0].points.map((p) => ({ ...p, value: 900_000 })) }
+			]
+		});
+		await expect.element(page.getByRole('figure', { name: 'CPU busy' })).toBeVisible();
+		const over = document.querySelector<HTMLElement>('.u-over')!;
+		const box = over.getBoundingClientRect();
+		over.dispatchEvent(new PointerEvent('pointerenter'));
+		over.dispatchEvent(
+			new MouseEvent('mousemove', {
+				clientX: box.right - 2,
+				clientY: box.top + box.height / 2,
+				bubbles: true
+			})
+		);
+
+		await expect.element(page.getByText('90%')).toBeVisible();
+		const tip = page.getByText('90%').element().closest('ul')!;
+		expect(tip.textContent).toMatch(/db-01\s*90%.*web-01\s*50%/s);
+
+		over.dispatchEvent(new PointerEvent('pointerleave'));
+		await expect.poll(() => page.getByText('90%').elements()).toHaveLength(0);
+	});
 });

@@ -3,13 +3,14 @@
 	import uPlot from 'uplot';
 	import 'uplot/dist/uPlot.min.css';
 	import { untrack, type Snippet } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { formatValue, type Unit } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { timeRange } from '#lib/stores/timerange.svelte.js';
 	import { isDark, themeState } from '#lib/theme/theme.svelte.js';
 	import type { Band } from '#lib/anomalies/band.js';
-	import { align, summarize, yRange, ySplits, type ChartSeries } from './data.js';
+	import { align, seriesStyle, summarize, yRange, ySplits, type ChartSeries } from './data.js';
 
 	interface Props {
 		/** Visible title, also the accessible name of the chart. */
@@ -53,12 +54,34 @@
 	let container = $state<HTMLDivElement>();
 	let width = $state(0);
 	let chart = $state<uPlot>();
+	/** Labels of the lines switched off in the legend; kept across reloads of the data. */
+	const hidden = new SvelteSet<string>();
+	/** The point under the mouse pointer of this chart (not of a synced one) for the tooltip. */
+	let hover = $state<{ idx: number; x: number; y: number } | null>(null);
+	let pointerInside = false;
 
 	const data = $derived(align(series));
 	const summaries = $derived(summarize(series, timeRange.range));
 	const dark = $derived(isDark(themeState.current, themeState.systemDark));
 	const labels = $derived(series.map((s) => s.label).join('\u0000'));
 	const empty = $derived(!loading && !error && summaries.length === 0);
+	const styles = $derived(series.map((_, i) => seriesStyle(i)));
+	/** About one tick per 30 px of plot height (the x axis takes about 50 px). */
+	const ticks = $derived(Math.max(2, Math.floor((height - 50) / 30)));
+	const scaleOptions = $derived({ bits, ticks });
+
+	/** Time and values at the pointer, largest first, of the lines shown. */
+	const tooltip = $derived.by(() => {
+		if (!hover) return null;
+		const at = hover.idx;
+		const time = data[0][at];
+		if (time === undefined) return null;
+		const rows = series
+			.map((s, i) => ({ label: s.label, style: styles[i], value: data[i + 1]?.[at] ?? null }))
+			.filter((r) => r.value !== null && !hidden.has(r.label))
+			.sort((a, b) => b.value! - a.value!);
+		return rows.length === 0 ? null : { time: time * 1000, rows };
+	});
 
 	const format = (value: number) => formatValue(unit, value, localeState.current, { bits });
 	const dateTime = (ms: number) =>
@@ -86,6 +109,27 @@
 			ctx.fillRect(x0, top, x1 - x0, 3 * devicePixelRatio);
 		}
 		ctx.restore();
+	}
+
+	function toggle(i: number) {
+		const label = series[i].label;
+		if (hidden.has(label)) hidden.delete(label);
+		else hidden.add(label);
+		chart?.setSeries(i + 1, { show: !hidden.has(label) });
+	}
+
+	/** Highlights one line (null: all), e.g. while its legend entry is hovered or focused. */
+	function highlight(i: number | null) {
+		chart?.setSeries(i === null ? null : i + 1, { focus: true });
+	}
+
+	function track(u: uPlot) {
+		const { idx, left, top } = u.cursor;
+		if (!pointerInside || idx == null || left == null || top == null || left < 0) {
+			hover = null;
+			return;
+		}
+		hover = { idx, x: u.over.offsetLeft + left, y: u.over.offsetTop + top };
 	}
 
 	function token(name: string): string {
@@ -116,7 +160,7 @@
 			height,
 			scales: {
 				x: { time: true, min: range.from / 1000, max: range.to / 1000 },
-				y: { range: (_u, min, max) => yRange(unit, min, max, yMax) }
+				y: { range: (_u, min, max) => yRange(unit, min, max, { ...scaleOptions, shared: yMax }) }
 			},
 			axes: [
 				{ ...axis, values: (_u, splits) => timeAxis(splits) },
@@ -126,20 +170,25 @@
 					size: (_u, values) =>
 						Math.max(48, 16 + 7 * Math.max(0, ...(values ?? []).map((v) => String(v).length))),
 					values: (_u, splits) => splits.map(format),
-					...(ySplits(unit) ? { splits: () => ySplits(unit) ?? [] } : {})
+					splits: (_u, _axis, min, max) => ySplits(unit, min, max, scaleOptions)
 				}
 			],
 			series: [
 				{ value: (_u, v) => (v == null ? '–' : dateTime(v * 1000)) },
 				...series.map((s, i) => ({
 					label: s.label,
-					stroke: token(`--chart-${(i % 5) + 1}`),
-					width: 1.5,
-					value: (_u: uPlot, v: number | null) => (v == null ? '–' : format(v))
+					show: !hidden.has(s.label),
+					stroke: token(styles[i].color),
+					dash: styles[i].dash,
+					width: 1.5
 				}))
 			],
+			// Own legend and tooltip below; the line under the pointer stands out.
+			legend: { show: false },
+			focus: { alpha: 0.25 },
 			cursor: {
 				sync: { key: SYNC_KEY },
+				focus: { prox: 24 },
 				drag: { x: true, y: false, setScale: false },
 				bind: {
 					dblclick: () => () => {
@@ -150,6 +199,7 @@
 			},
 			hooks: {
 				draw: [paintBands],
+				setCursor: [track],
 				setSelect: [
 					(u) => {
 						if (u.select.width < 2) return;
@@ -163,14 +213,23 @@
 		};
 	}
 
-	// (Re)create the chart when its look changes: theme, language, unit or the set of series.
+	// (Re)create the chart when its look changes: theme, language, unit, height or the set of series.
 	$effect(() => {
-		void [dark, localeState.current, unit, bits, labels];
+		void [dark, localeState.current, unit, bits, labels, ticks];
 		if (!container) return;
 		const target = container;
 		const u = untrack(() => new uPlot(options(width || target.clientWidth || 600), data, target));
 		chart = u;
+		// The tooltip belongs to the chart under the pointer, not to the ones synced with it.
+		const enter = () => (pointerInside = true);
+		const leave = () => {
+			pointerInside = false;
+			hover = null;
+		};
+		u.over.addEventListener('pointerenter', enter);
+		u.over.addEventListener('pointerleave', leave);
 		return () => {
+			leave();
 			u.destroy();
 			chart = undefined;
 		};
@@ -210,6 +269,31 @@
 	</figcaption>
 	<div class="relative" bind:clientWidth={width}>
 		<div bind:this={container} aria-hidden="true" class="sermon-chart"></div>
+		{#if tooltip && hover}
+			<div
+				aria-hidden="true"
+				class="pointer-events-none absolute z-10 max-w-80 rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md"
+				style:top="{Math.max(0, hover.y - 8)}px"
+				style:left={hover.x < width / 2 ? `${hover.x + 12}px` : undefined}
+				style:right={hover.x < width / 2 ? undefined : `${width - hover.x + 12}px`}
+			>
+				<p class="mb-0.5 text-muted-foreground">{dateTime(tooltip.time)}</p>
+				<ul>
+					{#each tooltip.rows.slice(0, 12) as row (row.label)}
+						<li class="flex items-center gap-1.5">
+							{@render swatch(row.style)}
+							<span class="truncate">{row.label}</span>
+							<span class="ml-auto pl-2 tabular-nums">{format(row.value!)}</span>
+						</li>
+					{/each}
+					{#if tooltip.rows.length > 12}
+						<li class="text-muted-foreground">
+							{m.chart_more_lines({ count: tooltip.rows.length - 12 })}
+						</li>
+					{/if}
+				</ul>
+			</div>
+		{/if}
 		{#if loading}
 			<p
 				role="status"
@@ -230,6 +314,30 @@
 			</p>
 		{/if}
 	</div>
+	{#if series.length > 1}
+		<ul
+			class="flex max-h-[3.75rem] flex-wrap gap-x-3 gap-y-0.5 overflow-y-auto text-xs"
+			aria-label={m.chart_legend()}
+		>
+			{#each series as s, i (s.label)}
+				<li>
+					<button
+						type="button"
+						class="inline-flex items-center gap-1.5 rounded-sm px-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[pressed=false]:opacity-50"
+						aria-pressed={!hidden.has(s.label)}
+						onclick={() => toggle(i)}
+						onpointerenter={() => highlight(i)}
+						onpointerleave={() => highlight(null)}
+						onfocus={() => highlight(i)}
+						onblur={() => highlight(null)}
+					>
+						{@render swatch(styles[i])}
+						<span class={hidden.has(s.label) ? 'line-through' : ''}>{s.label}</span>
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 	<div class="sr-only">
 		<p>
 			{m.chart_range({ from: dateTime(timeRange.range.from), to: dateTime(timeRange.range.to) })}
@@ -256,11 +364,21 @@
 	</div>
 </figure>
 
+{#snippet swatch(style: { color: string; dash: number[] })}
+	<svg width="16" height="6" aria-hidden="true" class="shrink-0">
+		<line
+			x1="0"
+			y1="3"
+			x2="16"
+			y2="3"
+			style:stroke="var({style.color})"
+			stroke-width="2"
+			stroke-dasharray={style.dash.join(' ') || undefined}
+		/>
+	</svg>
+{/snippet}
+
 <style>
-	.sermon-chart :global(.u-legend) {
-		font-size: 0.75rem;
-		color: var(--muted-foreground);
-	}
 	.sermon-chart :global(.u-select) {
 		background: color-mix(in oklch, var(--primary) 15%, transparent);
 	}

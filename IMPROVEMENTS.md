@@ -15,4 +15,3 @@ und steht in `CHANGELOG-next.md`.
 - V1.1-04 – Ladeanzeige, wenn Charts neu laden (z. B. nach dem Umstellen des Zeitraums).
 - V1.1-06 – Bestimmte Docker-Container überwachen, mit Alert, wenn einer steht oder fehlt.
 - V1.1-07 – Erkennt `nginx` irrtümlich Caddy? Nein, aber nginx in Containern führt zu einem falschen Vorschlag.
-- V1.1-08 – Warum ist das ntfy-Topic ein Geheimnis? Mit Absicht. Das Formular soll es erklären.

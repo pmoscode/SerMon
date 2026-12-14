@@ -7377,7 +7377,13 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Container → Vorschlag, cgroup v1 und v2, unlesbare Datei.
 - **Abhängig von:** –
 
-#### ☐ V1.1-08 – ntfy: Topic als Geheimnis erklären · W · S
+#### ☑ V1.1-08 – ntfy: Topic als Geheimnis erklären · W · S
+> Erledigt (2026-12-14): Hinweis am Topic von ntfy (`aria-describedby`); **Zufälliges Topic** (`#lib/notify/topic.ts`:
+> `sermon-` und 24 Buchstaben oder Ziffern aus `crypto.getRandomValues`, etwa 143 bit, ohne Bias durch
+> Rejection-Sampling). Statt das Topic nach dem Speichern einmal zu zeigen, hat jedes Geheimnisfeld einen Schalter
+> „anzeigen“ für das Getippte: Ein erzeugtes Topic ist sofort sichtbar und lässt sich vor dem Speichern kopieren. Der
+> Server gibt weiter nichts zurück, ein gespeichertes Geheimnis bleibt leer. Tests: `topic.test.ts`,
+> `ChannelForm.svelte.spec.ts` (neu); vorher rot, 3 von 3 Mutationen fallen auf. Hilfe `channels/ntfy` DE/EN.
 - **Frage (IMPROVEMENTS.md, 2026-12-14):** Warum ist das Topic von ntfy ein Geheimnisfeld? **Mit Absicht** (KONZEPT
   §12.4, Hilfe `channels/ntfy`): Auf einem öffentlichen Server wie ntfy.sh liest jeder mit, der das Topic kennt. Das
   Topic ist dort also das Passwort. Als Geheimnis liegt es verschlüsselt (`secrets.Box`), und die UI sieht nur „gesetzt“

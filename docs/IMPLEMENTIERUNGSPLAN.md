@@ -7303,6 +7303,81 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   (Legende, Tooltip); Hilfetext `concepts/charts` DE/EN.
 - **Abhängig von:** –
 
+#### ☐ V1.1-04 – Ladeanzeige, wenn Charts neu laden · W · S
+- **Anlass (IMPROVEMENTS.md, 2026-12-14):** Nach dem Umstellen des Zeitraums sieht man nicht, dass Daten geladen
+  werden. Bisher zeigt nur das erste Laden „Lädt …“ über dem Chart (`TimeSeries.svelte`). Jedes weitere Laden
+  (`MetricChart.svelte`) lässt den alten Chart bewusst stehen, damit er nicht flackert, sagt aber nichts dazu.
+- **Ziel:** Lädt ein Chart, der schon Daten zeigt, neu, erscheint ein dezenter Ladebalken oben im Chart
+  (`aria-busy`, `role="status"` mit Text für Screenreader). Der alte Chart bleibt sichtbar. Der Balken erscheint erst
+  nach rund 250 ms, damit das automatische Nachladen der relativen Zeiträume nicht flackert. Das gilt gleich für die
+  Node-Seite, eigene Dashboards (`TimeseriesWidget`) und den Vergleich (`CompareCharts`).
+- **Tests zuerst:** `TimeSeries.svelte.spec.ts`: Balken mit Verzögerung, Chart bleibt, kein Balken beim ersten Laden.
+  `MetricChart`: Wechsel des Zeitraums zeigt den Balken, eine veraltete Antwort beendet ihn nicht.
+- **Abhängig von:** –
+
+#### ☐ V1.1-05 – Laufende Aufträge auf der Update-Seite eines Nodes · X · M
+- **Anlass (IMPROVEMENTS.md, 2026-12-14):** „Neu auflisten“, „Jetzt aktualisieren“ und „Neu starten“ zeigen nur
+  einmal den Text „angefordert“ (`NodeUpdates.svelte`). Ob der Agent den Auftrag schon bekommen hat, ob er läuft und
+  wann er fertig ist, sieht man nicht. Nach dem Verlassen der Seite ist auch der Text weg. Der Server kennt den
+  Zustand schon: Jeder Auftrag ist ein `node_commands`-Eintrag (wartet, gesendet, läuft, fertig, abgelaufen; M4-11),
+  auch „Neu auflisten“. Die UI fragt ihn aber nur in der Historie ab, und diese lädt nicht nach.
+- **Ziel:** `GetNodeUpdatesResponse` nennt die offenen Aufträge des Nodes (Art, Zustand, angefordert von, Zeitpunkte;
+  additiv, Skill `sermon-proto-change`). Die Seite zeigt sie als Band, z. B. „Wartet auf den Agent“, „Gesendet“,
+  „Läuft seit …“ oder „Neustart – wartet, bis der Host zurück ist“. Schaltflächen, die mit dem Auftrag kollidieren,
+  sind gesperrt, mit Begründung. Solange ein Auftrag offen ist, lädt die Seite alle 5 s nach (nicht im verborgenen
+  Tab). Am Ende lädt sie Bericht und Historie neu und nennt das Ergebnis. Wer wiederkommt, sieht denselben Zustand,
+  weil er vom Server kommt und nicht aus der Seite. „Neu auflisten“ ist fertig, sobald ein Bericht nach dem Senden
+  da ist.
+- **Tests zuerst:** Use-Case (nur Aufträge des Nodes im Scope, Rechte wie `ViewNodes`), Store gegen PostgreSQL
+  (Zustände, abgelaufene Aufträge zählen nicht als offen, RLS), UI (Band je Zustand DE/EN, Nachladen startet und
+  endet, gesperrte Schaltflächen), Demo (`tests/demo`): „Neu auflisten“ bis zum neuen Bericht. Hilfe
+  `concepts/updates` DE/EN.
+- **Abhängig von:** –
+
+#### ☐ V1.1-06 – Bestimmte Container überwachen · X · M
+- **Anlass (IMPROVEMENTS.md, 2026-12-14):** Wer bestimmte Container braucht, will hören, wenn einer fehlt oder steht.
+  Heute melden die Standardregeln nur „Docker nicht erreichbar“, „ungesund“ (Health-Check) und „startet ständig neu“
+  (`module.docker_socket.*`). Ein Container, der beendet ist oder gar nicht mehr existiert, löst nichts aus. Das Modul
+  `docker` (cgroup v2) sieht beendete Container grundsätzlich nicht. Das kann nur `docker_socket`.
+- **Ziel:** `docker_socket` bekommt die Einstellung `watch` (Namen, `*` als Platzhalter wie bei `logs`, höchstens 32)
+  und die Metrik `sermon_docker_socket_watched_up{name}`. Ihr Wert ist 1, wenn ein passender Container läuft, und 0,
+  wenn er beendet ist oder fehlt; auch ein Name ohne Container meldet 0. Eine neue Standardregel
+  `module.docker_socket.stopped` ist kritisch nach 1 min und nennt Exit-Code und OOM, soweit bekannt. Überwachte
+  Container zählen nicht gegen `max_containers`. Sie stehen in der Übersicht des Moduls zuerst.
+- **Tests zuerst:** Agent (Fake-API: läuft, beendet, fehlt, Platzhalter, Grenze), Schema-Vektoren
+  (`schema-vectors.json`, Rust und Go), Regel (`sermon-add-alert-rule`: Engine-Test, Hilfe DE/EN), Labels
+  `module_docker_socket_watch` DE/EN, Demo: Container stoppen bis zum Alert.
+- **Abhängig von:** –
+
+#### ☐ V1.1-07 – Discovery: Dienste in Containern nicht als Dienst des Hosts vorschlagen · A · S
+- **Frage (IMPROVEMENTS.md, 2026-12-14):** Erkennt das Modul `nginx` auch Caddy? **Nein.** `Discovered::evidence`
+  vergleicht den Prozessnamen exakt (`/proc/<pid>/comm` = `nginx`) oder die Unit `nginx.service`. Caddy heißt `caddy`.
+  Ports allein lösen keinen Vorschlag aus. **Aber:** Der Agent sieht alle Prozesse des Hosts, auch die in Containern.
+  Läuft nginx in einem Container (viele Images bringen ihn intern mit, etwa vor einer Web-App), schlägt SerMon `nginx`
+  vor, mit `http://127.0.0.1/nginx_status`. Diese Adresse gibt es auf dem Host meist nicht. Das gilt für jedes Modul
+  mit Discovery (Apache, Redis, PostgreSQL, MySQL).
+- **Ziel:** Die Discovery erkennt Prozesse in Containern an `/proc/<pid>/cgroup` (Docker, Podman, containerd,
+  CRI-O; lesbar ohne Rechte, über `ProcRoot`). Diese Prozesse begründen keinen Vorschlag für den Host. Der Vorschlag
+  verweist stattdessen auf `docker_socket`, wenn dieses aus ist.
+- **Offen:** ob Container-Dienste stattdessen ein eigener Vorschlag „in Container X“ ohne Adresse werden sollen
+  (Product Owner).
+- **Tests zuerst:** `discovery.rs` mit `TestDir`: nginx nur im Container → kein Vorschlag, nginx auf dem Host und im
+  Container → Vorschlag, cgroup v1 und v2, unlesbare Datei.
+- **Abhängig von:** –
+
+#### ☐ V1.1-08 – ntfy: Topic als Geheimnis erklären · W · S
+- **Frage (IMPROVEMENTS.md, 2026-12-14):** Warum ist das Topic von ntfy ein Geheimnisfeld? **Mit Absicht** (KONZEPT
+  §12.4, Hilfe `channels/ntfy`): Auf einem öffentlichen Server wie ntfy.sh liest jeder mit, der das Topic kennt. Das
+  Topic ist dort also das Passwort. Als Geheimnis liegt es verschlüsselt (`secrets.Box`), und die UI sieht nur „gesetzt“
+  oder „nicht gesetzt“. Gleich behandelt werden die Webhook-URLs von Slack, Teams, Discord und Mattermost.
+  Bleibt so; ein Klartext-Topic nur mit Token wäre eine Ausnahme von der Regel, die Fehler einlädt.
+- **Ziel:** Das Formular sagt es direkt am Feld („wirkt wie ein Passwort; nach dem Speichern nicht mehr sichtbar“).
+  Eine Schaltfläche „Zufälliges Topic“ erzeugt einen langen Namen im Browser (`crypto.getRandomValues`). Nach dem
+  Speichern zeigt die Seite das Topic einmal zum Kopieren, damit man es in der App abonnieren kann.
+- **Tests zuerst:** Komponente (Hinweis, Erzeugen: Länge und Zeichensatz des Servers, Anzeige nur direkt nach dem
+  Speichern), Texte DE/EN.
+- **Abhängig von:** –
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

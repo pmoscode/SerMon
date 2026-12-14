@@ -91,6 +91,7 @@ Reihenfolge einhalten; jeder Schritt mit dem eigenen Konto (2FA). Erledigt und g
   Kanal `beta`, kein Image-Tag `X.Y`). Für den Release `X.Y.Z` in einem eigenen Commit
   `"release-as": "X.Y.Z"` in `release-please-config.json` unter `packages["."]` setzen, den Release-PR mergen und
   `release-as` danach wieder entfernen.
+- **Text des Release-PRs:** aus `CHANGELOG-next.md` (Neu, Verbessert, Behoben, Upgrade), danach dort leeren.
 - **Abschnitt Upgrade** – zuletzt eintragen, release-please überschreibt den Text bei jedem Push auf `main`:
 
   ```markdown

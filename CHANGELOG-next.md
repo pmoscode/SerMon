@@ -13,6 +13,10 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   meldet die neue Standardregel „Überwachter Container läuft nicht“ nach einer Minute (kritisch).
 ## Verbessert
 
+- **Update-Seite zeigt laufende Aufträge** (V1.1-05): Nach „Neu auflisten“, „Jetzt aktualisieren“, „Neu starten“
+  oder einem Agent-Update zeigt das Band „In Arbeit“, wo der Auftrag steht: Er wartet auf den Agent, ist gesendet oder
+  läuft, oder der Host ist nach dem Neustart noch nicht zurück. Die Seite fragt alle 5 Sekunden nach, auch nach dem
+  Verlassen und Wiederkommen, und sperrt kollidierende Aktionen.
 - **ntfy-Topic leichter einrichten** (V1.1-08): Das Formular erklärt, warum das Topic ein Geheimnis ist. Auf einem
   öffentlichen Server liest mit, wer es kennt. **Zufälliges Topic** erzeugt einen langen Namen. Jedes Geheimnisfeld
   lässt sich vor dem Speichern anzeigen, um das Getippte zu prüfen oder zu kopieren. Gespeicherte Geheimnisse zeigt

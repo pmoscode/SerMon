@@ -20,6 +20,11 @@ A run the node hasn't begun can be cancelled under **Runs**; one sent already th
 for the root helper. A node gets no second reboot while one runs, and no reboot or agent update by hand while it is in
 a rollout. An organization runs at most 100 runs at once.
 
+The band **In progress** shows what is under way: whether a run still waits for the agent, was sent or runs, whether
+the agent still lists after **List again**, and whether the host is back after a reboot. The page asks every 5 seconds,
+also when you left it and come back. While a run is open, **Update now**, **Reboot** and the agent update are locked.
+Once everything is done, the result is under **Runs**.
+
 ## What the host allows
 
 In `/etc/sermon/helper.toml` the host decides itself: `allow_remote_updates` (on by default) and `allow_remote_reboot`

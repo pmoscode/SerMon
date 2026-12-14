@@ -719,7 +719,7 @@ func mountAPI(ctx context.Context, mux *http.ServeMux, cfg config.Config, db *po
 		Updates: webapi.NewUpdateHandler(updates.NewService(postgres.NewUpdateStore(db, 0), policy).
 			WithRefresher(postgres.NewCommandStore(db), time.Now).
 			WithManual(postgres.NewRolloutStore(db), postgres.NewUpdatePolicyStore(db), func() uuid.UUID { return uuid.Must(uuid.NewV7()) }).
-			WithHistory(postgres.NewHistoryStore(db)).WithReleases(observing.releases), logger),
+			WithHistory(postgres.NewHistoryStore(db)).WithActivity(postgres.NewHistoryStore(db)).WithReleases(observing.releases), logger),
 		UpdatePolicies: webapi.NewUpdatePolicyHandler(updates.NewPolicyService(postgres.NewUpdatePolicyStore(db), policy, time.Now), logger),
 		Anomalies:      webapi.NewAnomalyHandler(anomalies.NewService(postgres.NewAnomalyStore(db), policy, time.Now), heavyReads, logger),
 		AgentEnrollment: webapi.NewAgentEnrollmentHandler(

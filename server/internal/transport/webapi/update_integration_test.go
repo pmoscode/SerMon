@@ -368,3 +368,50 @@ func TestUpdates_PauseAndCancel(t *testing.T) {
 		t.Errorf("audit = %q", got)
 	}
 }
+
+// V1.1-05: what is under way on Alpha's node – an asked-for refresh and a reboot that waits for
+// the node – is part of its updates for everyone who views it, also after leaving the page.
+func TestUpdates_OpenCommandsAreShown(t *testing.T) {
+	s := newStack(t, 1000)
+	seedAccessFixtures(t)
+	ownerSQL(t, "DELETE FROM update_rollouts WHERE org_id = '"+orgAlpha+"'", "DELETE FROM node_commands WHERE org_id = '"+orgAlpha+"'")
+	ctx := context.Background()
+	ann, mia := login(t, s, "ann@example.org"), login(t, s, "mia@example.org")
+	get := func(l loggedIn) *webv1.GetNodeUpdatesResponse {
+		t.Helper()
+		res, err := l.updates.GetNodeUpdates(ctx, connect.NewRequest(&webv1.GetNodeUpdatesRequest{NodeId: nodeAl}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Msg
+	}
+	if m := get(mia); len(m.GetOpenRuns()) != 0 || m.GetRefresh() != nil || m.GetRebootWaiting() != nil {
+		t.Fatalf("nothing asked for yet: %v", m)
+	}
+	if _, err := ann.updates.RefreshUpdateInfo(ctx, connect.NewRequest(&webv1.RefreshUpdateInfoRequest{NodeId: nodeAl})); err != nil {
+		t.Fatal(err)
+	}
+	reboot, err := ann.updates.RebootNodes(ctx, connect.NewRequest(&webv1.RebootNodesRequest{NodeIds: []string{nodeAl}, Reason: "kernel update"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := get(mia)
+	if r := m.GetRefresh(); r.GetState() != webv1.UpdateRunState_UPDATE_RUN_STATE_PENDING || r.GetCreateTime() == nil || r.GetSendTime() != nil || r.GetCreatedBy() == "" {
+		t.Errorf("refresh = %v", r)
+	}
+	runs := m.GetOpenRuns()
+	if len(runs) != 1 || runs[0].GetRunId() != reboot.Msg.GetRunIds()[0] || runs[0].GetKind() != webv1.UpdateRunKind_UPDATE_RUN_KIND_REBOOT ||
+		runs[0].GetState() != webv1.UpdateRunState_UPDATE_RUN_STATE_PENDING || runs[0].GetOutput() != "" {
+		t.Errorf("open runs = %v", runs)
+	}
+	// The agent rebooted (sent, succeeded) and hasn't connected since.
+	ownerSQL(t, "UPDATE node_commands SET state = 4, phase = 2, exit_code = 0, sent_at = now() WHERE id = '"+reboot.Msg.GetRunIds()[0]+"'",
+		"UPDATE nodes SET connected_at = now() - interval '1 hour' WHERE id = '"+nodeAl+"'")
+	if m := get(mia); len(m.GetOpenRuns()) != 0 || m.GetRebootWaiting().GetRunId() != reboot.Msg.GetRunIds()[0] {
+		t.Errorf("after the reboot: open %v, waiting %v", m.GetOpenRuns(), m.GetRebootWaiting())
+	}
+	ownerSQL(t, "UPDATE nodes SET connected_at = now() WHERE id = '"+nodeAl+"'")
+	if m := get(mia); m.GetRebootWaiting() != nil {
+		t.Errorf("back online: waiting %v", m.GetRebootWaiting())
+	}
+}

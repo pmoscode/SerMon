@@ -7357,10 +7357,9 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   vor, mit `http://127.0.0.1/nginx_status`. Diese Adresse gibt es auf dem Host meist nicht. Das gilt für jedes Modul
   mit Discovery (Apache, Redis, PostgreSQL, MySQL).
 - **Ziel:** Die Discovery erkennt Prozesse in Containern an `/proc/<pid>/cgroup` (Docker, Podman, containerd,
-  CRI-O; lesbar ohne Rechte, über `ProcRoot`). Diese Prozesse begründen keinen Vorschlag für den Host. Der Vorschlag
-  verweist stattdessen auf `docker_socket`, wenn dieses aus ist.
-- **Offen:** ob Container-Dienste stattdessen ein eigener Vorschlag „in Container X“ ohne Adresse werden sollen
-  (Product Owner).
+  CRI-O; lesbar ohne Rechte, über `ProcRoot`). Diese Prozesse begründen keinen Vorschlag.
+- **Entscheidung (Product Owner, 2026-12-14):** Dienste in Containern lösen keinen Vorschlag aus, auch keinen eigenen
+  „in Container X“.
 - **Tests zuerst:** `discovery.rs` mit `TestDir`: nginx nur im Container → kein Vorschlag, nginx auf dem Host und im
   Container → Vorschlag, cgroup v1 und v2, unlesbare Datei.
 - **Abhängig von:** –

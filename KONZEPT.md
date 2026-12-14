@@ -1262,6 +1262,12 @@ spec:
   (bzw. nur Security-Pakete); `dnf -y upgrade [--security]`; `apk upgrade`. Ausgabe und Exit-Code gehen an den Server,
   gekürzt und redacted.
 - **Transparenz:** Updates-Dashboard (§16), Historie pro Node, vollständiges Audit-Log (wer, wann, was, Ergebnis).
+- **Laufende Aufträge (V1.1-05):** `GetNodeUpdates` nennt, was auf dem Node unterwegs ist: offene Läufe (wartet,
+  gesendet, läuft; höchstens 10), ein angefordertes „Neu auflisten“, bis ein Bericht nach dem Senden kam (höchstens
+  15 min), und einen erfolgreichen Neustart, nach dem der Node noch keine neue Session hat (höchstens 1 h). Es zählen
+  nur Zeiten des Servers (`sent_at`, `connected_at`, Empfang des Berichts). Die Seite zeigt das als Band, fragt alle 5 s
+  nach (nicht im verborgenen Tab) und sperrt Aktualisieren, Neustart und Agent-Update, solange ein Lauf offen ist. Da
+  der Zustand vom Server kommt, sieht man ihn auch nach dem Verlassen der Seite wieder.
 - **Lokales Veto:** `allow_remote_updates=false` im Helper (§4.2).
 
 ### 14.3 Agent-Self-Update
@@ -1300,7 +1306,8 @@ spec:
 - Module werden **in den Agent kompiliert** (Cargo-Features, alle im Release-Build enthalten), sind **standardmäßig
   deaktiviert** und werden **zentral** pro Node-Gruppe aktiviert und konfiguriert (UI-Formular aus einem JSON-Schema).
 - **Auto-Discovery als Vorschlag:** Der Agent erkennt laufende Dienste (Port, Prozessname, Unit) und die UI zeigt „nginx
-  erkannt – Modul aktivieren?“. Er aktiviert **nichts** automatisch. Admins blenden einen Vorschlag je Modul und Gruppe
+  erkannt – Modul aktivieren?“. Er aktiviert **nichts** automatisch. Dienste in anderen Containern als dem des
+  Agents lösen keinen Vorschlag aus (V1.1-07). Admins blenden einen Vorschlag je Modul und Gruppe
   für alle Mitglieder aus, bis sie ihn wieder anzeigen (V1-25).
 - Einheitliches Trait `Module { fn schema(); fn validate(cfg); async fn collect(ctx) -> Metrics/Events }`. Panics werden
   isoliert, jedes Modul hat ein eigenes Zeit- und Ressourcenbudget.

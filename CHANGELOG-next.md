@@ -17,6 +17,10 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   schmaler Balken oben im Chart zeigt, dass neue Werte kommen, auf der Node-Seite, in Dashboards, im Kiosk und im
   Vergleich. Das automatische Nachladen flackert nicht: Der Balken erscheint erst, wenn das Laden länger als eine
   Viertelsekunde dauert.
+- **Update-Seite zeigt laufende Aufträge** (V1.1-05): Nach „Neu auflisten“, „Jetzt aktualisieren“, „Neu starten“
+  oder einem Agent-Update zeigt das Band „In Arbeit“, wo der Auftrag steht: Er wartet auf den Agent, ist gesendet oder
+  läuft, oder der Host ist nach dem Neustart noch nicht zurück. Die Seite fragt alle 5 Sekunden nach, auch nach dem
+  Verlassen und Wiederkommen, und sperrt kollidierende Aktionen.
 - **ntfy-Topic leichter einrichten** (V1.1-08): Das Formular erklärt, warum das Topic ein Geheimnis ist. Auf einem
   öffentlichen Server liest mit, wer es kennt. **Zufälliges Topic** erzeugt einen langen Namen. Jedes Geheimnisfeld
   lässt sich vor dem Speichern anzeigen, um das Getippte zu prüfen oder zu kopieren. Gespeicherte Geheimnisse zeigt
@@ -26,6 +30,11 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   gestrichelt, und die y-Achse hat runde Schritte.
 
 ## Behoben
+
+- **Keine Modul-Vorschläge für Dienste in Containern** (V1.1-07): Läuft nginx (oder Apache, Redis, PostgreSQL, MySQL)
+  nur in einem Docker- oder Podman-Container, schlägt SerMon das Modul nicht mehr für den Host vor. Der Vorschlag
+  nannte eine Adresse, die es auf dem Host meist nicht gibt. Caddy wurde nie als nginx erkannt. Läuft der Agent selbst
+  in einem Container, zählen die Dienste dieses Containers weiter.
 
 ## Upgrade
 

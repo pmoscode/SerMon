@@ -73,7 +73,7 @@ for file in ../fixtures/updates/*/*.txt; do
   name=$(printf '%s' "$file" | tr '/.' '__')
   cp "$file" "corpus/update_parsers/fixture$name"
 done
-# module_parsers: a parser byte and the recorded files (0 /proc/net/tcp*, 1 /proc/net/unix).
+# module_parsers: a parser byte and the recorded files (0 /proc/net/tcp*, 1 /proc/net/unix, 10 /proc/<pid>/cgroup).
 mkdir -p corpus/module_parsers
 for file in ../fixtures/discovery/*/proc/net/tcp*; do
   name=$(printf '%s' "$file" | tr '/.' '__')
@@ -85,6 +85,7 @@ for file in ../fixtures/discovery/*/proc/net/unix; do
 done
 # 2: certificates, 3: a URL and a redirect target.
 printf '\003http://localhost:8080/nginx_status?auto/server-status' >corpus/module_parsers/url
+printf '\0120::/system.slice/docker-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.scope/system.slice/nginx.service\n' >corpus/module_parsers/cgroup
 printf '\003https://[::1]:8443/a/b//other/x?y' >corpus/module_parsers/url-v6
 # smart_parser: the outputs of smartctl (M5-18).
 mkdir -p corpus/smart_parser

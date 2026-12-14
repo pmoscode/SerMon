@@ -7322,7 +7322,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   `MetricChart`: Wechsel des Zeitraums zeigt den Balken, eine veraltete Antwort beendet ihn nicht.
 - **Abhängig von:** –
 
-#### ☐ V1.1-05 – Laufende Aufträge auf der Update-Seite eines Nodes · X · M
+#### ☑ V1.1-05 – Laufende Aufträge auf der Update-Seite eines Nodes · X · M
+> Erledigt (2026-12-14): `GetNodeUpdatesResponse` hat `open_runs` (wartet, gesendet, läuft; höchstens 10),
+> `refresh` (`UpdateRefresh`: bis ein Bericht nach dem Senden empfangen ist, höchstens 15 min) und `reboot_waiting`
+> (erfolgreicher Neustart ohne neue Session seit dem Senden, höchstens 1 h); additiv, `buf breaking` grün. Die
+> Entscheidung trifft `updates.ActivityOf` nur mit Zeiten des Servers (`sent_at`, `connected_at`, Empfang des
+> Berichts); die Fakten liest `HistoryStore.ActivityFacts` (`LatestNodeRefresh`, `NodeConnectedAt`) im Tenant-Scope.
+> Die UI zeigt das Band „In Arbeit“, fragt alle 5 s nach (nicht bei `document.hidden`), sperrt Aktualisieren, Neustart
+> und Agent-Update bei offenem Lauf, „Neu auflisten“ bei offenem Neu-Auflisten. Am Ende lädt sie den Verlauf neu. Tests:
+> `activity_test.go` (Zustände, Grenzen, nur der neueste Neustart; 8 von 8 Mutationen fallen auf), Service (Org,
+> Fehler), Store gegen PostgreSQL (neuestes Neu-Auflisten, Session, andere Org sieht nichts), Web-API gegen den Stack
+> (Viewer sieht Neu-Auflisten und Neustart, wartet, ist zurück), UI (`activity.svelte.spec.ts`,
+> `NodeUpdates.svelte.spec.ts`: Band, Sperre, Nachfragen bis fertig, verborgener Tab, sofort nach dem Auftrag; 4 von 4
+> Mutationen fallen auf). Die Demo ist nicht erweitert: Sie hat keinen Auftrag, der lange genug wartet. KONZEPT §14.2,
+> Hilfe `concepts/updates` DE/EN.
 - **Anlass (IMPROVEMENTS.md, 2026-12-14):** „Neu auflisten“, „Jetzt aktualisieren“ und „Neu starten“ zeigen nur
   einmal den Text „angefordert“ (`NodeUpdates.svelte`). Ob der Agent den Auftrag schon bekommen hat, ob er läuft und
   wann er fertig ist, sieht man nicht. Nach dem Verlassen der Seite ist auch der Text weg. Der Server kennt den
@@ -7366,7 +7379,12 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   `module_docker_socket_watch` DE/EN, Demo: Container stoppen bis zum Alert.
 - **Abhängig von:** –
 
-#### ☐ V1.1-07 – Discovery: Dienste in Containern nicht als Dienst des Hosts vorschlagen · A · S
+#### ☑ V1.1-07 – Discovery: Dienste in Containern nicht als Dienst des Hosts vorschlagen · A · S
+> Erledigt (2026-12-14): `HostFacts::read` lässt Prozesse aus, deren `/proc/<pid>/cgroup` einen anderen Container
+> nennt als `/proc/self/cgroup` (`container_of`: innerster Container im Pfad, Docker, Podman, containerd, CRI-O,
+> systemd- und cgroupfs-Treiber, v1 und v2). Eine unlesbare Datei zählt als Host. Tests: Erkennung (15 Fälle) und
+> Fakten (nur im Container, Host und Container, Agent im selben Container wie bei `cgroup: host` in der Demo, Docker
+> im Container des Agents, ohne Datei); vorher 4 von 4 rot. ADR 0039 Nachtrag V1.1-07, KONZEPT, Hilfe DE/EN.
 - **Frage (IMPROVEMENTS.md, 2026-12-14):** Erkennt das Modul `nginx` auch Caddy? **Nein.** `Discovered::evidence`
   vergleicht den Prozessnamen exakt (`/proc/<pid>/comm` = `nginx`) oder die Unit `nginx.service`. Caddy heißt `caddy`.
   Ports allein lösen keinen Vorschlag aus. **Aber:** Der Agent sieht alle Prozesse des Hosts, auch die in Containern.

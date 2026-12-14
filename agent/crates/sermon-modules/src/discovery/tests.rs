@@ -190,6 +190,152 @@ fn only_numeric_entries_are_processes() {
     assert_eq!(facts.processes, ["init".to_owned()].into());
 }
 
+const ID_A: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const ID_B: &str = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
+
+#[test]
+fn finds_the_container_of_a_process() {
+    let a = ID_A;
+    let b = ID_B;
+    for (cgroup, want) in [
+        ("0::/system.slice/nginx.service\n".to_owned(), None),
+        ("0::/\n".to_owned(), None),
+        (
+            format!("0::/system.slice/docker-{a}.scope\n"),
+            Some(format!("/system.slice/docker-{a}.scope")),
+        ),
+        (format!("0::/docker/{a}\n"), Some(format!("/docker/{a}"))),
+        (
+            format!("0::/machine.slice/libpod-{a}.scope/container\n"),
+            Some(format!("/machine.slice/libpod-{a}.scope")),
+        ),
+        (
+            format!("0::/kubepods.slice/kubepods-pod1.slice/cri-containerd-{a}.scope\n"),
+            Some(format!(
+                "/kubepods.slice/kubepods-pod1.slice/cri-containerd-{a}.scope"
+            )),
+        ),
+        (
+            format!("0::/system.slice/crio-{a}.scope\n"),
+            Some(format!("/system.slice/crio-{a}.scope")),
+        ),
+        // Docker in a container: the innermost one counts.
+        (
+            format!("0::/docker/{a}/docker/{b}\n"),
+            Some(format!("/docker/{a}/docker/{b}")),
+        ),
+        // A systemd inside a container (cgroup: host): its services belong to the container.
+        (
+            format!("0::/system.slice/docker-{a}.scope/system.slice/nginx.service\n"),
+            Some(format!("/system.slice/docker-{a}.scope")),
+        ),
+        // cgroup v1: any hierarchy names the container.
+        (
+            format!("12:pids:/docker/{a}\n1:name=systemd:/docker/{a}\n"),
+            Some(format!("/docker/{a}")),
+        ),
+        // Hybrid: the unified line comes first.
+        (
+            format!("1:name=systemd:/docker/{b}\n0::/docker/{a}\n"),
+            Some(format!("/docker/{a}")),
+        ),
+        ("0::/system.slice/docker-0123abcd.scope\n".to_owned(), None),
+        (format!("0::/docker/{}\n", a.to_uppercase()), None),
+        ("no cgroup file\n".to_owned(), None),
+        (String::new(), None),
+    ] {
+        assert_eq!(container_of(&cgroup).map(str::to_owned), want, "{cgroup:?}");
+    }
+}
+
+/// A `/proc` with the agent (`self`) and `(pid, comm, cgroup)` processes; `None` writes no
+/// cgroup file.
+fn procs(own: Option<&str>, processes: &[(u32, &str, Option<String>)]) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let proc = dir.path().join("proc");
+    std::fs::create_dir_all(proc.join("self")).unwrap();
+    if let Some(own) = own {
+        std::fs::write(proc.join("self/cgroup"), own).unwrap();
+    }
+    for (pid, comm, cgroup) in processes {
+        let path = proc.join(pid.to_string());
+        std::fs::create_dir_all(&path).unwrap();
+        std::fs::write(path.join("comm"), format!("{comm}\n")).unwrap();
+        if let Some(cgroup) = cgroup {
+            std::fs::write(path.join("cgroup"), cgroup).unwrap();
+        }
+    }
+    dir
+}
+
+fn runs_nginx(dir: &tempfile::TempDir) -> bool {
+    HostFacts::read(&ProcRoot::new(dir.path()), Vec::new()).runs("nginx")
+}
+
+#[test]
+fn a_service_in_a_container_is_no_process_of_the_host() {
+    let host = Some("0::/system.slice/sermon-agent.service\n");
+    let docker = |id: &str| Some(format!("0::/system.slice/docker-{id}.scope\n"));
+    let service = Some("0::/system.slice/nginx.service\n".to_owned());
+
+    let only_container = procs(host, &[(10, "nginx", docker(ID_A))]);
+    assert!(!runs_nginx(&only_container), "nginx only in a container");
+
+    let both = procs(
+        host,
+        &[(10, "nginx", docker(ID_A)), (20, "nginx", service.clone())],
+    );
+    assert!(runs_nginx(&both), "nginx on the host and in a container");
+
+    let other = procs(host, &[(10, "sshd", docker(ID_A)), (20, "nginx", service)]);
+    let facts = HostFacts::read(&ProcRoot::new(other.path()), Vec::new());
+    assert!(
+        facts.runs("nginx") && !facts.runs("sshd"),
+        "{:?}",
+        facts.processes
+    );
+}
+
+#[test]
+fn an_agent_in_a_container_sees_the_services_of_its_own() {
+    // cgroup: host, as the hosts of the demo: the agent and nginx below the same scope.
+    let own = format!("0::/system.slice/docker-{ID_A}.scope/system.slice/sermon-agent.service\n");
+    let nginx = |id: &str| {
+        Some(format!(
+            "0::/system.slice/docker-{id}.scope/system.slice/nginx.service\n"
+        ))
+    };
+    assert!(
+        runs_nginx(&procs(Some(&own), &[(10, "nginx", nginx(ID_A))])),
+        "same container"
+    );
+    assert!(
+        !runs_nginx(&procs(Some(&own), &[(10, "nginx", nginx(ID_B))])),
+        "another container"
+    );
+    // Docker inside the container of the agent.
+    let nested = Some(format!(
+        "0::/system.slice/docker-{ID_A}.scope/docker/{ID_B}\n"
+    ));
+    assert!(
+        !runs_nginx(&procs(Some(&own), &[(10, "nginx", nested)])),
+        "nested container"
+    );
+}
+
+#[test]
+fn a_cgroup_that_cannot_be_read_counts_as_the_host() {
+    // As before discovery knew containers: a hardened /proc doesn't hide the host's services.
+    assert!(runs_nginx(&procs(None, &[(10, "nginx", None)])));
+    let host = Some("0::/\n");
+    assert!(runs_nginx(&procs(host, &[(10, "nginx", None)])));
+    let docker = Some(format!("0::/docker/{ID_A}\n"));
+    assert!(
+        !runs_nginx(&procs(None, &[(10, "nginx", docker)])),
+        "agent unknown, process in a container"
+    );
+}
+
 #[test]
 fn suggests_urls_on_a_listener() {
     assert_eq!(listener("0.0.0.0:80").http_url("/x"), "http://127.0.0.1/x");

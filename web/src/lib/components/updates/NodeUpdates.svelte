@@ -1,8 +1,10 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Power from '@lucide/svelte/icons/power';
 	import PackageCheck from '@lucide/svelte/icons/package-check';
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
+	import { untrack } from 'svelte';
 	import { codeOf, Code } from '#lib/api/client.js';
 	import {
 		InstallMethod,
@@ -24,6 +26,7 @@
 	import { sessionState } from '#lib/stores/session.svelte.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import { actionError, allowedIn } from '#lib/updates/actions.js';
+	import { activityLines, activityOpen, blocksActions, POLL_MS } from '#lib/updates/activity.js';
 	import { channelLabel } from '#lib/updates/labels.js';
 	import PackageTable from './PackageTable.svelte';
 	import RunHistory from './RunHistory.svelte';
@@ -31,9 +34,16 @@
 	/**
 	 * The Updates tab of a node (M4-14): its last report with the packages; "update now" and
 	 * "reboot" for operators of its group, each confirmed – the update with the package list – and
-	 * with a step-up. What the host forbids (helper.toml) is said, not hidden.
+	 * with a step-up. What the host forbids (helper.toml) is said, not hidden. What is under way
+	 * comes from the server (V1.1-05): shown, asked for again every pollMs while open (not in a
+	 * hidden tab), and it locks the actions it would collide with.
 	 */
-	let { nodeId, groupId, now }: { nodeId: string; groupId: string; now: Date } = $props();
+	let {
+		nodeId,
+		groupId,
+		now,
+		pollMs = POLL_MS
+	}: { nodeId: string; groupId: string; now: Date; pollMs?: number } = $props();
 
 	const locale = $derived(localeState.current);
 	const mayUpdate = $derived(allowedIn(sessionState.current?.runUpdatesGroupIds, groupId));
@@ -50,18 +60,49 @@
 	let securityOnly = $state(false);
 	let failure = $state('');
 	let done = $state('');
+	/** Something under way ended since the page looked: its result is in the history. */
+	let finished = $state(false);
+	/** Bumped when something ended, so the history loads again. */
+	let historyVersion = $state(0);
+	let tick = $state(0);
 
 	async function load() {
+		// Untracked: the effect that loads first must not run again on its own answer.
+		const wasOpen = untrack(() => activityOpen(data));
 		try {
 			data = await updatesApi.updates.getNodeUpdates({ nodeId });
 			status = 'ready';
 		} catch {
-			status = 'error';
+			// A failed refresh keeps what is shown; only the first load says so.
+			if (!data) status = 'error';
+			return;
+		}
+		const open = activityOpen(data);
+		if (wasOpen && !open) {
+			finished = true;
+			historyVersion++;
+		} else if (open) {
+			finished = false;
 		}
 	}
 
 	$effect(() => {
 		void load();
+	});
+
+	const open = $derived(activityOpen(data));
+	const blocked = $derived(blocksActions(data));
+	const lines = $derived(activityLines(data, now, locale));
+
+	// While something is under way, ask again; a hidden tab waits for the next turn.
+	$effect(() => {
+		if (!open) return;
+		void tick;
+		const timer = setTimeout(async () => {
+			if (!document.hidden) await load();
+			tick++;
+		}, pollMs);
+		return () => clearTimeout(timer);
 	});
 
 	const node = $derived(data?.node);
@@ -109,6 +150,7 @@
 		try {
 			done = await withStepUp(action);
 			confirm = '';
+			void load();
 		} catch (error) {
 			failure = actionError(error, m.updates_paused_refused());
 		} finally {
@@ -151,6 +193,7 @@
 		try {
 			await updatesApi.updates.refreshUpdateInfo({ nodeId });
 			done = m.updates_refresh_requested();
+			void load();
 		} catch (error) {
 			failure =
 				codeOf(error) === Code.ResourceExhausted
@@ -212,18 +255,42 @@
 			<p class="text-sm" role="note">{m.updates_veto_updates()}</p>
 		{/if}
 
+		{#if lines.length > 0}
+			<div
+				role="status"
+				aria-label={m.updates_activity_title()}
+				class="flex flex-col gap-1 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm"
+			>
+				<p class="flex items-center gap-2 font-medium">
+					<LoaderCircle class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+					{m.updates_activity_title()}
+				</p>
+				<ul class="flex flex-col gap-0.5 pl-6">
+					{#each lines as line, i (i)}
+						<li>{line}</li>
+					{/each}
+				</ul>
+			</div>
+		{:else if finished}
+			<p class="text-sm" aria-live="polite">{m.updates_activity_done()}</p>
+		{/if}
+
 		{#if mayUpdate || mayReboot}
 			<div class="flex flex-wrap gap-2">
 				{#if mayUpdate}
 					<Button
 						size="sm"
-						disabled={busy || !listed || packages.length === 0 || !permissions?.remoteUpdates}
+						disabled={busy ||
+							blocked ||
+							!listed ||
+							packages.length === 0 ||
+							!permissions?.remoteUpdates}
 						onclick={openUpdate}
 					>
 						<PackageCheck aria-hidden="true" />
 						{m.updates_update_now()}
 					</Button>
-					<Button variant="outline" size="sm" disabled={busy} onclick={refresh}>
+					<Button variant="outline" size="sm" disabled={busy || !!data?.refresh} onclick={refresh}>
 						<RefreshCw aria-hidden="true" />
 						{m.updates_refresh()}
 					</Button>
@@ -232,7 +299,7 @@
 					<Button
 						variant="outline"
 						size="sm"
-						disabled={busy || !permissions?.remoteReboot}
+						disabled={busy || blocked || !permissions?.remoteReboot}
 						onclick={() => (confirm = 'reboot')}
 					>
 						<Power aria-hidden="true" />
@@ -240,6 +307,9 @@
 					</Button>
 				{/if}
 			</div>
+			{#if blocked}
+				<p class="text-sm text-muted-foreground" role="note">{m.updates_activity_blocked()}</p>
+			{/if}
 			{#if mayReboot && permissions && !permissions.remoteReboot}
 				<p class="text-sm text-muted-foreground" role="note">{m.updates_veto_reboot()}</p>
 			{/if}
@@ -363,7 +433,7 @@
 						variant="outline"
 						size="sm"
 						class="self-start"
-						disabled={busy || !permissions?.selfUpdate}
+						disabled={busy || blocked || !permissions?.selfUpdate}
 						onclick={updateAgent}
 					>
 						{m.agent_update({ version: agent.target })}
@@ -372,7 +442,7 @@
 			</section>
 		{/if}
 
-		<RunHistory {nodeId} {groupId} {now} />
+		<RunHistory {nodeId} {groupId} {now} version={historyVersion} />
 
 		{#if done}
 			<p class="text-sm" aria-live="polite">{done}</p>

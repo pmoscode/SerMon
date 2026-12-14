@@ -104,6 +104,11 @@ func (h *UpdateHandler) GetNodeUpdates(ctx context.Context, req *connect.Request
 		Version: agent.Version, InstallMethod: webv1.InstallMethod(agent.Method), Channel: apiChannels[agent.Channel],
 		Latest: agent.Latest, Target: agent.Target, HelperVersion: agent.Helper, HelperOutdated: agent.HelperOutdated(),
 	}}
+	activity, err := h.updates.Activity(ctx, c, n)
+	if err != nil {
+		return nil, h.failure(ctx, "get node updates", err)
+	}
+	res.OpenRuns, res.Refresh, res.RebootWaiting = activityView(activity)
 	if n.Report != nil {
 		res.Packages = make([]*webv1.UpdatePackage, 0, len(n.Report.Packages))
 		for _, p := range n.Report.Packages {
@@ -279,6 +284,32 @@ func runState(c command.Command) webv1.UpdateRunState {
 	case command.Done, command.Cancelled:
 	}
 	return webv1.UpdateRunState_UPDATE_RUN_STATE_UNSPECIFIED
+}
+
+// activityView is what is under way on a node (V1.1-05), the runs without their output.
+func activityView(a updates.Activity) ([]*webv1.UpdateRun, *webv1.UpdateRefresh, *webv1.UpdateRun) {
+	runs := make([]*webv1.UpdateRun, 0, len(a.Runs))
+	for _, r := range a.Runs {
+		v := runView(r)
+		v.Output = ""
+		runs = append(runs, v)
+	}
+	var refresh *webv1.UpdateRefresh
+	if r := a.Refresh; r != nil {
+		refresh = &webv1.UpdateRefresh{State: webv1.UpdateRunState_UPDATE_RUN_STATE_PENDING, CreateTime: timestamppb.New(r.CreatedAt)}
+		if r.SentAt != nil {
+			refresh.State, refresh.SendTime = webv1.UpdateRunState_UPDATE_RUN_STATE_SENT, timestamppb.New(*r.SentAt)
+		}
+		if !r.CreatedBy.IsZero() {
+			refresh.CreatedBy = r.CreatedBy.String()
+		}
+	}
+	var waiting *webv1.UpdateRun
+	if r := a.RebootWaiting; r != nil {
+		waiting = runView(*r)
+		waiting.Output = ""
+	}
+	return runs, refresh, waiting
 }
 
 func runView(c command.Command) *webv1.UpdateRun {

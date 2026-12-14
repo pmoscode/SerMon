@@ -1,0 +1,18 @@
+apiVersion: sermon/v1
+kind: AlertRule
+metadata:
+  id: module.docker_socket.stopped
+  name: { de: "Überwachter Container läuft nicht", en: "Watched container not running" }
+  labels: { category: modules }
+spec:
+  type: state
+  metric: sermon_docker_socket_watched_up
+  dimensions: [ name ]
+  critical: { op: "<", value: 1 }
+  for: 1m
+  selector: { module: docker_socket }
+  help:
+    de: >-
+      Für einen Eintrag unter „Überwachte Container“ des Moduls läuft seit einer Minute kein passender Container: Er ist beendet, startet gerade neu, ist pausiert oder existiert nicht mehr (etwa nach docker compose down oder einem gescheiterten Update). docker ps -a --filter name=<name> zeigt Zustand und Exit-Code, docker logs <name> die letzten Ausgaben; docker inspect <name> nennt unter State auch OOMKilled. Der Alert endet, sobald ein passender Container wieder läuft.
+    en: >-
+      For an entry under "Watched containers" of the module no matching container has run for a minute: it exited, is restarting, is paused or no longer exists (e.g. after docker compose down or a failed update). docker ps -a --filter name=<name> shows its state and exit code, docker logs <name> its last output; docker inspect <name> also names OOMKilled under State. The alert ends as soon as a matching container runs again.

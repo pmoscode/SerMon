@@ -17,11 +17,16 @@
 //! | `sermon_docker_socket_restarts` | `container`, `name` | restarts by its restart policy (`RestartCount`) |
 //! | `sermon_docker_socket_oom_killed` | `container`, `name` | 1 if the OOM killer ended it last |
 //! | `sermon_docker_socket_log_gaps` | – | with `logs`: followed containers whose output lost lines this run |
+//! | `sermon_docker_socket_watched_up` | `name` | per entry of `watch`: 1 if a matching container runs, 0 if none (also if none exists) |
 //!
 //! `container` is the short ID of `docker ps` (as in the module `docker`), `name` its name.
 //!
 //! With `logs` (name patterns), the output of up to 16 of the reported containers goes to the
 //! agent's log pipeline (M5-21, [`logs`]): a third read path, `/containers/<id>/logs`.
+//!
+//! With `watch` (name patterns, V1.1-06), each entry says from the list alone whether a matching
+//! container runs – a stopped or removed one is what a rule can't see otherwise. Watched
+//! containers are reported first; their samples take room from `max_containers` if needed.
 
 pub mod logs;
 
@@ -56,6 +61,8 @@ const TOTALS: usize = 2 + STATES.len();
 /// Most containers reported.
 pub const MAX_CONTAINERS: usize = (MAX_SAMPLES - TOTALS) / PER_CONTAINER;
 const _: () = assert!(TOTALS + MAX_CONTAINERS * PER_CONTAINER <= MAX_SAMPLES);
+/// Most entries of `watch`.
+pub const MAX_WATCHED: usize = 16;
 /// The longest name taken (the protocol's bound of a label).
 const MAX_NAME: usize = 256;
 
@@ -100,6 +107,10 @@ impl Module for DockerSocket {
             max,
             timeout,
             follow: strings(config, "logs").map(str::to_owned).collect(),
+            watch: strings(config, "watch")
+                .take(MAX_WATCHED)
+                .map(str::to_owned)
+                .collect(),
             positions: BTreeMap::new(),
         }))
     }
@@ -129,6 +140,12 @@ pub struct Inspected {
     pub oom_killed: bool,
     /// `Config.Tty`: its output is a raw stream.
     pub tty: bool,
+}
+
+/// The containers reported of `max`, so that the totals, the log gaps, one sample per watched
+/// entry and four per container fit a run.
+fn reported(max: usize, watched: usize) -> usize {
+    max.min((MAX_SAMPLES - TOTALS - 1 - watched) / PER_CONTAINER)
 }
 
 fn valid_id(id: &str) -> bool {
@@ -210,6 +227,8 @@ struct Api {
     timeout: Duration,
     /// Name patterns of the containers whose output goes to the logs.
     follow: Vec<String>,
+    /// Name patterns of the containers that should run.
+    watch: Vec<String>,
     /// Where each followed container's output was taken up to, by ID.
     positions: BTreeMap<String, logs::Position>,
 }
@@ -310,16 +329,32 @@ impl Instance for Api {
                     .label("state", state),
                 );
             }
-            // Running ones first, then by name: a stable choice from run to run.
+            for pattern in &self.watch {
+                let up = list
+                    .iter()
+                    .any(|c| c.state == Some("running") && logs::matches(pattern, &c.name));
+                samples.push(
+                    Sample::int("sermon_docker_socket_watched_up", i64::from(up))
+                        .label("name", pattern.clone()),
+                );
+            }
+            // Watched ones first, then the running ones, then by name: a stable choice from run
+            // to run.
+            let watched = |c: &Listed| self.watch.iter().any(|p| logs::matches(p, &c.name));
             list.sort_by(|a, b| {
-                (a.state != Some("running"), &a.name).cmp(&(b.state != Some("running"), &b.name))
+                (!watched(a), a.state != Some("running"), &a.name).cmp(&(
+                    !watched(b),
+                    b.state != Some("running"),
+                    &b.name,
+                ))
             });
+            let max = reported(self.max, self.watch.len());
             samples.push(Sample::int(
                 "sermon_docker_socket_truncated",
-                i64::from(list.len() > self.max),
+                i64::from(list.len() > max),
             ));
             let mut followed = Vec::new();
-            for c in list.iter().take(self.max) {
+            for c in list.iter().take(max) {
                 // Gone since the list: nothing to report.
                 let Ok(Some(body)) = self.get(run, &format!("/containers/{}/json", c.id)).await
                 else {

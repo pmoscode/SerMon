@@ -21,6 +21,12 @@ Agent zurück, solange er noch auf den Root-Helper wartet. Ein Node bekommt kein
 läuft, und keinen Neustart oder Agent-Update von Hand, während er in einem Rollout ist. Je Organisation laufen
 höchstens 100 Läufe gleichzeitig.
 
+Was gerade unterwegs ist, zeigt das Band **In Arbeit**: ob ein Auftrag noch auf den Agent wartet, gesendet ist oder
+läuft, ob der Agent nach **Neu auflisten** noch listet und ob der Host nach einem Neustart zurück ist. Die Seite fragt
+dafür alle 5 Sekunden nach, auch wenn man sie verlassen hat und wiederkommt. Solange ein Lauf offen ist, sind
+**Jetzt aktualisieren**, **Neu starten** und das Agent-Update gesperrt. Ist alles fertig, steht das Ergebnis unter
+**Läufe**.
+
 ## Was der Host erlaubt
 
 In `/etc/sermon/helper.toml` entscheidet der Host selbst: `allow_remote_updates` (ab Werk an) und `allow_remote_reboot`

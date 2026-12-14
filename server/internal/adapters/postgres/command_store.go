@@ -309,6 +309,39 @@ func (s *HistoryStore) Runs(ctx context.Context, org tenant.OrgID, node identity
 	return out, err
 }
 
+// ActivityFacts implements updates.ActivityStore: the node's latest refresh and when its session
+// began, nothing for a node of another organization.
+func (s *HistoryStore) ActivityFacts(ctx context.Context, org tenant.OrgID, node identity.NodeID) (updates.ActivityFacts, error) {
+	scope, err := orgScope(org)
+	if err != nil {
+		return updates.ActivityFacts{}, err
+	}
+	var out updates.ActivityFacts
+	err = s.db.InTenant(ctx, scope, func(q *sqlcdb.Queries) error {
+		refreshes, err := q.LatestNodeRefresh(ctx, uuid.UUID(node))
+		if err != nil {
+			return wrap(err, "latest refresh")
+		}
+		for _, r := range refreshes {
+			out.Refresh = &command.Command{
+				ID: r.ID, Node: node, Kind: command.Refresh, State: command.State(r.State), //nolint:gosec // checked by the table
+				CreatedAt: r.CreatedAt, ExpiresAt: r.ExpiresAt, CreatedBy: userOf(r.CreatedBy), SentAt: r.SentAt,
+			}
+		}
+		connected, err := q.NodeConnectedAt(ctx, uuid.UUID(node))
+		if err != nil {
+			return wrap(err, "connected at")
+		}
+		for _, at := range connected {
+			if at != nil {
+				out.ConnectedAt = *at
+			}
+		}
+		return nil
+	})
+	return out, err
+}
+
 // Rollouts implements updates.History.
 func (s *HistoryStore) Rollouts(ctx context.Context, scope tenant.Scope, limit int) ([]updates.NamedRollout, error) {
 	var out []updates.NamedRollout

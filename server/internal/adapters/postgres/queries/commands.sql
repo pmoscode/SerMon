@@ -97,6 +97,16 @@ SELECT id, node_id, kind, scope, reason, version, state, created_at, expires_at,
        phase, exit_code, result_reason, output, output_truncated, started_at, ended_at, cancelled_at
 FROM node_commands WHERE id = sqlc.arg(id);
 
+-- name: LatestNodeRefresh :many
+-- The node's latest refresh of its update list, if any (V1.1-05).
+SELECT id, state, created_at, expires_at, created_by, sent_at
+FROM node_commands WHERE node_id = sqlc.arg(node_id) AND kind = 1
+ORDER BY created_at DESC, id DESC LIMIT 1;
+
+-- name: NodeConnectedAt :many
+-- When the node's current or last session began (V1.1-05); NULL before the first.
+SELECT connected_at FROM nodes WHERE id = sqlc.arg(node_id);
+
 -- name: ListNodeRuns :many
 -- The runs of a node (no refreshes), newest first, without their output (M4-15).
 SELECT id, kind, scope, reason, version, state, created_at, expires_at, created_by, sent_at,

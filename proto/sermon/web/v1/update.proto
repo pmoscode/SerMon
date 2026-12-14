@@ -465,6 +465,27 @@ message GetNodeUpdatesResponse {
   repeated UpdatePackage packages = 2;
   // agent is the node's agent and its channel's release (M4-19).
   AgentInfo agent = 3;
+  // open_runs are the node's runs that haven't ended (pending, sent, running), newest first, at
+  // most 10 (V1.1-05).
+  repeated UpdateRun open_runs = 4;
+  // refresh is the asked-for refresh of the update list while no report has come since it was
+  // sent, at most 15 minutes (V1.1-05); unset otherwise.
+  UpdateRefresh refresh = 5;
+  // reboot_waiting is the node's latest reboot when it succeeded but the node hasn't connected
+  // since it was sent, at most an hour (V1.1-05); unset otherwise.
+  UpdateRun reboot_waiting = 6;
+}
+
+// UpdateRefresh is an asked-for refresh of a node's update list (V1.1-05).
+message UpdateRefresh {
+  // state is PENDING while it waits for the node, SENT once it went out (the report follows).
+  UpdateRunState state = 1;
+  // create_time is when it was asked for.
+  google.protobuf.Timestamp create_time = 2;
+  // send_time is when it went to the node, once sent.
+  google.protobuf.Timestamp send_time = 3;
+  // created_by is the user who asked for it.
+  string created_by = 4;
 }
 
 // ListFleetUpdatesRequest has no fields yet.

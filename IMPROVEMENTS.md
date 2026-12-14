@@ -6,9 +6,11 @@ und steht in `CHANGELOG-next.md`.
 
 ## Neu
 
+- Wackeltest `TestRetention_ExpiresEachOrganizationAfterItsPeriod` (2026-12-14, einmal lokal): `seedAges` legt das Alter
+  mit der Uhr von Go an, `ages` rechnet mit `now()` der Datenbank und rundet ab – läuft die Uhr des Containers etwas
+  nach, ist ein Event „52 Tage“ erst 51. Abhilfe: Alter in der Datenbank setzen (`now() - interval`) oder runden.
+
 ## Eingeplant
 
 - V1.1-04 – Ladeanzeige, wenn Charts neu laden (z. B. nach dem Umstellen des Zeitraums).
-- V1.1-05 – Update-Seite eines Nodes: laufende Aufträge („Neu auflisten“, „Jetzt aktualisieren“, „Neu starten“)
-  sichtbar, auch nach dem Verlassen und Wiederkommen.
 - V1.1-07 – Erkennt `nginx` irrtümlich Caddy? Nein, aber nginx in Containern führt zu einem falschen Vorschlag.

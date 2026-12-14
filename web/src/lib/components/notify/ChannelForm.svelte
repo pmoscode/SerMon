@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import { untrack } from 'svelte';
 	import {
 		ChannelFieldKind,
@@ -10,6 +12,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { channelFieldName, channelTypeName } from '#lib/notify/notify.js';
+	import { randomTopic } from '#lib/notify/topic.js';
 	import { m } from '#lib/paraglide/messages.js';
 
 	export interface ChannelInput {
@@ -24,7 +27,8 @@
 
 	/**
 	 * The form of a channel, built from the fields of its type. Secrets are write-only: the form
-	 * never shows a stored secret, an empty secret field keeps it.
+	 * never shows a stored secret, an empty secret field keeps it. What is typed can be shown to
+	 * check or copy it; the topic of ntfy is explained and can be drawn at random (V1.1-08).
 	 */
 	let {
 		types,
@@ -48,6 +52,16 @@
 	let enabled = $state(initial?.enabled ?? true);
 	let settings = $state<Record<string, string>>({ ...(initial?.settings ?? {}) });
 	let secrets = $state<Record<string, string>>({});
+	/** Secret fields whose typed value is shown. */
+	let shown = $state<Record<string, boolean>>({});
+
+	/** The topic of ntfy: on a public server whoever knows it reads along. */
+	const isTopic = (field: string) => type === 'ntfy' && field === 'topic';
+
+	function drawTopic() {
+		secrets.topic = randomTopic();
+		shown.topic = true;
+	}
 
 	const fields = $derived(types.find((t) => t.type === type)?.fields ?? []);
 	const editing = $derived(!!initial);
@@ -154,14 +168,52 @@
 						{#each f.choices as c (c)}<option value={c}>{c}</option>{/each}
 					</select>
 				{:else if f.secret}
-					<Input
-						id={`channel-field-${f.name}`}
-						type="password"
-						autocomplete="off"
-						maxlength={f.maxLength}
-						placeholder={stored(f.name) ? m.channel_secret_kept() : ''}
-						bind:value={secrets[f.name]}
-					/>
+					{@const label = channelFieldName(f.name)}
+					<div class="flex items-center gap-1">
+						<Input
+							id={`channel-field-${f.name}`}
+							type={shown[f.name] ? 'text' : 'password'}
+							autocomplete="off"
+							spellcheck={false}
+							maxlength={f.maxLength}
+							placeholder={stored(f.name) ? m.channel_secret_kept() : ''}
+							aria-describedby={isTopic(f.name) ? 'channel-topic-hint' : undefined}
+							bind:value={secrets[f.name]}
+						/>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							aria-pressed={!!shown[f.name]}
+							aria-label={shown[f.name]
+								? m.channel_secret_hide({ field: label })
+								: m.channel_secret_show({ field: label })}
+							title={shown[f.name]
+								? m.channel_secret_hide({ field: label })
+								: m.channel_secret_show({ field: label })}
+							onclick={() => (shown[f.name] = !shown[f.name])}
+						>
+							{#if shown[f.name]}
+								<EyeOff class="size-4" aria-hidden="true" />
+							{:else}
+								<Eye class="size-4" aria-hidden="true" />
+							{/if}
+						</Button>
+					</div>
+					{#if isTopic(f.name)}
+						<p id="channel-topic-hint" class="text-xs text-muted-foreground">
+							{m.channel_ntfy_topic_hint()}
+						</p>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							class="self-start"
+							onclick={drawTopic}
+						>
+							{m.channel_random_topic()}
+						</Button>
+					{/if}
 				{:else}
 					<Input
 						id={`channel-field-${f.name}`}

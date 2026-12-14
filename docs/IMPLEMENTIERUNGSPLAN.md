@@ -7334,7 +7334,17 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   `concepts/updates` DE/EN.
 - **Abhängig von:** –
 
-#### ☐ V1.1-06 – Bestimmte Container überwachen · X · M
+#### ☑ V1.1-06 – Bestimmte Container überwachen · X · M
+> Erledigt (2026-12-14): `docker_socket` hat `watch` (Namen mit `*`, höchstens 16) und je Eintrag
+> `sermon_docker_socket_watched_up{name}`: 1, wenn ein passender Container laut Liste läuft, sonst 0, auch ohne
+> Container. Dafür braucht es keine Inspektion. Überwachte Container stehen in der Übersicht zuerst. Statt sie neben
+> `max_containers` zu stellen, kürzt das Modul die gemeldeten Container, bis ein Lauf in 256 Samples passt (16
+> Einträge, 60 Container → 57); das Schema bleibt so verträglich. Regel `module.docker_socket.stopped` (kritisch
+> nach 1 min). Exit-Code und OOM nennt sie nicht selbst, sondern verweist auf `docker ps -a` und `docker inspect`:
+> Eine Regel zeigt nur den Wert ihrer Metrik. Tests: Agent (läuft, beendet, startet neu, fehlt, Platzhalter,
+> Reihenfolge, Grenze für 0 bis 16 Einträge; vorher 3 rot, 4 von 4 Mutationen fallen auf), Szenario der Regel,
+> Katalog und Hilfe. Hilfe Modul und Metrik DE/EN, Labels DE/EN, KONZEPT §15. Nicht in der Demo: Sie hat keinen
+> Docker-Daemon (auch `docker_socket` selbst fehlt dort); geprüft über die Fake-API und das Szenario der Regel.
 - **Anlass (IMPROVEMENTS.md, 2026-12-14):** Wer bestimmte Container braucht, will hören, wenn einer fehlt oder steht.
   Heute melden die Standardregeln nur „Docker nicht erreichbar“, „ungesund“ (Health-Check) und „startet ständig neu“
   (`module.docker_socket.*`). Ein Container, der beendet ist oder gar nicht mehr existiert, löst nichts aus. Das Modul
@@ -7369,7 +7379,13 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Container → Vorschlag, cgroup v1 und v2, unlesbare Datei.
 - **Abhängig von:** –
 
-#### ☐ V1.1-08 – ntfy: Topic als Geheimnis erklären · W · S
+#### ☑ V1.1-08 – ntfy: Topic als Geheimnis erklären · W · S
+> Erledigt (2026-12-14): Hinweis am Topic von ntfy (`aria-describedby`); **Zufälliges Topic** (`#lib/notify/topic.ts`:
+> `sermon-` und 24 Buchstaben oder Ziffern aus `crypto.getRandomValues`, etwa 143 bit, ohne Bias durch
+> Rejection-Sampling). Statt das Topic nach dem Speichern einmal zu zeigen, hat jedes Geheimnisfeld einen Schalter
+> „anzeigen“ für das Getippte: Ein erzeugtes Topic ist sofort sichtbar und lässt sich vor dem Speichern kopieren. Der
+> Server gibt weiter nichts zurück, ein gespeichertes Geheimnis bleibt leer. Tests: `topic.test.ts`,
+> `ChannelForm.svelte.spec.ts` (neu); vorher rot, 3 von 3 Mutationen fallen auf. Hilfe `channels/ntfy` DE/EN.
 - **Frage (IMPROVEMENTS.md, 2026-12-14):** Warum ist das Topic von ntfy ein Geheimnisfeld? **Mit Absicht** (KONZEPT
   §12.4, Hilfe `channels/ntfy`): Auf einem öffentlichen Server wie ntfy.sh liest jeder mit, der das Topic kennt. Das
   Topic ist dort also das Passwort. Als Geheimnis liegt es verschlüsselt (`secrets.Box`), und die UI sieht nur „gesetzt“

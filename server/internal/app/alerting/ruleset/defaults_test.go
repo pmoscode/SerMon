@@ -284,6 +284,7 @@ var scenarios = map[alert.RuleID]scenario{
 	"module.mysql.replication_stopped": moduleDown("sermon_mysql_replication_running", nil, critical),
 	"module.docker_socket.down":        moduleDown("sermon_docker_socket_up", nil, critical),
 	"module.docker_socket.unhealthy":   moduleDown("sermon_docker_socket_healthy", nginxContainer, warning),
+	"module.docker_socket.stopped":     moduleDown("sermon_docker_socket_watched_up", metrics.Labels{"name": "db"}, critical),
 	"module.docker_socket.restarting": {
 		fire: labeled("sermon_docker_socket_restarts", nginxContainer, at(time.Minute, 0, 0, 2, 5, 8, 12)),
 		calm: labeled("sermon_docker_socket_restarts", nginxContainer, steady(3)), want: critical,

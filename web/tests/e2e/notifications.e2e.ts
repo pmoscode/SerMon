@@ -65,7 +65,8 @@ test.describe('notification settings (mocked API)', () => {
 		await page.getByRole('button', { name: 'New channel' }).click();
 		await page.getByLabel('Name').fill('Ops');
 		await page.getByLabel('Server').fill('https://ntfy.example');
-		await page.getByLabel('Topic').fill('sermon-ops');
+		// Exact: the switch next to the field is "Show Topic".
+		await page.getByLabel('Topic', { exact: true }).fill('sermon-ops');
 		await page.getByLabel('Token (optional)').fill(SECRET);
 		await page.getByRole('button', { name: 'Create channel' }).click();
 		await expect(page.getByText('Set: Token, Topic')).toBeVisible();

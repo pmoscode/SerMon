@@ -361,6 +361,104 @@ fn stays_within_the_samples_of_a_run() {
     );
 }
 
+// V1.1-06: chosen containers report whether they run, also when they are gone.
+#[tokio::test]
+async fn watched_containers_report_whether_they_run() {
+    let dir = crate::TestDir::new();
+    let socket = serve(dir.path(), Fake::recorded());
+    let config = format!(
+        r#"{{"socket":"{}","watch":["web","done","flappy","gone","t*"]}}"#,
+        socket.display()
+    );
+    let s = build(&config, &allowed(dir.path()))
+        .unwrap()
+        .collect(&Run::default())
+        .await
+        .unwrap();
+    crate::assert_in_catalog("docker_socket", &s);
+    let up = |name: &str| value(&s, "sermon_docker_socket_watched_up", name);
+    assert_eq!(up("web"), Some(Value::Int(1)), "running");
+    assert_eq!(up("done"), Some(Value::Int(0)), "exited");
+    assert_eq!(up("flappy"), Some(Value::Int(0)), "restarting");
+    assert_eq!(up("gone"), Some(Value::Int(0)), "no such container");
+    assert_eq!(up("t*"), Some(Value::Int(1)), "tty runs, talker exited");
+    let watched = s
+        .iter()
+        .filter(|x| x.metric == "sermon_docker_socket_watched_up")
+        .count();
+    assert_eq!(watched, 5, "one per entry");
+
+    let none = build(
+        &format!(r#"{{"socket":"{}"}}"#, socket.display()),
+        &allowed(dir.path()),
+    )
+    .unwrap()
+    .collect(&Run::default())
+    .await
+    .unwrap();
+    assert!(
+        !none
+            .iter()
+            .any(|x| x.metric == "sermon_docker_socket_watched_up")
+    );
+}
+
+#[tokio::test]
+async fn watched_containers_are_reported_first() {
+    let dir = crate::TestDir::new();
+    let socket = serve(dir.path(), Fake::recorded());
+    let config = format!(
+        r#"{{"socket":"{}","max_containers":2,"watch":["done"]}}"#,
+        socket.display()
+    );
+    let s = build(&config, &allowed(dir.path()))
+        .unwrap()
+        .collect(&Run::default())
+        .await
+        .unwrap();
+    let names: Vec<&str> = s
+        .iter()
+        .filter(|x| x.metric == "sermon_docker_socket_running")
+        .flat_map(|x| {
+            x.labels
+                .iter()
+                .filter(|(k, _)| *k == "name")
+                .map(|(_, v)| v.as_str())
+        })
+        .collect();
+    assert_eq!(
+        names,
+        ["done", "plain"],
+        "the watched one, then the running ones"
+    );
+}
+
+#[test]
+fn watched_containers_fit_the_samples_of_a_run() {
+    let schema: serde_json::Value = serde_json::from_str(SCHEMA).unwrap();
+    let watch = schema["properties"]["watch"]["maxItems"].as_u64().unwrap();
+    assert_eq!(usize::try_from(watch).unwrap(), MAX_WATCHED);
+    let max = usize::try_from(
+        schema["properties"]["max_containers"]["maximum"]
+            .as_u64()
+            .unwrap(),
+    )
+    .unwrap();
+    for limit in [max, usize::MAX] {
+        for watched in 0..=MAX_WATCHED {
+            let n = reported(limit, watched);
+            // The totals, the log gaps, the watched entries and the containers.
+            assert!(
+                TOTALS + 1 + watched + n * PER_CONTAINER <= MAX_SAMPLES,
+                "{watched}: {n}"
+            );
+            assert!(n + 1 > limit || TOTALS + 1 + watched + (n + 1) * PER_CONTAINER > MAX_SAMPLES);
+        }
+    }
+    assert_eq!(reported(max, 0), max, "without watch as before");
+    assert_eq!(reported(5, MAX_WATCHED), 5);
+}
+
 // M5-21: the output of the chosen containers goes to the run's log lines, each line once; a
 // container seen first starts at the run's time.
 #[tokio::test]

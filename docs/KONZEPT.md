@@ -1328,7 +1328,7 @@ spec:
 
 | Modul (v1)                    | Inhalt                                                                 | Hinweis                                                                                                                         |
 |-------------------------------|------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| **Docker**                    | Container-Status, CPU/Mem/Net/IO pro Container, Restarts, Health; Logs | ⚠️ Zugriff auf `docker.sock` entspricht root-Rechten → deutliche Warnung; alternativ cgroup-basiert (ohne Socket, nur Metriken) |
+| **Docker**                    | Container-Status, CPU/Mem/Net/IO pro Container, Restarts, Health; Logs; überwachte Container (Alert, wenn einer nicht läuft oder fehlt, V1.1-06) | ⚠️ Zugriff auf `docker.sock` entspricht root-Rechten → deutliche Warnung; alternativ cgroup-basiert (ohne Socket, nur Metriken) |
 | **systemd-Units (erweitert)** | Zustand und Restarts ausgewählter Units                                | ohne Zusatzrechte                                                                                                               |
 | **nginx**                     | `stub_status`                                                          |                                                                                                                                 |
 | **Apache httpd**              | `server-status?auto`                                                   |                                                                                                                                 |

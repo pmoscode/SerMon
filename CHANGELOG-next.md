@@ -8,6 +8,9 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Neu
 
+- **Bestimmte Docker-Container überwachen** (V1.1-06): Im Modul `docker_socket` lassen sich unter **Überwachte
+  Container** Namen eintragen, `*` als Platzhalter. Läuft kein passender Container, ob beendet, pausiert oder gelöscht,
+  meldet die neue Standardregel „Überwachter Container läuft nicht“ nach einer Minute (kritisch).
 ## Verbessert
 
 - **Update-Seite zeigt laufende Aufträge** (V1.1-05): Nach „Neu auflisten“, „Jetzt aktualisieren“, „Neu starten“

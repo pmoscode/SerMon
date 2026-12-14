@@ -1,5 +1,6 @@
 //! The parsers of the modules read text of other programs and services (ADR 0039): the
-//! listening sockets of /proc/net for the discovery (M5-04), the URLs of the configuration and of
+//! listening sockets of /proc/net and the cgroups of processes for the discovery (M5-04,
+//! V1.1-07), the URLs of the configuration and of
 //! redirects and the certificates of services (M5-08), the answers of the services the modules
 //! ask. The first byte picks the parser. No input may panic, and what is taken stays in its
 //! bounds.
@@ -17,7 +18,7 @@ fuzz_target!(|data: &[u8]| {
         return;
     };
     let text = String::from_utf8_lossy(rest);
-    match pick % 10 {
+    match pick % 11 {
         0 => {
             let listeners = discovery::parse_tcp(&text);
             assert!(listeners.len() <= MAX_FACTS);
@@ -89,6 +90,15 @@ fuzz_target!(|data: &[u8]| {
                 if let Ok(next) = url.join(location) {
                     assert!(!next.host().is_empty());
                 }
+            }
+        }
+        10 => {
+            if let Some(container) = discovery::container_of(&text) {
+                assert!(text.contains(container));
+                let last = container.rsplit('/').next().unwrap_or_default();
+                let id = last.strip_suffix(".scope").unwrap_or(last);
+                let id = id.rsplit('-').next().unwrap_or(id);
+                assert!(id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()));
             }
         }
         _ => {

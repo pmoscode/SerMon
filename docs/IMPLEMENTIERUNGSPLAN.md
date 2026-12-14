@@ -7372,7 +7372,12 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   `module_docker_socket_watch` DE/EN, Demo: Container stoppen bis zum Alert.
 - **Abhängig von:** –
 
-#### ☐ V1.1-07 – Discovery: Dienste in Containern nicht als Dienst des Hosts vorschlagen · A · S
+#### ☑ V1.1-07 – Discovery: Dienste in Containern nicht als Dienst des Hosts vorschlagen · A · S
+> Erledigt (2026-12-14): `HostFacts::read` lässt Prozesse aus, deren `/proc/<pid>/cgroup` einen anderen Container
+> nennt als `/proc/self/cgroup` (`container_of`: innerster Container im Pfad, Docker, Podman, containerd, CRI-O,
+> systemd- und cgroupfs-Treiber, v1 und v2). Eine unlesbare Datei zählt als Host. Tests: Erkennung (15 Fälle) und
+> Fakten (nur im Container, Host und Container, Agent im selben Container wie bei `cgroup: host` in der Demo, Docker
+> im Container des Agents, ohne Datei); vorher 4 von 4 rot. ADR 0039 Nachtrag V1.1-07, KONZEPT, Hilfe DE/EN.
 - **Frage (IMPROVEMENTS.md, 2026-12-14):** Erkennt das Modul `nginx` auch Caddy? **Nein.** `Discovered::evidence`
   vergleicht den Prozessnamen exakt (`/proc/<pid>/comm` = `nginx`) oder die Unit `nginx.service`. Caddy heißt `caddy`.
   Ports allein lösen keinen Vorschlag aus. **Aber:** Der Agent sieht alle Prozesse des Hosts, auch die in Containern.

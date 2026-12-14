@@ -382,3 +382,20 @@ und Zugangsdaten – ein Wechsel ist also eine Entscheidung über Sichtbarkeit u
 - **Nicht** verschoben wird ein Node, der zum Löschen vorgemerkt ist. Tags, Zertifikate, Identität und die Historie
   (Metriken, Events, Alerts, Logs) bleiben beim Node und sind ab sofort für die neue Gruppe sichtbar; der Verlauf der
   Rollouts der alten Gruppe behält seinen Eintrag.
+
+## Nachtrag V1.1-07 (Discovery ohne Dienste in Containern)
+
+- **Anlass:** Der Agent sieht alle Prozesse des Hosts, auch die in Containern. Ein Image mit internem nginx führte zum
+  Vorschlag `nginx` mit `http://127.0.0.1/nginx_status`, eine Adresse, die es auf dem Host meist nicht gibt.
+- **Entscheidung (Product Owner, 2026-12-14):** Prozesse in einem anderen Container als dem des Agents begründen keinen
+  Vorschlag, auch keinen eigenen „in Container X“. Container überwacht `docker_socket`.
+- **Erkennung:** `/proc/<pid>/cgroup` (lesbar ohne Rechte, über `ProcRoot`), zuerst die Zeile `0::`, sonst die erste
+  von cgroup v1, die einen Container nennt. Ein Container ist der Pfad bis zum innersten Segment mit einer Id aus 64
+  Hex-Ziffern, allein (`/docker/<id>`, cgroupfs) oder als `<runtime>-<id>[.scope]` (Docker, Podman, containerd,
+  CRI-O mit dem systemd-Treiber). Verglichen wird mit dem Container des Agents (`/proc/self/cgroup`): Ein Agent in
+  einem Container mit `cgroup: host` (die Hosts der Demo) sieht die Dienste seines eigenen Containers weiter, aber
+  nicht die von Containern darin.
+- **Ohne Datei:** Eine `cgroup`-Datei, die sich nicht lesen lässt, zählt wie bisher als Host. Ein gehärtetes `/proc`
+  versteckt so keine Dienste.
+- **Nicht erkannt:** LXC und systemd-nspawn (Container mit eigenem System, ohne Id im Pfad); dort läuft der Agent
+  meist selbst.

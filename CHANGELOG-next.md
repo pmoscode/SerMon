@@ -16,6 +16,11 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Behoben
 
+- **Keine Modul-Vorschläge für Dienste in Containern** (V1.1-07): Läuft nginx (oder Apache, Redis, PostgreSQL, MySQL)
+  nur in einem Docker- oder Podman-Container, schlägt SerMon das Modul nicht mehr für den Host vor. Der Vorschlag
+  nannte eine Adresse, die es auf dem Host meist nicht gibt. Caddy wurde nie als nginx erkannt. Läuft der Agent selbst
+  in einem Container, zählen die Dienste dieses Containers weiter.
+
 ## Upgrade
 
 - Breaking Changes: keine.

@@ -5,7 +5,8 @@
 //! The facts come from files the agent reads anyway: the listening sockets of `/proc/net/tcp`,
 //! `tcp6` and `unix`, the process names (`/proc/<pid>/comm`) and the running services (from the
 //! agent, which asks systemd). Ports can't be tied to a process without privileges, so a hint
-//! lists its reasons one by one.
+//! lists its reasons one by one. Processes in another container than the agent's (from
+//! `/proc/<pid>/cgroup`) are left out: a service there is no service of the host (V1.1-07).
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -133,12 +134,16 @@ impl HostFacts {
 }
 
 /// The process names of `/proc/<pid>/comm`, at most [`MAX_FACTS`] of the first [`MAX_PIDS`]
-/// processes; one that ends while reading is skipped.
+/// processes; one that ends while reading is skipped, and so is one in another container than
+/// the agent (V1.1-07): its service is no service of the host, its address usually not reachable
+/// there.
 fn processes(root: &ProcRoot) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let Ok(entries) = root.list_proc("") else {
         return names;
     };
+    let own = root.read_proc("self/cgroup").ok();
+    let own = own.as_deref().and_then(container_of);
     let pids = entries
         .iter()
         .filter(|e| !e.is_empty() && e.bytes().all(|b| b.is_ascii_digit()))
@@ -149,12 +154,60 @@ fn processes(root: &ProcRoot) -> BTreeSet<String> {
         }
         if let Ok(comm) = root.read_proc(&format!("{pid}/comm")) {
             let comm = comm.trim_end_matches('\n');
-            if !comm.is_empty() && comm.len() <= 64 {
+            if !comm.is_empty()
+                && comm.len() <= 64
+                && !names.contains(comm)
+                && !in_other_container(root, pid, own)
+            {
                 names.insert(comm.to_owned());
             }
         }
     }
     names
+}
+
+/// Whether the process `pid` runs in a container other than `own`, the agent's. A cgroup that
+/// can't be read counts as the host's, as before discovery knew containers.
+fn in_other_container(root: &ProcRoot, pid: &str, own: Option<&str>) -> bool {
+    root.read_proc(&format!("{pid}/cgroup"))
+        .ok()
+        .and_then(|cgroup| container_of(&cgroup).map(|c| Some(c) != own))
+        .unwrap_or(false)
+}
+
+/// The container of a process from its `/proc/<pid>/cgroup`: the cgroup path up to its innermost
+/// container (Docker, Podman, containerd, CRI-O, with the systemd or the cgroupfs driver), `None`
+/// on the host. The unified hierarchy (`0::`) counts first, else the first of cgroup v1 that
+/// names a container.
+#[must_use]
+pub fn container_of(cgroup: &str) -> Option<&str> {
+    let paths = cgroup.lines().filter_map(|line| {
+        line.splitn(3, ':')
+            .nth(2)
+            .map(|path| (line.starts_with("0::"), path))
+    });
+    let (unified, v1): (Vec<_>, Vec<_>) = paths.partition(|(unified, _)| *unified);
+    unified
+        .into_iter()
+        .chain(v1)
+        .find_map(|(_, path)| innermost_container(path))
+}
+
+/// `path` up to its last segment that is a container: a 64-digit id, alone or as
+/// `<runtime>-<id>[.scope]`.
+fn innermost_container(path: &str) -> Option<&str> {
+    let mut end = None;
+    let mut start = 0;
+    for segment in path.split('/') {
+        let stop = start + segment.len();
+        let name = segment.strip_suffix(".scope").unwrap_or(segment);
+        let id = name.rsplit('-').next().unwrap_or(name);
+        if id.len() == 64 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+            end = Some(stop);
+        }
+        start = stop + 1;
+    }
+    end.map(|end| &path[..end])
 }
 
 /// The listening sockets of `/proc/net/tcp` or `tcp6`; other lines are skipped. The addresses

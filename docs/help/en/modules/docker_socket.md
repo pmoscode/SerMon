@@ -28,6 +28,11 @@ off by default and doesn't suggest itself.
   half stays the host journal's), a run at most 312 lines per container (the rest comes with the next run) and a
   request at most the last 1,000 lines. If lines go missing because of that, `sermon_docker_socket_log_gaps` counts
   it.
+- **Watched containers:** names of the containers that should run, `*` as a wildcard (e.g. `db`, `app-*`); at most
+  16. Per entry, `sermon_docker_socket_watched_up` says whether a matching container runs, also when it was removed.
+  The rule "Watched container not running" reports after a minute. Watched containers come first in the overview;
+  with many entries the module lowers **Most containers** so that a run fits its limit of 256 values (to 57 with 16
+  entries and 60 containers).
 
 ## Metrics
 
@@ -35,6 +40,7 @@ off by default and doesn't suggest itself.
 - Per container: `sermon_docker_socket_running`, `sermon_docker_socket_healthy` (with a health check),
   `sermon_docker_socket_restarts`, `sermon_docker_socket_oom_killed`.
 - With container logs: `sermon_docker_socket_log_gaps`.
+- Per watched entry: `sermon_docker_socket_watched_up`.
 
 ## When it doesn't work
 

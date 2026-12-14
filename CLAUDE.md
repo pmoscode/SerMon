@@ -241,6 +241,10 @@ Web-Besonderheiten:
 - **Security-Review** (Skill `sermon-security-review`) bei allen 🔒-Aufgaben und bei jeder Änderung an Auth,
   Mandantentrennung, PKI, Agent/Helper, ausgehenden Requests, Secrets oder der Darstellung fremder Daten.
 - **Definition of Done:** KONZEPT §19.4.
+- **Änderungen für die nächste Version:** `CHANGELOG-next.md` (Sätze für Betreiber, Vorlage für den Release-PR und
+  seinen Abschnitt Upgrade) im selben PR ergänzen. `CHANGELOG.md` schreibt release-please, nie von Hand ändern.
+  `IMPROVEMENTS.md` sammelt Auffälligkeiten: bewertet → Aufgabe im Plan (ID dort vermerken), erledigt → dort
+  entfernen.
 - Commits: Conventional Commits auf Englisch, Footer `Refs: <Aufgaben-ID>`.
 
 ## Konventionen

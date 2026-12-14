@@ -9,6 +9,7 @@ Alle Charts einer Seite zeigen denselben Zeitraum und folgen gemeinsam dem Mausz
 - **Zurück:** Doppelklick in einen Chart oder „Zoom zurücksetzen“.
 - **Werte ablesen:** Unter dem Mauszeiger zeigt ein Kästchen Zeit und Werte aller Linien, der größte zuerst; die Linie am Mauszeiger wird hervorgehoben.
 - **Legende:** Ein Klick auf einen Eintrag blendet die Linie aus oder wieder ein, die Achse passt sich an. Steht der Mauszeiger über einem Eintrag, wird seine Linie hervorgehoben. Ab der sechsten Linie wiederholen sich die Farben gestrichelt.
+- **Laden:** Beim ersten Laden steht „Wird geladen …“ über dem Chart. Lädt ein Chart neu, etwa nach dem Wechsel des Zeitraums, bleiben die alten Werte stehen, und ein schmaler Balken oben im Chart zeigt, dass neue kommen.
 
 ## Auflösung
 

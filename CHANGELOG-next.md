@@ -10,6 +10,10 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Verbessert
 
+- **Charts zeigen, dass sie neu laden** (V1.1-04): Nach dem Wechsel des Zeitraums bleibt der alte Chart stehen, und ein
+  schmaler Balken oben im Chart zeigt, dass neue Werte kommen, auf der Node-Seite, in Dashboards, im Kiosk und im
+  Vergleich. Das automatische Nachladen flackert nicht: Der Balken erscheint erst, wenn das Laden länger als eine
+  Viertelsekunde dauert.
 - **Lesbare Charts bei vielen Linien** (V1.1-03, #37): eigene Legende mit begrenzter Höhe. Ein Klick blendet eine
   Linie aus. Die Werte zeigt ein Tooltip am Mauszeiger. Namen sind kürzer, ab der sechsten Linie sind die Linien
   gestrichelt, und die y-Achse hat runde Schritte.

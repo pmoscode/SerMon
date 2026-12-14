@@ -13,13 +13,16 @@
 		unit,
 		series,
 		labels = {},
-		height
+		height,
+		refreshing = false
 	}: {
 		title: string;
 		unit: Unit;
 		series: WidgetSeries[];
 		labels?: Record<string, string>;
 		height: number;
+		/** The data is being replaced (V1.1-04). */
+		refreshing?: boolean;
 	} = $props();
 
 	const lines = $derived<ChartSeries[]>(
@@ -37,6 +40,7 @@
 	{title}
 	{unit}
 	series={lines}
+	{refreshing}
 	height={Math.max(60, height - (hidden ? 20 : 0))}
 	quietTitle
 />

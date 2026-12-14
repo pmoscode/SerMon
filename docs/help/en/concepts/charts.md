@@ -9,6 +9,7 @@ All charts on a page show the same time range and follow the mouse pointer toget
 - **Back:** double-click a chart or use “Reset zoom”.
 - **Read values:** under the mouse pointer a box shows the time and the values of all lines, the largest first; the line at the pointer stands out.
 - **Legend:** clicking an entry hides the line or shows it again, the axis adapts. Pointing at an entry highlights its line. From the sixth line on, the colours repeat dashed.
+- **Loading:** the first load shows “Loading …” over the chart. When a chart loads again, e.g. after changing the time range, the old values stay and a thin bar at the top of the chart shows that new ones are coming.
 
 ## Resolution
 

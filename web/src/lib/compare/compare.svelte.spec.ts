@@ -64,4 +64,38 @@ describe('CompareState', () => {
 		expect(query).not.toHaveBeenCalled();
 		expect(state.results).toEqual({});
 	});
+
+	it('marks a refresh until its own answers are in, keeping the charts', async () => {
+		const query = vi.spyOn(api.metrics, 'queryMetrics').mockResolvedValue(answer([a]));
+		const state = new CompareState();
+		await state.load([a], compareMetrics, range);
+		expect(state.refreshing).toBe(false);
+
+		const pending: (() => void)[] = [];
+		query.mockImplementation(
+			() => new Promise((resolve) => pending.push(() => resolve(answer([a]))))
+		);
+		const older = state.load([a], compareMetrics, range);
+		const first = pending.length;
+		const newer = state.load([a], compareMetrics, range);
+		expect(state.refreshing).toBe(true);
+		expect(state.loading).toBe(false);
+		expect(state.results.cpu).toBeDefined();
+
+		pending.slice(0, first).forEach((r) => r());
+		await older;
+		expect(state.refreshing).toBe(true);
+		pending.slice(first).forEach((r) => r());
+		await newer;
+		expect(state.refreshing).toBe(false);
+	});
+
+	it('is no refresh on the first load', async () => {
+		vi.spyOn(api.metrics, 'queryMetrics').mockResolvedValue(answer([a]));
+		const state = new CompareState();
+		const load = state.load([a], compareMetrics, range);
+		expect(state.loading).toBe(true);
+		expect(state.refreshing).toBe(false);
+		await load;
+	});
 });

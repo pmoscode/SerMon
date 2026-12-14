@@ -14,12 +14,14 @@
 		nodes,
 		view,
 		results,
-		loading
+		loading,
+		refreshing = false
 	}: {
 		nodes: { id: string; hostname: string }[];
 		view: CompareView;
 		results: Record<string, CompareResult>;
 		loading: boolean;
+		refreshing?: boolean;
 	} = $props();
 
 	const titles: Record<string, () => string> = {
@@ -63,6 +65,7 @@
 				unit={metric.unit}
 				height={200}
 				{loading}
+				{refreshing}
 				error={errorText(result)}
 				series={nodes.map((n) => ({
 					label: displayText(n.hostname),
@@ -87,6 +90,7 @@
 							unit={metric.unit}
 							height={160}
 							{loading}
+							{refreshing}
 							error={errorText(result)}
 							yMax={top}
 							series={[{ label: displayText(n.hostname), points: result?.perNode.get(n.id) ?? [] }]}

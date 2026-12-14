@@ -36,14 +36,16 @@
 
 	let series = $state<ChartSeries[]>([]);
 	let loading = $state(true);
+	let refreshing = $state(false);
 	let error = $state('');
 	let request = 0;
 
 	$effect(() => {
 		const range = timeRange.range;
 		const current = ++request;
-		// The first load shows the spinner; refreshes keep the chart (untracked: no loop).
+		// The first load covers the chart; a refresh keeps it and is marked (untracked: no loop).
 		if (untrack(() => series.length === 0)) loading = true;
+		else refreshing = true;
 		loadSeries(nodeId, queries, range, title)
 			.then((next) => {
 				if (current !== request) return;
@@ -54,12 +56,14 @@
 				if (current === request) error = m.error_unavailable();
 			})
 			.finally(() => {
-				if (current === request) loading = false;
+				if (current !== request) return;
+				loading = false;
+				refreshing = false;
 			});
 	});
 </script>
 
-<TimeSeries {title} {unit} {series} {bits} {height} {loading} {error} {bands}>
+<TimeSeries {title} {unit} {series} {bits} {height} {loading} {refreshing} {error} {bands}>
 	{#snippet actions()}
 		<HelpTip topic={'metrics/' + queries[0].metric} />
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() with the query of the filter -->

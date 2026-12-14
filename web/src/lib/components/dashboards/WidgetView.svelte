@@ -27,23 +27,28 @@
 
 	let result = $state.raw<WidgetResult | undefined>();
 	let failed = $state(false);
+	/** Shown data is being replaced (V1.1-04). */
+	let refreshing = $state(false);
 	let request = 0;
 
 	$effect(() => {
 		const r = range;
 		const w = widget;
 		const current = ++request;
+		refreshing = untrack(() => result !== undefined);
 		source
 			.load(w, r)
 			.then((next) => {
 				if (current !== request) return;
 				result = next;
 				failed = false;
+				refreshing = false;
 				untrack(() => onstatus?.(true));
 			})
 			.catch(() => {
 				if (current !== request) return;
 				failed = true;
+				refreshing = false;
 				untrack(() => onstatus?.(false));
 			});
 	});
@@ -68,7 +73,14 @@
 	{#if result.kind === 'metrics'}
 		{#if widget.kind === WidgetKind.TIMESERIES}
 			{#await chart() then { default: C }}
-				<C title={widget.title} unit={result.unit} series={result.series} {labels} {height} />
+				<C
+					title={widget.title}
+					unit={result.unit}
+					series={result.series}
+					{labels}
+					{height}
+					{refreshing}
+				/>
 			{/await}
 		{:else if widget.kind === WidgetKind.GAUGE}
 			{#await values() then { GaugeWidget: C }}

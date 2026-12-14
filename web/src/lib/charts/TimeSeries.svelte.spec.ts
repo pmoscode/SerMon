@@ -143,4 +143,41 @@ describe('TimeSeries', () => {
 		over.dispatchEvent(new PointerEvent('pointerleave'));
 		await expect.poll(() => page.getByText('90%').elements()).toHaveLength(0);
 	});
+
+	it('shows a refresh after a moment and keeps the chart', async () => {
+		const { rerender } = await render(TimeSeries, {
+			title: 'CPU busy',
+			unit: 'ratio_ppm',
+			series,
+			refreshing: true
+		});
+		// Not at once: a quick refresh (the live range) doesn't flicker. A timer never fires early.
+		await new Promise((r) => setTimeout(r, 150));
+		expect(document.querySelector('[data-refreshing]')).toBeNull();
+		await expect.element(page.getByText('Updating …')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('figure', { name: 'CPU busy' }))
+			.toHaveAttribute('aria-busy', 'true');
+		expect(document.querySelector('canvas')).not.toBeNull();
+		expect(page.getByText('Loading …').query()).toBeNull();
+
+		await rerender({ refreshing: false });
+		await expect.element(page.getByText('Updating …')).not.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('figure', { name: 'CPU busy' }))
+			.not.toHaveAttribute('aria-busy');
+	});
+
+	it('shows no refresh while the first load covers the chart', async () => {
+		render(TimeSeries, {
+			title: 'CPU busy',
+			unit: 'ratio_ppm',
+			series: [],
+			loading: true,
+			refreshing: true
+		});
+		await expect.element(page.getByText('Loading …')).toBeVisible();
+		await new Promise((r) => setTimeout(r, 400));
+		expect(page.getByText('Updating …').query()).toBeNull();
+	});
 });

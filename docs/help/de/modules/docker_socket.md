@@ -28,6 +28,11 @@ ist ab Werk aus und schlägt sich nicht selbst vor.
   Hälfte der Log-Rate des Nodes (die andere bleibt dem Journal des Hosts), ein Lauf je Container höchstens 312 Zeilen
   (der Rest kommt im nächsten Lauf) und eine Anfrage höchstens die letzten 1 000 Zeilen. Fehlen deshalb Zeilen, zählt
   das `sermon_docker_socket_log_gaps`.
+- **Überwachte Container:** Namen der Container, die laufen sollen, `*` als Platzhalter (etwa `db`, `app-*`);
+  höchstens 16. Je Eintrag sagt `sermon_docker_socket_watched_up`, ob ein passender Container läuft, auch wenn er
+  gelöscht wurde. Die Regel „Überwachter Container läuft nicht“ meldet nach einer Minute. Überwachte Container stehen
+  in der Übersicht zuerst; mit vielen Einträgen kürzt das Modul **Höchstens Container** so, dass ein Lauf in seine
+  Grenze von 256 Werten passt (bei 16 Einträgen und 60 Containern auf 57).
 
 ## Metriken
 
@@ -35,6 +40,7 @@ ist ab Werk aus und schlägt sich nicht selbst vor.
 - Je Container: `sermon_docker_socket_running`, `sermon_docker_socket_healthy` (mit Health-Check),
   `sermon_docker_socket_restarts`, `sermon_docker_socket_oom_killed`.
 - Mit Container-Logs: `sermon_docker_socket_log_gaps`.
+- Je überwachtem Eintrag: `sermon_docker_socket_watched_up`.
 
 ## Wenn es nicht läuft
 

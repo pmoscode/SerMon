@@ -58,6 +58,14 @@
       "name": "sermon_docker_socket_log_gaps",
       "unit": "count",
       "aggregation": "max"
+    },
+    {
+      "name": "sermon_docker_socket_watched_up",
+      "unit": "boolean",
+      "aggregation": "last",
+      "labels": [
+        "name"
+      ]
     }
   ]
 }

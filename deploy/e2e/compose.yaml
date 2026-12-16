@@ -129,12 +129,12 @@ services:
   # budget with the modules of waves ① and ② (M5-31).
   agent-debian-12:
     <<: *agent-host
-    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:12@sha256:268fb24c39bca92d326dd83ea3abebe4a3f7751c804ffef23bb6d857dd343ff8", EXTRA_PACKAGES: openssh-server nginx apache2 redis-server postgresql mariadb-server } }
+    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75", EXTRA_PACKAGES: openssh-server nginx apache2 redis-server postgresql mariadb-server } }
     hostname: web-01
     volumes: ["/sys/fs/cgroup:/sys/fs/cgroup:rw", "../e2e/repos/use.sh:/e2e/use.sh:ro", "../e2e/.build/repos/keys:/e2e/keys:ro", "../e2e/nginx-status.conf:/etc/nginx/conf.d/sermon-status.conf:ro", "../e2e/apache-ports.conf:/etc/apache2/ports.conf:ro"]
   agent-debian-13:
     <<: *agent-host
-    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6", EXTRA_PACKAGES: openssh-client sshpass } }
+    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2", EXTRA_PACKAGES: openssh-client sshpass } }
     hostname: web-02
   agent-ubuntu-24-04:
     <<: *agent-host
@@ -156,13 +156,13 @@ services:
   # Alpine with OpenRC and busybox syslogd, no journald (M2-20): the agent reads /var/log/messages.
   agent-alpine-3-22:
     <<: *agent-host
-    build: { context: ../e2e, dockerfile: agent-alpine.Dockerfile, args: { BASE: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f" } }
+    build: { context: ../e2e, dockerfile: agent-alpine.Dockerfile, args: { BASE: "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf" } }
     hostname: edge-01
     stop_signal: SIGUSR2 # busybox init
   # Fresh hosts for the agent packages (M2-21): .deb, .rpm and .apk from .build/packages.
   pkg-debian-13:
     <<: *agent-host
-    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6" } }
+    build: { context: ../e2e, dockerfile: agent.Dockerfile, args: { BASE: "debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2" } }
     hostname: pkg-01
     volumes: ["/sys/fs/cgroup:/sys/fs/cgroup:rw", "../e2e/.build/packages:/packages:ro", "../e2e/repos/use.sh:/e2e/use.sh:ro", "../e2e/.build/repos/keys:/e2e/keys:ro"]
   pkg-rockylinux-9:
@@ -172,7 +172,7 @@ services:
     volumes: ["/sys/fs/cgroup:/sys/fs/cgroup:rw", "../e2e/.build/packages:/packages:ro", "../e2e/repos/use.sh:/e2e/use.sh:ro", "../e2e/.build/repos/keys:/e2e/keys:ro"]
   pkg-alpine-3-22:
     <<: *agent-host
-    build: { context: ../e2e, dockerfile: agent-alpine.Dockerfile, args: { BASE: "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f" } }
+    build: { context: ../e2e, dockerfile: agent-alpine.Dockerfile, args: { BASE: "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf" } }
     hostname: pkg-03
     stop_signal: SIGUSR2 # busybox init
     volumes: ["/sys/fs/cgroup:/sys/fs/cgroup:rw", "../e2e/.build/packages:/packages:ro", "../e2e/repos/use.sh:/e2e/use.sh:ro", "../e2e/.build/repos/keys:/e2e/keys:ro"]

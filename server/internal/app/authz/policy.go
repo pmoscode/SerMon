@@ -41,6 +41,7 @@ const (
 	TagNodes               // set the free tags of nodes (M2-29); they steer rules and notifications
 	ManageNodeLifecycle    // deactivate and delete nodes (M5-29, ADR 0041)
 	MoveNodes              // move nodes between groups: needed on the old and on the new group (V1-26)
+	ScheduleNodes          // set the online windows of nodes (V1.1-02, ADR 0048); they turn offline alerts off
 
 	// Actions that need a role on any group of the organization.
 	UseDashboards // own dashboards and the shared ones (ADR 0040); the widgets read with the viewer's rights
@@ -100,6 +101,7 @@ var rules = map[Action]rule{
 	TagNodes:               {name: "tag_nodes", minimum: role.Admin, scope: groupScoped},
 	ManageNodeLifecycle:    {name: "manage_node_lifecycle", minimum: role.Admin, scope: groupScoped},
 	MoveNodes:              {name: "move_nodes", minimum: role.Admin, scope: groupScoped},
+	ScheduleNodes:          {name: "schedule_nodes", minimum: role.Admin, scope: groupScoped},
 	ManageAlertRules:       {name: "manage_alert_rules", minimum: role.Admin, scope: orgWide},
 	ManageChannels:         {name: "manage_channels", minimum: role.Admin, scope: orgWide},
 	ManagePolicies:         {name: "manage_policies", minimum: role.Admin, scope: orgWide},

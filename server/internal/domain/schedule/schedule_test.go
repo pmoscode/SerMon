@@ -126,3 +126,90 @@ func TestSchedule_CurrentAndNextAcrossDaylightSaving(t *testing.T) {
 		t.Error("a schedule without days has a next window")
 	}
 }
+
+// The online windows of a backup server (ADR 0048): Monday to Friday 01:00 for 4 h, at the
+// weekend 22:00 for 3 h (across midnight), in Berlin.
+func backupWindows() schedule.Windows {
+	return schedule.Windows{
+		{Days: []time.Weekday{time.Monday, time.Tuesday, time.Wednesday, time.Thursday, time.Friday}, Start: time.Hour, Duration: 4 * time.Hour, TimeZone: "Europe/Berlin"},
+		{Days: []time.Weekday{time.Saturday, time.Sunday}, Start: 22 * time.Hour, Duration: 3 * time.Hour, TimeZone: "Europe/Berlin"},
+	}
+}
+
+func TestWindows_LastEnded(t *testing.T) {
+	w := backupWindows()
+	for at, want := range map[string][2]string{
+		// Tuesday noon: Tuesday's window 01:00–05:00.
+		"2026-11-24 12:00": {"2026-11-24 01:00", "2026-11-24 05:00"},
+		// At the end itself the window has ended.
+		"2026-11-24 05:00": {"2026-11-24 01:00", "2026-11-24 05:00"},
+		// In Tuesday's window: Monday's.
+		"2026-11-24 04:59": {"2026-11-23 01:00", "2026-11-23 05:00"},
+		// Monday 03:00, in its window: Sunday's window across midnight, until Monday 01:00.
+		"2026-11-23 03:00": {"2026-11-22 22:00", "2026-11-23 01:00"},
+		// Sunday 23:00, in Sunday's window: Saturday's.
+		"2026-11-22 23:00": {"2026-11-21 22:00", "2026-11-22 01:00"},
+		// Saturday noon: Friday's.
+		"2026-11-21 12:00": {"2026-11-20 01:00", "2026-11-20 05:00"},
+	} {
+		start, end, ok := w.LastEnded(berlin(t, at))
+		if !ok || !start.Equal(berlin(t, want[0])) || !end.Equal(berlin(t, want[1])) {
+			t.Errorf("%s: %v – %v (%v), want %s – %s", at, start, end, ok, want[0], want[1])
+		}
+	}
+	// 29 March 2026, summer time from 02:00: the window of Monday 30 March still begins at 01:00
+	// local time; the Sunday window 22:00 on the 29th ends at 01:00 on the 30th.
+	start, end, ok := w.LastEnded(berlin(t, "2026-03-30 02:00"))
+	if !ok || !start.Equal(berlin(t, "2026-03-29 22:00")) || !end.Equal(berlin(t, "2026-03-30 01:00")) {
+		t.Errorf("summer time: %v – %v (%v)", start, end, ok)
+	}
+	if _, _, ok := (schedule.Windows{}).LastEnded(time.Now()); ok {
+		t.Error("no windows, but a window ended")
+	}
+}
+
+func TestWindows_ActiveAndNext(t *testing.T) {
+	w := backupWindows()
+	if !w.Active(berlin(t, "2026-11-23 00:30")) || !w.Active(berlin(t, "2026-11-23 01:30")) || w.Active(berlin(t, "2026-11-23 12:00")) {
+		t.Error("active")
+	}
+	next, ok := w.Next(berlin(t, "2026-11-20 12:00")) // Friday noon: Saturday 22:00
+	if !ok || !next.Equal(berlin(t, "2026-11-21 22:00")) {
+		t.Errorf("next = %v, %v", next, ok)
+	}
+}
+
+func TestWindows_Validate(t *testing.T) {
+	if err := backupWindows().Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if err := (schedule.Windows{}).Validate(); err != nil {
+		t.Errorf("no windows (a node that always runs): %v", err)
+	}
+	broken := backupWindows()
+	broken[1].TimeZone = "Mars/Olympus"
+	if err := broken.Validate(); !errors.Is(err, schedule.ErrInvalidWindow) {
+		t.Errorf("a broken window: %v", err)
+	}
+	many := make(schedule.Windows, schedule.MaxOnlineWindows+1)
+	for i := range many {
+		many[i] = backupWindows()[0]
+	}
+	if err := many.Validate(); !errors.Is(err, schedule.ErrInvalidWindow) {
+		t.Errorf("%d windows: %v", len(many), err)
+	}
+}
+
+// The audit log shows windows as text.
+func TestWindows_String(t *testing.T) {
+	if got := backupWindows().String(); got != "mon,tue,wed,thu,fri 01:00+4h Europe/Berlin; sat,sun 22:00+3h Europe/Berlin" {
+		t.Errorf("String = %q", got)
+	}
+	short := schedule.Windows{{Days: []time.Weekday{time.Sunday}, Start: 2*time.Hour + 30*time.Minute, Duration: 90 * time.Minute, TimeZone: "UTC"}}
+	if got := short.String(); got != "sun 02:30+1h30m UTC" {
+		t.Errorf("String = %q", got)
+	}
+	if got := (schedule.Windows{}).String(); got != "" {
+		t.Errorf("no windows: %q", got)
+	}
+}

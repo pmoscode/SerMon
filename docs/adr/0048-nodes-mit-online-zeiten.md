@@ -49,8 +49,8 @@ Gewählt: **Option 1** (Product Owner, 2026-12-16).
 - **Flotte und Node-Seite:** Ein Node mit Online-Zeiten, der offline ist und kein Fenster verpasst hat, steht als
   „planmäßig aus“ da, nicht als „offline“, und zählt im Kopf der Flotte nicht zu den Ausfällen. Mit verpasstem Fenster
   ist er „offline“. Die Online-Zeiten stehen auf der Node-Seite, mit dem nächsten Fenster.
-- **Rechte:** neue Action `schedule_nodes` (Admin der Gruppe, wie `tag_nodes`), ohne Step-up; jede Änderung im
-  Audit-Log.
+- **Rechte:** neue Action `schedule_nodes` (Admin der Gruppe, wie `tag_nodes`), mit frischem Step-up, denn
+  Online-Zeiten schalten Alarme ab; jede Änderung im Audit-Log.
 - **Updates:** Der Rollout überspringt Nodes, die offline sind, wie bisher. Überschneidet sich das Fenster der
   Update-Richtlinie nie mit den Online-Zeiten eines Nodes, zeigt die Update-Seite einen Hinweis an diesem Node.
 
@@ -62,7 +62,8 @@ Gewählt: **Option 1** (Product Owner, 2026-12-16).
   ausgefallenen Start erst um 06:00; das ist so gewollt (weniger Fehlalarme bei spätem Start). Wer früher gewarnt werden
   will, wählt ein kürzeres Fenster. Ein Node, der im Fenster kurz kommt und gleich wieder abstürzt, gilt als gekommen:
   Ausfälle innerhalb des Fensters meldet SerMon bei diesen Nodes nicht.
-- Security-Auswirkungen: Neue schreibende RPC mit Autorisierung (`schedule_nodes`, gruppenbezogen) und Audit-Eintrag;
+- Security-Auswirkungen: Neue schreibende RPC mit Autorisierung (`schedule_nodes`, gruppenbezogen, Step-up) und
+  Audit-Eintrag;
   Zeitzonen nur als IANA-Name nach der Prüfung von `routing.Schedule`. Ein Admin kann damit Offline-Alarme eines Nodes
   abschalten, wie heute schon über Regeln, Selektoren und Wartungsfenster; das Audit-Log zeigt es. Keine neuen Daten
   vom Agent, keine Änderung am Protokoll Agent ↔ Server.

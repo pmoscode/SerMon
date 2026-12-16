@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/pmoscode/SerMon/compare/v1.1.0...v1.1.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **release:** ship the changes of 1.1.0 as 1.1.1 ([#51](https://github.com/pmoscode/SerMon/issues/51)) ([487c420](https://github.com/pmoscode/SerMon/commit/487c420d38147ea12eeee879b81a0f84a69b01d1))
+
 ## [1.1.0](https://github.com/pmoscode/SerMon/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 

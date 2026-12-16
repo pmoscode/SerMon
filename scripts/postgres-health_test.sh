@@ -131,7 +131,7 @@ echo "$reschedules" | grep -qE -- "-d (postgres|template1) " && fail "jobs resch
 # Again: nothing left to hand over, nothing to say.
 : >"$work/case/calls"
 run
-[ "$status" = 0 ] && [ ! -s "$work/out" ] || fail "second run: exit $status, $(cat "$work/out")"
+if [ "$status" != 0 ] || [ -s "$work/out" ]; then fail "second run: exit $status, $(cat "$work/out")"; fi
 
 # The hand-over fails: unhealthy, with the error.
 fresh

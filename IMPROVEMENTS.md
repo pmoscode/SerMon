@@ -6,6 +6,10 @@ und steht in `CHANGELOG-next.md`.
 
 ## Neu
 
+- Prüfsummen der Werkzeuge in `release.yml` erst im Release geprüft (2026-12-16): Renovate hob `COSIGN_VERSION` auf
+  v3.1.6 ohne `COSIGN_SHA256` (der Hinweis steht nur im PR-Text); `release.yml` scheiterte erst nach dem Tag `v1.1.0`,
+  der sich nicht mehr verschieben lässt. Abhilfe: ein Check in `ci.yml` (nur bei Änderungen an `release.yml`), der
+  cosign, syft und slsa-verifier lädt und die Prüfsummen vergleicht, oder diese Updates nur mit Freigabe im Dashboard.
 - E2E-Host `edge-01` auf ein neueres Alpine (2026-12-16): Alpine 3.22 endet im Mai 2027. Der Name steckt in den
   Services `agent-alpine-3-22` und `pkg-alpine-3-22`, in den Demos (`web/tests/demo`) und in `deploy/e2e/repos/test.sh`;
   Renovate nimmt dort deshalb nur Digests von 3.22 (`renovate.json`). Umstieg in einer Änderung mit allen Namen.

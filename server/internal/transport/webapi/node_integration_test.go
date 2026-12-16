@@ -241,3 +241,73 @@ func TestNodeAPI_ShowsTheLogVeto(t *testing.T) {
 		}
 	}
 }
+
+// Online windows (V1.1-02, ADR 0048): an admin sets them with a fresh step-up; node, fleet summary
+// and audit log show them; a viewer may not, malformed windows are INVALID_ARGUMENT, and none clear
+// them. Offline after it came, the node is scheduled off, not offline.
+func TestNodeAPI_OnlineWindowsShowInNodeFleetAndAudit(t *testing.T) {
+	s := newStack(t, 1000)
+	seedAccessFixtures(t)
+	ann := login(t, s, "ann@example.org")
+	ctx := context.Background()
+	set := func(c loggedIn, windows ...*webv1.OnlineWindow) error {
+		_, err := c.node.SetNodeOnlineWindows(ctx, connect.NewRequest(&webv1.SetNodeOnlineWindowsRequest{NodeId: nodeAl, Windows: windows}))
+		return err
+	}
+	every := []webv1.Weekday{
+		webv1.Weekday_WEEKDAY_MONDAY, webv1.Weekday_WEEKDAY_TUESDAY, webv1.Weekday_WEEKDAY_WEDNESDAY,
+		webv1.Weekday_WEEKDAY_THURSDAY, webv1.Weekday_WEEKDAY_FRIDAY, webv1.Weekday_WEEKDAY_SATURDAY, webv1.Weekday_WEEKDAY_SUNDAY,
+	}
+	nightly := &webv1.OnlineWindow{Days: every, StartMinute: 90, DurationMinutes: 240, TimeZone: "Europe/Berlin"}
+
+	mia := login(t, s, "mia@example.org") // viewer
+	if err := set(mia, nightly); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Errorf("viewer: %v, want PERMISSION_DENIED", err)
+	}
+	if err := set(ann, &webv1.OnlineWindow{Days: every, StartMinute: 90, DurationMinutes: 240, TimeZone: "Mars/Olympus"}); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Errorf("unknown time zone: %v, want INVALID_ARGUMENT", err)
+	}
+	// Seen an hour ago, after the last window began: off as planned.
+	ownerSQL(t, "UPDATE nodes SET last_seen_at = now() - interval '1 hour' WHERE id = '"+nodeAl+"'")
+	if err := set(ann, nightly); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ann.node.GetNode(ctx, connect.NewRequest(&webv1.GetNodeRequest{NodeId: nodeAl}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := got.Msg.GetNode()
+	if w := n.GetOnlineWindows(); len(w) != 1 || w[0].GetStartMinute() != 90 || w[0].GetDurationMinutes() != 240 || w[0].GetTimeZone() != "Europe/Berlin" || len(w[0].GetDays()) != 7 {
+		t.Errorf("GetNode() windows = %v", w)
+	}
+	if !n.GetScheduledOff() || n.GetNextWindowTime() == nil {
+		t.Errorf("GetNode() scheduled off %v, next window %v", n.GetScheduledOff(), n.GetNextWindowTime())
+	}
+	fleet, err := ann.fleet.GetFleetSummary(ctx, connect.NewRequest(&webv1.GetFleetSummaryRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, n := range fleet.Msg.GetNodes() {
+		if n.GetNodeId() == nodeAl {
+			found = n.GetScheduledOff() && len(n.GetOnlineWindows()) == 1 && n.GetNextWindowTime() != nil
+		}
+	}
+	if !found || fleet.Msg.GetScheduledOff() < 1 {
+		t.Errorf("fleet summary: node scheduled off %v, count %d", found, fleet.Msg.GetScheduledOff())
+	}
+	var windows, previous string
+	ownerQueryRow(t, "SELECT details->>'windows', details->>'previous' FROM audit_log WHERE action = 'node.online_windows_set' AND target = 'node:"+nodeAl+"' ORDER BY id DESC LIMIT 1", &windows, &previous)
+	if windows != "mon,tue,wed,thu,fri,sat,sun 01:30+4h Europe/Berlin" || previous != "" {
+		t.Errorf("audit details windows=%q previous=%q", windows, previous)
+	}
+
+	if err := set(ann); err != nil {
+		t.Fatal(err)
+	}
+	var stored string
+	ownerQueryRow(t, "SELECT online_windows::text FROM nodes WHERE id = '"+nodeAl+"'", &stored)
+	if stored != "[]" {
+		t.Errorf("cleared windows stored as %s", stored)
+	}
+}

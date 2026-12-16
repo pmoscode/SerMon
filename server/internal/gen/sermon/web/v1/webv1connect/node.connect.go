@@ -48,6 +48,9 @@ const (
 	NodeServiceAllowNodeTakeoverProcedure = "/sermon.web.v1.NodeService/AllowNodeTakeover"
 	// NodeServiceSetNodeTagsProcedure is the fully-qualified name of the NodeService's SetNodeTags RPC.
 	NodeServiceSetNodeTagsProcedure = "/sermon.web.v1.NodeService/SetNodeTags"
+	// NodeServiceSetNodeOnlineWindowsProcedure is the fully-qualified name of the NodeService's
+	// SetNodeOnlineWindows RPC.
+	NodeServiceSetNodeOnlineWindowsProcedure = "/sermon.web.v1.NodeService/SetNodeOnlineWindows"
 	// NodeServiceDeactivateNodeProcedure is the fully-qualified name of the NodeService's
 	// DeactivateNode RPC.
 	NodeServiceDeactivateNodeProcedure = "/sermon.web.v1.NodeService/DeactivateNode"
@@ -87,6 +90,11 @@ type NodeServiceClient interface {
 	// matching in rules, notification policies and silences, never for rights. Needs admin on the
 	// node's group and a recent re-authentication; unknown or foreign nodes are NOT_FOUND.
 	SetNodeTags(context.Context, *connect.Request[v1.SetNodeTagsRequest]) (*connect.Response[v1.SetNodeTagsResponse], error)
+	// SetNodeOnlineWindows replaces the online windows of a node (V1.1-02, ADR 0048): it comes
+	// online in each of them, so it gets no "node offline" or "reboot detected", but an alert at the
+	// end of a window without contact. Needs admin on the node's group and a recent
+	// re-authentication; unknown or foreign nodes are NOT_FOUND, malformed windows INVALID_ARGUMENT.
+	SetNodeOnlineWindows(context.Context, *connect.Request[v1.SetNodeOnlineWindowsRequest]) (*connect.Response[v1.SetNodeOnlineWindowsResponse], error)
 	// DeactivateNode deactivates a node (M5-29, ADR 0041): all its certificates are revoked and its
 	// session ends, its data stays, alerts no longer evaluate it. It comes back by an allowed
 	// takeover and a new enrollment. Needs admin on the node's group and a recent
@@ -155,6 +163,12 @@ func NewNodeServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(nodeServiceMethods.ByName("SetNodeTags")),
 			connect.WithClientOptions(opts...),
 		),
+		setNodeOnlineWindows: connect.NewClient[v1.SetNodeOnlineWindowsRequest, v1.SetNodeOnlineWindowsResponse](
+			httpClient,
+			baseURL+NodeServiceSetNodeOnlineWindowsProcedure,
+			connect.WithSchema(nodeServiceMethods.ByName("SetNodeOnlineWindows")),
+			connect.WithClientOptions(opts...),
+		),
 		deactivateNode: connect.NewClient[v1.DeactivateNodeRequest, v1.DeactivateNodeResponse](
 			httpClient,
 			baseURL+NodeServiceDeactivateNodeProcedure,
@@ -184,16 +198,17 @@ func NewNodeServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // nodeServiceClient implements NodeServiceClient.
 type nodeServiceClient struct {
-	getNode            *connect.Client[v1.GetNodeRequest, v1.GetNodeResponse]
-	listFilesystems    *connect.Client[v1.ListFilesystemsRequest, v1.ListFilesystemsResponse]
-	rotateNodeKeys     *connect.Client[v1.RotateNodeKeysRequest, v1.RotateNodeKeysResponse]
-	unlockNode         *connect.Client[v1.UnlockNodeRequest, v1.UnlockNodeResponse]
-	allowNodeTakeover  *connect.Client[v1.AllowNodeTakeoverRequest, v1.AllowNodeTakeoverResponse]
-	setNodeTags        *connect.Client[v1.SetNodeTagsRequest, v1.SetNodeTagsResponse]
-	deactivateNode     *connect.Client[v1.DeactivateNodeRequest, v1.DeactivateNodeResponse]
-	deleteNode         *connect.Client[v1.DeleteNodeRequest, v1.DeleteNodeResponse]
-	cancelNodeDeletion *connect.Client[v1.CancelNodeDeletionRequest, v1.CancelNodeDeletionResponse]
-	moveNode           *connect.Client[v1.MoveNodeRequest, v1.MoveNodeResponse]
+	getNode              *connect.Client[v1.GetNodeRequest, v1.GetNodeResponse]
+	listFilesystems      *connect.Client[v1.ListFilesystemsRequest, v1.ListFilesystemsResponse]
+	rotateNodeKeys       *connect.Client[v1.RotateNodeKeysRequest, v1.RotateNodeKeysResponse]
+	unlockNode           *connect.Client[v1.UnlockNodeRequest, v1.UnlockNodeResponse]
+	allowNodeTakeover    *connect.Client[v1.AllowNodeTakeoverRequest, v1.AllowNodeTakeoverResponse]
+	setNodeTags          *connect.Client[v1.SetNodeTagsRequest, v1.SetNodeTagsResponse]
+	setNodeOnlineWindows *connect.Client[v1.SetNodeOnlineWindowsRequest, v1.SetNodeOnlineWindowsResponse]
+	deactivateNode       *connect.Client[v1.DeactivateNodeRequest, v1.DeactivateNodeResponse]
+	deleteNode           *connect.Client[v1.DeleteNodeRequest, v1.DeleteNodeResponse]
+	cancelNodeDeletion   *connect.Client[v1.CancelNodeDeletionRequest, v1.CancelNodeDeletionResponse]
+	moveNode             *connect.Client[v1.MoveNodeRequest, v1.MoveNodeResponse]
 }
 
 // GetNode calls sermon.web.v1.NodeService.GetNode.
@@ -224,6 +239,11 @@ func (c *nodeServiceClient) AllowNodeTakeover(ctx context.Context, req *connect.
 // SetNodeTags calls sermon.web.v1.NodeService.SetNodeTags.
 func (c *nodeServiceClient) SetNodeTags(ctx context.Context, req *connect.Request[v1.SetNodeTagsRequest]) (*connect.Response[v1.SetNodeTagsResponse], error) {
 	return c.setNodeTags.CallUnary(ctx, req)
+}
+
+// SetNodeOnlineWindows calls sermon.web.v1.NodeService.SetNodeOnlineWindows.
+func (c *nodeServiceClient) SetNodeOnlineWindows(ctx context.Context, req *connect.Request[v1.SetNodeOnlineWindowsRequest]) (*connect.Response[v1.SetNodeOnlineWindowsResponse], error) {
+	return c.setNodeOnlineWindows.CallUnary(ctx, req)
 }
 
 // DeactivateNode calls sermon.web.v1.NodeService.DeactivateNode.
@@ -273,6 +293,11 @@ type NodeServiceHandler interface {
 	// matching in rules, notification policies and silences, never for rights. Needs admin on the
 	// node's group and a recent re-authentication; unknown or foreign nodes are NOT_FOUND.
 	SetNodeTags(context.Context, *connect.Request[v1.SetNodeTagsRequest]) (*connect.Response[v1.SetNodeTagsResponse], error)
+	// SetNodeOnlineWindows replaces the online windows of a node (V1.1-02, ADR 0048): it comes
+	// online in each of them, so it gets no "node offline" or "reboot detected", but an alert at the
+	// end of a window without contact. Needs admin on the node's group and a recent
+	// re-authentication; unknown or foreign nodes are NOT_FOUND, malformed windows INVALID_ARGUMENT.
+	SetNodeOnlineWindows(context.Context, *connect.Request[v1.SetNodeOnlineWindowsRequest]) (*connect.Response[v1.SetNodeOnlineWindowsResponse], error)
 	// DeactivateNode deactivates a node (M5-29, ADR 0041): all its certificates are revoked and its
 	// session ends, its data stays, alerts no longer evaluate it. It comes back by an allowed
 	// takeover and a new enrollment. Needs admin on the node's group and a recent
@@ -337,6 +362,12 @@ func NewNodeServiceHandler(svc NodeServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(nodeServiceMethods.ByName("SetNodeTags")),
 		connect.WithHandlerOptions(opts...),
 	)
+	nodeServiceSetNodeOnlineWindowsHandler := connect.NewUnaryHandler(
+		NodeServiceSetNodeOnlineWindowsProcedure,
+		svc.SetNodeOnlineWindows,
+		connect.WithSchema(nodeServiceMethods.ByName("SetNodeOnlineWindows")),
+		connect.WithHandlerOptions(opts...),
+	)
 	nodeServiceDeactivateNodeHandler := connect.NewUnaryHandler(
 		NodeServiceDeactivateNodeProcedure,
 		svc.DeactivateNode,
@@ -375,6 +406,8 @@ func NewNodeServiceHandler(svc NodeServiceHandler, opts ...connect.HandlerOption
 			nodeServiceAllowNodeTakeoverHandler.ServeHTTP(w, r)
 		case NodeServiceSetNodeTagsProcedure:
 			nodeServiceSetNodeTagsHandler.ServeHTTP(w, r)
+		case NodeServiceSetNodeOnlineWindowsProcedure:
+			nodeServiceSetNodeOnlineWindowsHandler.ServeHTTP(w, r)
 		case NodeServiceDeactivateNodeProcedure:
 			nodeServiceDeactivateNodeHandler.ServeHTTP(w, r)
 		case NodeServiceDeleteNodeProcedure:
@@ -414,6 +447,10 @@ func (UnimplementedNodeServiceHandler) AllowNodeTakeover(context.Context, *conne
 
 func (UnimplementedNodeServiceHandler) SetNodeTags(context.Context, *connect.Request[v1.SetNodeTagsRequest]) (*connect.Response[v1.SetNodeTagsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.NodeService.SetNodeTags is not implemented"))
+}
+
+func (UnimplementedNodeServiceHandler) SetNodeOnlineWindows(context.Context, *connect.Request[v1.SetNodeOnlineWindowsRequest]) (*connect.Response[v1.SetNodeOnlineWindowsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.NodeService.SetNodeOnlineWindows is not implemented"))
 }
 
 func (UnimplementedNodeServiceHandler) DeactivateNode(context.Context, *connect.Request[v1.DeactivateNodeRequest]) (*connect.Response[v1.DeactivateNodeResponse], error) {

@@ -52,6 +52,7 @@ type NodeHandler struct {
 	tagger    NodeTagger
 	lifecycle NodeLifecycle
 	mover     NodeMover
+	windows   NodeWindowSetter
 	logger    *slog.Logger
 }
 

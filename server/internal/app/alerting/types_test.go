@@ -17,6 +17,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/metrics/memstore"
 	"github.com/pmoscode/SerMon/server/internal/domain/alert"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
 
@@ -351,6 +352,58 @@ func TestAbsence_MeasuresTheTimeSinceTheLastContact(t *testing.T) {
 	}
 }
 
+// The window rule (V1.1-02, ADR 0048): at the end of an online window without contact the node
+// missed it; its next contact ends the alert. A window that is still open counts only at its end;
+// one that began before the windows were set, or before the enrollment, doesn't count.
+func TestWindow_TheNodeMissedItsLastWindow(t *testing.T) {
+	// Monday 23 November 2026; the window is Monday 01:00 to 05:00 UTC, a week before as well.
+	mon := time.Date(2026, 11, 23, 0, 0, 0, 0, time.UTC)
+	windows := schedule.Windows{{Days: []time.Weekday{time.Monday}, Start: time.Hour, Duration: 4 * time.Hour, TimeZone: "UTC"}}
+	rule := alerting.WindowRule{Thresholds: alert.Thresholds{Critical: gt(0)}}
+	if err := rule.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	at := func(d time.Duration) *time.Time { v := mon.Add(d); return &v }
+	enrolled := mon.AddDate(0, -1, 0)
+	node := func(lastSeen *time.Time) fleet.Node {
+		return fleet.Node{ID: web, EnrolledAt: enrolled, LastSeenAt: lastSeen, OnlineWindows: windows, OnlineWindowsSetAt: &enrolled}
+	}
+	for name, tc := range map[string]struct {
+		now   time.Duration // after Monday 00:00
+		node  fleet.Node
+		level alert.Level
+		value float64
+	}{
+		"came in the window":            {6 * time.Hour, node(at(2 * time.Hour)), alert.LevelOK, 0},
+		"still online after the window": {6 * time.Hour, node(at(6 * time.Hour)), alert.LevelOK, 0},
+		"missed the window":             {6 * time.Hour, node(at(-12 * time.Hour)), alert.LevelCritical, 18 * 3600},
+		"came after the missed window":  {9 * time.Hour, node(at(8 * time.Hour)), alert.LevelOK, 0},
+		"window still open":             {4 * time.Hour, node(at(-12 * time.Hour)), alert.LevelOK, 0},
+		"windows set during the window": {6 * time.Hour, func() fleet.Node { n := node(at(-12 * time.Hour)); n.OnlineWindowsSetAt = at(2 * time.Hour); return n }(), alert.LevelOK, 0},
+		"enrolled after its start":      {6 * time.Hour, func() fleet.Node { n := node(at(-12 * time.Hour)); n.EnrolledAt = *at(2 * time.Hour); return n }(), alert.LevelOK, 0},
+	} {
+		e := env(&fakeMetrics{}, tc.node)
+		e.Now = mon.Add(tc.now)
+		results, err := rule.Evaluate(context.Background(), e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(results) != 1 {
+			t.Errorf("%s: %d results", name, len(results))
+			continue
+		}
+		if o := results[0].Observation; o.Level != tc.level || o.Value != tc.value {
+			t.Errorf("%s: %+v, want %v with %v", name, o, tc.level, tc.value)
+		}
+	}
+	// Never seen: no result, as for absence; no windows: none either.
+	e := env(&fakeMetrics{}, node(nil), fleet.Node{ID: db01, LastSeenAt: at(-12 * time.Hour)})
+	e.Now = mon.Add(6 * time.Hour)
+	if results, _ := rule.Evaluate(context.Background(), e); len(results) != 0 {
+		t.Errorf("never seen or without windows: %+v", results)
+	}
+}
+
 // A read-only file system is critical; an interface counts as down only if it was up before
 // (unused ports must not alert).
 func TestState_LastValueAndWhatWasSeenBefore(t *testing.T) {
@@ -445,6 +498,7 @@ func TestRules_ValidateAgainstTheCatalog(t *testing.T) {
 		"seen w/o window":   alerting.StateRule{Series: alerting.SeriesSpec{Metric: "sermon_network_up", Dimensions: []string{"interface"}}, Thresholds: th, Seen: gt(0)},
 		"short lookback":    alerting.PredictionRule{Series: alerting.SeriesSpec{Metric: "sermon_filesystem_avail_bytes", Dimensions: []string{"mountpoint"}}, Lookback: time.Minute, Thresholds: th},
 		"absence w/o level": alerting.AbsenceRule{},
+		"window w/o level":  alerting.WindowRule{},
 	} {
 		err := rule.Validate()
 		if !errors.Is(err, alert.ErrInvalidRule) && !errors.Is(err, alert.ErrInvalidThresholds) {

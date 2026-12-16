@@ -6,6 +6,8 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Weekday } from "./silence_pb";
+import { file_sermon_web_v1_silence } from "./silence_pb";
 import type { UpdateStatus } from "./update_status_pb";
 import { file_sermon_web_v1_update_status } from "./update_status_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sermon/web/v1/fleet.proto.
  */
 export const file_sermon_web_v1_fleet: GenFile = /*@__PURE__*/
-  fileDesc("ChlzZXJtb24vd2ViL3YxL2ZsZWV0LnByb3RvEg1zZXJtb24ud2ViLnYxIioKFkdldEZsZWV0U3VtbWFyeVJlcXVlc3QSEAoIZ3JvdXBfaWQYASABKAkidAoXR2V0RmxlZXRTdW1tYXJ5UmVzcG9uc2USDQoFdG90YWwYASABKAUSDgoGb25saW5lGAIgASgFEg8KB29mZmxpbmUYAyABKAUSKQoFbm9kZXMYBCADKAsyGi5zZXJtb24ud2ViLnYxLk5vZGVTdW1tYXJ5IuoDCgtOb2RlU3VtbWFyeRIPCgdub2RlX2lkGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEhAKCGdyb3VwX2lkGAMgASgJEhIKCmdyb3VwX25hbWUYBCABKAkSDQoFb3NfaWQYBSABKAkSEgoKb3NfdmVyc2lvbhgGIAEoCRIOCgZvbmxpbmUYByABKAgSMAoMbGFzdF9zZWVuX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgdmaWd1cmVzGAkgASgLMhkuc2VybW9uLndlYi52MS5LZXlGaWd1cmVzEjIKBHRhZ3MYCiADKAsyJC5zZXJtb24ud2ViLnYxLk5vZGVTdW1tYXJ5LlRhZ3NFbnRyeRITCgtsb2dzX3ZldG9lZBgLIAEoCBIyCg11cGRhdGVfc3RhdHVzGAwgASgOMhsuc2VybW9uLndlYi52MS5VcGRhdGVTdGF0dXMSGAoQc2VjdXJpdHlfdXBkYXRlcxgNIAEoDRIPCgd1cGRhdGVzGA4gASgNEhcKD3JlYm9vdF9yZXF1aXJlZBgPIAEoCBITCgtkZWFjdGl2YXRlZBgQIAEoCBorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASK+AwoKS2V5RmlndXJlcxIbCg5jcHVfYnVzeV9yYXRpbxgBIAEoAUgAiAEBEh4KEW1lbW9yeV91c2VkX3JhdGlvGAIgASgBSAGIAQESJgoZZmlsZXN5c3RlbV9tYXhfdXNlZF9yYXRpbxgDIAEoAUgCiAEBEhkKDGxvYWRfcGVyX2NwdRgEIAEoAUgDiAEBEhsKDnVwdGltZV9zZWNvbmRzGAUgASgBSASIAQESLQogbmV0d29ya19yZWNlaXZlX2J5dGVzX3Blcl9zZWNvbmQYBiABKAFIBYgBARIuCiFuZXR3b3JrX3RyYW5zbWl0X2J5dGVzX3Blcl9zZWNvbmQYByABKAFIBogBAUIRCg9fY3B1X2J1c3lfcmF0aW9CFAoSX21lbW9yeV91c2VkX3JhdGlvQhwKGl9maWxlc3lzdGVtX21heF91c2VkX3JhdGlvQg8KDV9sb2FkX3Blcl9jcHVCEQoPX3VwdGltZV9zZWNvbmRzQiMKIV9uZXR3b3JrX3JlY2VpdmVfYnl0ZXNfcGVyX3NlY29uZEIkCiJfbmV0d29ya190cmFuc21pdF9ieXRlc19wZXJfc2Vjb25kMnAKDEZsZWV0U2VydmljZRJgCg9HZXRGbGVldFN1bW1hcnkSJS5zZXJtb24ud2ViLnYxLkdldEZsZWV0U3VtbWFyeVJlcXVlc3QaJi5zZXJtb24ud2ViLnYxLkdldEZsZWV0U3VtbWFyeVJlc3BvbnNlQrkBChFjb20uc2VybW9uLndlYi52MUIKRmxlZXRQcm90b1ABWkJnaXRodWIuY29tL3Btb3Njb2RlL1Nlck1vbi9zZXJ2ZXIvaW50ZXJuYWwvZ2VuL3Nlcm1vbi93ZWIvdjE7d2VidjGiAgNTV1iqAg1TZXJtb24uV2ViLlYxygINU2VybW9uXFdlYlxWMeICGVNlcm1vblxXZWJcVjFcR1BCTWV0YWRhdGHqAg9TZXJtb246OldlYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_sermon_web_v1_update_status]);
+  fileDesc("ChlzZXJtb24vd2ViL3YxL2ZsZWV0LnByb3RvEg1zZXJtb24ud2ViLnYxIioKFkdldEZsZWV0U3VtbWFyeVJlcXVlc3QSEAoIZ3JvdXBfaWQYASABKAkiiwEKF0dldEZsZWV0U3VtbWFyeVJlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBm9ubGluZRgCIAEoBRIPCgdvZmZsaW5lGAMgASgFEikKBW5vZGVzGAQgAygLMhouc2VybW9uLndlYi52MS5Ob2RlU3VtbWFyeRIVCg1zY2hlZHVsZWRfb2ZmGAUgASgFIuwECgtOb2RlU3VtbWFyeRIPCgdub2RlX2lkGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEhAKCGdyb3VwX2lkGAMgASgJEhIKCmdyb3VwX25hbWUYBCABKAkSDQoFb3NfaWQYBSABKAkSEgoKb3NfdmVyc2lvbhgGIAEoCRIOCgZvbmxpbmUYByABKAgSMAoMbGFzdF9zZWVuX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgdmaWd1cmVzGAkgASgLMhkuc2VybW9uLndlYi52MS5LZXlGaWd1cmVzEjIKBHRhZ3MYCiADKAsyJC5zZXJtb24ud2ViLnYxLk5vZGVTdW1tYXJ5LlRhZ3NFbnRyeRITCgtsb2dzX3ZldG9lZBgLIAEoCBIyCg11cGRhdGVfc3RhdHVzGAwgASgOMhsuc2VybW9uLndlYi52MS5VcGRhdGVTdGF0dXMSGAoQc2VjdXJpdHlfdXBkYXRlcxgNIAEoDRIPCgd1cGRhdGVzGA4gASgNEhcKD3JlYm9vdF9yZXF1aXJlZBgPIAEoCBITCgtkZWFjdGl2YXRlZBgQIAEoCBIzCg5vbmxpbmVfd2luZG93cxgRIAMoCzIbLnNlcm1vbi53ZWIudjEuT25saW5lV2luZG93EhUKDXNjaGVkdWxlZF9vZmYYEiABKAgSNAoQbmV4dF93aW5kb3dfdGltZRgTIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaKwoJVGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEidwoMT25saW5lV2luZG93EiQKBGRheXMYASADKA4yFi5zZXJtb24ud2ViLnYxLldlZWtkYXkSFAoMc3RhcnRfbWludXRlGAIgASgFEhgKEGR1cmF0aW9uX21pbnV0ZXMYAyABKAUSEQoJdGltZV96b25lGAQgASgJIr4DCgpLZXlGaWd1cmVzEhsKDmNwdV9idXN5X3JhdGlvGAEgASgBSACIAQESHgoRbWVtb3J5X3VzZWRfcmF0aW8YAiABKAFIAYgBARImChlmaWxlc3lzdGVtX21heF91c2VkX3JhdGlvGAMgASgBSAKIAQESGQoMbG9hZF9wZXJfY3B1GAQgASgBSAOIAQESGwoOdXB0aW1lX3NlY29uZHMYBSABKAFIBIgBARItCiBuZXR3b3JrX3JlY2VpdmVfYnl0ZXNfcGVyX3NlY29uZBgGIAEoAUgFiAEBEi4KIW5ldHdvcmtfdHJhbnNtaXRfYnl0ZXNfcGVyX3NlY29uZBgHIAEoAUgGiAEBQhEKD19jcHVfYnVzeV9yYXRpb0IUChJfbWVtb3J5X3VzZWRfcmF0aW9CHAoaX2ZpbGVzeXN0ZW1fbWF4X3VzZWRfcmF0aW9CDwoNX2xvYWRfcGVyX2NwdUIRCg9fdXB0aW1lX3NlY29uZHNCIwohX25ldHdvcmtfcmVjZWl2ZV9ieXRlc19wZXJfc2Vjb25kQiQKIl9uZXR3b3JrX3RyYW5zbWl0X2J5dGVzX3Blcl9zZWNvbmQycAoMRmxlZXRTZXJ2aWNlEmAKD0dldEZsZWV0U3VtbWFyeRIlLnNlcm1vbi53ZWIudjEuR2V0RmxlZXRTdW1tYXJ5UmVxdWVzdBomLnNlcm1vbi53ZWIudjEuR2V0RmxlZXRTdW1tYXJ5UmVzcG9uc2VCuQEKEWNvbS5zZXJtb24ud2ViLnYxQgpGbGVldFByb3RvUAFaQmdpdGh1Yi5jb20vcG1vc2NvZGUvU2VyTW9uL3NlcnZlci9pbnRlcm5hbC9nZW4vc2VybW9uL3dlYi92MTt3ZWJ2MaICA1NXWKoCDVNlcm1vbi5XZWIuVjHKAg1TZXJtb25cV2ViXFYx4gIZU2VybW9uXFdlYlxWMVxHUEJNZXRhZGF0YeoCD1Nlcm1vbjo6V2ViOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_sermon_web_v1_silence, file_sermon_web_v1_update_status]);
 
 /**
  * GetFleetSummaryRequest optionally filters by group.
@@ -70,6 +72,13 @@ export type GetFleetSummaryResponse = Message<"sermon.web.v1.GetFleetSummaryResp
    * @generated from field: repeated sermon.web.v1.NodeSummary nodes = 4;
    */
   nodes: NodeSummary[];
+
+  /**
+   * scheduled_off counts the nodes off as planned (ADR 0048); they are not in offline.
+   *
+   * @generated from field: int32 scheduled_off = 5;
+   */
+  scheduledOff: number;
 };
 
 /**
@@ -197,6 +206,28 @@ export type NodeSummary = Message<"sermon.web.v1.NodeSummary"> & {
    * @generated from field: bool deactivated = 16;
    */
   deactivated: boolean;
+
+  /**
+   * online_windows: the node runs only at times and comes online in each of them (V1.1-02,
+   * ADR 0048); none means it always runs.
+   *
+   * @generated from field: repeated sermon.web.v1.OnlineWindow online_windows = 17;
+   */
+  onlineWindows: OnlineWindow[];
+
+  /**
+   * scheduled_off: offline as planned, outside its windows or after it came in one; no outage.
+   *
+   * @generated from field: bool scheduled_off = 18;
+   */
+  scheduledOff: boolean;
+
+  /**
+   * next_window_time is the start of its next online window.
+   *
+   * @generated from field: google.protobuf.Timestamp next_window_time = 19;
+   */
+  nextWindowTime?: Timestamp | undefined;
 };
 
 /**
@@ -205,6 +236,49 @@ export type NodeSummary = Message<"sermon.web.v1.NodeSummary"> & {
  */
 export const NodeSummarySchema: GenMessage<NodeSummary> = /*@__PURE__*/
   messageDesc(file_sermon_web_v1_fleet, 2);
+
+/**
+ * OnlineWindow is a weekly window in which a node that runs only at times comes online
+ * (ADR 0048). Switching off, also within the window, is normal.
+ *
+ * @generated from message sermon.web.v1.OnlineWindow
+ */
+export type OnlineWindow = Message<"sermon.web.v1.OnlineWindow"> & {
+  /**
+   * days the window begins on.
+   *
+   * @generated from field: repeated sermon.web.v1.Weekday days = 1;
+   */
+  days: Weekday[];
+
+  /**
+   * start_minute is the local time of the start in minutes after midnight.
+   *
+   * @generated from field: int32 start_minute = 2;
+   */
+  startMinute: number;
+
+  /**
+   * duration_minutes is how long it lasts (15 to 1440).
+   *
+   * @generated from field: int32 duration_minutes = 3;
+   */
+  durationMinutes: number;
+
+  /**
+   * time_zone is an IANA name, e.g. Europe/Berlin.
+   *
+   * @generated from field: string time_zone = 4;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message sermon.web.v1.OnlineWindow.
+ * Use `create(OnlineWindowSchema)` to create a new message.
+ */
+export const OnlineWindowSchema: GenMessage<OnlineWindow> = /*@__PURE__*/
+  messageDesc(file_sermon_web_v1_fleet, 3);
 
 /**
  * KeyFigures are current values of a node from the last minute. Ratios are 0..1.
@@ -267,7 +341,7 @@ export type KeyFigures = Message<"sermon.web.v1.KeyFigures"> & {
  * Use `create(KeyFiguresSchema)` to create a new message.
  */
 export const KeyFiguresSchema: GenMessage<KeyFigures> = /*@__PURE__*/
-  messageDesc(file_sermon_web_v1_fleet, 3);
+  messageDesc(file_sermon_web_v1_fleet, 4);
 
 /**
  * FleetService gives the overview of all nodes the caller may view (KONZEPT §8, M1-26).

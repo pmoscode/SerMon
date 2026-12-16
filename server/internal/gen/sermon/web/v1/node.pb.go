@@ -443,6 +443,98 @@ func (*CancelNodeDeletionResponse) Descriptor() ([]byte, []int) {
 	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{7}
 }
 
+// SetNodeOnlineWindowsRequest names the node and its new online windows.
+type SetNodeOnlineWindowsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// node_id is the node UUID.
+	NodeId string `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	// windows replace all online windows of the node (empty: it always runs).
+	Windows       []*OnlineWindow `protobuf:"bytes,2,rep,name=windows,proto3" json:"windows,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetNodeOnlineWindowsRequest) Reset() {
+	*x = SetNodeOnlineWindowsRequest{}
+	mi := &file_sermon_web_v1_node_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetNodeOnlineWindowsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetNodeOnlineWindowsRequest) ProtoMessage() {}
+
+func (x *SetNodeOnlineWindowsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_node_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetNodeOnlineWindowsRequest.ProtoReflect.Descriptor instead.
+func (*SetNodeOnlineWindowsRequest) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SetNodeOnlineWindowsRequest) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *SetNodeOnlineWindowsRequest) GetWindows() []*OnlineWindow {
+	if x != nil {
+		return x.Windows
+	}
+	return nil
+}
+
+// SetNodeOnlineWindowsResponse is empty.
+type SetNodeOnlineWindowsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetNodeOnlineWindowsResponse) Reset() {
+	*x = SetNodeOnlineWindowsResponse{}
+	mi := &file_sermon_web_v1_node_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetNodeOnlineWindowsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetNodeOnlineWindowsResponse) ProtoMessage() {}
+
+func (x *SetNodeOnlineWindowsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_node_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetNodeOnlineWindowsResponse.ProtoReflect.Descriptor instead.
+func (*SetNodeOnlineWindowsResponse) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{9}
+}
+
 // SetNodeTagsRequest names the node and its new tags.
 type SetNodeTagsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -457,7 +549,7 @@ type SetNodeTagsRequest struct {
 
 func (x *SetNodeTagsRequest) Reset() {
 	*x = SetNodeTagsRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[8]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -469,7 +561,7 @@ func (x *SetNodeTagsRequest) String() string {
 func (*SetNodeTagsRequest) ProtoMessage() {}
 
 func (x *SetNodeTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[8]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -482,7 +574,7 @@ func (x *SetNodeTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetNodeTagsRequest.ProtoReflect.Descriptor instead.
 func (*SetNodeTagsRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{8}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetNodeTagsRequest) GetNodeId() string {
@@ -508,7 +600,7 @@ type SetNodeTagsResponse struct {
 
 func (x *SetNodeTagsResponse) Reset() {
 	*x = SetNodeTagsResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[9]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -520,7 +612,7 @@ func (x *SetNodeTagsResponse) String() string {
 func (*SetNodeTagsResponse) ProtoMessage() {}
 
 func (x *SetNodeTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[9]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -533,7 +625,7 @@ func (x *SetNodeTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetNodeTagsResponse.ProtoReflect.Descriptor instead.
 func (*SetNodeTagsResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{9}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{11}
 }
 
 // UnlockNodeRequest names the node.
@@ -547,7 +639,7 @@ type UnlockNodeRequest struct {
 
 func (x *UnlockNodeRequest) Reset() {
 	*x = UnlockNodeRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[10]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -559,7 +651,7 @@ func (x *UnlockNodeRequest) String() string {
 func (*UnlockNodeRequest) ProtoMessage() {}
 
 func (x *UnlockNodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[10]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -572,7 +664,7 @@ func (x *UnlockNodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockNodeRequest.ProtoReflect.Descriptor instead.
 func (*UnlockNodeRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{10}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UnlockNodeRequest) GetNodeId() string {
@@ -591,7 +683,7 @@ type UnlockNodeResponse struct {
 
 func (x *UnlockNodeResponse) Reset() {
 	*x = UnlockNodeResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[11]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -603,7 +695,7 @@ func (x *UnlockNodeResponse) String() string {
 func (*UnlockNodeResponse) ProtoMessage() {}
 
 func (x *UnlockNodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[11]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -616,7 +708,7 @@ func (x *UnlockNodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockNodeResponse.ProtoReflect.Descriptor instead.
 func (*UnlockNodeResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{11}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{13}
 }
 
 // AllowNodeTakeoverRequest names the node.
@@ -630,7 +722,7 @@ type AllowNodeTakeoverRequest struct {
 
 func (x *AllowNodeTakeoverRequest) Reset() {
 	*x = AllowNodeTakeoverRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[12]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -642,7 +734,7 @@ func (x *AllowNodeTakeoverRequest) String() string {
 func (*AllowNodeTakeoverRequest) ProtoMessage() {}
 
 func (x *AllowNodeTakeoverRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[12]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -655,7 +747,7 @@ func (x *AllowNodeTakeoverRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllowNodeTakeoverRequest.ProtoReflect.Descriptor instead.
 func (*AllowNodeTakeoverRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{12}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AllowNodeTakeoverRequest) GetNodeId() string {
@@ -676,7 +768,7 @@ type AllowNodeTakeoverResponse struct {
 
 func (x *AllowNodeTakeoverResponse) Reset() {
 	*x = AllowNodeTakeoverResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[13]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -688,7 +780,7 @@ func (x *AllowNodeTakeoverResponse) String() string {
 func (*AllowNodeTakeoverResponse) ProtoMessage() {}
 
 func (x *AllowNodeTakeoverResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[13]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -701,7 +793,7 @@ func (x *AllowNodeTakeoverResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllowNodeTakeoverResponse.ProtoReflect.Descriptor instead.
 func (*AllowNodeTakeoverResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{13}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AllowNodeTakeoverResponse) GetUntil() *timestamppb.Timestamp {
@@ -731,7 +823,7 @@ type RotateNodeKeysRequest struct {
 
 func (x *RotateNodeKeysRequest) Reset() {
 	*x = RotateNodeKeysRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[14]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -743,7 +835,7 @@ func (x *RotateNodeKeysRequest) String() string {
 func (*RotateNodeKeysRequest) ProtoMessage() {}
 
 func (x *RotateNodeKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[14]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -756,7 +848,7 @@ func (x *RotateNodeKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateNodeKeysRequest.ProtoReflect.Descriptor instead.
 func (*RotateNodeKeysRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{14}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RotateNodeKeysRequest) GetTarget() isRotateNodeKeysRequest_Target {
@@ -836,7 +928,7 @@ type NodeIDs struct {
 
 func (x *NodeIDs) Reset() {
 	*x = NodeIDs{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[15]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -848,7 +940,7 @@ func (x *NodeIDs) String() string {
 func (*NodeIDs) ProtoMessage() {}
 
 func (x *NodeIDs) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[15]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,7 +953,7 @@ func (x *NodeIDs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeIDs.ProtoReflect.Descriptor instead.
 func (*NodeIDs) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{15}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *NodeIDs) GetIds() []string {
@@ -887,7 +979,7 @@ type RotateNodeKeysResponse struct {
 
 func (x *RotateNodeKeysResponse) Reset() {
 	*x = RotateNodeKeysResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[16]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -899,7 +991,7 @@ func (x *RotateNodeKeysResponse) String() string {
 func (*RotateNodeKeysResponse) ProtoMessage() {}
 
 func (x *RotateNodeKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[16]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -912,7 +1004,7 @@ func (x *RotateNodeKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateNodeKeysResponse.ProtoReflect.Descriptor instead.
 func (*RotateNodeKeysResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{16}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RotateNodeKeysResponse) GetOnline() int32 {
@@ -947,7 +1039,7 @@ type GetNodeRequest struct {
 
 func (x *GetNodeRequest) Reset() {
 	*x = GetNodeRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[17]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -959,7 +1051,7 @@ func (x *GetNodeRequest) String() string {
 func (*GetNodeRequest) ProtoMessage() {}
 
 func (x *GetNodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[17]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -972,7 +1064,7 @@ func (x *GetNodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNodeRequest.ProtoReflect.Descriptor instead.
 func (*GetNodeRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{17}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetNodeRequest) GetNodeId() string {
@@ -993,7 +1085,7 @@ type GetNodeResponse struct {
 
 func (x *GetNodeResponse) Reset() {
 	*x = GetNodeResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[18]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1005,7 +1097,7 @@ func (x *GetNodeResponse) String() string {
 func (*GetNodeResponse) ProtoMessage() {}
 
 func (x *GetNodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[18]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1018,7 +1110,7 @@ func (x *GetNodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNodeResponse.ProtoReflect.Descriptor instead.
 func (*GetNodeResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{18}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetNodeResponse) GetNode() *Node {
@@ -1084,13 +1176,20 @@ type Node struct {
 	DeactivatedAt *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=deactivated_at,json=deactivatedAt,proto3" json:"deactivated_at,omitempty"`
 	// deletion_due_at is set while the node is scheduled for deletion: then it and its data go.
 	DeletionDueAt *timestamppb.Timestamp `protobuf:"bytes,24,opt,name=deletion_due_at,json=deletionDueAt,proto3" json:"deletion_due_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// online_windows: the node comes online in each of them (V1.1-02, ADR 0048); none means it
+	// always runs.
+	OnlineWindows []*OnlineWindow `protobuf:"bytes,25,rep,name=online_windows,json=onlineWindows,proto3" json:"online_windows,omitempty"`
+	// scheduled_off: offline as planned, outside its windows or after it came in one; no outage.
+	ScheduledOff bool `protobuf:"varint,26,opt,name=scheduled_off,json=scheduledOff,proto3" json:"scheduled_off,omitempty"`
+	// next_window_time is the start of its next online window.
+	NextWindowTime *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=next_window_time,json=nextWindowTime,proto3" json:"next_window_time,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Node) Reset() {
 	*x = Node{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[19]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1102,7 +1201,7 @@ func (x *Node) String() string {
 func (*Node) ProtoMessage() {}
 
 func (x *Node) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[19]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1115,7 +1214,7 @@ func (x *Node) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Node.ProtoReflect.Descriptor instead.
 func (*Node) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{19}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Node) GetId() string {
@@ -1286,6 +1385,27 @@ func (x *Node) GetDeletionDueAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Node) GetOnlineWindows() []*OnlineWindow {
+	if x != nil {
+		return x.OnlineWindows
+	}
+	return nil
+}
+
+func (x *Node) GetScheduledOff() bool {
+	if x != nil {
+		return x.ScheduledOff
+	}
+	return false
+}
+
+func (x *Node) GetNextWindowTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextWindowTime
+	}
+	return nil
+}
+
 // ListFilesystemsRequest names the node.
 type ListFilesystemsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1297,7 +1417,7 @@ type ListFilesystemsRequest struct {
 
 func (x *ListFilesystemsRequest) Reset() {
 	*x = ListFilesystemsRequest{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[20]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1309,7 +1429,7 @@ func (x *ListFilesystemsRequest) String() string {
 func (*ListFilesystemsRequest) ProtoMessage() {}
 
 func (x *ListFilesystemsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[20]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1322,7 +1442,7 @@ func (x *ListFilesystemsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesystemsRequest.ProtoReflect.Descriptor instead.
 func (*ListFilesystemsRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{20}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListFilesystemsRequest) GetNodeId() string {
@@ -1343,7 +1463,7 @@ type ListFilesystemsResponse struct {
 
 func (x *ListFilesystemsResponse) Reset() {
 	*x = ListFilesystemsResponse{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[21]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1355,7 +1475,7 @@ func (x *ListFilesystemsResponse) String() string {
 func (*ListFilesystemsResponse) ProtoMessage() {}
 
 func (x *ListFilesystemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[21]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1368,7 +1488,7 @@ func (x *ListFilesystemsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesystemsResponse.ProtoReflect.Descriptor instead.
 func (*ListFilesystemsResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{21}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListFilesystemsResponse) GetFilesystems() []*Filesystem {
@@ -1405,7 +1525,7 @@ type Filesystem struct {
 
 func (x *Filesystem) Reset() {
 	*x = Filesystem{}
-	mi := &file_sermon_web_v1_node_proto_msgTypes[22]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1417,7 +1537,7 @@ func (x *Filesystem) String() string {
 func (*Filesystem) ProtoMessage() {}
 
 func (x *Filesystem) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_node_proto_msgTypes[22]
+	mi := &file_sermon_web_v1_node_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1430,7 +1550,7 @@ func (x *Filesystem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Filesystem.ProtoReflect.Descriptor instead.
 func (*Filesystem) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{22}
+	return file_sermon_web_v1_node_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Filesystem) GetMountpoint() string {
@@ -1516,7 +1636,11 @@ const file_sermon_web_v1_node_proto_rawDesc = "" +
 	"\x0fdeletion_due_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\rdeletionDueAt\">\n" +
 	"\x19CancelNodeDeletionRequest\x12!\n" +
 	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\"\x1c\n" +
-	"\x1aCancelNodeDeletionResponse\"\x82\x02\n" +
+	"\x1aCancelNodeDeletionResponse\"\x81\x01\n" +
+	"\x1bSetNodeOnlineWindowsRequest\x12!\n" +
+	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\x12?\n" +
+	"\awindows\x18\x02 \x03(\v2\x1b.sermon.web.v1.OnlineWindowB\b\xbaH\x05\x92\x01\x02\x10\x0eR\awindows\"\x1e\n" +
+	"\x1cSetNodeOnlineWindowsResponse\"\x82\x02\n" +
 	"\x12SetNodeTagsRequest\x12!\n" +
 	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\x12\x8f\x01\n" +
 	"\x04tags\x18\x02 \x03(\v2+.sermon.web.v1.SetNodeTagsRequest.TagsEntryBN\xbaHK\x9a\x01H\x10\x10\"\x1br\x192\x17^[a-z][a-z0-9_-]{0,31}$*'r%2#^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,62}$R\x04tags\x1a7\n" +
@@ -1547,7 +1671,7 @@ const file_sermon_web_v1_node_proto_rawDesc = "" +
 	"\x0eGetNodeRequest\x12!\n" +
 	"\anode_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06nodeId\":\n" +
 	"\x0fGetNodeResponse\x12'\n" +
-	"\x04node\x18\x01 \x01(\v2\x13.sermon.web.v1.NodeR\x04node\"\xaa\b\n" +
+	"\x04node\x18\x01 \x01(\v2\x13.sermon.web.v1.NodeR\x04node\"\xd9\t\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12\x19\n" +
@@ -1579,7 +1703,10 @@ const file_sermon_web_v1_node_proto_rawDesc = "" +
 	"\vlogs_vetoed\x18\x16 \x01(\bR\n" +
 	"logsVetoed\x12A\n" +
 	"\x0edeactivated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\rdeactivatedAt\x12B\n" +
-	"\x0fdeletion_due_at\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\rdeletionDueAt\x1a7\n" +
+	"\x0fdeletion_due_at\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\rdeletionDueAt\x12B\n" +
+	"\x0eonline_windows\x18\x19 \x03(\v2\x1b.sermon.web.v1.OnlineWindowR\ronlineWindows\x12#\n" +
+	"\rscheduled_off\x18\x1a \x01(\bR\fscheduledOff\x12D\n" +
+	"\x10next_window_time\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampR\x0enextWindowTime\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\";\n" +
@@ -1610,7 +1737,7 @@ const file_sermon_web_v1_node_proto_rawDesc = "" +
 	"\x17SECURITY_SOURCE_JOURNAL\x10\x01\x12!\n" +
 	"\x1dSECURITY_SOURCE_FILE_VERIFIED\x10\x02\x12#\n" +
 	"\x1fSECURITY_SOURCE_FILE_UNVERIFIED\x10\x03\x12\x18\n" +
-	"\x14SECURITY_SOURCE_NONE\x10\x042\x93\a\n" +
+	"\x14SECURITY_SOURCE_NONE\x10\x042\x84\b\n" +
 	"\vNodeService\x12H\n" +
 	"\aGetNode\x12\x1d.sermon.web.v1.GetNodeRequest\x1a\x1e.sermon.web.v1.GetNodeResponse\x12`\n" +
 	"\x0fListFilesystems\x12%.sermon.web.v1.ListFilesystemsRequest\x1a&.sermon.web.v1.ListFilesystemsResponse\x12]\n" +
@@ -1618,7 +1745,8 @@ const file_sermon_web_v1_node_proto_rawDesc = "" +
 	"\n" +
 	"UnlockNode\x12 .sermon.web.v1.UnlockNodeRequest\x1a!.sermon.web.v1.UnlockNodeResponse\x12f\n" +
 	"\x11AllowNodeTakeover\x12'.sermon.web.v1.AllowNodeTakeoverRequest\x1a(.sermon.web.v1.AllowNodeTakeoverResponse\x12T\n" +
-	"\vSetNodeTags\x12!.sermon.web.v1.SetNodeTagsRequest\x1a\".sermon.web.v1.SetNodeTagsResponse\x12]\n" +
+	"\vSetNodeTags\x12!.sermon.web.v1.SetNodeTagsRequest\x1a\".sermon.web.v1.SetNodeTagsResponse\x12o\n" +
+	"\x14SetNodeOnlineWindows\x12*.sermon.web.v1.SetNodeOnlineWindowsRequest\x1a+.sermon.web.v1.SetNodeOnlineWindowsResponse\x12]\n" +
 	"\x0eDeactivateNode\x12$.sermon.web.v1.DeactivateNodeRequest\x1a%.sermon.web.v1.DeactivateNodeResponse\x12Q\n" +
 	"\n" +
 	"DeleteNode\x12 .sermon.web.v1.DeleteNodeRequest\x1a!.sermon.web.v1.DeleteNodeResponse\x12i\n" +
@@ -1639,79 +1767,87 @@ func file_sermon_web_v1_node_proto_rawDescGZIP() []byte {
 }
 
 var file_sermon_web_v1_node_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_sermon_web_v1_node_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_sermon_web_v1_node_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_sermon_web_v1_node_proto_goTypes = []any{
-	(SecuritySource)(0),                // 0: sermon.web.v1.SecuritySource
-	(*MoveNodeRequest)(nil),            // 1: sermon.web.v1.MoveNodeRequest
-	(*MoveNodeResponse)(nil),           // 2: sermon.web.v1.MoveNodeResponse
-	(*DeactivateNodeRequest)(nil),      // 3: sermon.web.v1.DeactivateNodeRequest
-	(*DeactivateNodeResponse)(nil),     // 4: sermon.web.v1.DeactivateNodeResponse
-	(*DeleteNodeRequest)(nil),          // 5: sermon.web.v1.DeleteNodeRequest
-	(*DeleteNodeResponse)(nil),         // 6: sermon.web.v1.DeleteNodeResponse
-	(*CancelNodeDeletionRequest)(nil),  // 7: sermon.web.v1.CancelNodeDeletionRequest
-	(*CancelNodeDeletionResponse)(nil), // 8: sermon.web.v1.CancelNodeDeletionResponse
-	(*SetNodeTagsRequest)(nil),         // 9: sermon.web.v1.SetNodeTagsRequest
-	(*SetNodeTagsResponse)(nil),        // 10: sermon.web.v1.SetNodeTagsResponse
-	(*UnlockNodeRequest)(nil),          // 11: sermon.web.v1.UnlockNodeRequest
-	(*UnlockNodeResponse)(nil),         // 12: sermon.web.v1.UnlockNodeResponse
-	(*AllowNodeTakeoverRequest)(nil),   // 13: sermon.web.v1.AllowNodeTakeoverRequest
-	(*AllowNodeTakeoverResponse)(nil),  // 14: sermon.web.v1.AllowNodeTakeoverResponse
-	(*RotateNodeKeysRequest)(nil),      // 15: sermon.web.v1.RotateNodeKeysRequest
-	(*NodeIDs)(nil),                    // 16: sermon.web.v1.NodeIDs
-	(*RotateNodeKeysResponse)(nil),     // 17: sermon.web.v1.RotateNodeKeysResponse
-	(*GetNodeRequest)(nil),             // 18: sermon.web.v1.GetNodeRequest
-	(*GetNodeResponse)(nil),            // 19: sermon.web.v1.GetNodeResponse
-	(*Node)(nil),                       // 20: sermon.web.v1.Node
-	(*ListFilesystemsRequest)(nil),     // 21: sermon.web.v1.ListFilesystemsRequest
-	(*ListFilesystemsResponse)(nil),    // 22: sermon.web.v1.ListFilesystemsResponse
-	(*Filesystem)(nil),                 // 23: sermon.web.v1.Filesystem
-	nil,                                // 24: sermon.web.v1.SetNodeTagsRequest.TagsEntry
-	nil,                                // 25: sermon.web.v1.Node.TagsEntry
-	(*timestamppb.Timestamp)(nil),      // 26: google.protobuf.Timestamp
-	(*KeyFigures)(nil),                 // 27: sermon.web.v1.KeyFigures
+	(SecuritySource)(0),                  // 0: sermon.web.v1.SecuritySource
+	(*MoveNodeRequest)(nil),              // 1: sermon.web.v1.MoveNodeRequest
+	(*MoveNodeResponse)(nil),             // 2: sermon.web.v1.MoveNodeResponse
+	(*DeactivateNodeRequest)(nil),        // 3: sermon.web.v1.DeactivateNodeRequest
+	(*DeactivateNodeResponse)(nil),       // 4: sermon.web.v1.DeactivateNodeResponse
+	(*DeleteNodeRequest)(nil),            // 5: sermon.web.v1.DeleteNodeRequest
+	(*DeleteNodeResponse)(nil),           // 6: sermon.web.v1.DeleteNodeResponse
+	(*CancelNodeDeletionRequest)(nil),    // 7: sermon.web.v1.CancelNodeDeletionRequest
+	(*CancelNodeDeletionResponse)(nil),   // 8: sermon.web.v1.CancelNodeDeletionResponse
+	(*SetNodeOnlineWindowsRequest)(nil),  // 9: sermon.web.v1.SetNodeOnlineWindowsRequest
+	(*SetNodeOnlineWindowsResponse)(nil), // 10: sermon.web.v1.SetNodeOnlineWindowsResponse
+	(*SetNodeTagsRequest)(nil),           // 11: sermon.web.v1.SetNodeTagsRequest
+	(*SetNodeTagsResponse)(nil),          // 12: sermon.web.v1.SetNodeTagsResponse
+	(*UnlockNodeRequest)(nil),            // 13: sermon.web.v1.UnlockNodeRequest
+	(*UnlockNodeResponse)(nil),           // 14: sermon.web.v1.UnlockNodeResponse
+	(*AllowNodeTakeoverRequest)(nil),     // 15: sermon.web.v1.AllowNodeTakeoverRequest
+	(*AllowNodeTakeoverResponse)(nil),    // 16: sermon.web.v1.AllowNodeTakeoverResponse
+	(*RotateNodeKeysRequest)(nil),        // 17: sermon.web.v1.RotateNodeKeysRequest
+	(*NodeIDs)(nil),                      // 18: sermon.web.v1.NodeIDs
+	(*RotateNodeKeysResponse)(nil),       // 19: sermon.web.v1.RotateNodeKeysResponse
+	(*GetNodeRequest)(nil),               // 20: sermon.web.v1.GetNodeRequest
+	(*GetNodeResponse)(nil),              // 21: sermon.web.v1.GetNodeResponse
+	(*Node)(nil),                         // 22: sermon.web.v1.Node
+	(*ListFilesystemsRequest)(nil),       // 23: sermon.web.v1.ListFilesystemsRequest
+	(*ListFilesystemsResponse)(nil),      // 24: sermon.web.v1.ListFilesystemsResponse
+	(*Filesystem)(nil),                   // 25: sermon.web.v1.Filesystem
+	nil,                                  // 26: sermon.web.v1.SetNodeTagsRequest.TagsEntry
+	nil,                                  // 27: sermon.web.v1.Node.TagsEntry
+	(*timestamppb.Timestamp)(nil),        // 28: google.protobuf.Timestamp
+	(*OnlineWindow)(nil),                 // 29: sermon.web.v1.OnlineWindow
+	(*KeyFigures)(nil),                   // 30: sermon.web.v1.KeyFigures
 }
 var file_sermon_web_v1_node_proto_depIdxs = []int32{
-	26, // 0: sermon.web.v1.DeleteNodeResponse.deletion_due_at:type_name -> google.protobuf.Timestamp
-	24, // 1: sermon.web.v1.SetNodeTagsRequest.tags:type_name -> sermon.web.v1.SetNodeTagsRequest.TagsEntry
-	26, // 2: sermon.web.v1.AllowNodeTakeoverResponse.until:type_name -> google.protobuf.Timestamp
-	16, // 3: sermon.web.v1.RotateNodeKeysRequest.nodes:type_name -> sermon.web.v1.NodeIDs
-	20, // 4: sermon.web.v1.GetNodeResponse.node:type_name -> sermon.web.v1.Node
-	26, // 5: sermon.web.v1.Node.enrolled_at:type_name -> google.protobuf.Timestamp
-	26, // 6: sermon.web.v1.Node.last_seen_at:type_name -> google.protobuf.Timestamp
-	27, // 7: sermon.web.v1.Node.figures:type_name -> sermon.web.v1.KeyFigures
-	26, // 8: sermon.web.v1.Node.locked_at:type_name -> google.protobuf.Timestamp
-	26, // 9: sermon.web.v1.Node.takeover_until:type_name -> google.protobuf.Timestamp
-	25, // 10: sermon.web.v1.Node.tags:type_name -> sermon.web.v1.Node.TagsEntry
-	0,  // 11: sermon.web.v1.Node.security_source:type_name -> sermon.web.v1.SecuritySource
-	26, // 12: sermon.web.v1.Node.deactivated_at:type_name -> google.protobuf.Timestamp
-	26, // 13: sermon.web.v1.Node.deletion_due_at:type_name -> google.protobuf.Timestamp
-	23, // 14: sermon.web.v1.ListFilesystemsResponse.filesystems:type_name -> sermon.web.v1.Filesystem
-	26, // 15: sermon.web.v1.Filesystem.full_at:type_name -> google.protobuf.Timestamp
-	18, // 16: sermon.web.v1.NodeService.GetNode:input_type -> sermon.web.v1.GetNodeRequest
-	21, // 17: sermon.web.v1.NodeService.ListFilesystems:input_type -> sermon.web.v1.ListFilesystemsRequest
-	15, // 18: sermon.web.v1.NodeService.RotateNodeKeys:input_type -> sermon.web.v1.RotateNodeKeysRequest
-	11, // 19: sermon.web.v1.NodeService.UnlockNode:input_type -> sermon.web.v1.UnlockNodeRequest
-	13, // 20: sermon.web.v1.NodeService.AllowNodeTakeover:input_type -> sermon.web.v1.AllowNodeTakeoverRequest
-	9,  // 21: sermon.web.v1.NodeService.SetNodeTags:input_type -> sermon.web.v1.SetNodeTagsRequest
-	3,  // 22: sermon.web.v1.NodeService.DeactivateNode:input_type -> sermon.web.v1.DeactivateNodeRequest
-	5,  // 23: sermon.web.v1.NodeService.DeleteNode:input_type -> sermon.web.v1.DeleteNodeRequest
-	7,  // 24: sermon.web.v1.NodeService.CancelNodeDeletion:input_type -> sermon.web.v1.CancelNodeDeletionRequest
-	1,  // 25: sermon.web.v1.NodeService.MoveNode:input_type -> sermon.web.v1.MoveNodeRequest
-	19, // 26: sermon.web.v1.NodeService.GetNode:output_type -> sermon.web.v1.GetNodeResponse
-	22, // 27: sermon.web.v1.NodeService.ListFilesystems:output_type -> sermon.web.v1.ListFilesystemsResponse
-	17, // 28: sermon.web.v1.NodeService.RotateNodeKeys:output_type -> sermon.web.v1.RotateNodeKeysResponse
-	12, // 29: sermon.web.v1.NodeService.UnlockNode:output_type -> sermon.web.v1.UnlockNodeResponse
-	14, // 30: sermon.web.v1.NodeService.AllowNodeTakeover:output_type -> sermon.web.v1.AllowNodeTakeoverResponse
-	10, // 31: sermon.web.v1.NodeService.SetNodeTags:output_type -> sermon.web.v1.SetNodeTagsResponse
-	4,  // 32: sermon.web.v1.NodeService.DeactivateNode:output_type -> sermon.web.v1.DeactivateNodeResponse
-	6,  // 33: sermon.web.v1.NodeService.DeleteNode:output_type -> sermon.web.v1.DeleteNodeResponse
-	8,  // 34: sermon.web.v1.NodeService.CancelNodeDeletion:output_type -> sermon.web.v1.CancelNodeDeletionResponse
-	2,  // 35: sermon.web.v1.NodeService.MoveNode:output_type -> sermon.web.v1.MoveNodeResponse
-	26, // [26:36] is the sub-list for method output_type
-	16, // [16:26] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	28, // 0: sermon.web.v1.DeleteNodeResponse.deletion_due_at:type_name -> google.protobuf.Timestamp
+	29, // 1: sermon.web.v1.SetNodeOnlineWindowsRequest.windows:type_name -> sermon.web.v1.OnlineWindow
+	26, // 2: sermon.web.v1.SetNodeTagsRequest.tags:type_name -> sermon.web.v1.SetNodeTagsRequest.TagsEntry
+	28, // 3: sermon.web.v1.AllowNodeTakeoverResponse.until:type_name -> google.protobuf.Timestamp
+	18, // 4: sermon.web.v1.RotateNodeKeysRequest.nodes:type_name -> sermon.web.v1.NodeIDs
+	22, // 5: sermon.web.v1.GetNodeResponse.node:type_name -> sermon.web.v1.Node
+	28, // 6: sermon.web.v1.Node.enrolled_at:type_name -> google.protobuf.Timestamp
+	28, // 7: sermon.web.v1.Node.last_seen_at:type_name -> google.protobuf.Timestamp
+	30, // 8: sermon.web.v1.Node.figures:type_name -> sermon.web.v1.KeyFigures
+	28, // 9: sermon.web.v1.Node.locked_at:type_name -> google.protobuf.Timestamp
+	28, // 10: sermon.web.v1.Node.takeover_until:type_name -> google.protobuf.Timestamp
+	27, // 11: sermon.web.v1.Node.tags:type_name -> sermon.web.v1.Node.TagsEntry
+	0,  // 12: sermon.web.v1.Node.security_source:type_name -> sermon.web.v1.SecuritySource
+	28, // 13: sermon.web.v1.Node.deactivated_at:type_name -> google.protobuf.Timestamp
+	28, // 14: sermon.web.v1.Node.deletion_due_at:type_name -> google.protobuf.Timestamp
+	29, // 15: sermon.web.v1.Node.online_windows:type_name -> sermon.web.v1.OnlineWindow
+	28, // 16: sermon.web.v1.Node.next_window_time:type_name -> google.protobuf.Timestamp
+	25, // 17: sermon.web.v1.ListFilesystemsResponse.filesystems:type_name -> sermon.web.v1.Filesystem
+	28, // 18: sermon.web.v1.Filesystem.full_at:type_name -> google.protobuf.Timestamp
+	20, // 19: sermon.web.v1.NodeService.GetNode:input_type -> sermon.web.v1.GetNodeRequest
+	23, // 20: sermon.web.v1.NodeService.ListFilesystems:input_type -> sermon.web.v1.ListFilesystemsRequest
+	17, // 21: sermon.web.v1.NodeService.RotateNodeKeys:input_type -> sermon.web.v1.RotateNodeKeysRequest
+	13, // 22: sermon.web.v1.NodeService.UnlockNode:input_type -> sermon.web.v1.UnlockNodeRequest
+	15, // 23: sermon.web.v1.NodeService.AllowNodeTakeover:input_type -> sermon.web.v1.AllowNodeTakeoverRequest
+	11, // 24: sermon.web.v1.NodeService.SetNodeTags:input_type -> sermon.web.v1.SetNodeTagsRequest
+	9,  // 25: sermon.web.v1.NodeService.SetNodeOnlineWindows:input_type -> sermon.web.v1.SetNodeOnlineWindowsRequest
+	3,  // 26: sermon.web.v1.NodeService.DeactivateNode:input_type -> sermon.web.v1.DeactivateNodeRequest
+	5,  // 27: sermon.web.v1.NodeService.DeleteNode:input_type -> sermon.web.v1.DeleteNodeRequest
+	7,  // 28: sermon.web.v1.NodeService.CancelNodeDeletion:input_type -> sermon.web.v1.CancelNodeDeletionRequest
+	1,  // 29: sermon.web.v1.NodeService.MoveNode:input_type -> sermon.web.v1.MoveNodeRequest
+	21, // 30: sermon.web.v1.NodeService.GetNode:output_type -> sermon.web.v1.GetNodeResponse
+	24, // 31: sermon.web.v1.NodeService.ListFilesystems:output_type -> sermon.web.v1.ListFilesystemsResponse
+	19, // 32: sermon.web.v1.NodeService.RotateNodeKeys:output_type -> sermon.web.v1.RotateNodeKeysResponse
+	14, // 33: sermon.web.v1.NodeService.UnlockNode:output_type -> sermon.web.v1.UnlockNodeResponse
+	16, // 34: sermon.web.v1.NodeService.AllowNodeTakeover:output_type -> sermon.web.v1.AllowNodeTakeoverResponse
+	12, // 35: sermon.web.v1.NodeService.SetNodeTags:output_type -> sermon.web.v1.SetNodeTagsResponse
+	10, // 36: sermon.web.v1.NodeService.SetNodeOnlineWindows:output_type -> sermon.web.v1.SetNodeOnlineWindowsResponse
+	4,  // 37: sermon.web.v1.NodeService.DeactivateNode:output_type -> sermon.web.v1.DeactivateNodeResponse
+	6,  // 38: sermon.web.v1.NodeService.DeleteNode:output_type -> sermon.web.v1.DeleteNodeResponse
+	8,  // 39: sermon.web.v1.NodeService.CancelNodeDeletion:output_type -> sermon.web.v1.CancelNodeDeletionResponse
+	2,  // 40: sermon.web.v1.NodeService.MoveNode:output_type -> sermon.web.v1.MoveNodeResponse
+	30, // [30:41] is the sub-list for method output_type
+	19, // [19:30] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_sermon_web_v1_node_proto_init() }
@@ -1720,7 +1856,7 @@ func file_sermon_web_v1_node_proto_init() {
 		return
 	}
 	file_sermon_web_v1_fleet_proto_init()
-	file_sermon_web_v1_node_proto_msgTypes[14].OneofWrappers = []any{
+	file_sermon_web_v1_node_proto_msgTypes[16].OneofWrappers = []any{
 		(*RotateNodeKeysRequest_Nodes)(nil),
 		(*RotateNodeKeysRequest_GroupId)(nil),
 		(*RotateNodeKeysRequest_Organization)(nil),
@@ -1731,7 +1867,7 @@ func file_sermon_web_v1_node_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sermon_web_v1_node_proto_rawDesc), len(file_sermon_web_v1_node_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   25,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

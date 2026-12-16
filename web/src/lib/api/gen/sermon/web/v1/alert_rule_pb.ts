@@ -128,8 +128,10 @@ export const LocalizedTextSchema: GenMessage<LocalizedText> = /*@__PURE__*/
  */
 export type AlertRuleSpec = Message<"sermon.web.v1.AlertRuleSpec"> & {
   /**
-   * type is threshold, rate, absence, state, prediction, event or anomaly. An anomaly rule compares
-   * a node's anomaly rate (0..1, ADR 0037) aggregated over window (avg or max); it takes no metric.
+   * type is threshold, rate, absence, state, prediction, event, anomaly or window. An anomaly rule
+   * compares a node's anomaly rate (0..1, ADR 0037) aggregated over window (avg or max); it takes no
+   * metric. A window rule compares the seconds since the last contact of a node with online windows
+   * that missed its last window (ADR 0048); it takes no metric either.
    *
    * @generated from field: string type = 1;
    */

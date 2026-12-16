@@ -17,6 +17,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/metrics"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/role"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tag"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
@@ -67,6 +68,10 @@ type Node struct {
 	TakeoverUntil *time.Time
 	// Tags are the free key=value pairs admins set (M2-29).
 	Tags tag.Tags
+	// OnlineWindows: the node comes online in each of them and may be off otherwise (V1.1-02,
+	// ADR 0048); none means it always runs. OnlineWindowsSetAt is their last change.
+	OnlineWindows      schedule.Windows
+	OnlineWindowsSetAt *time.Time
 	// Modules are the modules it runs: enabled for its group and built into its agent (M5-20).
 	Modules []string
 	// LearningSince is when SerMon began to learn the node's login sources (M3-16): its
@@ -77,6 +82,24 @@ type Node struct {
 	// DeactivatedAt is set while the node is deactivated, DeletionDueAt while it is scheduled for
 	// deletion (M5-29, ADR 0041).
 	DeactivatedAt, DeletionDueAt *time.Time
+}
+
+// Scheduled reports whether the node runs only at times, in its online windows (ADR 0048).
+func (n Node) Scheduled() bool { return len(n.OnlineWindows) > 0 }
+
+// MissedWindow reports whether a node with online windows has not reported since the start of its
+// last window that ended by now (ADR 0048). Windows that began before the last change of the
+// windows or before the enrollment don't count, nor does a node never seen.
+func (n Node) MissedWindow(now time.Time) bool {
+	if !n.Scheduled() || n.LastSeenAt == nil {
+		return false
+	}
+	start, _, ended := n.OnlineWindows.LastEnded(now)
+	switch {
+	case !ended, start.Before(n.EnrolledAt), n.OnlineWindowsSetAt != nil && start.Before(*n.OnlineWindowsSetAt):
+		return false
+	}
+	return n.LastSeenAt.Before(start)
 }
 
 // Deactivated reports whether the node is deactivated (also when scheduled for deletion).
@@ -107,12 +130,18 @@ type NodeStatus struct {
 	Node
 	Online  bool
 	Figures Figures
+	// ScheduledOff: offline with online windows and no missed window (ADR 0048), no outage.
+	// NextWindow is the start of its next online window.
+	ScheduledOff bool
+	NextWindow   *time.Time
 }
 
 // Summary is the fleet overview.
 type Summary struct {
 	Nodes           []NodeStatus
 	Online, Offline int
+	// ScheduledOff counts the nodes off as planned (ADR 0048); they are not in Offline.
+	ScheduledOff int
 }
 
 // Filesystem is one mounted file system.
@@ -173,13 +202,16 @@ func (s *Service) Summary(ctx context.Context, c access.Caller, group *tenant.Gr
 	now := s.now()
 	summary := Summary{Nodes: make([]NodeStatus, 0, len(nodes))}
 	for _, n := range nodes {
-		online := ingest.Online(n.LastSeenAt, now)
-		if online {
+		st := status(n, figures[n.ID], now)
+		switch {
+		case st.Online:
 			summary.Online++
-		} else {
+		case st.ScheduledOff:
+			summary.ScheduledOff++
+		default:
 			summary.Offline++
 		}
-		summary.Nodes = append(summary.Nodes, NodeStatus{Node: n, Online: online, Figures: figures[n.ID]})
+		summary.Nodes = append(summary.Nodes, st)
 	}
 	return summary, nil
 }
@@ -194,7 +226,19 @@ func (s *Service) Node(ctx context.Context, c access.Caller, id identity.NodeID)
 	if err != nil {
 		return NodeStatus{}, err
 	}
-	return NodeStatus{Node: node, Online: ingest.Online(node.LastSeenAt, s.now()), Figures: figures[id]}, nil
+	return status(node, figures[id], s.now()), nil
+}
+
+// status is the node with its state at now.
+func status(n Node, f Figures, now time.Time) NodeStatus {
+	st := NodeStatus{Node: n, Online: ingest.Online(n.LastSeenAt, now), Figures: f}
+	if n.Scheduled() {
+		st.ScheduledOff = !st.Online && !n.MissedWindow(now)
+		if next, ok := n.OnlineWindows.Next(now); ok {
+			st.NextWindow = &next
+		}
+	}
+	return st
 }
 
 func (s *Service) node(ctx context.Context, c access.Caller, id identity.NodeID) (tenant.Scope, Node, error) {

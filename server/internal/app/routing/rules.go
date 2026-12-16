@@ -49,7 +49,7 @@ func unitOf(d ruleset.Definition) notify.Unit {
 	switch spec.GetType() {
 	case "event":
 		return notify.UnitCount
-	case "absence":
+	case "absence", "window":
 		return notify.UnitSeconds
 	case "prediction":
 		return notify.UnitHours

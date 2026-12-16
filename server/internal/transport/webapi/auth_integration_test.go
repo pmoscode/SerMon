@@ -275,6 +275,7 @@ func newStackWithMailer(t *testing.T, loginLimit int, mailer invitation.Mailer) 
 		Node: webapi.NewNodeHandler(rotation.NewService(postgres.NewRotationStore(pg), ca, time.Now,
 			rotation.WithOnDemand(postgres.NewRotationStore(pg), agentapi.NewSessions(0), authz.NewPolicy())), nodes, slog.New(slog.DiscardHandler)).
 			WithTagger(fleet.NewTagger(postgres.NewFleetStore(pg), authz.NewPolicy(), time.Now)).
+			WithWindowSetter(fleet.NewWindowSetter(postgres.NewFleetStore(pg), authz.NewPolicy(), time.Now)).
 			WithLifecycle(mustNodeLife(t, pg)).
 			WithMover(nodemove.NewService(postgres.NewNodeMoveStore(pg), authz.NewPolicy(), time.Now, agentapi.NewSessions(0))),
 		AgentCA: webapi.NewAgentCAHandler(ca, slog.New(slog.DiscardHandler)),

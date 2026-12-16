@@ -34,7 +34,8 @@ WHERE id = sqlc.arg(id);
 SELECT n.id, n.group_id, g.name AS group_name, n.hostname, n.os_id, n.os_version, n.kernel_release,
        n.architecture, n.cpu_count, n.memory_bytes, coalesce(n.agent_version, '')::text AS agent_version,
        n.created_at, n.last_seen_at, n.locked_at, coalesce(n.lock_reason, '')::text AS lock_reason,
-       coalesce(n.last_ip, '')::text AS last_ip, n.takeover_until, n.tags, n.security_source, n.logs_vetoed,
+       coalesce(n.last_ip, '')::text AS last_ip, n.takeover_until, n.tags, n.online_windows, n.online_windows_set_at,
+       n.security_source, n.logs_vetoed,
        n.learning_since, n.deactivated_at, n.deletion_due_at, u.availability AS update_availability, u.total_count AS update_total,
        u.security_count AS update_security, u.reboot_required AS update_reboot_required,
        -- The modules it runs (M5-20): enabled for its group and built into its agent.
@@ -60,6 +61,16 @@ FOR UPDATE;
 
 -- name: SetNodeTags :exec
 UPDATE nodes SET tags = sqlc.arg(tags) WHERE id = sqlc.arg(id);
+
+-- Online windows of nodes (V1.1-02). The node within the scope's groups, locked for the change.
+-- name: NodeOnlineWindowsForUpdate :one
+SELECT group_id, online_windows FROM nodes
+WHERE id = sqlc.arg(id) AND (sqlc.arg(all_groups)::boolean OR group_id = ANY (sqlc.arg(group_ids)::uuid[]))
+FOR UPDATE;
+
+-- name: SetNodeOnlineWindows :exec
+UPDATE nodes SET online_windows = sqlc.arg(online_windows), online_windows_set_at = sqlc.arg(set_at)
+WHERE id = sqlc.arg(id);
 
 -- name: VisibleNodeGroup :one
 -- The group of one node of the scope's groups (the live view, M3-29).

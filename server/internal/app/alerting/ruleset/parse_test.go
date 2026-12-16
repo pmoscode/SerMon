@@ -435,3 +435,37 @@ func TestParse_ModuleRules(t *testing.T) {
 		})
 	}
 }
+
+// The window rule (V1.1-02, ADR 0048): conditions on the seconds since the last contact, no
+// metric, no fields of other types.
+func TestParse_WindowRule(t *testing.T) {
+	doc := `apiVersion: sermon/v1
+kind: AlertRule
+metadata:
+  id: system.node.window_missed
+  name: { de: "Fenster verpasst", en: "Window missed" }
+  labels: { category: availability }
+spec:
+  type: window
+  critical: { op: ">", value: 0 }
+  help:
+    de: "Der Node kam nicht."
+    en: "The node did not come."
+`
+	def, err := ruleset.Parse([]byte(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w, ok := def.Rule.Evaluator.(alerting.WindowRule); !ok || w.Thresholds.Critical == nil || w.Thresholds.Critical.Value != 0 {
+		t.Errorf("rule = %+v", def.Rule.Evaluator)
+	}
+	for name, bad := range map[string]string{
+		"metric":           "  type: window\n  metric: sermon_cpu_utilization_ratio\n",
+		"window":           "  type: window\n  window: 5m\n",
+		"negative seconds": "  type: window\n  warning: { op: \">\", value: -1 }\n",
+	} {
+		if _, err := ruleset.Parse([]byte(strings.Replace(doc, "  type: window\n", bad, 1))); !errors.Is(err, alert.ErrInvalidRule) {
+			t.Errorf("%s: %v, want an invalid rule", name, err)
+		}
+	}
+}

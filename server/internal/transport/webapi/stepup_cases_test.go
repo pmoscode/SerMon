@@ -35,6 +35,7 @@ var stepUpRequired = map[string]string{
 	"/sermon.web.v1.NodeService/UnlockNode":                           "identities of nodes",
 	"/sermon.web.v1.NodeService/AllowNodeTakeover":                    "identities of nodes",
 	"/sermon.web.v1.NodeService/SetNodeTags":                          "tags select alert rules and routing",
+	"/sermon.web.v1.NodeService/SetNodeOnlineWindows":                 "turns offline and reboot alerts of a node off (ADR 0048)",
 	"/sermon.web.v1.NodeService/DeactivateNode":                       "revokes a node (M5-29)",
 	"/sermon.web.v1.AccessService/SetRetention":                       "deletes logs and events earlier (M5-30)",
 	"/sermon.web.v1.NodeService/DeleteNode":                           "deletes a node and its data (M5-29)",

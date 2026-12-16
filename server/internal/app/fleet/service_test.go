@@ -16,6 +16,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/metrics/memstore"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
 	"github.com/pmoscode/SerMon/server/internal/domain/role"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
 
@@ -299,5 +300,43 @@ func TestWatch_SendsEveryPointOnceAlsoWhenItArrivesLate(t *testing.T) {
 
 	if !errors.Is(err, context.Canceled) || !slices.Equal(points, []float64{1, 2}) {
 		t.Errorf("Watch() = %v with points %v, want 1 and 2 exactly once", err, points)
+	}
+}
+
+// Nodes with online windows (V1.1-02, ADR 0048): offline without a missed window they are
+// "scheduled off", not offline, with the start of their next window; one that missed its window is
+// offline.
+func TestSummary_ScheduledOffIsNoOutage(t *testing.T) {
+	recent, hourAgo, daysAgo := now.Add(-10*time.Second), now.Add(-time.Hour), now.Add(-48*time.Hour)
+	nightly := schedule.Windows{{Days: []time.Weekday{0, 1, 2, 3, 4, 5, 6}, Start: 2 * time.Hour, Duration: time.Hour, TimeZone: "UTC"}}
+	backup, missed := identity.NodeID(uuid.New()), identity.NodeID(uuid.New())
+	dir := directory{
+		{orgA, fleet.Node{ID: webN, Group: web, Hostname: "web-01", LastSeenAt: &recent, OnlineWindows: nightly}},
+		{orgA, fleet.Node{ID: backup, Group: web, Hostname: "backup-01", LastSeenAt: &hourAgo, OnlineWindows: nightly}},
+		{orgA, fleet.Node{ID: missed, Group: web, Hostname: "backup-02", LastSeenAt: &daysAgo, OnlineWindows: nightly}},
+		{orgA, fleet.Node{ID: dbN, Group: db, Hostname: "db-01", LastSeenAt: &hourAgo}},
+	}
+	clock := func() time.Time { return now }
+	svc := fleet.NewService(dir, metrics.NewReader(memstore.New(), metrics.NewRing(), clock), clock)
+	all, err := svc.Summary(context.Background(), adminA, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if all.Online != 1 || all.Offline != 2 || all.ScheduledOff != 1 {
+		t.Errorf("online %d, offline %d, scheduled off %d; want 1, 2, 1", all.Online, all.Offline, all.ScheduledOff)
+	}
+	tomorrow := time.Date(2026, 11, 20, 2, 0, 0, 0, time.UTC)
+	for _, n := range all.Nodes {
+		wantOff := n.ID == backup
+		if n.ScheduledOff != wantOff {
+			t.Errorf("%s: scheduled off %v, want %v", n.Hostname, n.ScheduledOff, wantOff)
+		}
+		if n.Scheduled() != (n.NextWindow != nil) || (n.NextWindow != nil && !n.NextWindow.Equal(tomorrow)) {
+			t.Errorf("%s: next window %v", n.Hostname, n.NextWindow)
+		}
+	}
+	node, err := svc.Node(context.Background(), adminA, backup)
+	if err != nil || !node.ScheduledOff || node.NextWindow == nil {
+		t.Errorf("Node() = %+v, %v", node, err)
 	}
 }

@@ -35,6 +35,11 @@ service NodeService {
   // matching in rules, notification policies and silences, never for rights. Needs admin on the
   // node's group and a recent re-authentication; unknown or foreign nodes are NOT_FOUND.
   rpc SetNodeTags(SetNodeTagsRequest) returns (SetNodeTagsResponse);
+  // SetNodeOnlineWindows replaces the online windows of a node (V1.1-02, ADR 0048): it comes
+  // online in each of them, so it gets no "node offline" or "reboot detected", but an alert at the
+  // end of a window without contact. Needs admin on the node's group and a recent
+  // re-authentication; unknown or foreign nodes are NOT_FOUND, malformed windows INVALID_ARGUMENT.
+  rpc SetNodeOnlineWindows(SetNodeOnlineWindowsRequest) returns (SetNodeOnlineWindowsResponse);
 
   // DeactivateNode deactivates a node (M5-29, ADR 0041): all its certificates are revoked and its
   // session ends, its data stays, alerts no longer evaluate it. It comes back by an allowed
@@ -103,6 +108,17 @@ message CancelNodeDeletionRequest {
 
 // CancelNodeDeletionResponse is empty.
 message CancelNodeDeletionResponse {}
+
+// SetNodeOnlineWindowsRequest names the node and its new online windows.
+message SetNodeOnlineWindowsRequest {
+  // node_id is the node UUID.
+  string node_id = 1 [(buf.validate.field).string.uuid = true];
+  // windows replace all online windows of the node (empty: it always runs).
+  repeated OnlineWindow windows = 2 [(buf.validate.field).repeated.max_items = 14];
+}
+
+// SetNodeOnlineWindowsResponse is empty.
+message SetNodeOnlineWindowsResponse {}
 
 // SetNodeTagsRequest names the node and its new tags.
 message SetNodeTagsRequest {
@@ -254,6 +270,13 @@ message Node {
   google.protobuf.Timestamp deactivated_at = 23;
   // deletion_due_at is set while the node is scheduled for deletion: then it and its data go.
   google.protobuf.Timestamp deletion_due_at = 24;
+  // online_windows: the node comes online in each of them (V1.1-02, ADR 0048); none means it
+  // always runs.
+  repeated OnlineWindow online_windows = 25;
+  // scheduled_off: offline as planned, outside its windows or after it came in one; no outage.
+  bool scheduled_off = 26;
+  // next_window_time is the start of its next online window.
+  google.protobuf.Timestamp next_window_time = 27;
 }
 
 // SecuritySource is where the agent of a node finds the log lines for security events.

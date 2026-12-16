@@ -36,6 +36,7 @@ func TestMaintenanceWindow_MutesRebootAndOfflineInItsGroups(t *testing.T) {
 	}{
 		{routing.Target{Rule: "system.node.offline", Group: groupA}, true},
 		{routing.Target{Rule: "system.node.rebooted", Group: groupA}, true},
+		{routing.Target{Rule: "system.node.window_missed", Group: groupA}, true}, // V1.1-02
 		{routing.Target{Rule: "system.cpu.usage_high", Group: groupA}, false},
 		{routing.Target{Rule: "system.node.offline", Group: groupB}, false},
 	} {

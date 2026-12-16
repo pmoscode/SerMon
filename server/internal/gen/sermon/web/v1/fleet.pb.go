@@ -79,7 +79,9 @@ type GetFleetSummaryResponse struct {
 	// offline is total − online.
 	Offline int32 `protobuf:"varint,3,opt,name=offline,proto3" json:"offline,omitempty"`
 	// nodes are the nodes, sorted by host name.
-	Nodes         []*NodeSummary `protobuf:"bytes,4,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	Nodes []*NodeSummary `protobuf:"bytes,4,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	// scheduled_off counts the nodes off as planned (ADR 0048); they are not in offline.
+	ScheduledOff  int32 `protobuf:"varint,5,opt,name=scheduled_off,json=scheduledOff,proto3" json:"scheduled_off,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -142,6 +144,13 @@ func (x *GetFleetSummaryResponse) GetNodes() []*NodeSummary {
 	return nil
 }
 
+func (x *GetFleetSummaryResponse) GetScheduledOff() int32 {
+	if x != nil {
+		return x.ScheduledOff
+	}
+	return 0
+}
+
 // NodeSummary is one node of the overview.
 type NodeSummary struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -177,9 +186,16 @@ type NodeSummary struct {
 	// reboot_required: it needs a reboot to use what is installed.
 	RebootRequired bool `protobuf:"varint,15,opt,name=reboot_required,json=rebootRequired,proto3" json:"reboot_required,omitempty"`
 	// deactivated is set while the node is deactivated or scheduled for deletion (M5-29).
-	Deactivated   bool `protobuf:"varint,16,opt,name=deactivated,proto3" json:"deactivated,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Deactivated bool `protobuf:"varint,16,opt,name=deactivated,proto3" json:"deactivated,omitempty"`
+	// online_windows: the node runs only at times and comes online in each of them (V1.1-02,
+	// ADR 0048); none means it always runs.
+	OnlineWindows []*OnlineWindow `protobuf:"bytes,17,rep,name=online_windows,json=onlineWindows,proto3" json:"online_windows,omitempty"`
+	// scheduled_off: offline as planned, outside its windows or after it came in one; no outage.
+	ScheduledOff bool `protobuf:"varint,18,opt,name=scheduled_off,json=scheduledOff,proto3" json:"scheduled_off,omitempty"`
+	// next_window_time is the start of its next online window.
+	NextWindowTime *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=next_window_time,json=nextWindowTime,proto3" json:"next_window_time,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *NodeSummary) Reset() {
@@ -324,6 +340,101 @@ func (x *NodeSummary) GetDeactivated() bool {
 	return false
 }
 
+func (x *NodeSummary) GetOnlineWindows() []*OnlineWindow {
+	if x != nil {
+		return x.OnlineWindows
+	}
+	return nil
+}
+
+func (x *NodeSummary) GetScheduledOff() bool {
+	if x != nil {
+		return x.ScheduledOff
+	}
+	return false
+}
+
+func (x *NodeSummary) GetNextWindowTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextWindowTime
+	}
+	return nil
+}
+
+// OnlineWindow is a weekly window in which a node that runs only at times comes online
+// (ADR 0048). Switching off, also within the window, is normal.
+type OnlineWindow struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// days the window begins on.
+	Days []Weekday `protobuf:"varint,1,rep,packed,name=days,proto3,enum=sermon.web.v1.Weekday" json:"days,omitempty"`
+	// start_minute is the local time of the start in minutes after midnight.
+	StartMinute int32 `protobuf:"varint,2,opt,name=start_minute,json=startMinute,proto3" json:"start_minute,omitempty"`
+	// duration_minutes is how long it lasts (15 to 1440).
+	DurationMinutes int32 `protobuf:"varint,3,opt,name=duration_minutes,json=durationMinutes,proto3" json:"duration_minutes,omitempty"`
+	// time_zone is an IANA name, e.g. Europe/Berlin.
+	TimeZone      string `protobuf:"bytes,4,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OnlineWindow) Reset() {
+	*x = OnlineWindow{}
+	mi := &file_sermon_web_v1_fleet_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OnlineWindow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OnlineWindow) ProtoMessage() {}
+
+func (x *OnlineWindow) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_fleet_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OnlineWindow.ProtoReflect.Descriptor instead.
+func (*OnlineWindow) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_fleet_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *OnlineWindow) GetDays() []Weekday {
+	if x != nil {
+		return x.Days
+	}
+	return nil
+}
+
+func (x *OnlineWindow) GetStartMinute() int32 {
+	if x != nil {
+		return x.StartMinute
+	}
+	return 0
+}
+
+func (x *OnlineWindow) GetDurationMinutes() int32 {
+	if x != nil {
+		return x.DurationMinutes
+	}
+	return 0
+}
+
+func (x *OnlineWindow) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
 // KeyFigures are current values of a node from the last minute. Ratios are 0..1.
 type KeyFigures struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -347,7 +458,7 @@ type KeyFigures struct {
 
 func (x *KeyFigures) Reset() {
 	*x = KeyFigures{}
-	mi := &file_sermon_web_v1_fleet_proto_msgTypes[3]
+	mi := &file_sermon_web_v1_fleet_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -359,7 +470,7 @@ func (x *KeyFigures) String() string {
 func (*KeyFigures) ProtoMessage() {}
 
 func (x *KeyFigures) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_fleet_proto_msgTypes[3]
+	mi := &file_sermon_web_v1_fleet_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -372,7 +483,7 @@ func (x *KeyFigures) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KeyFigures.ProtoReflect.Descriptor instead.
 func (*KeyFigures) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_fleet_proto_rawDescGZIP(), []int{3}
+	return file_sermon_web_v1_fleet_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *KeyFigures) GetCpuBusyRatio() float64 {
@@ -428,14 +539,15 @@ var File_sermon_web_v1_fleet_proto protoreflect.FileDescriptor
 
 const file_sermon_web_v1_fleet_proto_rawDesc = "" +
 	"\n" +
-	"\x19sermon/web/v1/fleet.proto\x12\rsermon.web.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a!sermon/web/v1/update_status.proto\"@\n" +
+	"\x19sermon/web/v1/fleet.proto\x12\rsermon.web.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bsermon/web/v1/silence.proto\x1a!sermon/web/v1/update_status.proto\"@\n" +
 	"\x16GetFleetSummaryRequest\x12&\n" +
-	"\bgroup_id\x18\x01 \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\agroupId\"\x93\x01\n" +
+	"\bgroup_id\x18\x01 \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\agroupId\"\xb8\x01\n" +
 	"\x17GetFleetSummaryResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x05R\x05total\x12\x16\n" +
 	"\x06online\x18\x02 \x01(\x05R\x06online\x12\x18\n" +
 	"\aoffline\x18\x03 \x01(\x05R\aoffline\x120\n" +
-	"\x05nodes\x18\x04 \x03(\v2\x1a.sermon.web.v1.NodeSummaryR\x05nodes\"\xa1\x05\n" +
+	"\x05nodes\x18\x04 \x03(\v2\x1a.sermon.web.v1.NodeSummaryR\x05nodes\x12#\n" +
+	"\rscheduled_off\x18\x05 \x01(\x05R\fscheduledOff\"\xd0\x06\n" +
 	"\vNodeSummary\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12\x19\n" +
@@ -457,10 +569,20 @@ const file_sermon_web_v1_fleet_proto_rawDesc = "" +
 	"\x10security_updates\x18\r \x01(\rR\x0fsecurityUpdates\x12\x18\n" +
 	"\aupdates\x18\x0e \x01(\rR\aupdates\x12'\n" +
 	"\x0freboot_required\x18\x0f \x01(\bR\x0erebootRequired\x12 \n" +
-	"\vdeactivated\x18\x10 \x01(\bR\vdeactivated\x1a7\n" +
+	"\vdeactivated\x18\x10 \x01(\bR\vdeactivated\x12B\n" +
+	"\x0eonline_windows\x18\x11 \x03(\v2\x1b.sermon.web.v1.OnlineWindowR\ronlineWindows\x12#\n" +
+	"\rscheduled_off\x18\x12 \x01(\bR\fscheduledOff\x12D\n" +
+	"\x10next_window_time\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\x0enextWindowTime\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcd\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdf\x01\n" +
+	"\fOnlineWindow\x12A\n" +
+	"\x04days\x18\x01 \x03(\x0e2\x16.sermon.web.v1.WeekdayB\x15\xbaH\x12\x92\x01\x0f\b\x01\x10\a\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\x04days\x12-\n" +
+	"\fstart_minute\x18\x02 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\x9f\v(\x00R\vstartMinute\x125\n" +
+	"\x10duration_minutes\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xa0\v(\x0fR\x0fdurationMinutes\x12&\n" +
+	"\ttime_zone\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\btimeZone\"\xcd\x04\n" +
 	"\n" +
 	"KeyFigures\x12)\n" +
 	"\x0ecpu_busy_ratio\x18\x01 \x01(\x01H\x00R\fcpuBusyRatio\x88\x01\x01\x12/\n" +
@@ -495,29 +617,34 @@ func file_sermon_web_v1_fleet_proto_rawDescGZIP() []byte {
 	return file_sermon_web_v1_fleet_proto_rawDescData
 }
 
-var file_sermon_web_v1_fleet_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_sermon_web_v1_fleet_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_sermon_web_v1_fleet_proto_goTypes = []any{
 	(*GetFleetSummaryRequest)(nil),  // 0: sermon.web.v1.GetFleetSummaryRequest
 	(*GetFleetSummaryResponse)(nil), // 1: sermon.web.v1.GetFleetSummaryResponse
 	(*NodeSummary)(nil),             // 2: sermon.web.v1.NodeSummary
-	(*KeyFigures)(nil),              // 3: sermon.web.v1.KeyFigures
-	nil,                             // 4: sermon.web.v1.NodeSummary.TagsEntry
-	(*timestamppb.Timestamp)(nil),   // 5: google.protobuf.Timestamp
-	(UpdateStatus)(0),               // 6: sermon.web.v1.UpdateStatus
+	(*OnlineWindow)(nil),            // 3: sermon.web.v1.OnlineWindow
+	(*KeyFigures)(nil),              // 4: sermon.web.v1.KeyFigures
+	nil,                             // 5: sermon.web.v1.NodeSummary.TagsEntry
+	(*timestamppb.Timestamp)(nil),   // 6: google.protobuf.Timestamp
+	(UpdateStatus)(0),               // 7: sermon.web.v1.UpdateStatus
+	(Weekday)(0),                    // 8: sermon.web.v1.Weekday
 }
 var file_sermon_web_v1_fleet_proto_depIdxs = []int32{
 	2, // 0: sermon.web.v1.GetFleetSummaryResponse.nodes:type_name -> sermon.web.v1.NodeSummary
-	5, // 1: sermon.web.v1.NodeSummary.last_seen_at:type_name -> google.protobuf.Timestamp
-	3, // 2: sermon.web.v1.NodeSummary.figures:type_name -> sermon.web.v1.KeyFigures
-	4, // 3: sermon.web.v1.NodeSummary.tags:type_name -> sermon.web.v1.NodeSummary.TagsEntry
-	6, // 4: sermon.web.v1.NodeSummary.update_status:type_name -> sermon.web.v1.UpdateStatus
-	0, // 5: sermon.web.v1.FleetService.GetFleetSummary:input_type -> sermon.web.v1.GetFleetSummaryRequest
-	1, // 6: sermon.web.v1.FleetService.GetFleetSummary:output_type -> sermon.web.v1.GetFleetSummaryResponse
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 1: sermon.web.v1.NodeSummary.last_seen_at:type_name -> google.protobuf.Timestamp
+	4, // 2: sermon.web.v1.NodeSummary.figures:type_name -> sermon.web.v1.KeyFigures
+	5, // 3: sermon.web.v1.NodeSummary.tags:type_name -> sermon.web.v1.NodeSummary.TagsEntry
+	7, // 4: sermon.web.v1.NodeSummary.update_status:type_name -> sermon.web.v1.UpdateStatus
+	3, // 5: sermon.web.v1.NodeSummary.online_windows:type_name -> sermon.web.v1.OnlineWindow
+	6, // 6: sermon.web.v1.NodeSummary.next_window_time:type_name -> google.protobuf.Timestamp
+	8, // 7: sermon.web.v1.OnlineWindow.days:type_name -> sermon.web.v1.Weekday
+	0, // 8: sermon.web.v1.FleetService.GetFleetSummary:input_type -> sermon.web.v1.GetFleetSummaryRequest
+	1, // 9: sermon.web.v1.FleetService.GetFleetSummary:output_type -> sermon.web.v1.GetFleetSummaryResponse
+	9, // [9:10] is the sub-list for method output_type
+	8, // [8:9] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_sermon_web_v1_fleet_proto_init() }
@@ -525,15 +652,16 @@ func file_sermon_web_v1_fleet_proto_init() {
 	if File_sermon_web_v1_fleet_proto != nil {
 		return
 	}
+	file_sermon_web_v1_silence_proto_init()
 	file_sermon_web_v1_update_status_proto_init()
-	file_sermon_web_v1_fleet_proto_msgTypes[3].OneofWrappers = []any{}
+	file_sermon_web_v1_fleet_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sermon_web_v1_fleet_proto_rawDesc), len(file_sermon_web_v1_fleet_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

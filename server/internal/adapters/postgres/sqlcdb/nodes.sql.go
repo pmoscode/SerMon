@@ -97,7 +97,8 @@ const listVisibleNodes = `-- name: ListVisibleNodes :many
 SELECT n.id, n.group_id, g.name AS group_name, n.hostname, n.os_id, n.os_version, n.kernel_release,
        n.architecture, n.cpu_count, n.memory_bytes, coalesce(n.agent_version, '')::text AS agent_version,
        n.created_at, n.last_seen_at, n.locked_at, coalesce(n.lock_reason, '')::text AS lock_reason,
-       coalesce(n.last_ip, '')::text AS last_ip, n.takeover_until, n.tags, n.security_source, n.logs_vetoed,
+       coalesce(n.last_ip, '')::text AS last_ip, n.takeover_until, n.tags, n.online_windows, n.online_windows_set_at,
+       n.security_source, n.logs_vetoed,
        n.learning_since, n.deactivated_at, n.deletion_due_at, u.availability AS update_availability, u.total_count AS update_total,
        u.security_count AS update_security, u.reboot_required AS update_reboot_required,
        -- The modules it runs (M5-20): enabled for its group and built into its agent.
@@ -134,6 +135,8 @@ type ListVisibleNodesRow struct {
 	LastIp               string
 	TakeoverUntil        *time.Time
 	Tags                 []byte
+	OnlineWindows        []byte
+	OnlineWindowsSetAt   *time.Time
 	SecuritySource       string
 	LogsVetoed           bool
 	LearningSince        time.Time
@@ -175,6 +178,8 @@ func (q *Queries) ListVisibleNodes(ctx context.Context, arg ListVisibleNodesPara
 			&i.LastIp,
 			&i.TakeoverUntil,
 			&i.Tags,
+			&i.OnlineWindows,
+			&i.OnlineWindowsSetAt,
 			&i.SecuritySource,
 			&i.LogsVetoed,
 			&i.LearningSince,
@@ -194,6 +199,31 @@ func (q *Queries) ListVisibleNodes(ctx context.Context, arg ListVisibleNodesPara
 		return nil, err
 	}
 	return items, nil
+}
+
+const nodeOnlineWindowsForUpdate = `-- name: NodeOnlineWindowsForUpdate :one
+SELECT group_id, online_windows FROM nodes
+WHERE id = $1 AND ($2::boolean OR group_id = ANY ($3::uuid[]))
+FOR UPDATE
+`
+
+type NodeOnlineWindowsForUpdateParams struct {
+	ID        uuid.UUID
+	AllGroups bool
+	GroupIds  []uuid.UUID
+}
+
+type NodeOnlineWindowsForUpdateRow struct {
+	GroupID       uuid.UUID
+	OnlineWindows []byte
+}
+
+// Online windows of nodes (V1.1-02). The node within the scope's groups, locked for the change.
+func (q *Queries) NodeOnlineWindowsForUpdate(ctx context.Context, arg NodeOnlineWindowsForUpdateParams) (NodeOnlineWindowsForUpdateRow, error) {
+	row := q.db.QueryRow(ctx, nodeOnlineWindowsForUpdate, arg.ID, arg.AllGroups, arg.GroupIds)
+	var i NodeOnlineWindowsForUpdateRow
+	err := row.Scan(&i.GroupID, &i.OnlineWindows)
+	return i, err
 }
 
 const nodeTagsForUpdate = `-- name: NodeTagsForUpdate :one
@@ -219,6 +249,22 @@ func (q *Queries) NodeTagsForUpdate(ctx context.Context, arg NodeTagsForUpdatePa
 	var i NodeTagsForUpdateRow
 	err := row.Scan(&i.GroupID, &i.Tags)
 	return i, err
+}
+
+const setNodeOnlineWindows = `-- name: SetNodeOnlineWindows :exec
+UPDATE nodes SET online_windows = $1, online_windows_set_at = $2
+WHERE id = $3
+`
+
+type SetNodeOnlineWindowsParams struct {
+	OnlineWindows []byte
+	SetAt         *time.Time
+	ID            uuid.UUID
+}
+
+func (q *Queries) SetNodeOnlineWindows(ctx context.Context, arg SetNodeOnlineWindowsParams) error {
+	_, err := q.db.Exec(ctx, setNodeOnlineWindows, arg.OnlineWindows, arg.SetAt, arg.ID)
+	return err
 }
 
 const setNodeTags = `-- name: SetNodeTags :exec

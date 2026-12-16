@@ -4,6 +4,7 @@ package sermon.web.v1;
 
 import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
+import "sermon/web/v1/silence.proto";
 import "sermon/web/v1/update_status.proto";
 
 // FleetService gives the overview of all nodes the caller may view (KONZEPT §8, M1-26).
@@ -32,6 +33,8 @@ message GetFleetSummaryResponse {
   int32 offline = 3;
   // nodes are the nodes, sorted by host name.
   repeated NodeSummary nodes = 4;
+  // scheduled_off counts the nodes off as planned (ADR 0048); they are not in offline.
+  int32 scheduled_off = 5;
 }
 
 // NodeSummary is one node of the overview.
@@ -69,6 +72,45 @@ message NodeSummary {
   bool reboot_required = 15;
   // deactivated is set while the node is deactivated or scheduled for deletion (M5-29).
   bool deactivated = 16;
+  // online_windows: the node runs only at times and comes online in each of them (V1.1-02,
+  // ADR 0048); none means it always runs.
+  repeated OnlineWindow online_windows = 17;
+  // scheduled_off: offline as planned, outside its windows or after it came in one; no outage.
+  bool scheduled_off = 18;
+  // next_window_time is the start of its next online window.
+  google.protobuf.Timestamp next_window_time = 19;
+}
+
+// OnlineWindow is a weekly window in which a node that runs only at times comes online
+// (ADR 0048). Switching off, also within the window, is normal.
+message OnlineWindow {
+  // days the window begins on.
+  repeated Weekday days = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 7
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+  // start_minute is the local time of the start in minutes after midnight.
+  int32 start_minute = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1439
+  }];
+  // duration_minutes is how long it lasts (15 to 1440).
+  int32 duration_minutes = 3 [(buf.validate.field).int32 = {
+    gte: 15
+    lte: 1440
+  }];
+  // time_zone is an IANA name, e.g. Europe/Berlin.
+  string time_zone = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
 }
 
 // KeyFigures are current values of a node from the last minute. Ratios are 0..1.

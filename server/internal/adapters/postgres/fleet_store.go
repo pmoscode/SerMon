@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -13,6 +14,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/access"
 	"github.com/pmoscode/SerMon/server/internal/app/fleet"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tag"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
@@ -23,8 +25,9 @@ import (
 type FleetStore struct{ db *DB }
 
 var (
-	_ fleet.Directory = (*FleetStore)(nil)
-	_ fleet.TagStore  = (*FleetStore)(nil)
+	_ fleet.Directory   = (*FleetStore)(nil)
+	_ fleet.TagStore    = (*FleetStore)(nil)
+	_ fleet.WindowStore = (*FleetStore)(nil)
 )
 
 // NewFleetStore returns the store.
@@ -44,6 +47,10 @@ func (s *FleetStore) List(ctx context.Context, scope tenant.Scope) ([]fleet.Node
 			if err != nil {
 				return err
 			}
+			windows, err := decodeWindows(r.OnlineWindows)
+			if err != nil {
+				return err
+			}
 			nodes[i] = fleet.Node{
 				ID: identity.NodeID(r.ID), Group: tenant.GroupID(r.GroupID), GroupName: r.GroupName, Hostname: r.Hostname,
 				OSID: r.OsID, OSVersion: r.OsVersion, KernelRelease: r.KernelRelease, Architecture: r.Architecture,
@@ -52,6 +59,7 @@ func (s *FleetStore) List(ctx context.Context, scope tenant.Scope) ([]fleet.Node
 				LockedAt: r.LockedAt, LockReason: r.LockReason, LastIP: r.LastIp, TakeoverUntil: r.TakeoverUntil,
 				Tags: tags, Modules: r.ActiveModules, SecuritySource: secevent.Source(r.SecuritySource), LogsVetoed: r.LogsVetoed,
 				LearningSince: r.LearningSince, DeactivatedAt: r.DeactivatedAt, DeletionDueAt: r.DeletionDueAt,
+				OnlineWindows: windows, OnlineWindowsSetAt: r.OnlineWindowsSetAt,
 			}
 			if r.UpdateAvailability.Valid {
 				total, security := uint32(max(r.UpdateTotal.Int32, 0)), uint32(max(r.UpdateSecurity.Int32, 0))
@@ -139,6 +147,82 @@ func (s *FleetStore) SetTags(ctx context.Context, scope tenant.Scope, node ident
 		return false, fmt.Errorf("node tags: %w", err)
 	}
 	return found, nil
+}
+
+// SetOnlineWindows implements fleet.WindowStore: the node is locked within the scope's groups, its
+// windows replaced and the audit entry written in the same transaction.
+func (s *FleetStore) SetOnlineWindows(ctx context.Context, scope tenant.Scope, node identity.NodeID, windows schedule.Windows, at time.Time,
+	audit func(tenant.GroupID, schedule.Windows) access.AuditEntry,
+) (bool, error) {
+	encoded, err := encodeWindows(windows)
+	if err != nil {
+		return false, err
+	}
+	found := false
+	err = s.db.InTenant(ctx, scope, func(q *sqlcdb.Queries) error {
+		row, err := q.NodeOnlineWindowsForUpdate(ctx, sqlcdb.NodeOnlineWindowsForUpdateParams{ID: uuid.UUID(node), AllGroups: scope.AllGroups(), GroupIds: groupIDs(scope)})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("find node: %w", err)
+		}
+		previous, err := decodeWindows(row.OnlineWindows)
+		if err != nil {
+			return err
+		}
+		if err := q.SetNodeOnlineWindows(ctx, sqlcdb.SetNodeOnlineWindowsParams{ID: uuid.UUID(node), OnlineWindows: encoded, SetAt: &at}); err != nil {
+			return fmt.Errorf("update online windows: %w", err)
+		}
+		found = true
+		return appendAudit(ctx, q, audit(tenant.GroupID(row.GroupID), previous))
+	})
+	if err != nil {
+		return false, fmt.Errorf("node online windows: %w", err)
+	}
+	return found, nil
+}
+
+// windowJSON is an online window in the jsonb column, independent of the Go types.
+type windowJSON struct {
+	Days        []int  `json:"days"`
+	StartMinute int    `json:"start_minute"`
+	Minutes     int    `json:"minutes"`
+	TimeZone    string `json:"time_zone"`
+}
+
+func encodeWindows(windows schedule.Windows) ([]byte, error) {
+	out := make([]windowJSON, len(windows))
+	for i, w := range windows {
+		out[i] = windowJSON{StartMinute: int(w.Start / time.Minute), Minutes: int(w.Duration / time.Minute), TimeZone: w.TimeZone}
+		for _, d := range w.Days {
+			out[i].Days = append(out[i].Days, int(d))
+		}
+	}
+	encoded, err := json.Marshal(out)
+	if err != nil {
+		return nil, fmt.Errorf("encode online windows: %w", err)
+	}
+	return encoded, nil
+}
+
+// decodeWindows reads the jsonb column; nil for none.
+func decodeWindows(raw []byte) (schedule.Windows, error) {
+	var in []windowJSON
+	if err := json.Unmarshal(raw, &in); err != nil {
+		return nil, fmt.Errorf("decode online windows: %w", err)
+	}
+	if len(in) == 0 {
+		return nil, nil
+	}
+	out := make(schedule.Windows, len(in))
+	for i, w := range in {
+		out[i] = schedule.Schedule{Start: time.Duration(w.StartMinute) * time.Minute, Duration: time.Duration(w.Minutes) * time.Minute, TimeZone: w.TimeZone}
+		for _, d := range w.Days {
+			out[i].Days = append(out[i].Days, time.Weekday(d))
+		}
+	}
+	return out, nil
 }
 
 // decodeTags reads the jsonb column; nil for none.

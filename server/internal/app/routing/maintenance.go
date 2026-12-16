@@ -22,8 +22,9 @@ type WindowID uuid.UUID
 // String returns the UUID.
 func (id WindowID) String() string { return uuid.UUID(id).String() }
 
-// MaintenanceRules are muted during maintenance: the reboots and outages it causes.
-var MaintenanceRules = []alert.RuleID{"system.node.offline", "system.node.rebooted"}
+// MaintenanceRules are muted during maintenance: the reboots and outages it causes, also a missed
+// online window (ADR 0048).
+var MaintenanceRules = []alert.RuleID{"system.node.offline", "system.node.rebooted", "system.node.window_missed"}
 
 // Limits of a maintenance window (those of every schedule).
 const (

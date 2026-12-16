@@ -448,6 +448,8 @@ type Querier interface {
 	NodeLifecycleState(ctx context.Context, arg NodeLifecycleStateParams) (NodeLifecycleStateRow, error)
 	// Node identity in the UI (M2-23).
 	NodeLockedAt(ctx context.Context, id uuid.UUID) (*time.Time, error)
+	// Online windows of nodes (V1.1-02). The node within the scope's groups, locked for the change.
+	NodeOnlineWindowsForUpdate(ctx context.Context, arg NodeOnlineWindowsForUpdateParams) (NodeOnlineWindowsForUpdateRow, error)
 	// Series of the node with data from p_since on (the node lies in the current organization by RLS).
 	NodeSeries(ctx context.Context, arg NodeSeriesParams) ([]NodeSeriesRow, error)
 	// Tags of nodes (M2-29). The node within the scope's groups, locked for the change.
@@ -544,6 +546,7 @@ type Querier interface {
 	SetNodeEventSeq(ctx context.Context, arg SetNodeEventSeqParams) error
 	// Stores the modules the agent has built in; returns the list stored before.
 	SetNodeModules(ctx context.Context, arg SetNodeModulesParams) ([]string, error)
+	SetNodeOnlineWindows(ctx context.Context, arg SetNodeOnlineWindowsParams) error
 	SetNodeTags(ctx context.Context, arg SetNodeTagsParams) error
 	SetOldestSecurityUpdate(ctx context.Context, nodeID uuid.UUID) error
 	SetOrganizationLock(ctx context.Context, arg SetOrganizationLockParams) (int64, error)

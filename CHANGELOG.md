@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.1.0](https://github.com/pmoscode/SerMon/compare/v1.0.0...v1.1.0) (2026-12-16)
+
+
+### Features
+
+* **modules:** watch chosen Docker containers (V1.1-06) ([#47](https://github.com/pmoscode/SerMon/issues/47)) ([a0ed953](https://github.com/pmoscode/SerMon/commit/a0ed9535c1152e2bf0201136893379a66a46d4a4))
+* **updates:** show what is under way on a node's update page ([#48](https://github.com/pmoscode/SerMon/issues/48)) ([0f8f7f5](https://github.com/pmoscode/SerMon/commit/0f8f7f5deb7861d48f45ac4779151ca1cc61f5aa))
+* **web:** explain the ntfy topic and offer a random one (V1.1-08) ([#46](https://github.com/pmoscode/SerMon/issues/46)) ([c92031f](https://github.com/pmoscode/SerMon/commit/c92031f84bc2ed9d9b817cac72de90fc8af67153))
+* **web:** readable charts with many lines ([#37](https://github.com/pmoscode/SerMon/issues/37)) ([8f5ea48](https://github.com/pmoscode/SerMon/commit/8f5ea48a18d6692f1f0160f25a4c6e55c3aa14b4))
+* **web:** show when charts load new data (V1.1-04) ([#45](https://github.com/pmoscode/SerMon/issues/45)) ([edee579](https://github.com/pmoscode/SerMon/commit/edee5791e87a6483bc7bf4480ec65ce6b05a7ea6))
+
+
+### Bug Fixes
+
+* **agent:** no module hints for services in other containers (V1.1-07) ([#44](https://github.com/pmoscode/SerMon/issues/44)) ([ba4971b](https://github.com/pmoscode/SerMon/commit/ba4971b92df84c1de764c676a3cccb7914695431))
+* **deps:** update agent (rust) dependencies ([#39](https://github.com/pmoscode/SerMon/issues/39)) ([50517c1](https://github.com/pmoscode/SerMon/commit/50517c14108c4dcf46107879e7d7180e668212f5))
+* **deps:** update server (go) dependencies ([#41](https://github.com/pmoscode/SerMon/issues/41)) ([95cb7b8](https://github.com/pmoscode/SerMon/commit/95cb7b84e4d1e6d35bb88ae6f332ca6f04c2b96c))
+
+
+### Miscellaneous
+
+* release 1.1.0 ([#49](https://github.com/pmoscode/SerMon/issues/49)) ([9ce69f9](https://github.com/pmoscode/SerMon/commit/9ce69f9c3117b940e96eca168f1bc378f83534ed))
+
 ## [1.0.0](https://github.com/pmoscode/SerMon/compare/v1.0.0-rc.10...v1.0.0) (2026-12-11)
 
 

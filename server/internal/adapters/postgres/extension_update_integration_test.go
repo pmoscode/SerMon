@@ -8,6 +8,7 @@ import (
 	"io"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,17 +20,21 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/adapters/postgres/pgtest"
 )
 
-// The image before the one of deploy/dev/compose.yaml: TimescaleDB 2.32.0 on PostgreSQL 17.11.
 // The superuser's password of the throwaway containers.
 const extensionTestPassword = "sermon-test" // betterleaks:allow
 
-const previousImage = "timescale/timescaledb:2.32.0-pg17@sha256:6a6b7d7a346d7c6be03a310c240706f3bbc6d7adbdf3fbc07823570b34337f5e"
+// The image before the one of deploy/dev/compose.yaml: TimescaleDB 2.32.1 on PostgreSQL 17.12.
+const previousImage = "timescale/timescaledb:2.32.1-pg17@sha256:2f5e6969faa5cd7f4b075d65f124e30dc50d456b7b807e5c1acd9d51ba7df51c"
 
 // V1-34: a newer image does not update the TimescaleDB extension of the databases; each keeps
 // loading its old library. On PostgreSQL 17.12 every job of TimescaleDB 2.32.0 fails
 // (timescale/timescaledb#11038) – as in the test operation, where aggregates, compression and
 // retention stopped after an image update. The health check of the PostgreSQL container
 // (deploy/compose/postgres/health.sh) updates every database before migrate and the server start.
+//
+// V1.1-01: from TimescaleDB 2.32.2 on, no job of a superuser runs in a database owned by a normal
+// role (timescale/timescaledb#11213), as in deploy/compose (sermon_owner): the extension's own jobs
+// failed for good. The health check hands them to the owner of the database.
 func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	current, err := pgtest.Image()
 	if err != nil {
@@ -106,10 +111,14 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 		}
 	}
 
-	// The installation on the previous image, with a job every second.
+	// The installation on the previous image, like deploy/compose: the database belongs to a normal
+	// role (initdb/010-roles.sh), which owns the jobs of SerMon – here a job every second.
 	old := run(previousImage, 2)
 	conn := connect(old, "sermon")
 	for _, sql := range []string{
+		"CREATE ROLE sermon_owner LOGIN NOSUPERUSER",
+		"ALTER DATABASE sermon OWNER TO sermon_owner",
+		"SET ROLE sermon_owner",
 		"CREATE PROCEDURE probe(job_id int, config jsonb) LANGUAGE plpgsql AS $$ BEGIN PERFORM 1; END $$",
 		"SELECT add_job('probe', '1 second')",
 		// Like the retention policies: once a day.
@@ -120,31 +129,63 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 		}
 	}
 	waitFor("the job on the previous image", func() bool { return job(conn).status == "Success" })
+	// The extension's own jobs belong to the superuser that created it.
+	superJobs := func(conn *pgx.Conn) int {
+		t.Helper()
+		var n int
+		if err := conn.QueryRow(ctx, `SELECT count(*) FROM _timescaledb_config.bgw_job j
+			JOIN pg_roles r ON r.oid = j.owner WHERE r.rolsuper`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if _, err := conn.Exec(ctx, "RESET ROLE"); err != nil {
+		t.Fatal(err)
+	}
+	if superJobs(conn) == 0 {
+		t.Fatal("no job of the superuser on the previous image")
+	}
 	_ = conn.Close(ctx)
 	if err := old.Terminate(ctx); err != nil {
 		t.Fatal(err)
 	}
 
-	// The current image on the same data: the extension is still the old one, the job fails.
+	// The current image on the same data: the extension is still the old one. Jobs that come due
+	// before the health check – as after a restart in the night – are stuck on the old library: on
+	// some images all of them fail (2.32.0 on PostgreSQL 17.12, timescale/timescaledb#11038), on
+	// others they hardly run (2.32.1 on the image of 2.32.3); the next try of a daily job would be a
+	// day away.
 	upgraded := run(current, 1)
 	testcontainers.CleanupContainer(t, upgraded, testcontainers.RemoveVolumes(volume))
 	conn = connect(upgraded, "sermon")
-	waitFor("the job to fail on the old extension", func() bool { return job(conn).failures > 0 })
-	// The daily job comes due before the health check, as after a restart in the night: it fails
-	// on the old library, and its next try would be minutes or a day away.
-	failedDaily := func() int {
+	// The daily job of SerMon and the extension's own "Job History Log Retention Policy".
+	const ownJob = `(SELECT j.id FROM _timescaledb_config.bgw_job j WHERE j.application_name LIKE 'Job History Log Retention%')`
+	const dueJobs = `((SELECT job_id FROM timescaledb_information.jobs WHERE proc_name = 'probe' AND schedule_interval = '1 day')
+		UNION ` + ownJob + `)`
+	runNow := func(conn *pgx.Conn, jobs string) time.Time {
 		t.Helper()
+		var at time.Time
 		var n int
-		if err := conn.QueryRow(ctx, `SELECT total_failures FROM timescaledb_information.job_stats
-			WHERE job_id = (SELECT min(job_id) FROM timescaledb_information.jobs WHERE proc_name = 'probe' AND schedule_interval = '1 day')`).Scan(&n); err != nil {
+		if err := conn.QueryRow(ctx, "SELECT now(), count(*) FROM (SELECT alter_job(job_id, next_start => now()) FROM timescaledb_information.jobs WHERE job_id IN "+jobs+") a").Scan(&at, &n); err != nil {
 			t.Fatal(err)
 		}
-		return n
+		if n == 0 {
+			t.Fatalf("no job in %s", jobs)
+		}
+		return at
 	}
-	if _, err := conn.Exec(ctx, "SELECT alter_job(job_id, next_start => now()) FROM timescaledb_information.jobs WHERE proc_name = 'probe' AND schedule_interval = '1 day'"); err != nil {
-		t.Fatal(err)
+	ranSince := func(conn *pgx.Conn, jobs string, at time.Time) func() bool {
+		return func() bool {
+			t.Helper()
+			var waiting int
+			if err := conn.QueryRow(ctx, `SELECT count(*) FROM timescaledb_information.job_stats WHERE job_id IN `+jobs+`
+				AND (last_run_started_at IS NULL OR last_run_started_at < $1 OR job_status = 'Running' OR last_run_status IS NULL)`, at).Scan(&waiting); err != nil {
+				t.Fatal(err)
+			}
+			return waiting == 0
+		}
 	}
-	waitFor("the daily job to fail on the old extension", func() bool { return failedDaily() > 0 })
+	runNow(conn, dueJobs)
 
 	code, out, err := upgraded.Exec(ctx, []string{"sh", "/usr/local/bin/sermon-health"}, tcexec.Multiplexed())
 	if err != nil {
@@ -170,6 +211,17 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	// ("already loaded with a different version"). The server connects only after "healthy".
 	_ = conn.Close(ctx)
 	conn = connect(upgraded, "sermon")
+	// No job of a superuser left in the database of SerMon; in the databases of the superuser
+	// (postgres, template1) its jobs stay its own and run.
+	if n := superJobs(conn); n != 0 {
+		t.Errorf("%d jobs of a superuser in sermon after the health check", n)
+	}
+	if n := superJobs(connect(upgraded, "postgres")); n == 0 {
+		t.Error("the jobs in the database postgres were handed over as well")
+	}
+	if !strings.Contains(string(output), "handed the TimescaleDB jobs") {
+		t.Errorf("the health check does not report the hand-over: %s", output)
+	}
 	before := job(conn)
 	waitFor("the job to succeed again", func() bool {
 		s := job(conn)
@@ -178,8 +230,17 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	if s := job(conn); s.failures != before.failures {
 		t.Errorf("the job failed after the update: %d failures, %d before", s.failures, before.failures)
 	}
-	// Every job ran on the old library at the start and failed, also the daily ones of TimescaleDB:
-	// the health check runs them again at once instead of at their next schedule.
+	// The extension's own job runs as the owner of the database, with the rights it needs.
+	waitFor("the extension's own job", ranSince(conn, ownJob, runNow(conn, ownJob)))
+	var own string
+	if err := conn.QueryRow(ctx, "SELECT last_run_status FROM timescaledb_information.job_stats WHERE job_id IN "+ownJob).Scan(&own); err != nil {
+		t.Fatal(err)
+	}
+	if own != "Success" {
+		t.Errorf("the extension's own job after the health check: %s", own)
+	}
+	// The jobs that failed on the old library at the start, also the daily ones: the health check
+	// runs them again at once instead of at their next schedule.
 	waitFor("no job left failed", func() bool {
 		var failed int
 		if err := conn.QueryRow(ctx, "SELECT count(*) FROM timescaledb_information.job_stats WHERE last_run_status = 'Failed'").Scan(&failed); err != nil {

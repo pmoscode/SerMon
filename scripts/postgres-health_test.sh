@@ -1,8 +1,9 @@
 #!/bin/sh
-# Tests for deploy/compose/postgres/health.sh (V1-34, ADR 0046): the health check of the
+# Tests for deploy/compose/postgres/health.sh (V1-34, V1.1-01, ADR 0046): the health check of the
 # PostgreSQL container updates the TimescaleDB extension of every database to the version of the
-# image – each in a session of its own, as its first command – and is healthy only once all are
-# current. pg_isready and psql are fakes; the real image is tested by
+# image – each in a session of its own, as its first command – hands the jobs of superusers to the
+# owner of the database and is healthy only once all are current. pg_isready and psql are fakes;
+# the real image is tested by
 # server/internal/adapters/postgres/extension_update_integration_test.go.
 # Run: sh scripts/postgres-health_test.sh
 set -eu
@@ -23,10 +24,12 @@ echo "pg_isready $*" >>"$FAKE/calls"
 [ -f "$FAKE/ready" ]
 EOF
 # psql: the databases in $FAKE/databases; a database is outdated while $FAKE/outdated.<db> exists;
-# ALTER removes it unless $FAKE/broken.<db> exists (then it fails).
+# ALTER removes it unless $FAKE/broken.<db> exists (then it fails). The hand-over (the DO block on
+# bgw_job) reports and removes $FAKE/superjobs.<db>; with $FAKE/handover-broken.<db> it fails.
 cat >"$work/bin/psql" <<'EOF'
 #!/bin/sh
-echo "psql $*" >>"$FAKE/calls"
+# One line per call, also for SQL over several lines.
+echo "psql $*" | tr '\n' ' ' >>"$FAKE/calls" && echo >>"$FAKE/calls"
 db= sql=
 while [ $# -gt 0 ]; do
 	case $1 in
@@ -36,6 +39,10 @@ while [ $# -gt 0 ]; do
 	shift
 done
 case $sql in
+*_timescaledb_config.bgw_job*)
+	[ ! -f "$FAKE/outdated.$db" ] || { echo "handed over before the update" >&2; exit 7; }
+	if [ -f "$FAKE/handover-broken.$db" ]; then echo "ERROR: permission denied" >&2; exit 3; fi
+	if [ -f "$FAKE/superjobs.$db" ]; then echo "NOTICE:  handed the TimescaleDB jobs 1, 3 in $db to sermon_owner" >&2; rm -f "$FAKE/superjobs.$db"; fi ;;
 *pg_database*) cat "$FAKE/databases" ;;
 *"ALTER EXTENSION timescaledb UPDATE"*)
 	if [ -f "$FAKE/broken.$db" ]; then echo "ERROR: cannot update" >&2; exit 3; fi
@@ -72,6 +79,8 @@ fresh
 run
 [ "$status" = 0 ] || fail "current extensions unhealthy: $(cat "$work/out")"
 grep -q ALTER "$work/case/calls" && fail "updated without need: $(cat "$work/case/calls")"
+grep -q alter_job "$work/case/calls" && fail "rescheduled without need: $(cat "$work/case/calls")"
+[ ! -s "$work/out" ] || fail "output without a change: $(cat "$work/out")"
 
 # An image with a newer TimescaleDB: every outdated database is updated, each in a session of its
 # own with -X (no psqlrc: ALTER EXTENSION must be the first command, TimescaleDB loads its library
@@ -99,6 +108,39 @@ done
 echo "$reschedules" | grep -q -- '-d postgres ' && fail "jobs rescheduled in a current database: $reschedules"
 echo "$reschedules" | grep -q "last_run_status = 'Failed'" || fail "not only the failed jobs: $reschedules"
 
+# The hand-over runs after the update, in a session of its own, in every database.
+handovers=$(grep bgw_job "$work/case/calls" || true)
+for db in postgres sermon template1; do
+	echo "$handovers" | grep -q -- "-d $db " || fail "no hand-over in $db: $handovers"
+done
+echo "$handovers" | grep -q -- "ALTER EXTENSION" && fail "hand-over in the session of the update: $handovers"
+
+# TimescaleDB 2.32.2 runs no job of a superuser in a database owned by a normal role
+# (timescale/timescaledb#11213): its own jobs fail for good. They are handed to the owner of the
+# database, the change is reported, and the failed jobs of that database run again at once.
+fresh
+: >"$work/case/ready"
+: >"$work/case/superjobs.sermon"
+run
+[ "$status" = 0 ] || fail "handed-over jobs unhealthy: $(cat "$work/out")"
+grep -q "handed the TimescaleDB jobs 1, 3 in sermon to sermon_owner" "$work/out" || fail "no message about the hand-over: $(cat "$work/out")"
+grep -q "NOTICE" "$work/out" && fail "the message keeps the prefix of psql: $(cat "$work/out")"
+reschedules=$(grep alter_job "$work/case/calls" || true)
+echo "$reschedules" | grep -q -- "-d sermon " || fail "failed jobs in sermon not rescheduled after the hand-over: $reschedules"
+echo "$reschedules" | grep -qE -- "-d (postgres|template1) " && fail "jobs rescheduled without a change: $reschedules"
+# Again: nothing left to hand over, nothing to say.
+: >"$work/case/calls"
+run
+[ "$status" = 0 ] && [ ! -s "$work/out" ] || fail "second run: exit $status, $(cat "$work/out")"
+
+# The hand-over fails: unhealthy, with the error.
+fresh
+: >"$work/case/ready"
+: >"$work/case/handover-broken.sermon"
+run
+[ "$status" -ne 0 ] || fail "a failed hand-over is healthy"
+grep -q "permission denied" "$work/out" || fail "the error of the hand-over is not shown: $(cat "$work/out")"
+
 # The update fails: unhealthy, migrate and the server don't start on a database whose jobs fail.
 fresh
 : >"$work/case/ready"
@@ -107,6 +149,7 @@ fresh
 run
 [ "$status" -ne 0 ] || fail "a failed update is healthy"
 grep -q "cannot update" "$work/out" || fail "the error of the update is not shown: $(cat "$work/out")"
+grep -q -- "-d sermon .*bgw_job" "$work/case/calls" && fail "hand-over on the old extension: $(cat "$work/case/calls")"
 
 # Still outdated after the update (e.g. an older image than the extension): unhealthy.
 fresh

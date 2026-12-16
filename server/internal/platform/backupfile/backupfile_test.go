@@ -339,7 +339,7 @@ func TestParseRecipients(t *testing.T) {
 	if !strings.HasPrefix(recipient, "age1pq1") {
 		t.Errorf("recipient %q: want a post-quantum hybrid key (age1pq1…)", recipient[:12])
 	}
-	x, _ := age.GenerateX25519Identity()
+	x, _ := age.GenerateX25519Identity() //nolint:staticcheck // X25519 keys must stay accepted
 	tests := []struct {
 		name string
 		text string

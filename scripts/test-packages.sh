@@ -122,7 +122,7 @@ run() {
 	fi
 }
 
-run debian-13 debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6 '
+run debian-13 debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 '
 apt-get update -qq >/dev/null
 apt-get install -y -qq --no-install-recommends gpg gpg-agent binutils >/dev/null 2>&1
 export GNUPGHOME=/tmp/gnupg && mkdir -m 0700 "$GNUPGHOME"
@@ -163,7 +163,7 @@ kept
 dnf remove -y -q sermon-agent >/dev/null
 removed /usr/lib/systemd/system/sermon-agent.service /usr/lib/systemd/system/sermon-helper.socket /etc/pki/rpm-gpg/RPM-GPG-KEY-sermon'
 
-run alpine-3.22 alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f '
+run alpine-3.24 alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf '
 # OpenRC as on a host: the helper package enters its service into the default runlevel.
 apk add -q openrc >/dev/null
 ! apk add -q /p/0.0.1/*.apk 2>/dev/null || { echo "installed without the key"; exit 1; }
@@ -190,7 +190,7 @@ removed /etc/init.d/sermon-agent /etc/init.d/sermon-helper /etc/apk/keys/"$OLD_A
 # Rotation (M4-31): the host trusts nothing but what install.sh fetched from release 1. Release 2
 # is still signed with the old keys and its agent package brings the next ones, release 3 is
 # signed with those only; its package takes the old keys away.
-run debian-13-rotation debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6 '
+run debian-13-rotation debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 '
 apt-get update -qq >/dev/null
 apt-get install -y -qq --no-install-recommends openssl >/dev/null 2>&1
 rm /etc/apt/sources.list.d/debian.sources
@@ -238,7 +238,7 @@ release 3 && upgrade || { echo "release 3 does not verify"; exit 1; }
 [ "$(version)" = 0.0.3-1 ] || { echo "release 3: $(version)"; exit 1; }
 same /etc/pki/rpm-gpg/RPM-GPG-KEY-sermon /repos/3/keys/sermon.asc'
 
-run alpine-3.22-rotation alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f '
+run alpine-3.24-rotation alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf '
 apk add -q openrc openssl >/dev/null
 : >/etc/apk/repositories
 upgrade() { apk update -q --force-refresh && apk upgrade -q >/dev/null; }

@@ -13,19 +13,19 @@ CARGO_ZIGBUILD_VERSION=0.24.1
 # renovate: datasource=crate depName=zizmor
 ZIZMOR_VERSION=1.32.0
 # renovate: datasource=go depName=github.com/bufbuild/buf
-BUF_VERSION=v1.75.0
+BUF_VERSION=v1.76.0
 # renovate: datasource=go depName=github.com/golangci/golangci-lint/v2
-GOLANGCI_LINT_VERSION=v2.15.0
+GOLANGCI_LINT_VERSION=v2.16.0
 # renovate: datasource=go depName=golang.org/x/vuln
-GOVULNCHECK_VERSION=v1.10.0
+GOVULNCHECK_VERSION=v1.11.0
 # renovate: datasource=go depName=github.com/rhysd/actionlint
 ACTIONLINT_VERSION=v1.7.12
 # renovate: datasource=go depName=github.com/evilmartians/lefthook/v2
-LEFTHOOK_VERSION=v2.2.2
+LEFTHOOK_VERSION=v2.3.2
 # renovate: datasource=go depName=github.com/betterleaks/betterleaks
 BETTERLEAKS_VERSION=v1.10.1
 # renovate: datasource=npm depName=pnpm
-PNPM_VERSION=12.21.0
+PNPM_VERSION=12.29.0
 # Updated manually (see .github/workflows/ci.yml): checksums from https://ziglang.org/download/index.json
 ZIG_VERSION=0.17.1
 ZIG_SHA256_X86_64=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a

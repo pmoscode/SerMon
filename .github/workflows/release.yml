@@ -31,7 +31,7 @@ env:
   # SHA-256 of zig-x86_64-linux-<version>.tar.xz (from https://ziglang.org/download/index.json).
   ZIG_SHA256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
   # renovate: datasource=github-releases depName=sigstore/cosign
-  COSIGN_VERSION: v3.1.4
+  COSIGN_VERSION: v3.1.6
   # SHA-256 of cosign-linux-amd64 (from the release's cosign_checksums.txt).
   COSIGN_SHA256: 424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa
   # renovate: datasource=github-releases depName=anchore/syft
@@ -43,7 +43,7 @@ env:
   # SHA-256 of slsa-verifier-linux-amd64 (from SHA256SUM.md of the repository).
   SLSA_VERIFIER_SHA256: 946dbec729094195e88ef78e1734324a27869f03e2c6bd2f61cbc06bd5350339
   # BuildKit of the image build, pinned by digest (docker buildx create pulls it).
-  BUILDKIT_IMAGE: moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+  BUILDKIT_IMAGE: moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
   IMAGE: ghcr.io/pmoscode/sermon-server
   SYFT_CHECK_FOR_APP_UPDATE: "false"
   CARGO_TERM_COLOR: always

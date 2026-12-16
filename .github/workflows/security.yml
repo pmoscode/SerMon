@@ -26,7 +26,7 @@ env:
   # SHA-256 of betterleaks_<version>_linux_x64.tar.gz (from the release's checksums.txt).
   BETTERLEAKS_SHA256: c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e
   # renovate: datasource=go depName=golang.org/x/vuln
-  GOVULNCHECK_VERSION: v1.10.0
+  GOVULNCHECK_VERSION: v1.11.0
   # renovate: datasource=github-releases depName=EmbarkStudios/cargo-deny
   # Must be known to the pinned taiki-e/install-action, otherwise it falls back to cargo-binstall.
   CARGO_DENY_VERSION: 0.20.2

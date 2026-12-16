@@ -41,6 +41,19 @@
 	},
 	"packageRules": [
 		{
+			"description": "The E2E host edge-01 is Alpine 3.22 by name (services agent-alpine-3-22 and pkg-alpine-3-22, the demos, deploy/e2e/repos/test.sh): only digests of 3.22 here. A newer Alpine renames them in one change (IMPROVEMENTS.md).",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"alpine"
+			],
+			"matchFileNames": [
+				"deploy/e2e/compose.yaml"
+			],
+			"allowedVersions": "<3.23"
+		},
+		{
 			"description": "TimescaleDB 2.32.2 blocks background jobs of superusers when the database owner is not one (timescale/timescaledb#11213): the extension's own jobs would fail in deploy/compose. Taken after v1.0 with a hand-over in the health check (plan V1.1-01); until then only on approval in the Dependency Dashboard.",
 			"matchDatasources": [
 				"docker"

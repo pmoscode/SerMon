@@ -16,5 +16,10 @@ und steht in `CHANGELOG-next.md`.
 - Wackeltest `TestRetention_ExpiresEachOrganizationAfterItsPeriod` (2026-12-14, einmal lokal): `seedAges` legt das Alter
   mit der Uhr von Go an, `ages` rechnet mit `now()` der Datenbank und rundet ab – läuft die Uhr des Containers etwas
   nach, ist ein Event „52 Tage“ erst 51. Abhilfe: Alter in der Datenbank setzen (`now() - interval`) oder runden.
+- `just lint-ci` lokal rot mit shellcheck 0.12 (2026-12-16): actionlint ruft das installierte shellcheck auf, und 0.12
+  meldet SC2337 („In pipefail mode, the exit code of grep -q … is subject to a race“) in `release-please.yml:48`,
+  `release.yml:79` und `release.yml:450` (auch auf `main`); CI hat eine ältere Version und ist grün. Abhilfe: die
+  Pipes mit `grep -q` umbauen (Eingabe über `<<<` bzw. eine Variable) oder die Version von shellcheck für `lint-ci`
+  pinnen, damit lokal und CI dasselbe prüfen.
 
 ## Eingeplant

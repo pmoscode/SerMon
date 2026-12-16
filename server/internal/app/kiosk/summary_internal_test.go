@@ -23,12 +23,13 @@ func TestSummaries_OneReadForCallsAtOnceAndNodesOfTheirOwn(t *testing.T) {
 	var s summaries
 	var reads atomic.Int32
 	release := make(chan struct{})
-	read := func() (fleet.Summary, error) { //nolint:unparam // the reader of summaries.get
+	var readErr error // the reader of summaries.get may fail; this one does not
+	read := func() (fleet.Summary, error) {
 		reads.Add(1)
 		<-release
 		return fleet.Summary{Nodes: []fleet.NodeStatus{
 			{Node: fleet.Node{Hostname: "web-02"}}, {Node: fleet.Node{Hostname: "db-01"}}, {Node: fleet.Node{Hostname: "app-01"}},
-		}}, nil
+		}}, readErr
 	}
 	token := TokenID(uuid.New())
 	c := access.Caller{Principal: authz.Principal{User: authz.UserID(uuid.New()), Bindings: []authz.Binding{{AllGroups: true, Role: role.Viewer}}}}

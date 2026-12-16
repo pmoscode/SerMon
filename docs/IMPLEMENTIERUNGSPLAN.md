@@ -7285,8 +7285,15 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Update-Richtlinie nie in die Online-Zeiten fällt (oder Updates beim nächsten Start nachholen). Wo die Einstellung
   lebt (am Node, Rechte wie Tags; oder als Regel-Selektor mit Ausschluss, z. B. `exclude_tags`, was das Problem
   „neue Gruppen vergessen“ allgemein löst). Entscheidung per ADR.
-- **Tests zuerst:** Auswertung von `system.node.offline` und dem neuen Alert mit Zeitfenstern über
-  Wochen-, Tages- und Zeitzonengrenzen (Sommerzeit), Fake-`Clock`; Anzeige in der Flotte; Hilfetexte DE/EN.
+- **Entscheidung (Product Owner, 2026-12-16, [ADR 0048](adr/0048-nodes-mit-online-zeiten.md)):** am Node, als
+  Zeitfenster je Wochentag (Format von `routing.Schedule`, mehrere Fenster). Ein Fenster heißt „kommt darin online“;
+  Ausschalten, auch mitten im Fenster, ist normal. Der Alert kommt **am Ende des Fensters**, wenn der Node sich darin
+  nicht gemeldet hat (`system.node.window_missed`). Für solche Nodes entfallen `system.node.offline` und
+  `system.node.rebooted`. Updates: nur ein Hinweis, wenn das Fenster der Update-Richtlinie nie in die Online-Zeiten
+  fällt.
+- **Tests zuerst:** Auswertung von `system.node.window_missed` mit Zeitfenstern über
+  Wochen-, Tages- und Zeitzonengrenzen (Sommerzeit), Fake-`Clock`; kein `offline`/`rebooted` für solche Nodes;
+  Rechte (`schedule_nodes`, Rollen-Matrix), RLS; Anzeige in der Flotte („planmäßig aus“); Hilfetexte DE/EN.
 - **Abhängig von:** V1-15
 
 #### ☑ V1.1-03 – Lesbare Charts bei vielen Linien · W · S

@@ -487,6 +487,7 @@ User         1─n Credential (password | totp | webauthn) , Session, ApiToken (
 | Updates manuell auslösen, Reboot            |   –    |    ✓    |     ✓      |
 | Enrollment-Token erzeugen                   |   –    |    ✓    |     ✓      |
 | Tags von Nodes setzen                       |   –    |    –     |     ✓      |
+| Online-Zeiten von Nodes setzen (V1.1-02)    |   –    |    –     |     ✓      |
 | Nodes deaktivieren und löschen              |   –    |    –     |     ✓      |
 | Nodes in eine andere Gruppe verschieben⁴    |   –    |    –     |     ✓      |
 | Aufbewahrung von Logs und Events (Org)      |   –    |    –     |    ✓³      |
@@ -866,7 +867,7 @@ metadata:
   name: { de: "Hohe CPU-Auslastung", en: "High CPU usage" }
   labels: { category: cpu }
 spec:
-  type: threshold            # threshold | rate | event | absence | state | anomaly | prediction
+  type: threshold            # threshold | rate | event | absence | state | anomaly | prediction | window
   metric: sermon_cpu_utilization_ratio
   labels: { mode: idle }
   complement: true           # Auslastung = 1 − Leerlauf: Schwellen und Wert des Alerts sind die Auslastung
@@ -957,6 +958,7 @@ einen **Dry-Run-Diff**.
 |-------------------|----------------------------------------------------------------|-------------------|--------------------------------------|
 | **Verfügbarkeit** | Node offline (kein Heartbeat)                                  | absence           | – / 60 s                             |
 |                   | Reboot erkannt                                                 | event             | ✓ (Info)                            |
+|                   | Online-Zeit verpasst (Node mit Online-Zeiten, ADR 0048)       | window            | – / am Ende des Fensters             |
 |                   | Agent-Puffer läuft voll / Daten verworfen                      | threshold         | 50 % / 90 %                          |
 |                   | Uhrzeit nicht synchronisiert / Offset                          | state / threshold | > 100 ms / > 1 s                     |
 | **CPU**           | CPU-Auslastung (avg 10 min)                                    | threshold         | 85 % / 95 %                          |

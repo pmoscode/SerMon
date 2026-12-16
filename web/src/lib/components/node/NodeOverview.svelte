@@ -36,8 +36,12 @@
 
 	const locale = $derived(localeState.current);
 	const reasons = $derived(
-		assess({ online: node.online, figures: node.figures, deactivated: !!node.deactivatedAt })
-			.reasons
+		assess({
+			online: node.online,
+			figures: node.figures,
+			deactivated: !!node.deactivatedAt,
+			scheduledOff: node.scheduledOff
+		}).reasons
 	);
 	const figure: Record<
 		Reason,

@@ -51,8 +51,9 @@ Gewählt: **Option 1** (Product Owner, 2026-12-16).
   ist er „offline“. Die Online-Zeiten stehen auf der Node-Seite, mit dem nächsten Fenster.
 - **Rechte:** neue Action `schedule_nodes` (Admin der Gruppe, wie `tag_nodes`), mit frischem Step-up, denn
   Online-Zeiten schalten Alarme ab; jede Änderung im Audit-Log.
-- **Updates:** Der Rollout überspringt Nodes, die offline sind, wie bisher. Überschneidet sich das Fenster der
-  Update-Richtlinie nie mit den Online-Zeiten eines Nodes, zeigt die Update-Seite einen Hinweis an diesem Node.
+- **Updates:** Der Rollout überspringt Nodes, die offline sind, wie bisher. Die Hilfe zu Online-Zeiten sagt, dass
+  sich das Fenster der Update-Richtlinie mit den Online-Zeiten überschneiden muss. Ein Hinweis in der UI, wenn es das
+  nie tut, bleibt eine Folgearbeit (er braucht die Richtlinie der Gruppe in der Ansicht des Nodes).
 
 ## Konsequenzen
 
@@ -67,4 +68,6 @@ Gewählt: **Option 1** (Product Owner, 2026-12-16).
   Zeitzonen nur als IANA-Name nach der Prüfung von `routing.Schedule`. Ein Admin kann damit Offline-Alarme eines Nodes
   abschalten, wie heute schon über Regeln, Selektoren und Wartungsfenster; das Audit-Log zeigt es. Keine neuen Daten
   vom Agent, keine Änderung am Protokoll Agent ↔ Server.
-- Folgearbeiten: Updates beim nächsten Start nachholen (statt nur zu warnen), wenn der Testbetrieb das verlangt.
+- Folgearbeiten: Hinweis an einem Node, dessen Online-Zeiten sich nie mit dem Fenster der Update-Richtlinie
+  überschneiden; Updates beim nächsten Start nachholen, wenn der Testbetrieb das verlangt (beides in
+  `IMPROVEMENTS.md`).

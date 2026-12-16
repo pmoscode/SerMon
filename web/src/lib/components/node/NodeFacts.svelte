@@ -55,7 +55,8 @@
 						assess({
 							online: node.online,
 							figures: node.figures,
-							deactivated: node.deactivatedAt !== undefined
+							deactivated: node.deactivatedAt !== undefined,
+							scheduledOff: node.scheduledOff
 						}).status}
 					class="text-sm"
 				/>

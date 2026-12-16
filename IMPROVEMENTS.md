@@ -16,5 +16,10 @@ und steht in `CHANGELOG-next.md`.
 - Wackeltest `TestRetention_ExpiresEachOrganizationAfterItsPeriod` (2026-12-14, einmal lokal): `seedAges` legt das Alter
   mit der Uhr von Go an, `ages` rechnet mit `now()` der Datenbank und rundet ab – läuft die Uhr des Containers etwas
   nach, ist ein Event „52 Tage“ erst 51. Abhilfe: Alter in der Datenbank setzen (`now() - interval`) oder runden.
+- Online-Zeiten und Updates (2026-12-16, V1.1-02, ADR 0048): Der Rollout überspringt Nodes, die offline sind. Ein Node,
+  dessen Online-Zeiten sich nie mit dem Fenster der Update-Richtlinie seiner Gruppe überschneiden, bekommt nie
+  automatische Updates, und nichts zeigt das an (nur die Hilfe erklärt es). Abhilfe: die Überschneidung serverseitig
+  prüfen (`domain/schedule`, zwei Wochen voraus) und an Node und Richtlinie zeigen, oder Updates beim nächsten Start
+  nachholen.
 
 ## Eingeplant

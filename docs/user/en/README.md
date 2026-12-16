@@ -68,7 +68,8 @@ nodes have findings) with the counters per state and links to open alerts, secur
 below it **Needs attention** with every node that stands out and why (figure above its threshold, offline since, open
 alerts); last **All nodes**, by group (foldable) as tiles or a table. An open alert raises the state of its node. The
 search (names and tags) and the filters by group and tag narrow the list; a click opens the node. Module suggestions
-are folded into one line.
+are folded into one line. A node with online windows that is off outside its windows shows as **Off as planned** and
+does not count as an outage.
 
 The navigation on the left orders the pages into **Monitor** (fleet, alerts with the number of open alerts),
 **Analyze** (dashboards, capacity, heatmap, compare, anomalies), **Events** (logs, security, updates) and **Manage**.
@@ -77,6 +78,7 @@ The bottom of the navigation shows the version of SerMon (give it when asking th
 
 - [Fleet](../../help/en/pages/fleet.md)
 - [Tags](../../help/en/concepts/tags.md)
+- [Online windows](../../help/en/concepts/online-windows.md)
 - Figures: [CPU](../../help/en/figures/cpu_busy.md), [memory](../../help/en/figures/memory_used.md),
   [fullest file system](../../help/en/figures/filesystem_max_used.md),
   [load per CPU](../../help/en/figures/load_per_cpu.md), [uptime](../../help/en/figures/uptime.md),
@@ -89,7 +91,8 @@ figures (the system details such as kernel and agent version fold out), then the
 (figures above their thresholds, open alerts, a lock – each with the way to its tab) and four charts. The other tabs
 are grouped: resources (CPU, memory, disks with the file systems and their forecast, network), activity (processes
 live, logs, security), maintenance (updates, modules) and identity. All charts share the time range at the top; dragging zooms, a double click resets. Every chart has an ⓘ
-explaining its metric and typical causes.
+explaining its metric and typical causes. Below the tags are the **online windows** of a node that runs only at times
+(such as a backup server); admins of the group enter them there.
 
 - [Node](../../help/en/pages/node.md)
 - [Charts and time range](../../help/en/concepts/charts.md)

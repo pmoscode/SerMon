@@ -16,12 +16,13 @@
 		onSelect: (s: Status | '') => void;
 	} = $props();
 
-	// Deactivated nodes (M5-29) only when there are any.
+	// Nodes off as planned (V1.1-02) and deactivated nodes (M5-29) only when there are any.
 	const order = $derived<Status[]>([
 		'critical',
 		'warning',
 		'offline',
 		'ok',
+		...(counts.scheduled > 0 ? (['scheduled'] as const) : []),
 		...(counts.deactivated > 0 ? (['deactivated'] as const) : [])
 	]);
 	const button =

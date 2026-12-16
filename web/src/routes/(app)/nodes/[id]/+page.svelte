@@ -10,6 +10,7 @@
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import NodeFacts from '#lib/components/node/NodeFacts.svelte';
 	import NodeOverview from '#lib/components/node/NodeOverview.svelte';
+	import NodeOnlineWindows from '#lib/components/node/NodeOnlineWindows.svelte';
 	import NodeTags from '#lib/components/node/NodeTags.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -73,7 +74,8 @@
 		const figures = assess({
 			online: node.online,
 			figures: node.figures,
-			deactivated: node.deactivatedAt !== undefined
+			deactivated: node.deactivatedAt !== undefined,
+			scheduledOff: node.scheduledOff
 		});
 		return lazy.raise(figures.status, alerts);
 	});
@@ -147,6 +149,7 @@
 			{/snippet}
 			{#snippet tags()}
 				<NodeTags node={nodeState.node!} onchange={() => void nodeState.load()} />
+				<NodeOnlineWindows node={nodeState.node!} onchange={() => void nodeState.load()} />
 			{/snippet}
 		</NodeFacts>
 		<!-- Only a node without (verified) security events shows the notice: it loads then (budget). -->

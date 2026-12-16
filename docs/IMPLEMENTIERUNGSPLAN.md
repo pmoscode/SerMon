@@ -7270,7 +7270,7 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Entscheidung (Product Owner, 2026-12-08):** nach v1.0; v1.0 bleibt auf 2.32.1.
 - **Abhängig von:** V1-15
 
-#### ☐ V1.1-02 – Nodes, die nur zeitweise laufen · X · M
+#### ☑ V1.1-02 – Nodes, die nur zeitweise laufen · X · M
 - **Anlass (2026-12-11):** Ein Backup-Server, der nur nachts ein paar Stunden läuft, meldet heute jeden Morgen
   „Node offline“. Ohne eigenen Schalter geht das nur über Gruppen: die Standardregel `system.node.offline` per
   Selektor auf die übrigen Gruppen beschränken (Selektoren können nicht ausschließen; jede neue Gruppe muss dort
@@ -7289,11 +7289,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Zeitfenster je Wochentag (Format von `routing.Schedule`, mehrere Fenster). Ein Fenster heißt „kommt darin online“;
   Ausschalten, auch mitten im Fenster, ist normal. Der Alert kommt **am Ende des Fensters**, wenn der Node sich darin
   nicht gemeldet hat (`system.node.window_missed`). Für solche Nodes entfallen `system.node.offline` und
-  `system.node.rebooted`. Updates: nur ein Hinweis, wenn das Fenster der Update-Richtlinie nie in die Online-Zeiten
-  fällt.
+  `system.node.rebooted`. Updates: der Rollout überspringt sie offline wie bisher; ein Hinweis bei Fenstern ohne
+  Überschneidung ist eine Folgearbeit.
 - **Tests zuerst:** Auswertung von `system.node.window_missed` mit Zeitfenstern über
   Wochen-, Tages- und Zeitzonengrenzen (Sommerzeit), Fake-`Clock`; kein `offline`/`rebooted` für solche Nodes;
   Rechte (`schedule_nodes`, Rollen-Matrix), RLS; Anzeige in der Flotte („planmäßig aus“); Hilfetexte DE/EN.
+- **Umgesetzt:** `domain/schedule` (Wochenplan aus `routing` herausgelöst, `Windows` mit bis zu 14 Fenstern),
+  `nodes.online_windows` (Migration 00088, `CHECK` auf Größe), `NodeService.SetNodeOnlineWindows` (Action
+  `schedule_nodes`, Admin, Step-up, Audit `node.online_windows_set`), neuer Regeltyp `window` mit der Standardregel
+  `system.node.window_missed` (kritisch, Wert = Sekunden seit der letzten Meldung; Wartungsfenster schalten sie
+  stumm); `absence`-Regeln und `system.reboot` gelten nicht für Nodes mit Fenstern, offene Alerts enden.
+  `NodeSummary`/`Node` tragen `online_windows`, `scheduled_off` und `next_window_time`, die Flotte zählt
+  `scheduled_off` getrennt. UI: Status „Planmäßig aus“ (Flotte, Kopf, Node-Seite; nicht in „Braucht Aufmerksamkeit“),
+  Online-Zeiten unter den Tags mit nachgeladenem Formular. Die Variante „nur mit Frist“ entfällt (ADR 0048); der
+  Hinweis bei Update-Fenstern ohne Überschneidung steht in `IMPROVEMENTS.md`.
 - **Abhängig von:** V1-15
 
 #### ☑ V1.1-03 – Lesbare Charts bei vielen Linien · W · S

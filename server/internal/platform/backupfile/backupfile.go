@@ -125,7 +125,9 @@ func GenerateIdentity(now time.Time) (file, recipient string, err error) {
 // ParseRecipients reads public backup keys (age1… or age1pq1…), one per line; empty lines and
 // lines starting with # are ignored.
 func ParseRecipients(text string) ([]age.Recipient, error) {
-	rs, err := age.ParseRecipients(strings.NewReader(text))
+	// X25519 keys (age1…) stay allowed on purpose: operators may keep keys made with age-keygen
+	// before 1.4; backup-keygen writes hybrid keys (docs/admin/backup.md).
+	rs, err := age.ParseRecipients(strings.NewReader(text)) //nolint:staticcheck // see above
 	if err != nil {
 		// The error of age may quote the line; it could be a secret key pasted by mistake.
 		return nil, errors.New("no valid age public key (age1… or age1pq1…, one per line)")

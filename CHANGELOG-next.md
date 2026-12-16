@@ -31,6 +31,9 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Behoben
 
+- **1.1.0 erscheint als 1.1.1**: Der Release-Lauf von 1.1.0 scheiterte an einer falschen Prüfsumme von cosign im
+  Workflow, bevor etwas veröffentlicht war; der Tag `v1.1.0` bleibt ohne Release. 1.1.1 enthält alle Änderungen von
+  1.1.0 und kommt direkt von 1.0.0.
 - **Keine Modul-Vorschläge für Dienste in Containern** (V1.1-07): Läuft nginx (oder Apache, Redis, PostgreSQL, MySQL)
   nur in einem Docker- oder Podman-Container, schlägt SerMon das Modul nicht mehr für den Host vor. Der Vorschlag
   nannte eine Adresse, die es auf dem Host meist nicht gibt. Caddy wurde nie als nginx erkannt. Läuft der Agent selbst

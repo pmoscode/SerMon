@@ -707,6 +707,7 @@ func mountAPI(ctx context.Context, mux *http.ServeMux, cfg config.Config, db *po
 		Enrollment: webapi.NewEnrollmentTokenHandler(
 			enrollment.NewService(postgres.NewEnrollmentTokenStore(db), policy, time.Now, access.NewID), logger),
 		Node: webapi.NewNodeHandler(rotator, nodes, logger).WithTagger(fleet.NewTagger(postgres.NewFleetStore(db), policy, time.Now)).
+			WithWindowSetter(fleet.NewWindowSetter(postgres.NewFleetStore(db), policy, time.Now)).
 			WithLifecycle(data.nodes).WithMover(data.moves),
 		AgentCA: webapi.NewAgentCAHandler(ca, logger),
 		InstanceAudit: webapi.NewInstanceAuditHandler(

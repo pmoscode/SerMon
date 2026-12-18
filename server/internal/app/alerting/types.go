@@ -462,6 +462,19 @@ func calmBelow(out []Result, rates []value, minimum float64) {
 	}
 }
 
+// nodeFilter is an evaluator that applies to some nodes only.
+type nodeFilter interface{ appliesTo(fleet.Node) bool }
+
+// AppliesTo reports whether the rule applies to the node. "Node offline" and "reboot detected"
+// need a node that always runs: for a node with online windows they are the normal course
+// (ADR 0048); the window rule needs online windows.
+func AppliesTo(e Evaluator, n fleet.Node) bool {
+	f, ok := e.(nodeFilter)
+	return !ok || f.appliesTo(n)
+}
+
+func (AbsenceRule) appliesTo(n fleet.Node) bool { return !n.Scheduled() }
+
 // AbsenceRule compares the seconds since a node's last contact with the thresholds (node offline).
 // A node that never connected yields nothing.
 type AbsenceRule struct {
@@ -478,6 +491,39 @@ func (r AbsenceRule) Evaluate(_ context.Context, env Env) ([]Result, error) {
 	out := make([]Result, 0, len(env.Nodes))
 	for _, n := range env.Nodes {
 		if n.LastSeenAt == nil {
+			continue
+		}
+		age := math.Max(0, env.Now.Sub(*n.LastSeenAt).Seconds())
+		out = append(out, Result{Node: n.ID, Observation: r.Thresholds.Evaluate(math.Round(age))})
+	}
+	return out, nil
+}
+
+// WindowRule checks the online windows of nodes that run only at times (V1.1-02, ADR 0048): a
+// node that has not reported since the start of its last ended window missed it. The value is the
+// seconds since its last contact; its next contact ends the alert. Stateless: a window that ended
+// while the server was down counts as well. Windows that began before the last change of the
+// windows or before the enrollment don't count; a node never seen yields nothing.
+type WindowRule struct {
+	Thresholds alert.Thresholds
+}
+
+// Validate checks the thresholds.
+func (r WindowRule) Validate() error {
+	return r.Thresholds.Validate()
+}
+
+func (WindowRule) appliesTo(n fleet.Node) bool { return n.Scheduled() }
+
+// Evaluate implements Evaluator.
+func (r WindowRule) Evaluate(_ context.Context, env Env) ([]Result, error) {
+	out := make([]Result, 0, len(env.Nodes))
+	for _, n := range env.Nodes {
+		if !n.Scheduled() || n.LastSeenAt == nil {
+			continue
+		}
+		if !n.MissedWindow(env.Now) {
+			out = append(out, Result{Node: n.ID, Observation: alert.Observation{Level: alert.LevelOK, Cleared: true}})
 			continue
 		}
 		age := math.Max(0, env.Now.Sub(*n.LastSeenAt).Seconds())

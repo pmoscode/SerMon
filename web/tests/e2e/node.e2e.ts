@@ -357,6 +357,63 @@ test.describe('node detail (mocked API)', () => {
 		await expect.poll(() => sent).toEqual({ nodeId, tags: { env: 'prod', role: 'db' } });
 	});
 
+	// V1.1-02: online windows under the facts; an admin of the group edits them (axe in edit mode).
+	test('shows the online windows and lets an admin edit them', async ({ page }) => {
+		let sent: unknown;
+		await mockApi(page, {
+			...nodeApi,
+			'AuthService/GetSession': () => ({
+				json: { session: { ...session, scheduleGroupIds: ['g1'] } }
+			}),
+			'NodeService/GetNode': () => ({
+				json: {
+					node: {
+						...node,
+						online: false,
+						scheduledOff: true,
+						onlineWindows: [
+							{
+								days: ['WEEKDAY_SATURDAY'],
+								startMinute: 60,
+								durationMinutes: 240,
+								timeZone: 'UTC'
+							}
+						],
+						nextWindowTime: '2026-12-19T01:00:00Z'
+					}
+				}
+			}),
+			'NodeService/SetNodeOnlineWindows': (body) => {
+				sent = body;
+				return { json: {} };
+			}
+		});
+		await page.goto(`/nodes/${nodeId}`);
+		await expect(page.getByRole('list', { name: 'Online windows' })).toContainText(
+			'Saturday from 01:00 for 4 h (UTC)'
+		);
+		await expect(page.getByText('Off as planned').first()).toBeVisible();
+		await page.getByRole('button', { name: 'Edit online windows' }).click();
+		await expect(page.getByRole('group', { name: 'Window 1' })).toBeVisible();
+		const results = await new AxeBuilder({ page }).analyze();
+		expect(results.violations).toEqual([]);
+		await page.getByRole('group', { name: 'Window 1' }).getByLabel('Sunday').check();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect
+			.poll(() => sent)
+			.toEqual({
+				nodeId,
+				windows: [
+					{
+						days: ['WEEKDAY_SATURDAY', 'WEEKDAY_SUNDAY'],
+						startMinute: 60,
+						durationMinutes: 240,
+						timeZone: 'UTC'
+					}
+				]
+			});
+	});
+
 	test.describe('foreign nodes', () => {
 		test.use({ expectedHttpErrors: [401, 404] });
 

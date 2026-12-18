@@ -44,11 +44,12 @@ const (
 	StateRule
 	Prediction
 	Anomaly
+	Window // a node with online windows missed its last window (ADR 0048)
 )
 
 var typeNames = map[Type]string{
 	Threshold: "threshold", Rate: "rate", Event: "event", Absence: "absence",
-	StateRule: "state", Prediction: "prediction", Anomaly: "anomaly",
+	StateRule: "state", Prediction: "prediction", Anomaly: "anomaly", Window: "window",
 }
 
 func (t Type) String() string {

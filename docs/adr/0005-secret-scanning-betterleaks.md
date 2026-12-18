@@ -59,3 +59,10 @@ Ein gefundenes Secret gilt immer als kompromittiert und wird rotiert; dafür bra
   - Bessere Erkennung.
   - Keine Weitergabe von Funden an Dritte, weil die Validierung aus ist.
   - In CI wird die Binary später mit gepinnter Version und geprüfter Prüfsumme installiert (M0-06).
+
+## Nachtrag (2026-12-18): betterleaks 2
+
+betterleaks 2 hat `git --pre-commit --staged` entfernt. Der Pre-Commit-Hook gibt den gestagten Diff jetzt über stdin
+an betterleaks (`git diff --cached --no-color | betterleaks stdin --redact --no-banner`); das geht mit 1.x und 2.x.
+Geprüft wie oben: ein gestagtes Test-Token blockiert den Commit. `just security` (`betterleaks git`) und die CI
+(gepinnte 1.10.1) bleiben unverändert; der Wechsel der CI auf 2.x kommt über Renovate.

@@ -5,7 +5,8 @@ import { tagPairs } from '#lib/tags/tags.js';
  * Traffic light of a node. Until the alert engine exists (M2), it comes from the key figures:
  * warning from 80 %, critical from 90 % CPU, memory or the fullest file system.
  */
-export type Status = 'ok' | 'warning' | 'critical' | 'offline' | 'deactivated';
+/** scheduled: off as planned, a node with online windows (V1.1-02, ADR 0048). */
+export type Status = 'ok' | 'warning' | 'critical' | 'offline' | 'scheduled' | 'deactivated';
 
 export const WARNING = 0.8;
 export const CRITICAL = 0.9;
@@ -23,10 +24,11 @@ export function assess(node: {
 	online: boolean;
 	figures?: KeyFigures;
 	deactivated?: boolean;
+	scheduledOff?: boolean;
 }): Assessment {
 	// M5-29: refused by the server, its figures are history.
 	if (node.deactivated) return { status: 'deactivated', reasons: [] };
-	if (!node.online) return { status: 'offline', reasons: [] };
+	if (!node.online) return { status: node.scheduledOff ? 'scheduled' : 'offline', reasons: [] };
 	const figures: [Reason, number | undefined][] = [
 		['cpu', node.figures?.cpuBusyRatio],
 		['memory', node.figures?.memoryUsedRatio],
@@ -48,7 +50,8 @@ export const severity: Record<Status, number> = {
 	warning: 1,
 	offline: 2,
 	ok: 3,
-	deactivated: 4
+	scheduled: 4,
+	deactivated: 5
 };
 
 /** The status of a node; the fleet page raises it by open alerts (V1-27). */
@@ -65,6 +68,7 @@ export function countByStatus(
 		warning: 0,
 		critical: 0,
 		offline: 0,
+		scheduled: 0,
 		deactivated: 0
 	};
 	for (const node of nodes) counts[statusOf(node)]++;

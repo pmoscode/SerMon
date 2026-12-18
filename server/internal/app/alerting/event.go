@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/pmoscode/SerMon/server/internal/app/fleet"
 	"github.com/pmoscode/SerMon/server/internal/app/metrics"
 	"github.com/pmoscode/SerMon/server/internal/domain/alert"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
@@ -86,6 +87,11 @@ type EventRule struct {
 	After             *EventCondition
 	NotifyFields      []string
 	Learning          time.Duration
+}
+
+// A reboot is the start of every window of a node with online windows (ADR 0048).
+func (r EventRule) appliesTo(n fleet.Node) bool {
+	return r.Kind != secevent.SystemReboot || !n.Scheduled()
 }
 
 func validEventWindow(name string, w time.Duration) error {

@@ -33,6 +33,7 @@ func TestRuleInfos_FromTheDefaultRules(t *testing.T) {
 		"system.cpu.usage_high":             notify.UnitRatio,     // threshold on a ratio
 		"system.agent.buffer_filling":       notify.UnitBytes,     // threshold on bytes
 		"system.node.offline":               notify.UnitSeconds,   // absence
+		"system.node.window_missed":         notify.UnitSeconds,   // window
 		"system.filesystem.full_soon":       notify.UnitHours,     // prediction
 		"security.ssh.bruteforce":           notify.UnitCount,     // event
 		"system.network.receive_drops_high": notify.UnitRatio,     // rate relative to another

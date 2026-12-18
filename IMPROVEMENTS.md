@@ -21,5 +21,10 @@ und steht in `CHANGELOG-next.md`.
   `release.yml:79` und `release.yml:450` (auch auf `main`); CI hat eine ältere Version und ist grün. Abhilfe: die
   Pipes mit `grep -q` umbauen (Eingabe über `<<<` bzw. eine Variable) oder die Version von shellcheck für `lint-ci`
   pinnen, damit lokal und CI dasselbe prüfen.
+- Online-Zeiten und Updates (2026-12-16, V1.1-02, ADR 0048): Der Rollout überspringt Nodes, die offline sind. Ein Node,
+  dessen Online-Zeiten sich nie mit dem Fenster der Update-Richtlinie seiner Gruppe überschneiden, bekommt nie
+  automatische Updates, und nichts zeigt das an (nur die Hilfe erklärt es). Abhilfe: die Überschneidung serverseitig
+  prüfen (`domain/schedule`, zwei Wochen voraus) und an Node und Richtlinie zeigen, oder Updates beim nächsten Start
+  nachholen.
 
 ## Eingeplant

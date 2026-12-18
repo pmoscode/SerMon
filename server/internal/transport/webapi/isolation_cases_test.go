@@ -835,6 +835,13 @@ var tenantIsolationCases = map[string]isolationCase{
 		_, err := e.node.SetNodeTags(ctx, connect.NewRequest(&webv1.SetNodeTagsRequest{NodeId: e.nodeA, Tags: map[string]string{"env": "prod"}}))
 		return err
 	}},
+	// V1.1-02: online windows of a node of another organization are NOT_FOUND and stay as they are.
+	"/sermon.web.v1.NodeService/SetNodeOnlineWindows": {run: func(ctx context.Context, e isolationEnv) error {
+		_, err := e.node.SetNodeOnlineWindows(ctx, connect.NewRequest(&webv1.SetNodeOnlineWindowsRequest{NodeId: e.nodeA, Windows: []*webv1.OnlineWindow{
+			{Days: []webv1.Weekday{webv1.Weekday_WEEKDAY_MONDAY}, StartMinute: 60, DurationMinutes: 240, TimeZone: "UTC"},
+		}}))
+		return err
+	}},
 	// M5-29: a node of another organization is NOT_FOUND, it stays active and is not deleted.
 	"/sermon.web.v1.NodeService/DeactivateNode": {run: func(ctx context.Context, e isolationEnv) error {
 		_, err := e.node.DeactivateNode(ctx, connect.NewRequest(&webv1.DeactivateNodeRequest{NodeId: e.nodeA}))

@@ -7,6 +7,7 @@ import { attention, needsAction, raise } from './attention.js';
 type NodeExtra = {
 	online?: boolean;
 	deactivated?: boolean;
+	scheduledOff?: boolean;
 	figures?: { cpuBusyRatio?: number; filesystemMaxUsedRatio?: number };
 };
 
@@ -95,6 +96,17 @@ describe('attention', () => {
 				]
 			)
 		).toEqual([]);
+	});
+});
+
+// V1.1-02: a node off as planned (online windows, ADR 0048) needs no attention of its own.
+describe('nodes off as planned', () => {
+	it('are left out, unless an alert of theirs is open', () => {
+		const backup = node('backup', { online: false, scheduledOff: true });
+		expect(attention([backup], [])).toEqual([]);
+		expect(attention([backup], [alert('backup', AlertState.WARNING)]).map((a) => a.status)).toEqual(
+			['warning']
+		);
 	});
 });
 

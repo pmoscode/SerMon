@@ -50,7 +50,7 @@ export function attention(nodes: NodeSummary[], alerts: Alert[]): Attention[] {
 		if (figureStatus === 'deactivated') continue;
 		const open = (byNode.get(node.nodeId) ?? []).sort((a, b) => b.state - a.state);
 		const status = raise(figureStatus, open);
-		if (status === 'ok') continue;
+		if (status === 'ok' || status === 'scheduled') continue;
 		list.push({
 			node,
 			status,

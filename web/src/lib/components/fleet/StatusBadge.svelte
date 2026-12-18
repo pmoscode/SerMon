@@ -1,6 +1,7 @@
 <script lang="ts">
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleOff from '@lucide/svelte/icons/circle-off';
+	import Moon from '@lucide/svelte/icons/moon';
 	import PowerOff from '@lucide/svelte/icons/power-off';
 	import OctagonAlert from '@lucide/svelte/icons/octagon-exclamation-point';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-exclamation-point';
@@ -29,6 +30,7 @@
 				tone: 'text-red-700 dark:text-red-400'
 			},
 			offline: { icon: CircleOff, label: m.status_offline(), tone: 'text-muted-foreground' },
+			scheduled: { icon: Moon, label: m.status_scheduled(), tone: 'text-muted-foreground' },
 			deactivated: { icon: PowerOff, label: m.status_deactivated(), tone: 'text-muted-foreground' }
 		}[status]
 	);

@@ -212,6 +212,7 @@ var (
 		alert.Threshold:  append(slices.Clone(seriesFields), "aggregate", "window", "relative_to", "complement"),
 		alert.Rate:       append(slices.Clone(seriesFields), "window", "per", "relative_to", "min_rate"),
 		alert.Absence:    conditionFields,
+		alert.Window:     conditionFields,
 		alert.StateRule:  append(slices.Clone(seriesFields), "seen", "seen_window"),
 		alert.Prediction: append(slices.Clone(seriesFields), "lookback"),
 		alert.Event:      {"event", "match", "group_by", "count", "after", "notify_fields", "learning"},
@@ -382,6 +383,8 @@ func evaluatorOf(typ alert.Type, spec *webv1.AlertRuleSpec, th alert.Thresholds)
 		return alerting.RateRule{Series: series, Per: per, RelativeTo: spec.GetRelativeTo(), MinRate: spec.GetMinRate(), Window: window, Thresholds: th}, nil
 	case alert.Absence:
 		return alerting.AbsenceRule{Thresholds: th}, nil
+	case alert.Window:
+		return alerting.WindowRule{Thresholds: th}, nil
 	case alert.Anomaly:
 		aggregate := alerting.Avg
 		if spec.GetAggregate() != "" {
@@ -445,7 +448,7 @@ func checkUnits(typ alert.Type, spec *webv1.AlertRuleSpec, th alert.Thresholds) 
 	def, _ := metric.Lookup(spec.GetMetric())
 	switch {
 	case spec.GetRelativeTo() != "", def.Unit == metric.UnitRatioPPM, def.Unit == metric.UnitBoolean, typ == alert.Anomaly:
-	case typ == alert.Absence:
+	case typ == alert.Absence, typ == alert.Window:
 		hi, unit = maxFloat, "seconds (not negative)"
 	case typ == alert.Prediction:
 		hi, unit = maxFloat, "hours (not negative)"

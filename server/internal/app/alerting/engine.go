@@ -278,6 +278,8 @@ func (e *Engine) evaluate(ctx context.Context, org tenant.OrgID) error {
 	for _, rule := range rules {
 		ruleEnv := env
 		ruleEnv.Nodes = rule.Nodes(nodes)
+		// Online windows (ADR 0048): the open alerts of nodes the rule doesn't apply to end below.
+		ruleEnv.Nodes = slices.DeleteFunc(slices.Clone(ruleEnv.Nodes), func(n fleet.Node) bool { return !AppliesTo(rule.Evaluator, n) })
 		ruleEnv.Open = open[rule.ID]
 		applies[rule.ID] = make(map[identity.NodeID]bool, len(ruleEnv.Nodes))
 		for _, n := range ruleEnv.Nodes {

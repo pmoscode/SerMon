@@ -69,6 +69,8 @@ nötigen Neustarts; darunter **Braucht Aufmerksamkeit** mit jedem auffälligen N
 Schwelle, offline seit, offene Alerts); zuletzt **Alle Nodes**, nach Gruppen geordnet (einklappbar) als Kacheln oder
 Tabelle. Ein offener Alert hebt den Status seines Nodes an. Die Suche (Name und Tags) und die Filter nach Gruppe und
 Tag grenzen die Liste ein; ein Klick öffnet den Node. Vorschläge für Module stehen eingeklappt in einer Zeile.
+Ein Node mit Online-Zeiten, der außerhalb seiner Fenster aus ist, steht als **Planmäßig aus** da und zählt nicht zu
+den Ausfällen.
 
 Die Navigation links ordnet die Seiten in **Überwachen** (Flotte, Alerts mit der Zahl offener Alerts),
 **Auswerten** (Dashboards, Kapazität, Heatmap, Vergleich, Anomalien), **Ereignisse** (Logs, Security, Updates) und
@@ -78,6 +80,7 @@ in Fehlermeldungen angeben).
 
 - [Flotte](../../help/de/pages/fleet.md)
 - [Tags](../../help/de/concepts/tags.md)
+- [Online-Zeiten](../../help/de/concepts/online-windows.md)
 - Kennzahlen: [CPU](../../help/de/figures/cpu_busy.md), [Arbeitsspeicher](../../help/de/figures/memory_used.md),
   [vollstes Dateisystem](../../help/de/figures/filesystem_max_used.md),
   [Load pro CPU](../../help/de/figures/load_per_cpu.md), [Uptime](../../help/de/figures/uptime.md),
@@ -90,7 +93,8 @@ Systemdetails wie Kernel und Agent-Version klappen auf), dann der Reiter **Über
 der Schwelle, offene Alerts, Sperre – je mit dem Weg zum passenden Reiter) und vier Charts. Die übrigen Reiter sind
 gruppiert: Ressourcen (CPU, Speicher, Datenträger mit den Dateisystemen und ihrer Prognose, Netzwerk), Aktivität
 (Prozesse live, Logs, Security), Pflege (Updates, Module) und Identität. Alle Charts teilen sich den Zeitraum oben; Ziehen zoomt, Doppelklick setzt zurück. Jeder Chart hat ein ⓘ
-mit der Erklärung seiner Metrik und typischen Ursachen.
+mit der Erklärung seiner Metrik und typischen Ursachen. Unter den Tags stehen die **Online-Zeiten** eines Nodes, der
+nur zeitweise läuft (etwa ein Backup-Server); Admins der Gruppe tragen sie dort ein.
 
 - [Node](../../help/de/pages/node.md)
 - [Charts und Zeitraum](../../help/de/concepts/charts.md)

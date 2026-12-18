@@ -18,6 +18,7 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/metrics"
 	"github.com/pmoscode/SerMon/server/internal/domain/alert"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
 	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
@@ -136,6 +137,7 @@ type scenario struct {
 	fire, calm             []metrics.Series
 	fireEvents, calmEvents []secevent.Event
 	fireSeen, calmSeen     time.Duration
+	windows                schedule.Windows // online windows of web-01 (ADR 0048)
 	want                   alert.Level
 	instances              int
 }
@@ -229,7 +231,9 @@ func newSource(e secevent.Event) secevent.Event {
 
 // Every shipped rule needs one (TestDefaults_EachRuleFiresOnItsData).
 var scenarios = map[alert.RuleID]scenario{
-	"system.node.offline":         {fireSeen: 90 * time.Second, calmSeen: 20 * time.Second, want: critical},
+	"system.node.offline": {fireSeen: 90 * time.Second, calmSeen: 20 * time.Second, want: critical},
+	// V1.1-02: a daily window that ended two hours ago; seen ten hours ago it was missed.
+	"system.node.window_missed":   {windows: dailyWindowEndedBefore(now, 2*time.Hour), fireSeen: 10 * time.Hour, calmSeen: 10 * time.Second, want: critical},
 	"system.agent.buffer_filling": {fire: one("sermon_agent_buffer_bytes", steady(190*mib)), calm: one("sermon_agent_buffer_bytes", steady(mib)), want: critical},
 	// M2-24: the counter of dropped batches grew (increase over the window).
 	"system.agent.data_dropped": {fire: one("sermon_agent_buffer_dropped_batches", at(time.Minute, 3, 3, 4)), calm: one("sermon_agent_buffer_dropped_batches", at(time.Minute, 3, 3, 3)), want: warning},
@@ -391,17 +395,28 @@ var scenarios = map[alert.RuleID]scenario{
 }
 
 // evaluate runs the rule over web (with metrics and events) and two nodes that only send events.
-func evaluate(t *testing.T, rule alerting.Rule, data []metrics.Series, evs []secevent.Event, seen time.Duration) []alerting.Result {
+// dailyWindowEndedBefore is a window every day of one hour that ended ago before at.
+func dailyWindowEndedBefore(at time.Time, ago time.Duration) schedule.Windows {
+	start := at.UTC().Add(-ago - time.Hour)
+	day := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, time.UTC)
+	return schedule.Windows{{Days: []time.Weekday{0, 1, 2, 3, 4, 5, 6}, Start: start.Sub(day).Truncate(time.Minute), Duration: time.Hour, TimeZone: "UTC"}}
+}
+
+func evaluate(t *testing.T, rule alerting.Rule, data []metrics.Series, evs []secevent.Event, seen time.Duration, windows ...schedule.Windows) []alerting.Result {
 	t.Helper()
 	if seen == 0 {
 		seen = 10 * time.Second
 	}
 	last := now.Add(-seen)
 	scope, _ := tenant.ForAllGroups(orgA)
-	results, err := rule.Evaluator.Evaluate(context.Background(), alerting.Env{
+	env := alerting.Env{
 		Scope: scope, Now: now, Metrics: querier(data), Events: events(evs),
 		Nodes: []fleet.Node{{ID: web, Group: group, Hostname: "web-01", LastSeenAt: &last}, {ID: db, Group: group, Hostname: "db-01"}, {ID: app, Group: group, Hostname: "app-01"}},
-	})
+	}
+	if len(windows) > 0 {
+		env.Nodes[0].OnlineWindows = windows[0]
+	}
+	results, err := rule.Evaluator.Evaluate(context.Background(), env)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -453,7 +468,7 @@ func TestDefaults_EachRuleFiresOnItsData(t *testing.T) {
 				t.Fatal("no scenario: add data that triggers the rule")
 			}
 			instances := max(sc.instances, 1)
-			fired := evaluate(t, rule, sc.fire, sc.fireEvents, sc.fireSeen)
+			fired := evaluate(t, rule, sc.fire, sc.fireEvents, sc.fireSeen, sc.windows)
 			if len(fired) != instances {
 				t.Errorf("triggering data: %+v, want %d alerts", fired, instances)
 			}
@@ -466,12 +481,12 @@ func TestDefaults_EachRuleFiresOnItsData(t *testing.T) {
 				}
 			}
 			// Calm data is nothing at all or instances that stay ok.
-			for _, c := range evaluate(t, rule, sc.calm, sc.calmEvents, sc.calmSeen) {
+			for _, c := range evaluate(t, rule, sc.calm, sc.calmEvents, sc.calmSeen, sc.windows) {
 				if c.Observation.Level != alert.LevelOK || fires(rule, c.Observation) {
 					t.Errorf("calm data: %+v, want it to stay ok", c)
 				}
 			}
-			if def.Doc.GetSpec().GetType() != "event" && len(evaluate(t, rule, sc.calm, nil, sc.calmSeen)) != 1 {
+			if def.Doc.GetSpec().GetType() != "event" && len(evaluate(t, rule, sc.calm, nil, sc.calmSeen, sc.windows)) != 1 {
 				t.Error("calm data: want one instance that stays ok")
 			}
 		})
@@ -491,7 +506,7 @@ func TestDefaults_HaveHysteresisOrDuration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	instant := []alert.RuleID{"system.node.offline", "system.filesystem.readonly", "system.tcp.listen_overflows", "system.processes.zombies_high"}
+	instant := []alert.RuleID{"system.node.offline", "system.node.window_missed", "system.filesystem.readonly", "system.tcp.listen_overflows", "system.processes.zombies_high"}
 	for _, def := range defs {
 		spec := def.Doc.GetSpec()
 		if spec.GetType() == "event" {

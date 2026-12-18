@@ -15,6 +15,8 @@ import (
 	"github.com/pmoscode/SerMon/server/internal/app/fleet"
 	"github.com/pmoscode/SerMon/server/internal/domain/alert"
 	"github.com/pmoscode/SerMon/server/internal/domain/identity"
+	"github.com/pmoscode/SerMon/server/internal/domain/schedule"
+	"github.com/pmoscode/SerMon/server/internal/domain/secevent"
 	"github.com/pmoscode/SerMon/server/internal/domain/tag"
 	"github.com/pmoscode/SerMon/server/internal/domain/tenant"
 )
@@ -535,5 +537,69 @@ func TestEngine_HandsEveryRoundToTheSink(t *testing.T) {
 	other.Round(context.Background())
 	if len(s.rounds) != before {
 		t.Errorf("a round without the lease reached the sink")
+	}
+}
+
+// scheduledDir has web-01 offline for hours, with online windows or without (V1.1-02).
+type scheduledDir struct {
+	directory
+	lastSeen time.Time
+	windows  schedule.Windows
+}
+
+func (d *scheduledDir) List(_ context.Context, scope tenant.Scope) ([]fleet.Node, error) {
+	if scope.OrgID() != orgA {
+		return nil, nil
+	}
+	return []fleet.Node{{ID: web, Group: group, Hostname: "web-01", LastSeenAt: &d.lastSeen, OnlineWindows: d.windows}}, nil
+}
+
+// A node with online windows may be off (ADR 0048): the rules that need a node that always runs –
+// absence ("node offline") and the reboot event – skip it, and their open alerts end.
+func TestEngine_ScheduledNodesSkipTheRulesOfNodesThatAlwaysRun(t *testing.T) {
+	store, c := newMemStore(orgA), &clock{now: t0}
+	offline := alert.RuleID("system.node.offline")
+	nodes := &scheduledDir{lastSeen: t0.Add(-3 * time.Hour)}
+	source := rules{orgA: {{
+		ID: offline, Timing: alert.Timing{Flapping: alert.DefaultFlapping},
+		Evaluator: alerting.AbsenceRule{Thresholds: alert.Thresholds{Critical: &alert.Condition{Op: alert.Above, Value: 60}}},
+	}}}
+	e := alerting.NewEngine(alerting.Deps{Store: store, Rules: source, Nodes: nodes, Now: c.Now, Holder: "a", Logger: slog.New(slog.DiscardHandler)})
+	key := alert.Key{Rule: offline, Node: web}
+	rounds(t, e, c, 1)
+	if i, _ := store.instance(orgA, key); i.State != alert.StateCritical {
+		t.Fatalf("node without windows: %v, want critical", i.State)
+	}
+	nodes.windows = schedule.Windows{{Days: []time.Weekday{time.Monday}, Start: time.Hour, Duration: time.Hour, TimeZone: "UTC"}}
+	rounds(t, e, c, 1)
+	if i, ok := store.instance(orgA, key); ok {
+		t.Errorf("offline alert of a node with online windows kept: %+v", i)
+	}
+	rounds(t, e, c, 1)
+	if _, ok := store.instance(orgA, key); ok {
+		t.Error("the node with online windows was evaluated for being offline")
+	}
+}
+
+// Which nodes a rule applies to: those that always run, those with online windows or all.
+func TestRules_AppliesTo(t *testing.T) {
+	always := fleet.Node{ID: web}
+	scheduled := fleet.Node{ID: web, OnlineWindows: schedule.Windows{{Days: []time.Weekday{time.Monday}, Start: time.Hour, Duration: time.Hour, TimeZone: "UTC"}}}
+	for name, tc := range map[string]struct {
+		rule              alerting.Evaluator
+		always, scheduled bool
+	}{
+		"absence":      {alerting.AbsenceRule{}, true, false},
+		"reboot event": {alerting.EventRule{Kind: secevent.SystemReboot}, true, false},
+		"ssh event":    {alerting.EventRule{Kind: secevent.SSHLoginFailed}, true, true},
+		"window":       {alerting.WindowRule{}, false, true},
+		"threshold":    {&valueRule{}, true, true},
+	} {
+		if got := alerting.AppliesTo(tc.rule, always); got != tc.always {
+			t.Errorf("%s, node that always runs: %v, want %v", name, got, tc.always)
+		}
+		if got := alerting.AppliesTo(tc.rule, scheduled); got != tc.scheduled {
+			t.Errorf("%s, node with online windows: %v, want %v", name, got, tc.scheduled)
+		}
 	}
 }

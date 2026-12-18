@@ -64,6 +64,7 @@ describe('deactivated nodes', () => {
 			warning: 0,
 			critical: 0,
 			offline: 1,
+			scheduled: 0,
 			deactivated: 1
 		});
 		const sorted = filterNodes(nodes, { search: '', group: '', status: '', tag: '' });
@@ -73,6 +74,28 @@ describe('deactivated nodes', () => {
 				(n) => n.hostname
 			)
 		).toEqual(['old']);
+	});
+});
+
+// V1.1-02: a node with online windows that is off as planned (ADR 0048) is no outage.
+describe('nodes off as planned', () => {
+	const backup = (online: boolean, scheduledOff: boolean) => {
+		const n = node('backup', online, 0.1);
+		n.scheduledOff = scheduledOff;
+		return n;
+	};
+
+	it('are "scheduled", not offline; one that missed its window is offline', () => {
+		expect(assess(backup(false, true))).toEqual({ status: 'scheduled', reasons: [] });
+		expect(assess(backup(false, false))).toEqual({ status: 'offline', reasons: [] });
+		expect(assess(backup(true, false))).toEqual({ status: 'ok', reasons: [] });
+	});
+
+	it('count apart and sort after the nodes that run', () => {
+		const nodes = [backup(false, true), node('a', true, 0.1), node('b', false)];
+		expect(countByStatus(nodes)).toMatchObject({ ok: 1, offline: 1, scheduled: 1 });
+		const sorted = filterNodes(nodes, { search: '', group: '', status: '', tag: '' });
+		expect(sorted.map((n) => n.hostname)).toEqual(['b', 'a', 'backup']);
 	});
 });
 
@@ -138,6 +161,7 @@ describe('filterNodes', () => {
 			warning: 1,
 			critical: 1,
 			offline: 1,
+			scheduled: 0,
 			deactivated: 0
 		});
 		expect(groupsOf(nodes)).toEqual([

@@ -1,0 +1,23 @@
+apiVersion: sermon/v1
+kind: AlertRule
+metadata:
+  id: system.node.window_missed
+  name: { de: "Online-Zeit verpasst", en: "Online window missed" }
+  labels: { category: availability }
+spec:
+  type: window
+  critical: { op: ">", value: 0 }
+  help:
+    de: >-
+      Der Node läuft nur zu seinen Online-Zeiten und hat sich im letzten Fenster nicht gemeldet; der Wert ist die Zeit
+      seit seiner letzten Meldung. Für solche Nodes gibt es kein „Node offline“ und kein „Neustart erkannt“, nur diese
+      Prüfung am Ende jedes Fensters. Typische Ursachen: Der Host ist nicht gestartet (Zeitschaltung, Wake-on-LAN,
+      BIOS-Uhr), er lief zu einer anderen Zeit als eingetragen, oder sermon-agent startet nicht. Prüfe die Online-Zeiten
+      auf der Node-Seite und auf dem Host die Startzeiten und das Log von sermon-agent. Der Alert endet mit der nächsten
+      Meldung des Nodes.
+    en: >-
+      The node runs only in its online windows and did not report in its last window; the value is the time since its
+      last report. Such nodes get no "node offline" and no "reboot detected", only this check at the end of each
+      window. Typical causes: the host did not start (timer, wake-on-LAN, BIOS clock), it ran at another time than
+      entered, or sermon-agent does not start. Check the online windows on the node page, and on the host its start
+      times and the log of sermon-agent. The alert ends with the node's next report.

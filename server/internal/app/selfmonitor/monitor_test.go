@@ -329,7 +329,11 @@ func TestMonitor_FailingDatabaseJobs(t *testing.T) {
 		t.Fatalf("mails = %+v", mailer.sent)
 	}
 	text := mailer.sent[0].text
-	for _, want := range []string{"policy_compression (metrics_raw)", "policy_retention (metrics_raw)", "job_errors", "ALTER EXTENSION timescaledb UPDATE"} {
+	for _, want := range []string{
+		"policy_compression (metrics_raw)", "policy_retention (metrics_raw)", "job_errors", "ALTER EXTENSION timescaledb UPDATE",
+		// TimescaleDB 2.32.2 and later (V1.1-01): jobs of a superuser in a database of sermon_owner.
+		"permission denied to run background job as superuser",
+	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("mail without %q:\n%s", want, text)
 		}

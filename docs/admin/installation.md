@@ -254,8 +254,9 @@ Die Migrationen spielt der Service `migrate` ein, bevor der Server startet; schl
 Paket-Repo über ihren Paketmanager.
 
 **Neues Image der Datenbank** (mit einem Release oder von Hand, etwa über Renovate): Der Health-Check des Containers
-`postgres` (`postgres/health.sh`) hebt die TimescaleDB-Erweiterung jeder Datenbank auf die Version des Images, bevor
-`migrate` und der Server starten ([ADR 0046](../adr/0046-timescaledb-erweiterung-im-health-check.md)). Ohne diesen
+`postgres` (`postgres/health.sh`) hebt die TimescaleDB-Erweiterung jeder Datenbank auf die Version des Images und
+übergibt Jobs von Superusern an den Eigentümer der Datenbank (ab TimescaleDB 2.32.2 nötig), bevor `migrate` und der
+Server starten ([ADR 0046](../adr/0046-timescaledb-erweiterung-im-health-check.md)). Ohne diesen
 Schritt lädt jede Datenbank weiter die alte Bibliothek, und ihre Jobs können scheitern – Aggregate, Kompression und
 Retention bleiben dann liegen. Bleibt `postgres` „unhealthy“, steht der Grund im Health-Check:
 `docker inspect --format '{{json .State.Health}}' "$(docker compose ps -q postgres)"`. Wer eine eigene Compose

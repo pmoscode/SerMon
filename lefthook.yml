@@ -5,7 +5,8 @@ pre-commit:
   commands:
     secrets:
       # betterleaks (ADR 0005) – never enable --validation: it would send findings to provider APIs.
-      run: betterleaks git --pre-commit --staged --redact --no-banner .
+      # betterleaks 2 dropped `git --pre-commit --staged`; the staged diff goes in through stdin (works with 1.x too).
+      run: git diff --cached --no-color | betterleaks stdin --redact --no-banner
     shellcheck:
       glob: "*.sh"
       run: shellcheck {staged_files}

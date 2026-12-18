@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Datum: 2026-12-04
-- Bezug: KONZEPT.md §22, D13, D23; ADR 0007, ADR 0028; IMPLEMENTIERUNGSPLAN V1-18, V1-34, V1-35; Threat Model T138
+- Bezug: KONZEPT.md §22, D13, D23; ADR 0007, ADR 0028; IMPLEMENTIERUNGSPLAN V1-18, V1-34, V1-35, V1.1-01; Threat Model T138
 
 ## Kontext
 
@@ -78,3 +78,25 @@ dem Image von TimescaleDB. Die Compose hebt das Image auf 2.32.1.
 - Folgearbeiten: Das Self-Monitoring meldet gescheiterte Jobs und eine ausstehende Erweiterung (V1-35). Wer eine
   eigene Compose betreibt (etwa hinter einem anderen Reverse-Proxy), übernimmt Skript und Health-Check
   (Anleitung zum Upgrade).
+
+## Nachtrag V1.1-01 (2026-12-16): Jobs von Superusern an den Eigentümer übergeben
+
+Ab TimescaleDB 2.32.2 startet der Scheduler keinen Job mehr, der einem Superuser gehört, wenn die Datenbank einer
+normalen Rolle gehört (timescale/timescaledb#11213) – so die Datenbank von SerMon (`sermon_owner`, ADR 0007). Die
+eigenen Jobs der Erweiterung („Job History Log Retention Policy“, „Telemetry Reporter“) legt das Image als `postgres`
+an; sie scheiterten danach dauerhaft („permission denied to run background job as superuser“). Die Jobs von SerMon
+gehören `sermon_owner` und waren nicht betroffen. Bis hierher blieb das Image auf 2.32.1 (Renovate nur mit Freigabe).
+
+Der Health-Check übergibt jetzt nach dem Update, in einer eigenen Sitzung, in jeder Datenbank mit TimescaleDB, die
+keinem Superuser gehört, alle Jobs von Superusern an den Eigentümer der Datenbank (`_timescaledb_config.bgw_job.owner`)
+und gibt ihm `SELECT, DELETE` auf `_timescaledb_internal.bgw_job_stat_history`, die der Retention-Job des
+Job-Verlaufs braucht. Beides ist wiederholbar und schreibt nichts, wenn alles stimmt; jede Änderung steht im Ergebnis
+des Health-Checks, danach laufen die gescheiterten Jobs der Datenbank sofort erneut. Scheitert die Übergabe, bleibt
+`postgres` „unhealthy“. Datenbanken des Superusers (`postgres`, `template1`) bleiben unverändert, dort laufen seine
+Jobs weiter. Die Compose hebt das Image auf 2.32.3; die Regel in `renovate.json` entfällt.
+
+- Security: Die Jobs laufen mit weniger Rechten als zuvor (Eigentümer statt Superuser). `sermon_owner` darf den
+  Job-Verlauf lesen und kürzen; er enthält nur Läufe und Fehler der Jobs seiner Datenbank. Der Name des Eigentümers
+  kommt aus dem Katalog und wird mit `format(%I)` gequotet; das Skript bleibt bei festen SQL-Befehlen.
+- Test: `extension_update_integration_test.go` spielt es mit den echten Images nach (2.32.1 → 2.32.3, Datenbank wie in
+  der Compose im Besitz einer normalen Rolle): ohne die Übergabe scheitert der eigene Job der Erweiterung.

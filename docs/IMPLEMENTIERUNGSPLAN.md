@@ -7254,7 +7254,17 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 
 ### Nach v1.0 (vorgemerkt)
 
-#### ☐ V1.1-01 – TimescaleDB 2.32.2: Jobs von Superusern an den Eigentümer übergeben · S · S
+#### ☑ V1.1-01 – TimescaleDB 2.32.2: Jobs von Superusern an den Eigentümer übergeben · S · S
+> Erledigt (2026-12-16): Image auf 2.32.3 (`deploy/compose`, `deploy/dev`). `postgres/health.sh` übergibt nach dem
+> Update in jeder Datenbank mit TimescaleDB, die keinem Superuser gehört, die Jobs von Superusern an den Eigentümer und
+> gibt ihm `SELECT, DELETE` auf den Job-Verlauf (ein DO-Block, schreibt nichts, wenn alles stimmt, meldet jede
+> Änderung), danach laufen gescheiterte Jobs sofort erneut; scheitert die Übergabe, bleibt `postgres` „unhealthy“.
+> Tests: `scripts/postgres-health_test.sh` (Übergabe nach dem Update in eigener Sitzung, Meldung, Umplanen, Fehlerfall),
+> `extension_update_integration_test.go` mit den echten Images 2.32.1 → 2.32.3 und einer Datenbank im Besitz einer
+> normalen Rolle (vorher rot: zwei Jobs von `postgres`, der eigene Job der Erweiterung „Failed“). Beim Nachstellen
+> zeigte sich: Mit der alten Erweiterung 2.32.1 auf dem Image von 2.32.3 laufen die Jobs bis zum Update kaum. Die
+> Regel in `renovate.json` entfällt; Nachtrag ADR 0046, T138, Troubleshooting DE/EN, Hinweis in der Mail des
+> Self-Monitorings, Abschnitt Upgrade in `CHANGELOG-next.md`.
 - **Befund (2026-12-08):** TimescaleDB 2.32.2 (timescale/timescaledb#11213) startet keinen Hintergrund-Job mehr, der
   einem Superuser gehört, wenn die Datenbank einer normalen Rolle gehört – so in `deploy/compose` (`sermon_owner`).
   Die eigenen Jobs der Erweiterung („Telemetry Reporter [1]“, „Job History Log Retention Policy [3]“) gehören

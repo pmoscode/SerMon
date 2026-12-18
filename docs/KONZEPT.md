@@ -1811,7 +1811,8 @@ networks: edge (caddy, server; Ports und ausgehend), internal (server, postgres,
   in den Release-Notes. Nach einem neuen Image der Datenbank hebt der Health-Check von `postgres` die
   TimescaleDB-Erweiterung jeder Datenbank an, bevor `migrate` und der Server starten
   ([ADR 0046](adr/0046-timescaledb-erweiterung-im-health-check.md)): Ohne das lädt jede Datenbank die alte
-  Bibliothek weiter, und ihre Jobs können scheitern (Testbetrieb V1-18).
+  Bibliothek weiter, und ihre Jobs können scheitern (Testbetrieb V1-18). Ab TimescaleDB 2.32.2 übergibt er außerdem
+  Jobs von Superusern an den Eigentümer der Datenbank (`sermon_owner`), sonst startet der Scheduler sie nicht (V1.1-01).
 - **Self-Monitoring:** Der Server überwacht sich selbst: Ingest-Lag, verworfene Samples und die Größe der Datenbank
   gegen `SERMON_DATABASE_SIZE_LIMIT`, dazu den Ablauf der Agent-CA (V1-19), gescheiterte Jobs von TimescaleDB und eine
   ältere Erweiterung als das Image (V1-35). Superadmins bekommen bei jedem Wechsel eine Mail und sehen offene Probleme in der

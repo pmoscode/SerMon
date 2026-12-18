@@ -179,6 +179,10 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # the runs (package manager,
   updates it; in a compose of your own by hand, as the first command of a session:
   `docker compose exec postgres psql -X -U postgres -d sermon -c "ALTER EXTENSION timescaledb UPDATE"` (likewise in the
   databases `postgres` and `template1`).
+- **`permission denied to run background job as superuser`** (from TimescaleDB 2.32.2 on, timescale/timescaledb#11213):
+  jobs of `postgres` don't run in a database owned by `sermon_owner`. The compose's health check hands them to the owner
+  (ADR 0046, addendum V1.1-01); with a compose of your own, take over the current `postgres/health.sh` and run
+  `docker compose up -d`.
 - **Development databases:** `detected … missing (out-of-order) migrations` means the database has a higher migration
   than one that was added – typical after switching between branches. SerMon applies migrations in order only. For
   `just dev`: `just dev-reset` (deletes the development data). In production this doesn't happen as long as only

@@ -181,6 +181,10 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # die Läufe (Paketmanager, 
   von `postgres` laufen nicht in einer Datenbank, die `sermon_owner` gehört. Der Health-Check der Compose übergibt sie
   an den Eigentümer (ADR 0046, Nachtrag V1.1-01); in einer eigenen Compose das aktuelle `postgres/health.sh`
   übernehmen und `docker compose up -d` ausführen.
+  Gehören die Jobs schon `sermon_owner` (`SELECT job_id, owner FROM timescaledb_information.jobs`) und scheitern doch
+  so, hält der Scheduler noch den alten Eigentümer (Health-Check vor V1.1-09): einmal
+  `docker compose exec postgres psql -X -U postgres -d sermon -c "SELECT alter_job(job_id) FROM timescaledb_information.jobs"`
+  (ändert keinen Zeitplan) oder `postgres` neu starten.
 - **Entwicklungsdatenbanken:** `detected … missing (out-of-order) migrations` heißt, die Datenbank hat eine höhere
   Migration als eine, die neu dazukam – typisch nach einem Wechsel zwischen Branches. SerMon spielt Migrationen nur in
   Reihenfolge ein. Für `just dev`: `just dev-reset` (löscht die Entwicklungsdaten). In Produktion kommt das nicht vor,

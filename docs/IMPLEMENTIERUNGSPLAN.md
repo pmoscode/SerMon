@@ -7444,6 +7444,23 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Speichern), Texte DE/EN.
 - **Abhängig von:** –
 
+#### ☑ V1.1-09 – TimescaleDB: Der Scheduler lädt die übergebenen Jobs neu · S · S
+> Erledigt (2026-12-19): Die Übergabe in `postgres/health.sh` ruft in derselben Transaktion `alter_job(id)` ohne
+> Änderungen für jeden übergebenen Job auf; der Zeitplan bleibt, der Scheduler lädt die Jobs beim Commit neu. Tests:
+> `extension_update_integration_test.go` plant den eigenen Job der Erweiterung vor dem Health-Check kurz danach ein
+> und fasst ihn danach nicht mehr an (vorher rot: „permission denied to run background job as superuser“),
+> `scripts/postgres-health_test.sh` verlangt den Aufruf (ohne ihn rot). Nachtrag ADR 0046, Troubleshooting DE/EN,
+> `CHANGELOG-next.md`.
+- **Befund (Testbetrieb V1-18, 2026-12-19):** Nach dem Update auf 2.32.3 (V1.1-01) warnte das Self-Monitoring: Job 3
+  („Job History Log Retention Policy“) scheiterte ab 00:00Z als `postgres`, obwohl er im Katalog schon `sermon_owner`
+  gehörte. Der Scheduler hält die Jobs samt Eigentümer im Speicher und erfährt vom `UPDATE` auf
+  `_timescaledb_config.bgw_job` nichts; sofort erneut liefen nur gescheiterte Jobs, Job 3 war zuletzt erfolgreich.
+  Ein `alter_job(3, next_start => now())` von Hand behob es. Der Test von V1.1-01 rief selbst `alter_job` auf und
+  verdeckte den Fehler. Nachgestellt mit dem Image 2.32.3: ohne `alter_job` scheitert der Job, mit `alter_job(id)`
+  in der Transaktion läuft er.
+- **Ziel:** Übergebene Jobs laufen bei ihrem nächsten Termin als Eigentümer, ohne Eingriff von Hand.
+- **Abhängig von:** V1.1-01
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

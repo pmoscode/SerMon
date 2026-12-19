@@ -100,3 +100,22 @@ Jobs weiter. Die Compose hebt das Image auf 2.32.3; die Regel in `renovate.json`
   kommt aus dem Katalog und wird mit `format(%I)` gequotet; das Skript bleibt bei festen SQL-Befehlen.
 - Test: `extension_update_integration_test.go` spielt es mit den echten Images nach (2.32.1 → 2.32.3, Datenbank wie in
   der Compose im Besitz einer normalen Rolle): ohne die Übergabe scheitert der eigene Job der Erweiterung.
+
+## Nachtrag V1.1-09 (2026-12-19): Der Scheduler lädt die übergebenen Jobs neu
+
+Im Testbetrieb (V1-18) scheiterte nach der Übergabe die „Job History Log Retention Policy“ weiter als `postgres`,
+obwohl sie im Katalog schon `sermon_owner` gehörte, bis zu einem `alter_job` von Hand. Der Scheduler hält die Jobs, die
+er geladen hat, samt Eigentümer im Speicher; das `UPDATE` auf `_timescaledb_config.bgw_job` erfährt er nicht. Er
+startet mit dem Container, also vor dem Health-Check, und hält den alten Eigentümer bis zum nächsten Neustart oder bis
+etwas den Job anfasst. Sofort erneut liefen nur gescheiterte Jobs; der Retention-Job war zuletzt erfolgreich gelaufen
+und wurde erst bei seinem nächsten Lauf (alle 6 h) als `postgres` gestartet.
+
+Der Health-Check ruft jetzt in derselben Transaktion `alter_job(id)` ohne Änderungen für jeden übergebenen Job auf:
+Der Zeitplan bleibt, der Scheduler lädt die Jobs beim Commit neu. Ein Neustart der Background-Worker
+(`restart_background_workers`) wäre gröber und müsste nach dem Commit in einer eigenen Sitzung laufen. Wer schon
+übergeben hat, braucht nichts: Nach dem nächsten Neustart von `postgres` lädt der Scheduler die Jobs ohnehin aus dem
+Katalog; vorher hilft ein `alter_job` auf die Jobs (Troubleshooting).
+
+- Test: `extension_update_integration_test.go` plant den eigenen Job der Erweiterung vor dem Health-Check kurz danach
+  ein und fasst ihn danach nicht mehr an; vorher rot („permission denied to run background job as superuser“),
+  `scripts/postgres-health_test.sh` verlangt den Aufruf.

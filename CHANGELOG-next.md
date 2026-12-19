@@ -23,7 +23,9 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 - **TimescaleDB 2.32.3:** Die Datenbank läuft auf dem neuen Image. Ab TimescaleDB 2.32.2 startet der Scheduler keine
   Jobs eines Superusers mehr, wenn die Datenbank einer normalen Rolle gehört; die eigenen Jobs der Erweiterung wären
   dauerhaft gescheitert (`permission denied to run background job as superuser`, das Self-Monitoring hätte gewarnt).
-  Der Health-Check von `postgres` übergibt sie jetzt an den Eigentümer der Datenbank (V1.1-01, ADR 0046).
+  Der Health-Check von `postgres` übergibt sie jetzt an den Eigentümer der Datenbank (V1.1-01, ADR 0046) und lässt
+  den Scheduler die übergebenen Jobs gleich neu laden; sonst startete er sie bis zum nächsten Neustart von `postgres`
+  weiter als Superuser (V1.1-09).
 
 ## Upgrade
 

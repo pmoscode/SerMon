@@ -13,7 +13,8 @@
 # From 2.32.2 on, TimescaleDB runs no job of a superuser in a database owned by a normal role
 # (timescale/timescaledb#11213), as the database of SerMon (sermon_owner): the extension's own jobs
 # ("Job History Log Retention Policy", "Telemetry Reporter") would fail for good. They go to the
-# owner of the database, with the rights the retention of the job history needs.
+# owner of the database, with the rights the retention of the job history needs, and the scheduler
+# reloads them (V1.1-09): it would start them as the superuser it loaded until then.
 set -eu
 
 # Over TCP: during the first initialization a temporary server answers on the socket only.
@@ -32,7 +33,7 @@ handover=$(
 DO $$
 DECLARE
 	db_owner oid;
-	moved text;
+	moved int[];
 BEGIN
 	SELECT d.datdba INTO db_owner FROM pg_database d JOIN pg_roles r ON r.oid = d.datdba
 	WHERE d.datname = current_database() AND NOT r.rolsuper;
@@ -43,9 +44,13 @@ BEGIN
 		UPDATE _timescaledb_config.bgw_job SET owner = db_owner
 		WHERE owner IN (SELECT oid FROM pg_roles WHERE rolsuper) RETURNING id
 	)
-	SELECT string_agg(id::text, ', ' ORDER BY id) INTO moved FROM m;
+	SELECT array_agg(id ORDER BY id) INTO moved FROM m;
 	IF moved IS NOT NULL THEN
-		RAISE NOTICE 'handed the TimescaleDB jobs % in % to %', moved, current_database(), pg_get_userbyid(db_owner);
+		-- The scheduler keeps the jobs it loaded, with their owner, and the UPDATE above does not tell
+		-- it: it would start them as the superuser again until something else touched them (V1.1-09).
+		-- alter_job without changes keeps the schedule and makes it reload them at the commit.
+		PERFORM alter_job(id) FROM unnest(moved) id;
+		RAISE NOTICE 'handed the TimescaleDB jobs % in % to %', array_to_string(moved, ', '), current_database(), pg_get_userbyid(db_owner);
 	END IF;
 	IF to_regclass('_timescaledb_internal.bgw_job_stat_history') IS NOT NULL AND NOT (
 		has_table_privilege(db_owner, '_timescaledb_internal.bgw_job_stat_history', 'SELECT')

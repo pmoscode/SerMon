@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests for deploy/compose/postgres/health.sh (V1-34, V1.1-01, ADR 0046): the health check of the
+# Tests for deploy/compose/postgres/health.sh (V1-34, V1.1-01, V1.1-09, ADR 0046): the health check of the
 # PostgreSQL container updates the TimescaleDB extension of every database to the version of the
 # image – each in a session of its own, as its first command – hands the jobs of superusers to the
 # owner of the database and is healthy only once all are current. pg_isready and psql are fakes;
@@ -79,7 +79,7 @@ fresh
 run
 [ "$status" = 0 ] || fail "current extensions unhealthy: $(cat "$work/out")"
 grep -q ALTER "$work/case/calls" && fail "updated without need: $(cat "$work/case/calls")"
-grep -q alter_job "$work/case/calls" && fail "rescheduled without need: $(cat "$work/case/calls")"
+grep -qF "alter_job(job_id" "$work/case/calls" && fail "rescheduled without need: $(cat "$work/case/calls")"
 [ ! -s "$work/out" ] || fail "output without a change: $(cat "$work/out")"
 
 # An image with a newer TimescaleDB: every outdated database is updated, each in a session of its
@@ -101,7 +101,7 @@ echo "$alters" | grep -q -- '-d postgres ' && fail "the current database updated
 grep -q "updated TimescaleDB in sermon" "$work/out" || fail "no message about the update: $(cat "$work/out")"
 # The jobs that failed at the start, on the old library, run again at once – not at their next
 # schedule (a day for the retention) – in the updated databases only, in a session of their own.
-reschedules=$(grep alter_job "$work/case/calls" || true)
+reschedules=$(grep -F "alter_job(job_id" "$work/case/calls" || true)
 for db in sermon template1; do
 	echo "$reschedules" | grep -q -- "-d $db " || fail "failed jobs in $db not rescheduled: $reschedules"
 done
@@ -125,7 +125,10 @@ run
 [ "$status" = 0 ] || fail "handed-over jobs unhealthy: $(cat "$work/out")"
 grep -q "handed the TimescaleDB jobs 1, 3 in sermon to sermon_owner" "$work/out" || fail "no message about the hand-over: $(cat "$work/out")"
 grep -q "NOTICE" "$work/out" && fail "the message keeps the prefix of psql: $(cat "$work/out")"
-reschedules=$(grep alter_job "$work/case/calls" || true)
+# The scheduler reloads the jobs it moved, in the transaction of the hand-over (V1.1-09): it would
+# start them as the superuser otherwise. The real scheduler: extension_update_integration_test.go.
+grep bgw_job "$work/case/calls" | grep -q "PERFORM alter_job(id) FROM unnest(moved)" || fail "the hand-over does not reload the jobs: $(grep bgw_job "$work/case/calls")"
+reschedules=$(grep -F "alter_job(job_id" "$work/case/calls" || true)
 echo "$reschedules" | grep -q -- "-d sermon " || fail "failed jobs in sermon not rescheduled after the hand-over: $reschedules"
 echo "$reschedules" | grep -qE -- "-d (postgres|template1) " && fail "jobs rescheduled without a change: $reschedules"
 # Again: nothing left to hand over, nothing to say.

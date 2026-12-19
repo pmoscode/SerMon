@@ -160,8 +160,7 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	conn = connect(upgraded, "sermon")
 	// The daily job of SerMon and the extension's own "Job History Log Retention Policy".
 	const ownJob = `(SELECT j.id FROM _timescaledb_config.bgw_job j WHERE j.application_name LIKE 'Job History Log Retention%')`
-	const dueJobs = `((SELECT job_id FROM timescaledb_information.jobs WHERE proc_name = 'probe' AND schedule_interval = '1 day')
-		UNION ` + ownJob + `)`
+	const dueJobs = `(SELECT job_id FROM timescaledb_information.jobs WHERE proc_name = 'probe' AND schedule_interval = '1 day')`
 	runNow := func(conn *pgx.Conn, jobs string) time.Time {
 		t.Helper()
 		var at time.Time
@@ -186,6 +185,16 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 		}
 	}
 	runNow(conn, dueJobs)
+	// V1.1-09: the extension's own job has not failed (it last ran before the update, as in the test
+	// operation) and comes due a little after the health check, by its own schedule. The scheduler
+	// holds the jobs it loaded, with their owner: unless the hand-over makes it reload them, it starts
+	// the job as the superuser again, and the job fails until something else touches it.
+	const ownDelay = 30 * time.Second
+	var ownDue time.Time
+	if err := conn.QueryRow(ctx, "SELECT next_start FROM alter_job("+ownJob+", next_start => now() + make_interval(secs => $1))",
+		ownDelay.Seconds()).Scan(&ownDue); err != nil {
+		t.Fatal(err)
+	}
 
 	code, out, err := upgraded.Exec(ctx, []string{"sh", "/usr/local/bin/sermon-health"}, tcexec.Multiplexed())
 	if err != nil {
@@ -194,6 +203,9 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	output, _ := io.ReadAll(out)
 	if code != 0 {
 		t.Fatalf("health check: exit %d: %s", code, output)
+	}
+	if time.Until(ownDue) < 5*time.Second {
+		t.Fatalf("the health check took too long: the extension's own job is due at %s", ownDue)
 	}
 
 	for _, db := range []string{"sermon", "postgres", "template1"} {
@@ -230,14 +242,17 @@ func TestHealthCheck_UpdatesTimescaleDBAfterANewImage(t *testing.T) {
 	if s := job(conn); s.failures != before.failures {
 		t.Errorf("the job failed after the update: %d failures, %d before", s.failures, before.failures)
 	}
-	// The extension's own job runs as the owner of the database, with the rights it needs.
-	waitFor("the extension's own job", ranSince(conn, ownJob, runNow(conn, ownJob)))
+	// The extension's own job runs at its time, untouched since the health check, as the owner of the
+	// database and with the rights it needs.
+	waitFor("the extension's own job", ranSince(conn, ownJob, ownDue))
 	var own string
 	if err := conn.QueryRow(ctx, "SELECT last_run_status FROM timescaledb_information.job_stats WHERE job_id IN "+ownJob).Scan(&own); err != nil {
 		t.Fatal(err)
 	}
 	if own != "Success" {
-		t.Errorf("the extension's own job after the health check: %s", own)
+		var cause string
+		_ = conn.QueryRow(ctx, "SELECT coalesce(max(err_message), '') FROM timescaledb_information.job_errors WHERE job_id IN "+ownJob+" AND start_time >= $1", ownDue).Scan(&cause)
+		t.Errorf("the extension's own job after the health check: %s %s", own, cause)
 	}
 	// The jobs that failed on the old library at the start, also the daily ones: the health check
 	// runs them again at once instead of at their next schedule.

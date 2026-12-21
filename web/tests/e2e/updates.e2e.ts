@@ -122,3 +122,31 @@ test('the updates page loads less than 200 KiB of JavaScript', async ({ page }) 
 	console.log(`updates: ${(size / 1024).toFixed(1)} KiB gzip`);
 	expect(size).toBeLessThan(190 * 1024);
 });
+
+test('the updates page follows a running rollout without a reload (V1.1-10)', async ({ page }) => {
+	let state = 'ROLLOUT_STATE_RUNNING';
+	let node = 'ROLLOUT_NODE_STATE_UPDATING';
+	const handlers = updatesApi();
+	handlers['UpdateService/ListRollouts'] = () => ({
+		json: {
+			rollouts: [
+				{
+					rolloutId: 'r2',
+					groupName: 'web',
+					state,
+					manual: true,
+					nodes: [{ nodeId: web01, hostname: 'web-01', state: node }]
+				}
+			]
+		}
+	});
+	await page.clock.install();
+	await mockApi(page, handlers);
+	await page.goto('/updates');
+	await expect(page.getByText(/web-01: updating/)).toBeVisible();
+
+	state = 'ROLLOUT_STATE_DONE';
+	node = 'ROLLOUT_NODE_STATE_DONE';
+	await page.clock.fastForward(5_000);
+	await expect(page.getByText(/web-01: done/)).toBeVisible();
+});

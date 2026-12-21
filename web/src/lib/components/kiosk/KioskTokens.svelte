@@ -103,7 +103,7 @@
 			<Label for="kiosk-days">{m.kiosk_token_days()}</Label>
 			<Input id="kiosk-days" class="w-24" type="number" min="1" max="365" bind:value={days} />
 		</div>
-		<Button type="submit" disabled={busy || !name.trim()}>{m.kiosk_token_create()}</Button>
+		<Button type="submit" {busy} disabled={busy || !name.trim()}>{m.kiosk_token_create()}</Button>
 	</form>
 	{#if address}
 		<div class="flex flex-col gap-1 rounded-md border border-amber-500 p-3" role="status">

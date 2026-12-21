@@ -14,6 +14,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import RoleForm from './RoleForm.svelte';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/**
 	 * Invitations (ADR 0008): in production the server mails the link to the invited address only
@@ -33,6 +34,8 @@
 	let copied = $state(false);
 	let failure = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 	const groupName = (id: string) =>
 		id ? (groups.find((g) => g.id === id)?.name ?? '–') : m.admin_all_groups();
 
@@ -63,7 +66,7 @@
 
 	async function invite(event: SubmitEvent) {
 		event.preventDefault();
-		if (await send(email.trim(), role, groupId)) email = '';
+		if (await submitting.track(send(email.trim(), role, groupId))) email = '';
 	}
 
 	async function revoke(id: string) {
@@ -89,7 +92,9 @@
 			<Input id="invite-email" type="email" class="w-64" bind:value={email} />
 		</div>
 		<RoleForm id="invite" {groups} bind:role bind:groupId />
-		<Button type="submit" disabled={busy || !email.includes('@')}>{m.admin_invite()}</Button>
+		<Button type="submit" busy={submitting.active} disabled={busy || !email.includes('@')}>
+			{m.admin_invite()}
+		</Button>
 	</form>
 	{#if sentTo}
 		<p class="rounded-md border p-3 text-sm" role="status">

@@ -69,7 +69,7 @@
 	</div>
 	<QuotaFields bind:form idPrefix="org-edit" />
 	<div class="flex gap-2">
-		<Button type="submit" disabled={busy || !name.trim()}>{m.admin_save()}</Button>
+		<Button type="submit" {busy} disabled={busy || !name.trim()}>{m.admin_save()}</Button>
 		<Button type="button" variant="ghost" onclick={() => onDone(false)}>{m.stepup_cancel()}</Button>
 	</div>
 </form>

@@ -18,6 +18,14 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Verbessert
 
+- **Rückmeldung bei Aktionen und Aktualisierung im Hintergrund** (V1.1-10): Jede Schaltfläche, die etwas beim Server
+  auslöst (Speichern, Löschen, Aktivieren, Abbrechen …), zeigt einen Spinner, bis die Antwort da ist; bisher wurde sie
+  nur blasser. Die Update-Seite (Rollouts und Nodes, alle 5 s während eines Rollouts), die Module auf der Node-Seite,
+  der Rollover der Agent-CA, die Zustellungen der Benachrichtigungen (alle 5 s, solange eine wartet) und das
+  Security-Dashboard laden von selbst nach und zeigen dabei kurz „Aktualisiert …“ – ohne die Seite neu zu laden oder
+  zu verlassen. Im verborgenen Tab wird nicht nachgeladen, beim Zurückkehren sofort. Die Einstellung der
+  Zwei-Faktor-Pflicht zeigt beim Öffnen „Lädt …“.
+
 ## Behoben
 
 - **TimescaleDB 2.32.3:** Die Datenbank läuft auf dem neuen Image. Ab TimescaleDB 2.32.2 startet der Scheduler keine

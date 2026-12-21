@@ -230,6 +230,26 @@ describe('NodeModules', () => {
 		expect(page.getByRole('heading', { name: 'SMART' }).elements()).toHaveLength(0);
 	});
 
+	it('shows a module that recovers without reloading the page (V1.1-10)', async () => {
+		asAdmin(false);
+		const get = vi.spyOn(modulesApi.modules, 'getNodeModules').mockResolvedValue(nodeModules());
+		render(NodeModules, { nodeId: node, now: new Date(), refreshMs: 50 });
+		await expect.element(page.getByTestId('module-state')).toHaveTextContent('Error');
+
+		get.mockResolvedValue(
+			nodeModules({
+				health: [
+					{
+						moduleId: 'simulate',
+						state: ModuleState.OK,
+						lastSuccess: timestampFromMs(Date.now())
+					}
+				]
+			})
+		);
+		await expect.element(page.getByTestId('module-state')).toHaveTextContent('Running');
+	});
+
 	it('suggests modules the group does not run – admins can enable them', async () => {
 		asAdmin(true);
 		vi.spyOn(modulesApi.modules, 'getNodeModules').mockResolvedValue(nodeModules());

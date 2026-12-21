@@ -23,6 +23,7 @@
 	import { sessionState } from '#lib/stores/session.svelte.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import { parseTags, tagsText } from '#lib/tags/tags.js';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	export interface SilenceDraft {
 		groupIds: string[];
@@ -41,6 +42,8 @@
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let failure = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 	let creating = $state(false);
 
 	// The form.
@@ -125,21 +128,23 @@
 			failure = m.matchers_tags_invalid({ pair: tagged.error });
 			return;
 		}
-		const ok = await run(() =>
-			alertingApi.silences.createSilence({
-				spec: {
-					matchers: {
-						severities,
-						groupIds,
-						rules: parsePatterns(rules),
-						labels: parsed.labels,
-						tags: tagged.tags
-					},
-					nodeIds: nodeIds.filter((id) => groupNodes.some((n) => n.nodeId === id)),
-					endTime: timestampFromMs(Date.now() + duration * 60_000),
-					comment: comment.trim()
-				}
-			})
+		const ok = await submitting.track(
+			run(() =>
+				alertingApi.silences.createSilence({
+					spec: {
+						matchers: {
+							severities,
+							groupIds,
+							rules: parsePatterns(rules),
+							labels: parsed.labels,
+							tags: tagged.tags
+						},
+						nodeIds: nodeIds.filter((id) => groupNodes.some((n) => n.nodeId === id)),
+						endTime: timestampFromMs(Date.now() + duration * 60_000),
+						comment: comment.trim()
+					}
+				})
+			)
 		);
 		if (ok) creating = false;
 	}
@@ -251,7 +256,9 @@
 					</div>
 				</div>
 				<div class="flex gap-2">
-					<Button type="submit" disabled={busy || !complete}>{m.silence_create()}</Button>
+					<Button type="submit" busy={submitting.active} disabled={busy || !complete}>
+						{m.silence_create()}
+					</Button>
 					<Button type="button" variant="ghost" onclick={() => (creating = false)}>
 						{m.notify_cancel()}
 					</Button>

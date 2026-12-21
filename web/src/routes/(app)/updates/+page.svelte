@@ -22,6 +22,9 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
 	import { channelLabel, modeLabel, statusLabel } from '#lib/updates/labels.js';
+	import RefreshHint from '#lib/components/shell/RefreshHint.svelte';
+	import { AutoRefresh } from '#lib/stores/refresh.svelte.js';
+	import { rolloutsRefresh } from '#lib/updates/rollouts.js';
 
 	/**
 	 * The updates of the fleet (KONZEPT §16, M4-15): the nodes by status, the age of their oldest
@@ -76,6 +79,24 @@
 		void load();
 	});
 
+	/**
+	 * The nodes and rollouts again, in the background (V1.1-10): fast while a rollout runs. The
+	 * policies stay, so an open editor keeps its input; a failure keeps what is shown.
+	 */
+	async function refresh() {
+		if (status !== 'ready') return;
+		const [f, r] = await Promise.all([
+			updatesApi.updates.listFleetUpdates({}),
+			updatesApi.updates.listRollouts({ pageSize: 20 })
+		]);
+		fleet = f;
+		rollouts = r.rollouts;
+		now = new Date();
+	}
+
+	const refresher = new AutoRefresh(refresh, () => rolloutsRefresh(rollouts));
+	$effect(() => refresher.start());
+
 	const nodes = $derived(fleet?.nodes ?? []);
 	const shown = $derived(
 		nodes.filter((n) =>
@@ -125,6 +146,7 @@
 <div class="mb-6 flex items-center gap-2">
 	<h1 class="text-2xl font-semibold tracking-tight">{m.updatespage_title()}</h1>
 	<HelpTip topic="pages/updates" />
+	<RefreshHint active={refresher.refreshing} />
 </div>
 
 {#if status === 'loading'}

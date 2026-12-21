@@ -45,6 +45,9 @@ export function eventFilter(
 
 type Status = 'loading' | 'ready' | 'error';
 
+/** A range with fixed ends shows the same events on every load. */
+const isFixed = (f: SecurityFilter) => f.from !== undefined && f.to !== undefined;
+
 /**
  * The state of a security dashboard: the overview of the range (chart, top lists, totals) and
  * the events of the filter page by page, with the CSV export of the same filter.
@@ -64,6 +67,8 @@ export class SecurityDashboardState {
 	#filter: SecurityFilter | undefined;
 	#fixedNode: string | undefined;
 	#ctrl: AbortController | undefined;
+	/** More pages than the first are shown: a refresh would drop them. */
+	#paged = false;
 
 	/** Loads the overview and the first page of the filter. */
 	async load(filter: SecurityFilter, fixedNode?: string, now = Date.now()): Promise<void> {
@@ -72,6 +77,7 @@ export class SecurityDashboardState {
 		this.#ctrl = ctrl;
 		this.#filter = filter;
 		this.#fixedNode = fixedNode;
+		this.#paged = false;
 		const range = securityRange(filter, now);
 		this.range = range;
 		this.overviewStatus = 'loading';
@@ -112,6 +118,42 @@ export class SecurityDashboardState {
 		await Promise.all([overview, events]);
 	}
 
+	/**
+	 * Loads the overview and the first page again in the background (V1.1-10): only for a range
+	 * relative to now, not while a load runs and not after more pages were loaded. The view stays
+	 * as it is; a failure keeps the shown data.
+	 */
+	async refresh(now = Date.now()): Promise<void> {
+		const filter = this.#filter;
+		if (!filter || isFixed(filter) || this.#paged || this.loadingMore) return;
+		if (this.overviewStatus === 'loading' || this.eventsStatus === 'loading') return;
+		const ctrl = new AbortController();
+		this.#ctrl = ctrl;
+		const range = securityRange(filter, now);
+		const request = eventFilter(filter, range, this.#fixedNode);
+		try {
+			const [overview, events] = await Promise.all([
+				securityApi.events.getSecurityOverview(
+					{ from: request.from, to: request.to, nodeIds: request.nodeIds },
+					{ signal: ctrl.signal }
+				),
+				securityApi.events.listSecurityEvents(
+					{ ...request, pageSize: PAGE },
+					{ signal: ctrl.signal }
+				)
+			]);
+			if (ctrl.signal.aborted || this.#paged) return;
+			this.range = range;
+			this.overview = overview;
+			this.overviewStatus = 'ready';
+			this.events = events.events;
+			this.next = events.nextPageToken;
+			this.eventsStatus = 'ready';
+		} catch {
+			// The shown data stays; the next refresh tries again.
+		}
+	}
+
 	/** Loads the next page of events. */
 	async loadMore(): Promise<void> {
 		if (!this.#filter || !this.next || this.loadingMore) return;
@@ -124,6 +166,7 @@ export class SecurityDashboardState {
 			});
 			this.events = [...this.events, ...res.events];
 			this.next = res.nextPageToken;
+			this.#paged = true;
 		} catch (error) {
 			if (codeOf(error) !== Code.Unauthenticated) this.error = securityFailure(error);
 		} finally {

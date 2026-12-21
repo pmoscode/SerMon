@@ -23,6 +23,8 @@
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let name = $state('');
 	let busy = $state(false);
+	/** The form whose submission runs: its button shows the spinner (V1.1-10). */
+	let form = $state<'add' | 'rename'>('add');
 	let failure = $state('');
 	let notice = $state('');
 	let editing = $state<string | undefined>();
@@ -86,6 +88,7 @@
 		event.preventDefault();
 		const n = name.trim();
 		if (!n) return;
+		form = 'add';
 		await run(async () => {
 			const begun = await withStepUp(() => adminApi.passkeys.beginPasskeyRegistration({ name: n }));
 			const credentialJson = await create(begun.optionsJson);
@@ -100,6 +103,7 @@
 
 	async function rename(event: SubmitEvent, id: string) {
 		event.preventDefault();
+		form = 'rename';
 		await run(async () => {
 			await adminApi.passkeys.renamePasskey({ id, name: editName.trim() });
 			editing = undefined;
@@ -151,7 +155,12 @@
 								<form class="flex flex-wrap items-center gap-2" onsubmit={(e) => rename(e, key.id)}>
 									<Label for="rename-{key.id}" class="sr-only">{m.passkey_name()}</Label>
 									<Input id="rename-{key.id}" class="w-56" bind:value={editName} maxlength={64} />
-									<Button type="submit" size="sm" disabled={busy || !editName.trim()}>
+									<Button
+										type="submit"
+										size="sm"
+										busy={busy && form === 'rename'}
+										disabled={busy || !editName.trim()}
+									>
 										{m.admin_save()}
 									</Button>
 									<Button
@@ -231,7 +240,9 @@
 								placeholder={m.passkey_name_placeholder()}
 							/>
 						</div>
-						<Button type="submit" disabled={busy || !name.trim()}>{m.passkey_add()}</Button>
+						<Button type="submit" busy={busy && form === 'add'} disabled={busy || !name.trim()}>
+							{m.passkey_add()}
+						</Button>
 					</form>
 				{/if}
 			{/if}

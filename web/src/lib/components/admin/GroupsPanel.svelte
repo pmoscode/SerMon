@@ -18,6 +18,8 @@
 	let confirmDelete = $state<string | undefined>();
 	let failure = $state('');
 	let busy = $state(false);
+	/** The form whose submission runs: its button shows the spinner (V1.1-10). */
+	let form = $state<'create' | 'rename'>('create');
 
 	async function run(action: () => Promise<unknown>) {
 		busy = true;
@@ -35,12 +37,14 @@
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
 		if (!name.trim()) return;
+		form = 'create';
 		await run(() => adminApi.access.createNodeGroup({ name: name.trim() }));
 		if (!failure) name = '';
 	}
 
 	async function rename(event: SubmitEvent, id: string) {
 		event.preventDefault();
+		form = 'rename';
 		await run(() => adminApi.access.renameNodeGroup({ groupId: id, name: editName.trim() }));
 		if (!failure) editing = undefined;
 	}
@@ -57,7 +61,9 @@
 			<Label for="group-name">{m.admin_group_new()}</Label>
 			<Input id="group-name" class="w-64" bind:value={name} maxlength={100} />
 		</div>
-		<Button type="submit" disabled={busy || !name.trim()}>{m.admin_create()}</Button>
+		<Button type="submit" busy={busy && form === 'create'} disabled={busy || !name.trim()}>
+			{m.admin_create()}
+		</Button>
 	</form>
 	<ul class="divide-y rounded-lg border">
 		{#each groups as group (group.id)}
@@ -66,7 +72,12 @@
 					<form class="flex flex-wrap items-center gap-2" onsubmit={(e) => rename(e, group.id)}>
 						<Label for="rename-{group.id}" class="sr-only">{m.admin_group_name()}</Label>
 						<Input id="rename-{group.id}" class="w-56" bind:value={editName} maxlength={100} />
-						<Button type="submit" size="sm" disabled={busy || !editName.trim()}>
+						<Button
+							type="submit"
+							size="sm"
+							busy={busy && form === 'rename'}
+							disabled={busy || !editName.trim()}
+						>
 							{m.admin_save()}
 						</Button>
 						<Button type="button" size="sm" variant="ghost" onclick={() => (editing = undefined)}>

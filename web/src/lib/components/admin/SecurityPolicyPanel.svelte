@@ -46,7 +46,9 @@
 	{/if}
 	<h2 class="text-lg font-medium">{m.admin_2fa_title()}</h2>
 	<p class="text-sm text-muted-foreground">{m.admin_2fa_text()}</p>
-	{#if required !== undefined}
+	{#if required === undefined && !failure}
+		<p role="status" class="text-sm text-muted-foreground">{m.loading()}</p>
+	{:else if required !== undefined}
 		<p class="text-sm" role="status">{required ? m.admin_2fa_on() : m.admin_2fa_off()}</p>
 		<Button
 			class="self-start"

@@ -126,7 +126,7 @@
 				</span>
 			{/if}
 			<div class="ml-auto flex flex-wrap gap-2">
-				<Button variant="ghost" size="sm" onclick={search} disabled={explorer.status === 'loading'}>
+				<Button variant="ghost" size="sm" onclick={search} busy={explorer.status === 'loading'}>
 					<RefreshCw aria-hidden="true" />
 					{m.logs_refresh()}
 				</Button>

@@ -1436,6 +1436,11 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   **synchronisiert** (Crosshair, Zoom).
 - **Design:** Light/Dark/System, klare Typografie, Statusfarben **nicht nur über Farbe** (zusätzlich Icon oder Text),
   responsive bis Tablet; das Smartphone wird für Alerts und die Übersicht optimiert.
+- **Rückmeldung (V1.1-10):** Jede Schaltfläche, die eine Anfrage auslöst, zeigt einen Spinner, solange sie läuft
+  (`Button` mit `busy`, von selbst bei einem `onclick`, der ein Promise liefert; `aria-busy`). Ansichten mit Zuständen,
+  die sich im Hintergrund ändern (Rollouts, Zustellungen, Module, Agent-CA, Security-Events), laden von selbst nach
+  (`AutoRefresh`: schnell, solange etwas läuft, sonst alle 30 s; nicht im verborgenen Tab) und zeigen das mit einem
+  dezenten „Aktualisiert …“; die Ansicht bleibt dabei stehen, offene Formulare behalten ihre Eingaben.
 - **Barrierefreiheit:** Ziel **WCAG 2.2 AA**, Tastaturbedienung, Screenreader-Labels, automatische axe-Checks in CI.
 - **Hilfe zum Inhalt:**
     - **ⓘ-Tooltips** an jeder Metrik und Kennzahl („Was ist iowait?“, „Was bedeutet Steal-Time?“) mit kurzem Text und

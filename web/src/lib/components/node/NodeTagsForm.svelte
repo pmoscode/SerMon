@@ -53,7 +53,7 @@
 		/>
 		<p id="node-tags-hint" class="text-xs text-muted-foreground">{m.tags_hint()}</p>
 	</div>
-	<Button type="submit" size="sm" disabled={busy}>{m.tags_save()}</Button>
+	<Button type="submit" size="sm" {busy} disabled={busy}>{m.tags_save()}</Button>
 	<Button type="button" variant="outline" size="sm" onclick={() => ondone(false)}>
 		{m.tags_cancel()}
 	</Button>

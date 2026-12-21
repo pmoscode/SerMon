@@ -98,7 +98,7 @@
 	</Button>
 	<span class="ml-auto flex gap-2">
 		<Button variant="outline" onclick={cancelEdit} disabled={busy}>{m.dashboard_cancel()}</Button>
-		<Button onclick={save} disabled={busy}>
+		<Button onclick={save} {busy}>
 			<Save aria-hidden="true" />
 			{m.dashboard_save()}
 		</Button>

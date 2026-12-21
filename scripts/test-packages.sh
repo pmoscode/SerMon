@@ -163,7 +163,7 @@ kept
 dnf remove -y -q sermon-agent >/dev/null
 removed /usr/lib/systemd/system/sermon-agent.service /usr/lib/systemd/system/sermon-helper.socket /etc/pki/rpm-gpg/RPM-GPG-KEY-sermon'
 
-run alpine-3.24 alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf '
+run alpine-3.25 alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e '
 # OpenRC as on a host: the helper package enters its service into the default runlevel.
 apk add -q openrc >/dev/null
 ! apk add -q /p/0.0.1/*.apk 2>/dev/null || { echo "installed without the key"; exit 1; }
@@ -238,7 +238,7 @@ release 3 && upgrade || { echo "release 3 does not verify"; exit 1; }
 [ "$(version)" = 0.0.3-1 ] || { echo "release 3: $(version)"; exit 1; }
 same /etc/pki/rpm-gpg/RPM-GPG-KEY-sermon /repos/3/keys/sermon.asc'
 
-run alpine-3.24-rotation alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf '
+run alpine-3.25-rotation alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e '
 apk add -q openrc openssl >/dev/null
 : >/etc/apk/repositories
 upgrade() { apk update -q --force-refresh && apk upgrade -q >/dev/null; }

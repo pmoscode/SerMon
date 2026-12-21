@@ -44,7 +44,7 @@ bytes = "=1.12.2"
 http-body-util = "=0.1.5"
 hyper = { version = "=1.13.1", default-features = false, features = ["client", "http1"] }
 hyper-util = { version = "=0.1.22", default-features = false, features = ["tokio"] }
-pem = { version = "=4.0.0", default-features = false, features = ["std"] }
+pem = { version = "=4.0.1", default-features = false, features = ["std"] }
 # SCRAM of the database modules (M5-13); the version pem already brings.
 base64 = { version = "=0.23.1", default-features = false, features = ["alloc"] }
 # The agent's cryptography is aws-lc-rs: post-quantum key exchange for TLS (ADR 0047). The root
@@ -73,8 +73,8 @@ tokio = { version = "=1.54.2", features = ["rt", "macros", "signal", "time", "sy
 tokio-stream = { version = "=0.1.19", default-features = false }
 tokio-util = "=0.7.20"
 toml = { version = "=1.2.3", default-features = false, features = ["display", "parse", "serde", "std"] }
-tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "std", "ansi"] }
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["fmt", "std", "ansi"] }
 
 # Test-only
 proptest = "=1.12.0"

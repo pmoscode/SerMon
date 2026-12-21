@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
+	import type { Spark } from '#lib/fleet/fleet.svelte.js';
 	import { assess, type StatusOf } from '#lib/fleet/status.js';
 	import { formatAgo, formatDuration, formatPercent, formatValue } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
@@ -19,7 +20,7 @@
 		statusOf = (n: NodeSummary) => assess(n).status
 	}: {
 		nodes: NodeSummary[];
-		sparklines: Record<string, number[]>;
+		sparklines: Record<string, Spark>;
 		now: Date;
 		/** The status raised by open alerts (V1-27). */
 		statusOf?: StatusOf;
@@ -103,7 +104,13 @@
 							{f?.uptimeSeconds === undefined ? '–' : formatDuration(f.uptimeSeconds, locale)}
 						</td>
 						<td class="w-24 px-3 py-2">
-							<Sparkline values={sparklines[node.nodeId] ?? []} height={20} />
+							<Sparkline
+								values={sparklines[node.nodeId]?.values ?? []}
+								times={sparklines[node.nodeId]?.times}
+								texts={sparklines[node.nodeId]?.values.map((v) => formatPercent(v, locale))}
+								name={m.figure_cpu()}
+								height={20}
+							/>
 						</td>
 					{:else}
 						<td colspan="7" class="px-3 py-2 text-muted-foreground">

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { NodeEventSeries } from '#lib/api/gen/sermon/web/v1/security_event_pb.js';
 	import { timestampMs } from '@bufbuild/protobuf/wkt';
+	import ChartTip from '#lib/charts/ChartTip.svelte';
+	import { barAt } from '#lib/charts/hover.js';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { formatNumber } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
@@ -74,7 +76,39 @@
 		node === undefined ? m.secdash_chart_other() : (names.get(node) ?? node.slice(0, 8));
 
 	let area = $state<HTMLDivElement>();
+	let areaWidth = $state(0);
 	let drag = $state<{ start: number; end: number } | undefined>(undefined);
+	/** The pointer over the bars (not while dragging): the tooltip of its bar (V1.1-11). */
+	let hover = $state<{ x: number; y: number; share: number } | undefined>(undefined);
+
+	const tip = $derived.by(() => {
+		if (!hover || drag || loading) return undefined;
+		const bar = barAt(data.bars, range.from + hover.share * span);
+		if (!bar || bar.total === 0) return undefined;
+		return {
+			title: new Intl.DateTimeFormat(locale, {
+				dateStyle: 'short',
+				timeStyle: 'short'
+			}).formatRange(bar.start, bar.end),
+			rows: data.legend
+				.map((entry, i) => ({
+					label: entryName(entry.node),
+					value: formatNumber(bar.counts[i], locale),
+					swatch: entry.node === undefined ? restSwatch : swatches[i],
+					count: bar.counts[i]
+				}))
+				.filter((row) => row.count > 0)
+		};
+	});
+
+	function move(event: PointerEvent) {
+		if (drag) {
+			drag = { ...drag, end: share(event) };
+			return;
+		}
+		const rect = area!.getBoundingClientRect();
+		hover = { x: event.clientX - rect.left, y: event.clientY - rect.top, share: share(event) };
+	}
 
 	function share(event: PointerEvent): number {
 		const rect = area!.getBoundingClientRect();
@@ -86,6 +120,7 @@
 		area!.setPointerCapture?.(event.pointerId);
 		const at = share(event);
 		drag = { start: at, end: at };
+		hover = undefined;
 	}
 
 	function up() {
@@ -118,13 +153,13 @@
 	</figcaption>
 	<div
 		bind:this={area}
+		bind:clientWidth={areaWidth}
 		class="relative h-28 cursor-crosshair touch-none rounded-md border border-border select-none"
 		onpointerdown={down}
-		onpointermove={(e) => {
-			if (drag) drag = { ...drag, end: share(e) };
-		}}
+		onpointermove={move}
 		onpointerup={up}
 		onpointercancel={() => (drag = undefined)}
+		onpointerleave={() => (hover = undefined)}
 		aria-hidden="true"
 	>
 		<svg
@@ -150,6 +185,9 @@
 				{/each}
 			{/each}
 		</svg>
+		{#if tip && hover}
+			<ChartTip x={hover.x} y={hover.y} width={areaWidth} title={tip.title} rows={tip.rows} />
+		{/if}
 		{#if drag}
 			<div
 				class="pointer-events-none absolute inset-y-0 bg-primary/15"

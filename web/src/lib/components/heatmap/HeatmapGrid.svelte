@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChartTip from '#lib/charts/ChartTip.svelte';
 	import { formatPercent } from '#lib/format/format.js';
 	import { colorOf, moveCursor } from '#lib/heatmap/heatmap.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
@@ -30,6 +31,8 @@
 	let canvas = $state<HTMLCanvasElement | undefined>();
 	let width = $state(0);
 	let cursor = $state<{ row: number; column: number } | undefined>();
+	/** The mouse over the grid, in px: the tooltip of its cell (V1.1-11); not for the keyboard. */
+	let mouse = $state<{ x: number; y: number } | undefined>();
 
 	const locale = $derived(localeState.current);
 	const time = $derived(
@@ -97,7 +100,10 @@
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const column = Math.floor(((e.clientX - box.left) / box.width) * columns);
 		const row = Math.floor((e.clientY - box.top) / ROW);
-		if (row >= 0 && row < rows.length && column >= 0 && column < columns) cursor = { row, column };
+		if (row >= 0 && row < rows.length && column >= 0 && column < columns) {
+			cursor = { row, column };
+			mouse = { x: e.clientX - box.left, y: e.clientY - box.top };
+		} else mouse = undefined;
 	}
 </script>
 
@@ -128,13 +134,31 @@
 				role="application"
 				aria-label={m.heatmap_grid_label({ label, rows: rows.length })}
 				aria-describedby="{id}-value"
-				class="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				onkeydown={onKey}
+				class="relative rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				onkeydown={(e) => {
+					mouse = undefined;
+					onKey(e);
+				}}
 				onpointermove={onPointer}
+				onpointerleave={() => (mouse = undefined)}
 				onpointerdown={onPointer}
 				onfocus={() => (cursor ??= { row: 0, column: columns - 1 })}
 			>
 				<canvas bind:this={canvas} aria-hidden="true" class="block"></canvas>
+				{#if mouse && shown}
+					<ChartTip
+						x={mouse.x}
+						y={mouse.y}
+						{width}
+						title="{shown.from} – {shown.to}"
+						rows={[
+							{
+								label: shown.host,
+								value: shown.value < 0 ? m.heatmap_no_data() : formatPercent(shown.value, locale)
+							}
+						]}
+					/>
+				{/if}
 			</div>
 			<div
 				class="flex justify-between pt-1 text-xs text-muted-foreground tabular-nums"

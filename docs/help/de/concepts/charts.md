@@ -7,7 +7,7 @@ Alle Charts einer Seite zeigen denselben Zeitraum und folgen gemeinsam dem Mausz
 - **Zeitraum wählen:** über die Schaltflächen (15 Minuten bis 30 Tage). Der Zeitraum endet immer jetzt und läuft mit.
 - **Hineinzoomen:** mit gedrückter Maustaste einen Bereich in einem Chart markieren. Alle Charts der Seite zoomen mit.
 - **Zurück:** Doppelklick in einen Chart oder „Zoom zurücksetzen“.
-- **Werte ablesen:** Unter dem Mauszeiger zeigt ein Kästchen Zeit und Werte aller Linien, der größte zuerst; die Linie am Mauszeiger wird hervorgehoben.
+- **Werte ablesen:** Unter dem Mauszeiger zeigt ein Kästchen Zeit und Werte aller Linien, der größte zuerst; die Linie am Mauszeiger wird hervorgehoben. Genauso zeigen das Log-Histogramm und die fehlgeschlagenen Logins den Zeitraum des Balkens mit den Zahlen je Schweregrad bzw. Node, die kleinen Verläufe in Flotte, Kapazität und Dashboards Zeitpunkt und Wert, die Heatmap Node, Zeitraum und Wert der Zelle.
 - **Legende:** Ein Klick auf einen Eintrag blendet die Linie aus oder wieder ein, die Achse passt sich an. Steht der Mauszeiger über einem Eintrag, wird seine Linie hervorgehoben. Ab der sechsten Linie wiederholen sich die Farben gestrichelt.
 - **Laden:** Beim ersten Laden steht „Wird geladen …“ über dem Chart. Lädt ein Chart neu, etwa nach dem Wechsel des Zeitraums, bleiben die alten Werte stehen, und ein schmaler Balken oben im Chart zeigt, dass neue kommen.
 

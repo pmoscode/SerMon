@@ -52,7 +52,12 @@
 		Object.fromEntries(
 			(capacity?.trends ?? []).map((t) => [
 				t.nodeId,
-				{ cpu: t.cpu.map((d) => d.value), memory: t.memory.map((d) => d.value) }
+				{
+					cpu: t.cpu.map((d) => d.value),
+					cpuDays: t.cpu.map((d) => (d.day ? timestampMs(d.day) : 0)),
+					memory: t.memory.map((d) => d.value),
+					memoryDays: t.memory.map((d) => (d.day ? timestampMs(d.day) : 0))
+				}
 			])
 		)
 	);
@@ -248,6 +253,8 @@
 										</a>
 									</th>
 									{#each [n.cpu, n.memory] as trend, i (i)}
+										{@const s = sparklines[n.nodeId]}
+										{@const values = (i === 0 ? s?.cpu : s?.memory) ?? []}
 										<td class="px-3 py-2 text-right font-mono tabular-nums">
 											{trend ? formatPercent(trend.recent, locale) : '–'}
 										</td>
@@ -256,9 +263,11 @@
 										</td>
 										<td class="px-3 py-2">
 											<Sparkline
-												values={(i === 0
-													? sparklines[n.nodeId]?.cpu
-													: sparklines[n.nodeId]?.memory) ?? []}
+												{values}
+												times={i === 0 ? s?.cpuDays : s?.memoryDays}
+												texts={values.map((v) => formatPercent(v, locale))}
+												name={i === 0 ? m.figure_cpu() : m.figure_memory()}
+												daily
 												height={20}
 											/>
 										</td>

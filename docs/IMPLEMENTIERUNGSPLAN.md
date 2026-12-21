@@ -7487,6 +7487,28 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   wie V1.1-04), die Ansicht bleibt dabei stehen.
 - **Tests zuerst:** `Button` (Spinner, gesperrt, `aria-busy`), der Helfer fürs Nachladen (Takt, verborgener Tab,
   Zurückkehren, Aufräumen), je Ansicht: Nachladen ändert die Anzeige ohne Neuladen der Seite.
+
+#### ☑ V1.1-11 – Werte beim Überfahren in allen Diagrammen · W · S
+> Erledigt (2026-12-21): `ChartTip` (`lib/charts`, gestaltet wie der Tooltip von `TimeSeries`) mit `barAt` und
+> `nearestIndex` (`charts/hover.ts`). Log-Histogramm und fehlgeschlagene Logins zeigen den Zeitraum des Balkens
+> (`formatRange`) und die Zahlen je Schweregrad bzw. Node, nicht beim Ziehen und nicht über leeren Balken. `Sparkline`
+> zeigt mit `times` und `texts` Zeitpunkt und Wert (Flotte: CPU der letzten 15 min, die Zeiten kommen jetzt mit;
+> Kapazität: Tageswerte mit `daily`; Stat-Widget: echte Werte statt der normierten), ohne sie bleibt sie Dekoration.
+> Die Heatmap zeigt zusätzlich zur Zeile darüber einen Tooltip an der Maus, nicht für die Tastatur. Tests:
+> `hover.test.ts`, `LogHistogram.svelte.spec.ts`, `FailedLoginsChart.svelte.spec.ts`, `Sparkline.svelte.spec.ts` (neu),
+> `HeatmapGrid.svelte.spec.ts`, `fleet.svelte.spec.ts`; vorher rot, 4 von 4 Mutationen fallen auf. KONZEPT §17, Hilfe
+> `concepts/charts` DE/EN.
+- **Befund (Prüfung der UI, 2026-12-21):** Nur die Zeitreihen (`TimeSeries`: Node-Seite, Dashboards, Vergleich) zeigen
+  beim Überfahren Zeit und Werte. Das Log-Histogramm und das Chart der fehlgeschlagenen Logins nutzen die Maus nur zum
+  Zoomen, die Sparklines (Flotte, Kapazität, Stat-Widget) gar nicht; die Heatmap nennt den Wert in einer Zeile über dem
+  Raster, nicht an der Maus.
+- **Ziel:** Jedes Diagramm mit Werten über der Zeit oder einem Raster zeigt beim Überfahren einen Tooltip wie
+  `TimeSeries`: Zeitraum bzw. Zeitpunkt und die Werte an dieser Stelle (je Schweregrad, je Node). Ziehen zum Zoomen
+  bleibt; während des Ziehens kein Tooltip. Ein gemeinsamer Baustein (`ChartTip`) sorgt für dasselbe Aussehen. Werte
+  stehen weiter als Text für Screenreader bereit; Anzeigen mit einem einzigen Wert als Text (Meter, Gauge) brauchen
+  keinen Tooltip.
+- **Tests zuerst:** Suche des Balkens bzw. Punkts unter dem Zeiger (Ränder, Lücken), je Diagramm: Überfahren zeigt Zeit
+  und Werte, Verlassen und Ziehen blenden ihn aus.
 - **Abhängig von:** –
 
 ## 10. Risiken für den Plan

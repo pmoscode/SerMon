@@ -222,7 +222,7 @@
 				<p id="login-password-error" class="text-sm text-destructive">{m.field_required()}</p>
 			{/if}
 		</div>
-		<Button type="submit" disabled={busy}>{busy ? m.login_busy() : m.login_submit()}</Button>
+		<Button type="submit" {busy} disabled={busy}>{busy ? m.login_busy() : m.login_submit()}</Button>
 		{#if ssoState.enabled || passkeys}
 			<p class="flex items-center gap-2 text-xs text-muted-foreground" aria-hidden="true">
 				<span class="h-px flex-1 bg-border"></span>{m.login_or()}<span class="h-px flex-1 bg-border"
@@ -265,7 +265,7 @@
 		</div>
 		<div class="flex gap-2">
 			<Button type="button" variant="outline" onclick={back}>{m.back()}</Button>
-			<Button type="submit" class="flex-1" disabled={busy}>
+			<Button type="submit" class="flex-1" {busy} disabled={busy}>
 				{busy ? m.login_busy() : m.login_code_submit()}
 			</Button>
 		</div>

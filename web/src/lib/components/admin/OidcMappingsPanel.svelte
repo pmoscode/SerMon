@@ -11,6 +11,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import RoleForm from './RoleForm.svelte';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/**
 	 * Groups of the OIDC provider mapped to roles (M3-21, M3-22): every sign-in gives and takes
@@ -26,6 +27,8 @@
 	let confirmDelete = $state<string | undefined>();
 	let failure = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 
 	const groupName = (id: string) =>
 		id ? (groups.find((g) => g.id === id)?.name ?? '–') : m.admin_all_groups();
@@ -65,7 +68,9 @@
 		const name = oidcGroup.trim();
 		if (!name) return;
 		if (
-			await run(() => adminApi.oidcMappings.createOidcMapping({ oidcGroup: name, groupId, role }))
+			await submitting.track(
+				run(() => adminApi.oidcMappings.createOidcMapping({ oidcGroup: name, groupId, role }))
+			)
 		)
 			oidcGroup = '';
 	}
@@ -104,7 +109,9 @@
 				/>
 			</div>
 			<RoleForm id="oidcmap" {groups} bind:role bind:groupId />
-			<Button type="submit" disabled={busy || !oidcGroup.trim()}>{m.admin_create()}</Button>
+			<Button type="submit" busy={submitting.active} disabled={busy || !oidcGroup.trim()}>
+				{m.admin_create()}
+			</Button>
 		</form>
 		<p id="oidcmap-name-hint" class="-mt-2 text-xs text-muted-foreground">
 			{m.oidcmap_group_hint()}

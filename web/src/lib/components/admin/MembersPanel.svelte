@@ -9,6 +9,7 @@
 	import { sessionState } from '#lib/stores/session.svelte.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import RoleForm from './RoleForm.svelte';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/** Members with their roles: grant, revoke, remove (all with step-up). */
 	let {
@@ -25,6 +26,8 @@
 	let confirmRemove = $state<string | undefined>();
 	let failure = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 
 	async function run(action: () => Promise<unknown>) {
 		busy = true;
@@ -43,7 +46,7 @@
 
 	function grant(event: SubmitEvent, userId: string) {
 		event.preventDefault();
-		void run(() => adminApi.access.grantRole({ userId, groupId, role }));
+		void submitting.track(run(() => adminApi.access.grantRole({ userId, groupId, role })));
 	}
 </script>
 
@@ -130,7 +133,9 @@
 				{#if granting === member.userId}
 					<form class="flex flex-wrap items-end gap-2" onsubmit={(e) => grant(e, member.userId)}>
 						<RoleForm id="grant-{member.userId}" {groups} bind:role bind:groupId />
-						<Button type="submit" size="sm" disabled={busy}>{m.admin_grant_submit()}</Button>
+						<Button type="submit" size="sm" busy={submitting.active} disabled={busy}>
+							{m.admin_grant_submit()}
+						</Button>
 					</form>
 				{/if}
 			</li>

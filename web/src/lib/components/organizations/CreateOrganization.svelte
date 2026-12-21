@@ -71,7 +71,7 @@
 				required
 			/>
 		</div>
-		<Button type="submit" disabled={busy || !name.trim() || !email.trim()}>
+		<Button type="submit" {busy} disabled={busy || !name.trim() || !email.trim()}>
 			{m.orgs_create()}
 		</Button>
 	</form>

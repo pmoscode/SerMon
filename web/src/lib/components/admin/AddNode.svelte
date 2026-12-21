@@ -174,7 +174,7 @@
 				</div>
 			</div>
 			<p class="text-sm text-muted-foreground">{m.addnode_uses_hint()}</p>
-			<Button type="submit" class="self-start" disabled={busy || !groupId}>
+			<Button type="submit" class="self-start" {busy} disabled={busy || !groupId}>
 				{m.addnode_create()}
 			</Button>
 		</form>

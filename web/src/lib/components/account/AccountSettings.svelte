@@ -27,6 +27,8 @@
 	let email = $state('');
 	let code = $state('');
 	let busy = $state(false);
+	/** The form whose submission runs: its button shows the spinner (V1.1-10). */
+	let form = $state<'name' | 'email' | 'code'>('name');
 	let failure = $state('');
 	let notice = $state('');
 	const locale = $derived(localeState.current);
@@ -80,6 +82,7 @@
 
 	async function rename(event: SubmitEvent) {
 		event.preventDefault();
+		form = 'name';
 		await run(async () => {
 			await withStepUp(() => accountApi.account.setDisplayName({ displayName: name.trim() }));
 			return m.account_name_saved();
@@ -88,6 +91,7 @@
 
 	async function requestChange(event: SubmitEvent) {
 		event.preventDefault();
+		form = 'email';
 		const to = email.trim();
 		await run(async () => {
 			const res = await withStepUp(() => accountApi.account.requestEmailChange({ email: to }));
@@ -98,6 +102,7 @@
 
 	async function confirmChange(event: SubmitEvent) {
 		event.preventDefault();
+		form = 'code';
 		await run(async () => {
 			await accountApi.account.confirmEmailChange({ code: code.trim() });
 			code = '';
@@ -161,6 +166,7 @@
 					</div>
 					<Button
 						type="submit"
+						busy={busy && form === 'name'}
 						disabled={busy || !name.trim() || name.trim() === account.displayName}
 					>
 						{m.account_name_save()}
@@ -195,7 +201,11 @@
 										required
 									/>
 								</div>
-								<Button type="submit" disabled={busy || code.trim().length < 8}>
+								<Button
+									type="submit"
+									busy={busy && form === 'code'}
+									disabled={busy || code.trim().length < 8}
+								>
 									{m.account_code_confirm()}
 								</Button>
 								<Button type="button" variant="ghost" disabled={busy} onclick={cancelChange}>
@@ -217,7 +227,12 @@
 								required
 							/>
 						</div>
-						<Button type="submit" variant="outline" disabled={busy || !email.trim()}>
+						<Button
+							type="submit"
+							variant="outline"
+							busy={busy && form === 'email'}
+							disabled={busy || !email.trim()}
+						>
 							{m.account_email_change()}
 						</Button>
 					</form>

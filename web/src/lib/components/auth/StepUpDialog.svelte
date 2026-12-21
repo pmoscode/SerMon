@@ -195,7 +195,7 @@
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={cancel}>{m.stepup_cancel()}</Button>
 				{#if local}
-					<Button type="submit" disabled={busy}>
+					<Button type="submit" {busy} disabled={busy}>
 						{busy ? m.stepup_busy() : m.stepup_submit()}
 					</Button>
 				{/if}

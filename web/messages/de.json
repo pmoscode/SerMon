@@ -77,6 +77,7 @@
 	"chart_legend": "Angezeigte Linien",
 	"chart_more_lines": "… und {count} weitere",
 	"chart_refreshing": "Aktualisiert …",
+	"refreshing": "Aktualisiert …",
 	"range_label": "Zeitraum",
 	"range_15m": "15 Min.",
 	"range_1h": "1 Std.",

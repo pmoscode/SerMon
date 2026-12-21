@@ -233,7 +233,7 @@
 	{/each}
 
 	<div class="flex gap-2">
-		<Button type="submit" size="sm" disabled={busy}>{m.modules_save()}</Button>
+		<Button type="submit" size="sm" {busy} disabled={busy}>{m.modules_save()}</Button>
 		<Button type="button" variant="ghost" size="sm" onclick={onCancel}>{m.modules_cancel()}</Button>
 	</div>
 </form>

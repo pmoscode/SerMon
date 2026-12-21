@@ -174,6 +174,7 @@
 				<Button
 					type="submit"
 					variant={chosen === 'delete' ? 'destructive' : 'default'}
+					{busy}
 					disabled={busy || !confirmed(name, typed)}
 				>
 					{labels[chosen]()}

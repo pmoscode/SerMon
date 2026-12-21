@@ -140,7 +140,9 @@
 		>
 			{m.online_windows_add()}
 		</Button>
-		<Button type="submit" size="sm" disabled={busy || !complete}>{m.online_windows_save()}</Button>
+		<Button type="submit" size="sm" {busy} disabled={busy || !complete}>
+			{m.online_windows_save()}
+		</Button>
 		<Button type="button" variant="outline" size="sm" onclick={() => ondone(false)}>
 			{m.online_windows_cancel()}
 		</Button>

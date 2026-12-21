@@ -125,7 +125,7 @@
 			{#if invalid.includes('events')}
 				<p class="text-sm text-destructive">{m.retention_invalid_events()}</p>
 			{/if}
-			<Button type="submit" class="self-start" disabled={busy || invalid.length > 0}>
+			<Button type="submit" class="self-start" {busy} disabled={busy || invalid.length > 0}>
 				{m.retention_save()}
 			</Button>
 		</form>

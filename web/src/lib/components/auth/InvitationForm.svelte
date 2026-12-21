@@ -172,7 +172,7 @@
 							</p>{/if}
 					</div>
 				{/each}
-				<Button type="submit" disabled={busy}>{m.invite_create()}</Button>
+				<Button type="submit" {busy} disabled={busy}>{m.invite_create()}</Button>
 			</form>
 			<p class="text-xs text-muted-foreground">{m.invite_have_account()}</p>
 		{/if}

@@ -179,7 +179,7 @@
 								autocomplete="one-time-code"
 								bind:value={code}
 							/>
-							<Button type="submit" disabled={busy}>{m.security_setup_confirm()}</Button>
+							<Button type="submit" {busy} disabled={busy}>{m.security_setup_confirm()}</Button>
 							<Button type="button" variant="ghost" onclick={load}>{m.stepup_cancel()}</Button>
 						</div>
 					</form>

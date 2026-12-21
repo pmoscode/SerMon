@@ -25,6 +25,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { helpState } from '#lib/stores/help.svelte.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
+	import RefreshHint from '#lib/components/shell/RefreshHint.svelte';
+	import { AutoRefresh, REFRESH_SLOW } from '#lib/stores/refresh.svelte.js';
 
 	/**
 	 * The modules of a node (ADR 0039, M5-07): what its group runs, how each does (from the agent's
@@ -34,10 +36,13 @@
 	let {
 		nodeId,
 		now,
-		chart
+		chart,
+		refreshMs = REFRESH_SLOW
 	}: {
 		nodeId: string;
 		now: Date;
+		/** How often the state of the modules is loaded again in the background (V1.1-10). */
+		refreshMs?: number;
 		/** A chart of one metric; the node page has the chart component loaded already. */
 		chart?: Snippet<[metric: string, title: string, unit: Unit]>;
 	} = $props();
@@ -66,6 +71,17 @@
 	$effect(() => {
 		void load();
 	});
+
+	/** The state of the modules again, in the background; a failure keeps what is shown. */
+	async function refresh() {
+		if (status !== 'ready') return;
+		const shownFor = nodeId;
+		const node = await modulesApi.modules.getNodeModules({ nodeId: shownFor });
+		if (shownFor === nodeId && status === 'ready') data = node;
+	}
+
+	const refresher = new AutoRefresh(refresh, () => refreshMs);
+	$effect(() => refresher.start());
 
 	let busy = $state(false);
 	let dismissFailure = $state('');
@@ -117,6 +133,7 @@
 		<div class="flex items-center gap-2 text-sm text-muted-foreground">
 			<span>{m.modules_intro()}</span>
 			<HelpTip topic="concepts/modules" />
+			<RefreshHint active={refresher.refreshing} />
 		</div>
 		{#if data.vetoed}
 			<p role="status" class="rounded-md border border-border p-3 text-sm">

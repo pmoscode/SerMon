@@ -91,9 +91,13 @@ function stubList(...events: ReturnType<typeof event>[]) {
 		.mockResolvedValue(create(ListSecurityEventsResponseSchema, { events }));
 }
 
-function show(filter: SecurityFilter = emptySecurityFilter(), fixedNode?: string) {
+function show(
+	filter: SecurityFilter = emptySecurityFilter(),
+	fixedNode?: string,
+	refreshMs?: number
+) {
 	const onFilter = vi.fn();
-	render(SecurityDashboard, { filter, onFilter, fixedNode });
+	render(SecurityDashboard, { filter, onFilter, fixedNode, refreshMs });
 	return onFilter;
 }
 
@@ -265,6 +269,39 @@ describe('SecurityDashboard', () => {
 		expect(exported.mock.calls[0][0].filter).toMatchObject({ user: 'root' });
 		expect(blob).toHaveBeenCalledOnce();
 		expect(click).toHaveBeenCalledOnce();
+	});
+
+	it('shows new events of a relative range without reloading the page (V1.1-10)', async () => {
+		stubFleet();
+		stubOverview();
+		const list = stubList(event({ user: 'alice' }));
+		show(emptySecurityFilter(), undefined, 50);
+		const table = page.getByRole('table');
+		await expect.element(table.getByText('alice')).toBeVisible();
+
+		list.mockResolvedValue(
+			create(ListSecurityEventsResponseSchema, {
+				events: [event({ user: 'bob' }), event({ user: 'alice' })]
+			})
+		);
+		await expect.element(table.getByText('bob')).toBeVisible();
+		await expect.element(table.getByText('alice')).toBeVisible();
+	});
+
+	it('does not load a fixed range again', async () => {
+		stubFleet();
+		stubOverview();
+		const list = stubList(event({ user: 'alice' }));
+		vi.useFakeTimers();
+		try {
+			show({ ...emptySecurityFilter(), from: now - 3600_000, to: now }, undefined, 20);
+			await expect.element(page.getByRole('table').getByText('alice')).toBeVisible();
+
+			await vi.advanceTimersByTimeAsync(200);
+			expect(list).toHaveBeenCalledTimes(1);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('says so without the right', async () => {

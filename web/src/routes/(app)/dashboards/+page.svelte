@@ -16,6 +16,7 @@
 	import { displayText } from '#lib/logs/text.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/** The custom dashboards of the member (KONZEPT §16, M5-24): own and shared ones. */
 	const MAX_IMPORT = 32 * 1024;
@@ -24,6 +25,8 @@
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let title = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 	let failure = $state('');
 	let file = $state<HTMLInputElement>();
 
@@ -51,10 +54,14 @@
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
 		if (!title.trim()) return;
+		await submitting.track(createNamed(title.trim()));
+	}
+
+	async function createNamed(name: string) {
 		busy = true;
 		failure = '';
 		try {
-			const res = await dashboardsApi.createDashboard({ spec: newSpec(title.trim()) });
+			const res = await dashboardsApi.createDashboard({ spec: newSpec(name) });
 			if (res.dashboard) await open(res.dashboard.id, true);
 		} catch (error) {
 			failure = m.dashboards_create_failed({ reason: reason(error) });
@@ -103,7 +110,7 @@
 				<Label for="dashboard-title">{m.dashboards_new_title()}</Label>
 				<Input id="dashboard-title" class="w-64" maxlength={200} bind:value={title} required />
 			</div>
-			<Button type="submit" disabled={busy || !title.trim()}>
+			<Button type="submit" busy={submitting.active} disabled={busy || !title.trim()}>
 				<Plus aria-hidden="true" />
 				{m.dashboards_create()}
 			</Button>

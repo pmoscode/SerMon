@@ -7461,6 +7461,34 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Ziel:** Übergebene Jobs laufen bei ihrem nächsten Termin als Eigentümer, ohne Eingriff von Hand.
 - **Abhängig von:** V1.1-01
 
+#### ☑ V1.1-10 – Rückmeldung bei Aktionen und Aktualisierung im Hintergrund · W · M
+> Erledigt (2026-12-21): `Button` hat `busy` (Spinner statt der eigenen Icons, gesperrt, `aria-busy`) und ist von selbst
+> beschäftigt, solange das Promise seines `onclick` läuft; damit drehen nur die geklickten Schaltflächen, auch wenn sich
+> mehrere ein `busy` teilen. Submit-Schaltflächen setzen `busy` ausdrücklich, bei mehreren Aktionen einer Komponente
+> über `Pending` (`stores/pending.svelte.ts`) bzw. das abgeschickte Formular. `AutoRefresh` (`stores/refresh.svelte.ts`)
+> lädt im Hintergrund nach (Intervall vor jedem Warten neu gefragt, nicht im verborgenen Tab, beim Zurückkehren sofort,
+> Fehler behalten die Anzeige), `RefreshHint` zeigt „Aktualisiert …“ nach 250 ms. Eingebaut: Update-Seite (nur Nodes
+> und Rollouts, damit offene Richtlinien ihre Eingaben behalten; 5 s während eines Rollouts, sonst 30 s), Module der
+> Node-Seite, Rollover der Agent-CA, Zustellungen (erste Seite, ältere bleiben; 5 s, solange eine wartet) und
+> Security-Dashboard (nur relativer Zeitraum, nicht nach „Mehr laden“). `SecurityPolicyPanel` zeigt „Lädt …“.
+> `FleetModuleHints` bleibt bewusst leer, bis Vorschläge da sind. Tests: `button.svelte.spec.ts` (8),
+> `pending.svelte.spec.ts`, `refresh.svelte.spec.ts` (7), `RefreshHint.svelte.spec.ts`, `deliveries.test.ts`,
+> `rollouts.test.ts`, je Ansicht ein Komponententest bzw. `updates.e2e.ts` (Rollout läuft → fertig ohne Neuladen); vorher
+> rot, 6 von 6 Mutationen fallen auf. KONZEPT §17, Hilfe `pages/updates` DE/EN.
+- **Befund (Prüfung der UI, 2026-12-21):** Rund 100 Schaltflächen sperren sich während ihrer Aktion nur (blasser),
+  7 ändern den Text, einen Spinner zeigen nur „Node hinzufügen“ und die Updates eines Nodes. Mehrere Ansichten laden
+  einmal und zeigen Änderungen aus dem Hintergrund erst nach dem Neuladen der Seite: Rollouts auf der Update-Seite,
+  Zustand der Module auf der Node-Seite, Rollover der Agent-CA, Zustellungen der Benachrichtigungen und das
+  Security-Dashboard.
+- **Ziel:** Jede Aktion zeigt, dass sie läuft: `Button` bekommt `busy` (Spinner, `aria-busy`, gesperrt), alle
+  Schaltflächen, die eine Anfrage auslösen, nutzen es. Ansichten mit Zuständen, die sich im Hintergrund ändern, laden
+  von selbst nach – schnell, solange etwas läuft (Rollout läuft, Zustellung wartet), sonst langsam; nicht im
+  verborgenen Tab, sofort beim Zurückkehren. Ein dezenter Hinweis „Aktualisiert …“ zeigt das Nachladen an (nach 250 ms,
+  wie V1.1-04), die Ansicht bleibt dabei stehen.
+- **Tests zuerst:** `Button` (Spinner, gesperrt, `aria-busy`), der Helfer fürs Nachladen (Takt, verborgener Tab,
+  Zurückkehren, Aufräumen), je Ansicht: Nachladen ändert die Anzeige ohne Neuladen der Seite.
+- **Abhängig von:** –
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

@@ -18,6 +18,8 @@
 	import SecurityFilters from './SecurityFilters.svelte';
 	import SecurityTotals from './SecurityTotals.svelte';
 	import TopList from './TopList.svelte';
+	import RefreshHint from '#lib/components/shell/RefreshHint.svelte';
+	import { AutoRefresh, REFRESH_SLOW } from '#lib/stores/refresh.svelte.js';
 
 	/**
 	 * The security dashboard (KONZEPT §16.4): failed logins over time by node, the top addresses
@@ -27,12 +29,15 @@
 	let {
 		filter,
 		onFilter,
-		fixedNode
+		fixedNode,
+		refreshMs = REFRESH_SLOW
 	}: {
 		filter: SecurityFilter;
 		onFilter: (filter: SecurityFilter) => void;
 		/** On a node page: the node, without node choice. */
 		fixedNode?: string;
+		/** How often new events of a relative range are loaded in the background (V1.1-10). */
+		refreshMs?: number;
 	} = $props();
 
 	const dashboard = new SecurityDashboardState();
@@ -66,6 +71,16 @@
 		untrack(load);
 	});
 	$effect(() => () => dashboard.destroy());
+
+	const refresher = new AutoRefresh(
+		async () => {
+			const at = Date.now();
+			await dashboard.refresh(at);
+			if (dashboard.range.to === at) loadedAt = at;
+		},
+		() => refreshMs
+	);
+	$effect(() => refresher.start());
 
 	const locale = $derived(localeState.current);
 	const names = $derived(new Map(nodes.map((n) => [n.nodeId, n.hostname])));
@@ -141,6 +156,7 @@
 	<section class="flex flex-col gap-2" aria-labelledby="sec-events-title">
 		<div class="flex flex-wrap items-center gap-2">
 			<h2 id="sec-events-title" class="text-lg font-medium">{m.secdash_table_title()}</h2>
+			<RefreshHint active={refresher.refreshing} />
 			{#if dashboard.eventsStatus === 'ready'}
 				<span class="text-sm text-muted-foreground">
 					{dashboard.next
@@ -153,7 +169,7 @@
 					variant="ghost"
 					size="sm"
 					onclick={load}
-					disabled={dashboard.eventsStatus === 'loading'}
+					busy={dashboard.eventsStatus === 'loading'}
 				>
 					<RefreshCw aria-hidden="true" />
 					{m.logs_refresh()}

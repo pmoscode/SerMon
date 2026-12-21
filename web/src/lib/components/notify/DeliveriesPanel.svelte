@@ -10,8 +10,18 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import RefreshHint from '#lib/components/shell/RefreshHint.svelte';
+	import { deliveriesRefresh, mergeDeliveries } from '#lib/notify/deliveries.js';
+	import { AutoRefresh } from '#lib/stores/refresh.svelte.js';
 
 	/** The delivery log, newest first (kept 30 days); errors name the host, never secrets. */
+	let {
+		interval = deliveriesRefresh
+	}: {
+		/** The wait before the next background refresh (V1.1-10): fast while one is open. */
+		interval?: (deliveries: Delivery[]) => number;
+	} = $props();
+
 	const PAGE = 50;
 	let channels = $state<NotificationChannel[]>([]);
 	let deliveries = $state<Delivery[]>([]);
@@ -40,6 +50,20 @@
 		void channelId;
 		void load();
 	});
+
+	/** The first page again, in the background: outcomes of open deliveries and new ones. */
+	async function refresh() {
+		if (status !== 'ready') return;
+		const shownFor = channelId;
+		const res = await alertingApi.channels.listDeliveries({ channelId, pageSize: PAGE });
+		if (shownFor !== channelId || status !== 'ready') return;
+		const older = deliveries.length > PAGE;
+		deliveries = mergeDeliveries(res.deliveries, deliveries);
+		if (!older) more = res.deliveries.length === PAGE;
+	}
+
+	const refresher = new AutoRefresh(refresh, () => interval(deliveries));
+	$effect(() => refresher.start());
 
 	const nameOf = (id: string) =>
 		channels.find((c) => c.id === id)?.name ?? m.deliveries_deleted_channel();
@@ -73,6 +97,7 @@
 			{#each channels as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
 		</select>
 	</div>
+	<div class="h-4"><RefreshHint active={refresher.refreshing} /></div>
 	{#if status === 'loading'}
 		<p role="status" class="text-muted-foreground">{m.loading()}</p>
 	{:else if status === 'error'}

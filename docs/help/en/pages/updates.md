@@ -13,7 +13,9 @@ now".
 
 A rollout installs the updates of a group – by its policy in a window, or by hand. Each node goes through "waiting",
 "updating", "rebooting" and "health check" to "done"; otherwise it says why it failed or was skipped (offline, a
-critical alert already, no root helper, forbidden by the host, end of the window).
+critical alert already, no root helper, forbidden by the host, end of the window). The page loads the nodes and
+rollouts again by itself, every 5 seconds while a rollout runs and every 30 seconds otherwise; next to the title it
+shows "Updating …" briefly.
 
 **Cancel** stops a running rollout (the right to run updates on the group, with a fresh sign-in): waiting nodes are
 skipped, runs the node hasn't begun are withdrawn; nodes updating right now finish without a reboot.

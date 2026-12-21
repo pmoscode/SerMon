@@ -121,5 +121,5 @@
 			{/if}
 		</div>
 	{/each}
-	<Button type="submit" disabled={busy}>{busy ? m.setup_busy() : m.setup_submit()}</Button>
+	<Button type="submit" {busy} disabled={busy}>{busy ? m.setup_busy() : m.setup_submit()}</Button>
 </form>

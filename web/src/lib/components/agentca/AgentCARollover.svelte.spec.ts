@@ -96,6 +96,17 @@ describe('AgentCARollover', () => {
 		expect(retire).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
 	});
 
+	it('follows the certificates of the previous CA without reloading the page (V1.1-10)', async () => {
+		const get = status(ca(2, true, 720), ca(1, false, 25, 3));
+		render(AgentCARollover, { refreshMs: 50 });
+		await expect.element(page.getByText(/still has 3 valid certificates/)).toBeVisible();
+
+		get.mockResolvedValue({ authorities: [ca(2, true, 720), ca(1, false, 25, 0)] } as never);
+		await expect
+			.element(page.getByRole('button', { name: 'Retire the previous CA' }))
+			.toBeEnabled();
+	});
+
 	it('says why the server refused', async () => {
 		status(ca(1, true, 400));
 		vi.spyOn(agentCAApi, 'startAgentCARollover').mockRejectedValue(

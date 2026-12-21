@@ -16,6 +16,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 	import { modeLabel } from '#lib/updates/labels.js';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/**
 	 * The update policy of a group (M4-10, M4-15): mode, window, reboot and rollout as a form, or as
@@ -40,6 +41,8 @@
 	let channel = $state<AgentChannel>(spec?.channel || AgentChannel.STABLE);
 	let yaml = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 	let failure = $state('');
 	let done = $state('');
 
@@ -72,28 +75,30 @@
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		if (!complete) return;
-		return act(() =>
-			updatesApi.policies.setUpdatePolicy({
-				groupId: policy.groupId,
-				spec: {
-					mode,
-					autoReboot,
-					maxParallel: parallel,
-					stopOnFailure: stop,
-					healthCheckMinutes: health,
-					agentUpdate: agentAuto ? AgentUpdate.AUTO : AgentUpdate.MANUAL,
-					channel,
-					window:
-						days.length > 0
-							? {
-									days,
-									startMinute: minutesOfTime(start) ?? 0,
-									durationMinutes: duration,
-									timeZone: zone
-								}
-							: undefined
-				}
-			})
+		return submitting.track(
+			act(() =>
+				updatesApi.policies.setUpdatePolicy({
+					groupId: policy.groupId,
+					spec: {
+						mode,
+						autoReboot,
+						maxParallel: parallel,
+						stopOnFailure: stop,
+						healthCheckMinutes: health,
+						agentUpdate: agentAuto ? AgentUpdate.AUTO : AgentUpdate.MANUAL,
+						channel,
+						window:
+							days.length > 0
+								? {
+										days,
+										startMinute: minutesOfTime(start) ?? 0,
+										durationMinutes: duration,
+										timeZone: zone
+									}
+								: undefined
+					}
+				})
+			)
 		);
 	}
 
@@ -208,7 +213,12 @@
 		<p class="text-sm" role="note">{m.policy_need_window()}</p>
 	{/if}
 	<div class="flex flex-wrap gap-2">
-		<Button type="submit" size="sm" disabled={busy || !complete || (windowed && days.length === 0)}>
+		<Button
+			type="submit"
+			size="sm"
+			busy={submitting.active}
+			disabled={busy || !complete || (windowed && days.length === 0)}
+		>
 			{m.policy_save()}
 		</Button>
 		<Button

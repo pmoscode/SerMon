@@ -12,12 +12,21 @@
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
+	import RefreshHint from '#lib/components/shell/RefreshHint.svelte';
+	import { AutoRefresh, REFRESH_SLOW } from '#lib/stores/refresh.svelte.js';
 
 	/**
 	 * The agent CA for superadmins (V1-19): when the first trusted CA expires, the CAs by role, and
 	 * the rollover – start it, then retire the previous CA once it has no certificates left – each
 	 * with a step-up; the server checks everything again and writes the instance audit log.
 	 */
+	let {
+		refreshMs = REFRESH_SLOW
+	}: {
+		/** How often the CAs are loaded again in the background, e.g. the certificates still in use. */
+		refreshMs?: number;
+	} = $props();
+
 	let cas = $state<AgentCA[]>([]);
 	let now = $state(new Date());
 	let status = $state<'loading' | 'ready'>('loading');
@@ -44,6 +53,18 @@
 	$effect(() => {
 		void load();
 	});
+
+	/** The CAs again, in the background (V1.1-10); a failure keeps what is shown. */
+	async function refresh() {
+		if (status !== 'ready' || busy) return;
+		const res = await agentCAApi.getAgentCAStatus({});
+		if (busy) return;
+		cas = res.authorities;
+		now = new Date();
+	}
+
+	const refresher = new AutoRefresh(refresh, () => refreshMs);
+	$effect(() => refresher.start());
 
 	function date(t: Timestamp | Date | undefined): string {
 		if (!t) return '–';
@@ -126,7 +147,10 @@
 		{/if}
 
 		<section class="flex max-w-prose flex-col gap-3" aria-labelledby="agentca-rollover">
-			<h2 id="agentca-rollover" class="text-lg font-medium">{m.agentca_rollover()}</h2>
+			<div class="flex items-center gap-2">
+				<h2 id="agentca-rollover" class="text-lg font-medium">{m.agentca_rollover()}</h2>
+				<RefreshHint active={refresher.refreshing} />
+			</div>
 			{#if view.previous}
 				<p class="text-sm">{m.agentca_running({ date: date(view.issuing?.createTime) })}</p>
 				<p class="text-sm">

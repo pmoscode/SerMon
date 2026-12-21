@@ -10,6 +10,7 @@
 	import { notifyError } from '#lib/notify/notify.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
+	import { Pending } from '#lib/stores/pending.svelte.js';
 
 	/** Weekly maintenance windows (M2-15): they mute reboot and offline alerts of their groups. */
 	let windows = $state<MaintenanceWindow[]>([]);
@@ -17,6 +18,8 @@
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let failure = $state('');
 	let busy = $state(false);
+	/** The submission of the form: only its button shows the spinner (V1.1-10). */
+	const submitting = new Pending();
 	let editing = $state<MaintenanceWindow | 'new' | undefined>(undefined);
 	let confirmDelete = $state('');
 
@@ -95,10 +98,12 @@
 			timeZone: zone
 		};
 		const current = editing;
-		const ok = await run(() =>
-			current === 'new' || !current
-				? alertingApi.windows.createMaintenanceWindow({ spec })
-				: alertingApi.windows.updateMaintenanceWindow({ windowId: current.id, spec })
+		const ok = await submitting.track(
+			run(() =>
+				current === 'new' || !current
+					? alertingApi.windows.createMaintenanceWindow({ spec })
+					: alertingApi.windows.updateMaintenanceWindow({ windowId: current.id, spec })
+			)
 		);
 		if (ok) editing = undefined;
 	}
@@ -220,7 +225,7 @@
 					<p class="w-full text-xs text-muted-foreground">{m.window_groups_hint()}</p>
 				</fieldset>
 				<div class="flex gap-2">
-					<Button type="submit" disabled={busy || !complete}>
+					<Button type="submit" busy={submitting.active} disabled={busy || !complete}>
 						{editing === 'new' ? m.window_create() : m.admin_save()}
 					</Button>
 					<Button type="button" variant="ghost" onclick={() => (editing = undefined)}>

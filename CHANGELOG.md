@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0-rc.1](https://github.com/pmoscode/SerMon/compare/v1.1.1...v1.2.0-rc.1) (2026-12-21)
+
+
+### Features
+
+* nodes with online windows (V1.1-02) ([#55](https://github.com/pmoscode/SerMon/issues/55)) ([dee1482](https://github.com/pmoscode/SerMon/commit/dee148237c88c1a3df59bfca35817988be9cec7f))
+
+
+### Bug Fixes
+
+* **deploy:** hand TimescaleDB jobs of superusers to the database owner ([#54](https://github.com/pmoscode/SerMon/issues/54)) ([1f2ed78](https://github.com/pmoscode/SerMon/commit/1f2ed78b4c5f010f27eafb3ed2077cb7b4448d47))
+* **deploy:** make the TimescaleDB scheduler reload the handed-over jobs ([#57](https://github.com/pmoscode/SerMon/issues/57)) ([e5ce419](https://github.com/pmoscode/SerMon/commit/e5ce419f9d1ab166dfa44a0927980e2753792e80))
+
 ## [1.1.1](https://github.com/pmoscode/SerMon/compare/v1.1.0...v1.1.1) (2026-12-16)
 
 

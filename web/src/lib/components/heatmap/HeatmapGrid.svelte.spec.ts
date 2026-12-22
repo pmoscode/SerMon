@@ -43,6 +43,21 @@ describe('HeatmapGrid', () => {
 		await status().toMatch(/^web-01 · .+ · 10%$/);
 	});
 
+	it('shows the value at the mouse as a tooltip, not for the keyboard (V1.1-11)', async () => {
+		render(HeatmapGrid, { rows, start, step: 600_000, columns: 3, label: 'CPU' });
+		const grid = page.getByRole('application');
+		const box = grid.element().getBoundingClientRect();
+		await grid.hover({ position: { x: box.width / 2, y: 20 } });
+		const tip = page.getByTestId('chart-tip');
+		await expect.element(tip).toMatchTextContent(/.+ – .+db-01\s*25%/);
+
+		await page.getByRole('status').hover();
+		await expect.element(tip).not.toBeInTheDocument();
+		(grid.element() as HTMLElement).focus();
+		await userEvent.keyboard('{ArrowLeft}');
+		expect(page.getByTestId('chart-tip').query()).toBeNull();
+	});
+
 	it('starts at the latest column of the first node on focus', async () => {
 		render(HeatmapGrid, { rows, start, step: 600_000, columns: 3, label: 'Memory' });
 		await userEvent.tab();

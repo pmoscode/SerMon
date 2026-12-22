@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
 	import { assess, type Status } from '#lib/fleet/status.js';
-	import { formatAgo, formatDuration } from '#lib/format/format.js';
+	import type { Spark } from '#lib/fleet/fleet.svelte.js';
+	import { formatAgo, formatDuration, formatPercent } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Meter from './Meter.svelte';
@@ -20,13 +21,13 @@
 		node,
 		status,
 		now,
-		sparkline = [],
+		sparkline,
 		level = 3
 	}: {
 		node: NodeSummary;
 		status?: Status;
 		now: Date;
-		sparkline?: number[];
+		sparkline?: Spark;
 		level?: 3 | 4;
 	} = $props();
 
@@ -71,9 +72,17 @@
 					? m.value_missing()
 					: formatDuration(f.uptimeSeconds, locale)}
 			</span>
-			{#if sparkline.length > 1}
+			{#if sparkline && sparkline.values.length > 1}
 				<span class="sr-only">{m.fleet_col_trend()}</span>
-				<div class="min-w-0 flex-1"><Sparkline values={sparkline} height={18} /></div>
+				<div class="min-w-0 flex-1">
+					<Sparkline
+						values={sparkline.values}
+						times={sparkline.times}
+						texts={sparkline.values.map((v) => formatPercent(v, locale))}
+						name={m.figure_cpu()}
+						height={18}
+					/>
+				</div>
 			{/if}
 		</div>
 	{:else}

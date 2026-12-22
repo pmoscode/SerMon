@@ -1433,7 +1433,8 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   Updates) · Verwalten (Benachrichtigungen, Organisation, Instanz); Org-Switcher, globale Suche bzw. **Command-Palette
   (Ctrl/⌘+K)** für Nodes, Seiten und Aktionen. Unter `lg` klappt die Navigation aus einem Menü.
 - **Zeit:** Globaler Zeitbereich-Picker (Presets + absolut), Live-Modus mit Auto-Refresh; alle Charts einer Seite sind
-  **synchronisiert** (Crosshair, Zoom).
+  **synchronisiert** (Crosshair, Zoom). Jedes Diagramm zeigt unter dem Mauszeiger Zeit bzw. Zeitraum und die Werte an
+  dieser Stelle (`ChartTip`, V1.1-11): Zeitreihen, Balken (Logs, Logins), Sparklines und Heatmap.
 - **Design:** Light/Dark/System, klare Typografie, Statusfarben **nicht nur über Farbe** (zusätzlich Icon oder Text),
   responsive bis Tablet; das Smartphone wird für Alerts und die Übersicht optimiert.
 - **Rückmeldung (V1.1-10):** Jede Schaltfläche, die eine Anfrage auslöst, zeigt einen Spinner, solange sie läuft

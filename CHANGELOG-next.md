@@ -25,6 +25,9 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   Security-Dashboard laden von selbst nach und zeigen dabei kurz „Aktualisiert …“ – ohne die Seite neu zu laden oder
   zu verlassen. Im verborgenen Tab wird nicht nachgeladen, beim Zurückkehren sofort. Die Einstellung der
   Zwei-Faktor-Pflicht zeigt beim Öffnen „Lädt …“.
+- **Werte beim Überfahren in allen Diagrammen** (V1.1-11): Wie die Zeitreihen zeigen jetzt auch das Log-Histogramm,
+  das Chart der fehlgeschlagenen Logins, die kleinen Verläufe in Flotte, Kapazität und Stat-Widgets und die Heatmap
+  unter dem Mauszeiger Zeitpunkt bzw. Zeitraum und Wert (je Schweregrad bzw. Node). Ziehen zum Zoomen bleibt.
 
 ## Behoben
 

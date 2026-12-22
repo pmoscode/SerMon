@@ -18,15 +18,20 @@
 		series.flatMap((s) => {
 			const p = latest(s);
 			if (!p) return [];
-			const values = s.points.map((x) => x.value).filter(Number.isFinite);
+			const finite = s.points.filter((x) => Number.isFinite(x.value));
+			const values = finite.map((x) => x.value);
 			const lo = Math.min(...values);
 			const hi = Math.max(...values);
 			const spread = hi - lo || 1;
+			const shown = finite.slice(-120);
 			return [
 				{
 					name: displayText(seriesName(s, labels)),
 					text: formatValue(unit, p.value, localeState.current),
-					spark: values.slice(-120).map((v) => (v - lo) / spread)
+					spark: shown.map((x) => (x.value - lo) / spread),
+					// V1.1-11: time and value of each point for the tooltip of the sparkline.
+					times: shown.map((x) => x.time),
+					texts: shown.map((x) => formatValue(unit, x.value, localeState.current))
 				}
 			];
 		})
@@ -38,7 +43,12 @@
 {:else if rows.length === 1}
 	<div class="flex h-full flex-col justify-center gap-1">
 		<p class="text-3xl font-semibold tabular-nums">{rows[0].text}</p>
-		<Sparkline values={rows[0].spark} />
+		<Sparkline
+			values={rows[0].spark}
+			times={rows[0].times}
+			texts={rows[0].texts}
+			name={rows[0].name}
+		/>
 	</div>
 {:else}
 	<ul class="flex flex-col gap-1 text-sm">

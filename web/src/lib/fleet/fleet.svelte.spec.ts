@@ -24,7 +24,15 @@ describe('FleetState', () => {
 	it('loads the summary and the CPU sparklines of the online nodes', async () => {
 		vi.spyOn(api.fleet, 'getFleetSummary').mockResolvedValue(summary);
 		const query = vi.spyOn(api.metrics, 'queryMetrics').mockResolvedValue({
-			series: [{ nodeId: 'n1', points: [{ avg: 900_000 }, { avg: 250_000 }] }]
+			series: [
+				{
+					nodeId: 'n1',
+					points: [
+						{ avg: 900_000, time: { seconds: 1000n, nanos: 0 } },
+						{ avg: 250_000, time: { seconds: 1060n, nanos: 0 } }
+					]
+				}
+			]
 		} as never);
 		const fleet = new FleetState();
 
@@ -37,8 +45,10 @@ describe('FleetState', () => {
 		expect(request.selector?.nodeIds).toEqual(['n1']);
 		expect(request.selector?.labels).toEqual({ mode: 'idle' });
 		expect(Number(request.to?.seconds) - Number(request.from?.seconds)).toBe(900);
-		expect(fleet.sparklines.n1[0]).toBeCloseTo(0.1);
-		expect(fleet.sparklines.n1[1]).toBeCloseTo(0.75);
+		expect(fleet.sparklines.n1.values[0]).toBeCloseTo(0.1);
+		expect(fleet.sparklines.n1.values[1]).toBeCloseTo(0.75);
+		// V1.1-11: the times for the tooltip of the sparkline.
+		expect(fleet.sparklines.n1.times).toEqual([1_000_000, 1_060_000]);
 	});
 
 	it('shows an error first and keeps older data later', async () => {

@@ -7,7 +7,7 @@ import { NodeSchema } from '#lib/api/gen/sermon/web/v1/node_pb.js';
 import { switchLocale } from '#lib/i18n/locale.svelte.js';
 import NodeFacts from './NodeFacts.svelte';
 
-const node = create(NodeSchema, { nodeId: 'n1', hostname: 'web-01', online: false });
+const node = create(NodeSchema, { id: 'n1', hostname: 'web-01', online: false });
 const tags = createRawSnippet(() => ({
 	render: () =>
 		'<div><section aria-label="Tags"></section><section aria-label="Windows"></section></div>'

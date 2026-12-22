@@ -215,6 +215,24 @@ describe('NodeUpdates', () => {
 			.toMatchTextContent(/Reboot: waiting for the agent/);
 	});
 
+	it('puts packages, agent and runs into sections of their own (V1.1-12)', async () => {
+		rights([]);
+		const r = report();
+		r.agent = create(AgentInfoSchema, { version: '1.0.0', installMethod: InstallMethod.SCRIPT });
+		vi.spyOn(updatesApi.updates, 'getNodeUpdates').mockResolvedValue(r);
+		show();
+		const updates = page.getByRole('region', { name: 'Updates' });
+		await expect.element(updates.getByText('linux-image-6.12', { exact: false })).toBeVisible();
+		const agent = page.getByRole('region', { name: 'Agent' });
+		await expect.element(agent.getByText('1.0.0', { exact: true })).toBeVisible();
+		await expect.element(page.getByRole('region', { name: 'Runs' })).toBeVisible();
+		for (const name of ['Updates', 'Agent', 'Runs'])
+			await expect
+				.element(page.getByRole('heading', { level: 2, name: new RegExp(`^${name}`) }))
+				.toBeInTheDocument();
+		expect(updates.element().contains(agent.element())).toBe(false);
+	});
+
 	it("shows the agent and updates it to the channel's release after a step-up", async () => {
 		rights([group]);
 		const r = report();

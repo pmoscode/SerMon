@@ -50,6 +50,24 @@ describe('UpdatesPause', () => {
 		expect(page.getByRole('button').elements()).toHaveLength(0);
 	});
 
+	it('splits into the notice at the top and the control at the policies (V1.1-12)', async () => {
+		as(true);
+		const paused = await render(UpdatesPause, {
+			part: 'control',
+			pausedSince: timestampFromMs(since),
+			onchange: async () => {}
+		});
+		expect(paused.container.textContent?.trim()).toBe('');
+		await paused.unmount();
+
+		const running = await render(UpdatesPause, { part: 'notice', onchange: async () => {} });
+		expect(running.container.textContent?.trim()).toBe('');
+		await running.unmount();
+
+		render(UpdatesPause, { part: 'control', onchange: async () => {} });
+		await expect.element(page.getByRole('button', { name: 'Pause updates' })).toBeVisible();
+	});
+
 	it('says it in German', async () => {
 		as(false);
 		switchLocale('de');

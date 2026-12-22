@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Section from '#lib/components/layout/Section.svelte';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
 	import { untrack } from 'svelte';
@@ -133,8 +134,7 @@
 	}
 </script>
 
-<section class="flex flex-col gap-2" aria-labelledby="runs-title">
-	<h3 id="runs-title" class="font-medium">{m.runs_title()}</h3>
+<Section title={m.runs_title()}>
 	{#if status === 'loading'}
 		<p role="status" class="text-sm text-muted-foreground">{m.loading()}</p>
 	{:else if status === 'error'}
@@ -199,4 +199,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</Section>

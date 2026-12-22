@@ -1442,6 +1442,10 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   die sich im Hintergrund ändern (Rollouts, Zustellungen, Module, Agent-CA, Security-Events), laden von selbst nach
   (`AutoRefresh`: schnell, solange etwas läuft, sonst alle 30 s; nicht im verborgenen Tab) und zeigen das mit einem
   dezenten „Aktualisiert …“; die Ansicht bleibt dabei stehen, offene Formulare behalten ihre Eingaben.
+- **Gliederung (V1.1-12):** Seiten mit viel Inhalt teilen ihn in Abschnitte (`Section`: Überschrift mit Hilfe und
+  Aktionen; als Karte oder, wenn der Inhalt eigene Rahmen hat, als Gruppe mit Trennlinie). Filter stehen abgesetzt in
+  einer Filterleiste (`FilterBar`) mit Suchen und Zurücksetzen am Ende, der Zeitraum darüber. Zerstörende Aktionen
+  stehen hinter einer Trennlinie von den übrigen.
 - **Barrierefreiheit:** Ziel **WCAG 2.2 AA**, Tastaturbedienung, Screenreader-Labels, automatische axe-Checks in CI.
 - **Hilfe zum Inhalt:**
     - **ⓘ-Tooltips** an jeder Metrik und Kennzahl („Was ist iowait?“, „Was bedeutet Steal-Time?“) mit kurzem Text und

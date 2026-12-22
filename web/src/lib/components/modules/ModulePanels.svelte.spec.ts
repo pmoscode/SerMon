@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { create, type MessageInitShape } from '@bufbuild/protobuf';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { ConnectError } from '@connectrpc/connect';
@@ -228,6 +229,21 @@ describe('NodeModules', () => {
 		expect(document.querySelector('img[src="x"]')).toBeNull();
 		// smart is set up but off: no section, but a suggestion.
 		expect(page.getByRole('heading', { name: 'SMART' }).elements()).toHaveLength(0);
+	});
+
+	it('shows the toolbar of the charts only with a module running (V1.1-12)', async () => {
+		asAdmin(false);
+		const toolbar = createRawSnippet(() => ({ render: () => '<div data-testid="toolbar"></div>' }));
+		const chart = createRawSnippet(() => ({ render: () => '<div></div>' }));
+		const get = vi.spyOn(modulesApi.modules, 'getNodeModules').mockResolvedValue(nodeModules());
+		const shown = await render(NodeModules, { nodeId: node, now: new Date(), toolbar, chart });
+		await expect.element(page.getByTestId('toolbar')).toBeInTheDocument();
+		await shown.unmount();
+
+		get.mockResolvedValue(nodeModules({ settings: [{ moduleId: 'smart', enabled: false }] }));
+		render(NodeModules, { nodeId: node, now: new Date(), toolbar, chart });
+		await expect.element(page.getByText('The group of this node runs no module.')).toBeVisible();
+		expect(page.getByTestId('toolbar').query()).toBeNull();
 	});
 
 	it('shows a module that recovers without reloading the page (V1.1-10)', async () => {

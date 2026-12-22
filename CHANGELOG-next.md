@@ -28,6 +28,12 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 - **Werte beim Überfahren in allen Diagrammen** (V1.1-11): Wie die Zeitreihen zeigen jetzt auch das Log-Histogramm,
   das Chart der fehlgeschlagenen Logins, die kleinen Verläufe in Flotte, Kapazität und Stat-Widgets und die Heatmap
   unter dem Mauszeiger Zeitpunkt bzw. Zeitraum und Wert (je Schweregrad bzw. Node). Ziehen zum Zoomen bleibt.
+- **Übersichtlichere Seiten** (V1.1-12): Dichte Seiten sind in Abschnitte gegliedert. Auf der Node-Seite stehen Tags
+  und Online-Zeiten in eigenen Spalten mit eigenem Bearbeiten-Knopf, der Reiter Updates teilt sich in Updates, Agent und
+  Läufe. Security und Logs zeigen die Filter in einer abgesetzten Leiste, Security dazu die Abschnitte Überblick und
+  Events. Auf der Seite Updates steht „Updates pausieren“ bei den Update-Policies, der Hinweis auf eine Pause bleibt
+  oben. Bei den Kanälen sind Abschalten und Löschen von den übrigen Aktionen abgesetzt. Die Zeitraum-Leiste im Reiter
+  Module erscheint erst, wenn ein Modul läuft.
 
 ## Behoben
 

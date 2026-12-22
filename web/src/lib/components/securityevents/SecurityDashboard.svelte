@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Section from '#lib/components/layout/Section.svelte';
 	import Download from '@lucide/svelte/icons/download';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { durationMs } from '@bufbuild/protobuf/wkt';
@@ -117,45 +118,47 @@
 		</div>
 	{/if}
 
-	<SecurityTotals totals={overview?.totals} {filter} {onFilter} />
+	<!-- Figures and chart of the range, then the events: two sections (V1.1-12). -->
+	<Section title={m.secdash_overview_title()} variant="plain">
+		<SecurityTotals totals={overview?.totals} {filter} {onFilter} />
 
-	<FailedLoginsChart
-		series={overview?.failedLogins ?? []}
-		{step}
-		range={dashboard.range}
-		{names}
-		loading={dashboard.overviewStatus === 'loading'}
-		failed={dashboard.overviewStatus === 'error'}
-		onZoom={(from, to) => onFilter({ ...filter, from, to })}
-	/>
-
-	<div class="grid gap-4 lg:grid-cols-2">
-		<TopList
-			title={m.secdash_top_ips()}
-			topic="figures/failed_logins"
-			items={overview?.topIps ?? []}
-			now={new Date(loadedAt)}
-			onPick={pickIP}
-			pickLabel={(v) => m.secdash_pick_ip({ ip: v })}
+		<FailedLoginsChart
+			series={overview?.failedLogins ?? []}
+			{step}
+			range={dashboard.range}
+			{names}
+			loading={dashboard.overviewStatus === 'loading'}
+			failed={dashboard.overviewStatus === 'error'}
+			onZoom={(from, to) => onFilter({ ...filter, from, to })}
 		/>
-		<TopList
-			title={m.secdash_top_users()}
-			topic="figures/failed_logins"
-			items={overview?.topUsers ?? []}
-			now={new Date(loadedAt)}
-			onPick={pickUser}
-			pickLabel={(v) => m.secdash_pick_user({ user: v })}
-		/>
-	</div>
-	{#if overview?.geoipNotice}
-		<p class="-mt-4 text-xs text-muted-foreground">
-			{m.secdash_geoip_notice({ notice: overview.geoipNotice })}
-		</p>
-	{/if}
 
-	<section class="flex flex-col gap-2" aria-labelledby="sec-events-title">
-		<div class="flex flex-wrap items-center gap-2">
-			<h2 id="sec-events-title" class="text-lg font-medium">{m.secdash_table_title()}</h2>
+		<div class="grid gap-4 lg:grid-cols-2">
+			<TopList
+				title={m.secdash_top_ips()}
+				topic="figures/failed_logins"
+				items={overview?.topIps ?? []}
+				now={new Date(loadedAt)}
+				onPick={pickIP}
+				pickLabel={(v) => m.secdash_pick_ip({ ip: v })}
+			/>
+			<TopList
+				title={m.secdash_top_users()}
+				topic="figures/failed_logins"
+				items={overview?.topUsers ?? []}
+				now={new Date(loadedAt)}
+				onPick={pickUser}
+				pickLabel={(v) => m.secdash_pick_user({ user: v })}
+			/>
+		</div>
+		{#if overview?.geoipNotice}
+			<p class="-mt-2 text-xs text-muted-foreground">
+				{m.secdash_geoip_notice({ notice: overview.geoipNotice })}
+			</p>
+		{/if}
+	</Section>
+
+	<Section title={m.secdash_table_title()} variant="plain">
+		{#snippet meta()}
 			<RefreshHint active={refresher.refreshing} />
 			{#if dashboard.eventsStatus === 'ready'}
 				<span class="text-sm text-muted-foreground">
@@ -164,27 +167,22 @@
 						: m.secdash_count({ count: formatNumber(dashboard.events.length, locale) })}
 				</span>
 			{/if}
-			<div class="ml-auto flex flex-wrap gap-2">
-				<Button
-					variant="ghost"
-					size="sm"
-					onclick={load}
-					busy={dashboard.eventsStatus === 'loading'}
-				>
-					<RefreshCw aria-hidden="true" />
-					{m.logs_refresh()}
-				</Button>
-				<Button
-					variant="outline"
-					size="sm"
-					onclick={exportCSV}
-					disabled={dashboard.exporting || dashboard.events.length === 0}
-				>
-					<Download aria-hidden="true" />
-					{dashboard.exporting ? m.secdash_exporting() : m.secdash_export()}
-				</Button>
-			</div>
-		</div>
+		{/snippet}
+		{#snippet actions()}
+			<Button variant="ghost" size="sm" onclick={load} busy={dashboard.eventsStatus === 'loading'}>
+				<RefreshCw aria-hidden="true" />
+				{m.logs_refresh()}
+			</Button>
+			<Button
+				variant="outline"
+				size="sm"
+				onclick={exportCSV}
+				disabled={dashboard.exporting || dashboard.events.length === 0}
+			>
+				<Download aria-hidden="true" />
+				{dashboard.exporting ? m.secdash_exporting() : m.secdash_export()}
+			</Button>
+		{/snippet}
 		<p aria-live="polite" class="text-sm text-muted-foreground">{exported}</p>
 
 		{#if dashboard.eventsStatus === 'loading' && dashboard.events.length === 0}
@@ -215,5 +213,5 @@
 				</Button>
 			{/if}
 		{/if}
-	</section>
+	</Section>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FilterBar from '#lib/components/layout/FilterBar.svelte';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Search from '@lucide/svelte/icons/search';
 	import ZoomOut from '@lucide/svelte/icons/zoom-out';
@@ -107,32 +108,34 @@
 	}
 </script>
 
-<form class="flex flex-col gap-3" onsubmit={submit} aria-label={m.secdash_filters()}>
-	<div class="flex flex-wrap items-center gap-2">
-		<div role="group" aria-label={m.range_label()} class="inline-flex flex-wrap gap-1">
-			{#each securityPresets as p (p)}
-				{@const active = !absolute && filter.preset === p}
-				<Button
-					type="button"
-					variant={active ? 'secondary' : 'ghost'}
-					size="sm"
-					aria-pressed={active}
-					onclick={() => preset(p)}
-				>
-					{securityPresetLabels[p]()}
+<FilterBar label={m.secdash_filters()} onsubmit={submit}>
+	{#snippet range()}
+		<div class="flex flex-wrap items-center gap-2">
+			<div role="group" aria-label={m.range_label()} class="inline-flex flex-wrap gap-1">
+				{#each securityPresets as p (p)}
+					{@const active = !absolute && filter.preset === p}
+					<Button
+						type="button"
+						variant={active ? 'secondary' : 'ghost'}
+						size="sm"
+						aria-pressed={active}
+						onclick={() => preset(p)}
+					>
+						{securityPresetLabels[p]()}
+					</Button>
+				{/each}
+			</div>
+			{#if absolute}
+				<span class="text-sm text-muted-foreground">
+					{m.logs_range_absolute({ from: dateTime(filter.from!), to: dateTime(filter.to!) })}
+				</span>
+				<Button type="button" variant="outline" size="sm" onclick={() => preset(filter.preset)}>
+					<ZoomOut aria-hidden="true" />
+					{m.logs_range_back({ preset: securityPresetLabels[filter.preset]() })}
 				</Button>
-			{/each}
+			{/if}
 		</div>
-		{#if absolute}
-			<span class="text-sm text-muted-foreground">
-				{m.logs_range_absolute({ from: dateTime(filter.from!), to: dateTime(filter.to!) })}
-			</span>
-			<Button type="button" variant="outline" size="sm" onclick={() => preset(filter.preset)}>
-				<ZoomOut aria-hidden="true" />
-				{m.logs_range_back({ preset: securityPresetLabels[filter.preset]() })}
-			</Button>
-		{/if}
-	</div>
+	{/snippet}
 
 	<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 		{#if !fixedNode}
@@ -195,7 +198,7 @@
 		</label>
 	</div>
 
-	<div class="flex flex-wrap gap-2">
+	{#snippet actions()}
 		<Button type="submit" size="sm">
 			<Search aria-hidden="true" />
 			{m.logs_search()}
@@ -209,5 +212,5 @@
 			<RotateCcw aria-hidden="true" />
 			{m.logs_filter_reset()}
 		</Button>
-	</div>
-</form>
+	{/snippet}
+</FilterBar>

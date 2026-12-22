@@ -7511,7 +7511,18 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   und Werte, Verlassen und Ziehen blenden ihn aus.
 - **Abhängig von:** –
 
-#### ☐ V1.1-12 – Dichte Seiten gliedern: Abschnitte und Filterleiste · W · M
+#### ☑ V1.1-12 – Dichte Seiten gliedern: Abschnitte und Filterleiste · W · M
+> Erledigt (2026-12-22): `Section` und `FilterBar` (`lib/components/layout`). `Section` ist eine Karte oder mit
+> `variant="plain"` eine Gruppe mit Trennlinie (für Inhalt mit eigenen Rahmen), benannt nur nach dem Titel (ohne den
+> Hilfe-Knopf); mit `landmark={false}` keine Region, wenn der Inhalt schon eine gleichen Namens ist (die Zeilen der Logs).
+> Umgesetzt wie geplant: Node-Kopf (Tags und Online-Zeiten als Spalten über den Systemdetails, Bearbeiten als Button),
+> Reiter Updates (Karten Updates, Agent, Läufe), Security (Filterleiste, Überblick, Events), Logs (Filterleiste,
+> Zeilen), Seite Updates (Abschnitte; `UpdatesPause` mit `part`: der Hinweis oben, „Pausieren“ bei den Policies), die
+> Zeitraum-Leiste im Reiter Module nur mit laufendem Modul (`NodeModules` mit `toolbar`). **Abweichung:** Die Aktionen
+> der Kanäle kommen nicht in ein Menü: „Löschen“ fragt im zweiten Klick nach, ein Menü schlösse sich dazwischen. Stattdessen
+> trennt eine Linie Test und Bearbeiten von Abschalten und Löschen, Löschen in Rot. Tests: `Section.svelte.spec.ts`,
+> `FilterBar.svelte.spec.ts`, `NodeFacts.svelte.spec.ts` (neu), Abschnitte in `NodeUpdates`, `SecurityDashboard`,
+> `UpdatesPause` und `ModulePanels`; mit dem alten Code rot. KONZEPT §17, Hilfe `pages/updates` DE/EN.
 - **Befund (Durchsicht der Demo, 2026-12-21, 1440 px):** Einige Seiten packen viel auf engen Raum und trennen nur mit
   kleinen Überschriften, andere nutzen Karten; die Seiten sind nicht einheitlich gebaut.
   1. **Node-Kopf:** Systemdetails, Tags mit „Bearbeiten“ und Online-Zeiten mit „Bearbeiten“ in einer Zeile; die

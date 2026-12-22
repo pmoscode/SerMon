@@ -28,25 +28,33 @@
 	}
 </script>
 
-<section class="flex flex-col gap-2" aria-labelledby="tags-title">
-	<div class="flex flex-wrap items-center gap-2">
-		<h2 id="tags-title" class="flex items-center gap-1 text-sm font-medium">
+<section
+	class={['flex min-w-0 flex-col gap-2', editing && 'sm:col-span-2']}
+	aria-labelledby="tags-title"
+>
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<h2
+			id="tags-title"
+			class="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+		>
 			{m.tags_label()}
 			<HelpTip topic="concepts/tags" />
 		</h2>
-		{#if !editing}
+		{#if allowed && !editing}
+			<Button variant="outline" size="sm" onclick={() => (editing = true)}>
+				<Pencil aria-hidden="true" />
+				{m.tags_edit()}
+			</Button>
+		{/if}
+	</div>
+	{#if !editing}
+		<div class="flex flex-wrap items-center gap-2 text-sm">
 			<TagList tags={node.tags} />
 			{#if empty}
 				<span class="text-sm text-muted-foreground">{m.tags_none()}</span>
 			{/if}
-			{#if allowed}
-				<Button variant="ghost" size="sm" onclick={() => (editing = true)}>
-					<Pencil aria-hidden="true" />
-					{m.tags_edit()}
-				</Button>
-			{/if}
-		{/if}
-	</div>
+		</div>
+	{/if}
 	{#if editing}
 		{#await import('./NodeTagsForm.svelte')}
 			<p role="status" class="text-sm text-muted-foreground">{m.loading()}</p>

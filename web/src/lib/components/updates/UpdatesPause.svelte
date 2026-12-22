@@ -13,8 +13,16 @@
 	 * Whether the organization's updates are paused (M4-31), for everyone on the page; org admins
 	 * pause (after a confirmation) and resume them, each with a step-up.
 	 */
-	let { pausedSince, onchange }: { pausedSince?: Timestamp; onchange: () => Promise<void> } =
-		$props();
+	let {
+		pausedSince,
+		onchange,
+		part = 'all'
+	}: {
+		pausedSince?: Timestamp;
+		onchange: () => Promise<void>;
+		/** The notice of a pause (top of the page) or the control to pause (at the policies), V1.1-12. */
+		part?: 'all' | 'notice' | 'control';
+	} = $props();
 
 	let confirm = $state(false);
 	let busy = $state(false);
@@ -46,28 +54,30 @@
 </script>
 
 {#if pausedSince}
-	<div
-		class="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
-		role="status"
-	>
-		<CirclePause class="size-5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-		<div class="flex flex-col gap-1">
-			<p class="font-medium">{m.updates_paused_since({ time: since })}</p>
-			<p class="text-muted-foreground">{m.updates_paused_text()}</p>
+	{#if part !== 'control'}
+		<div
+			class="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
+			role="status"
+		>
+			<CirclePause class="size-5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+			<div class="flex flex-col gap-1">
+				<p class="font-medium">{m.updates_paused_since({ time: since })}</p>
+				<p class="text-muted-foreground">{m.updates_paused_text()}</p>
+			</div>
+			{#if admin}
+				<Button
+					variant="outline"
+					size="sm"
+					class="ml-auto"
+					disabled={busy}
+					onclick={() => set(false)}
+				>
+					{m.updates_resume()}
+				</Button>
+			{/if}
 		</div>
-		{#if admin}
-			<Button
-				variant="outline"
-				size="sm"
-				class="ml-auto"
-				disabled={busy}
-				onclick={() => set(false)}
-			>
-				{m.updates_resume()}
-			</Button>
-		{/if}
-	</div>
-{:else if admin}
+	{/if}
+{:else if admin && part !== 'notice'}
 	{#if confirm}
 		<div
 			class="flex flex-col items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm"

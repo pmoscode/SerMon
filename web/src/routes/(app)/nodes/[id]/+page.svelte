@@ -20,7 +20,7 @@
 	import type { SecurityFilter } from '#lib/security/filter.js';
 	import { displayText } from '#lib/logs/text.js';
 	import { NodeState } from '#lib/node/node.svelte.js';
-	import { openTab } from '#lib/navigation/navigate.js';
+	import { updateAddress } from '#lib/navigation/navigate.js';
 	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { timeRange } from '#lib/stores/timerange.svelte.js';
@@ -41,7 +41,7 @@
 	const linked = parseNodeRange(page.url.searchParams);
 	if (linked) timeRange.zoom(linked.from, linked.to);
 	const tab = $derived(tabOf(page.url.searchParams, nodeTabs));
-	const show = (next: string) => openTab(withTab(page.url, next, nodeTabs, ['from', 'to']));
+	const show = (next: string) => updateAddress(withTab(page.url, next, nodeTabs, ['from', 'to']));
 	// The filter of the logs tab, from its first opening (the module loads with the tab).
 	let logFilter = $state<LogFilter | undefined>();
 	// The filter of the security tab, from its first opening (the module loads with the tab).

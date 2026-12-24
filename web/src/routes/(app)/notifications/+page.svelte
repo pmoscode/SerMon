@@ -6,7 +6,7 @@
 	import WindowsPanel from '#lib/components/notify/WindowsPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
-	import { openTab } from '#lib/navigation/navigate.js';
+	import { updateAddress } from '#lib/navigation/navigate.js';
 	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
@@ -24,7 +24,7 @@
 {#if !sessionState.current?.orgAdmin}
 	<p role="alert" class="text-sm">{m.admin_error_forbidden()}</p>
 {:else}
-	<Tabs.Root bind:value={() => tab, (next) => openTab(withTab(page.url, next, TABS))}>
+	<Tabs.Root bind:value={() => tab, (next) => updateAddress(withTab(page.url, next, TABS))}>
 		<Tabs.List aria-label={m.notifications_title()}>
 			<Tabs.Trigger value="channels">{m.channels_title()}</Tabs.Trigger>
 			<Tabs.Trigger value="policies">{m.policies_title()}</Tabs.Trigger>

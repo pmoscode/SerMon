@@ -10,10 +10,11 @@ export function redirectTo(path: string): Promise<void> {
 }
 
 /**
- * Opens another tab of the current page (path from withTab). It replaces the history entry, so
- * "back" leaves the page instead of walking through its tabs; scroll position and focus stay.
+ * Changes the query of the current page: its tab (withTab) or its filters (withQuery). It replaces
+ * the history entry, so "back" leaves the page instead of walking through every change; scroll
+ * position and focus stay.
  */
-export function openTab(path: string): void {
+export function updateAddress(path: string): Promise<void> {
 	// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path of the current page
-	void goto(path, { replace: true, reset: false });
+	return goto(path, { replace: true, reset: false });
 }

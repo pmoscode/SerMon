@@ -7,7 +7,11 @@ import { formatNumber, formatValue } from '#lib/format/format.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { Locale } from '#lib/paraglide/runtime.js';
 
-export type Kind = 'firing' | 'pending' | 'resolved';
+export const kinds = ['firing', 'pending', 'resolved'] as const;
+export type Kind = (typeof kinds)[number];
+
+/** The filters of the active alerts in the URL of their page (V1.1-15). */
+export const ALERT_FILTERS = ['q', 'group', 'state'] as const;
 
 export interface Filter {
 	state: Kind | '';

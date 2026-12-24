@@ -1451,7 +1451,9 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 - **Gliederung (V1.1-12):** Seiten mit viel Inhalt teilen ihn in Abschnitte (`Section`: Überschrift mit Hilfe und
   Aktionen; als Karte oder, wenn der Inhalt eigene Rahmen hat, als Gruppe mit Trennlinie). Filter stehen abgesetzt in
   einer Filterleiste (`FilterBar`) mit Suchen und Zurücksetzen am Ende, der Zeitraum darüber. Zerstörende Aktionen
-  stehen hinter einer Trennlinie von den übrigen. Der offene Reiter einer Seite steht in der URL (`?tab=`, V1.1-13).
+  stehen hinter einer Trennlinie von den übrigen. Der offene Reiter einer Seite steht in der URL (`?tab=`, V1.1-13),
+  ebenso ihre Filter (V1.1-15): Listen, die der Browser ganz kennt (Flotte, Alerts), filtern sofort, Abfragen beim
+  Server (Logs, Security) starten mit „Suchen“.
 - **Barrierefreiheit:** Ziel **WCAG 2.2 AA**, Tastaturbedienung, Screenreader-Labels, automatische axe-Checks in CI.
 - **Hilfe zum Inhalt:**
     - **ⓘ-Tooltips** an jeder Metrik und Kennzahl („Was ist iowait?“, „Was bedeutet Steal-Time?“) mit kurzem Text und

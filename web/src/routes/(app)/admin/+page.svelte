@@ -12,7 +12,7 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
 	import { openingOf } from '#lib/modules/link.js';
-	import { openTab } from '#lib/navigation/navigate.js';
+	import { updateAddress } from '#lib/navigation/navigate.js';
 	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
@@ -123,7 +123,7 @@
 	{/if}
 	<!-- Ten areas in four groups, from who has access down to the evidence (V1-27). -->
 	<Tabs.Root
-		bind:value={() => tab, (next) => openTab(withTab(page.url, next, TABS))}
+		bind:value={() => tab, (next) => updateAddress(withTab(page.url, next, TABS))}
 		orientation="vertical"
 		class="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]"
 	>

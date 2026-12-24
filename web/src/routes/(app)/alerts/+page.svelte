@@ -2,17 +2,19 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import AlertsView from '#lib/components/alerts/AlertsView.svelte';
+	import { ALERT_FILTERS } from '#lib/alerts/view.js';
 	import SilencesPanel, { type SilenceDraft } from '#lib/components/alerts/SilencesPanel.svelte';
 	import RulesPanel from '#lib/components/rules/RulesPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
-	import { openTab } from '#lib/navigation/navigate.js';
+	import { updateAddress } from '#lib/navigation/navigate.js';
 	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 
+	// The filters of the active alerts stay while another tab is open.
 	const TABS = ['alerts', 'silences', 'rules', 'statistics'] as const;
 	const tab = $derived(tabOf(page.url.searchParams, TABS));
-	const show = (next: string) => openTab(withTab(page.url, next, TABS));
+	const show = (next: string) => updateAddress(withTab(page.url, next, TABS, ALERT_FILTERS));
 	let draft = $state<SilenceDraft | undefined>(undefined);
 
 	/** "Mute" on an alert opens a silence for its rule on its node. */

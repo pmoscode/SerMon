@@ -7637,6 +7637,37 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Recht verhindert alles; kein Node doppelt; axe grün, Budget eingehalten.
 - **Abhängig von:** V1.1-15
 
+#### ☑ V1.1-17 – Navigation, Seite je Gruppe, schlanker Node-Kopf · W · M
+> Erledigt (2026-12-24):
+> - **Namen:** Der Menüpunkt „Organisationen“ heißt „Instanz“ (Reiter Organisationen und Agent-CA). „Security“ meint nur
+>   noch die Ereignisse; die Seite des eigenen Kontos heißt „Kontosicherheit“, der Bereich der Organisation „Anmeldung“.
+> - **Stummschalten:** Der Reiter der Alerts trägt den Namen seines Knopfs und enthält auch die Wartungsfenster (für Admins
+>   aller Gruppen); unter Benachrichtigungen entfallen sie. API und Audit-Log bleiben bei `Silence` und `Window`.
+> - **Seite je Gruppe** (`/groups/<id>`, neu): Module, Logs und Updates als Reiter. Organisation → Module entfällt,
+>   Organisation → Logs behält, was für alle gilt (Viewer, Befehlszeilen, Redaction), und verlinkt die Gruppen; die Seite
+>   Updates zeigt die Policies und verlinkt zum Bearbeiten. Vorschläge für Module öffnen das Formular auf dieser Seite.
+> - **Module einer Gruppe:** sichtbar sind die eingerichteten (und das vorgeschlagene), die übrigen hinter „Weitere Module“.
+> - **Node-Seite:** Tags und nächstes Online-Fenster stehen im Kopf nur, wenn es sie gibt. Bearbeitet werden sie im Reiter
+>   „Verwalten“ (bisher „Identität“, in der URL weiter `?tab=identity`), zusammen mit Gruppe, Identität und Löschen. Die
+>   Reiter beginnen bei 1440 px nach 310 px statt nach rund 460 px.
+> - **Behoben:** Der Editor der Update-Policy zeigte nach „Zurücksetzen“ und nach dem YAML-Import weiter die alten Werte.
+> - **Budget:** Viele kleine Chunks packen schlecht; Gruppenseite und Wartungsfenster sind deshalb statisch importiert.
+> - **Tests:** `sections`, `link`, `ModulePanels`, `GroupLogSettings`, `GroupUpdatePolicy`, `NodeFacts`, `SilencesPanel`;
+>   E2E `admin` (Seite einer Gruppe, mit axe), `modules`, `node` (Höhe des Kopfs), `notifications`, `organizations`.
+>   KONZEPT §16 und §17, Hilfe (neu: `pages/group`), Handbuch und Admin-Doku (DE/EN).
+- **Befund (Durchsicht der UI, 2026-12-23):**
+  1. **Namen:** „Organisation“ und „Organisationen“ stehen untereinander, die Agent-CA steckt unter „Organisationen“;
+     „Sicherheit“ bzw. „Security“ meint drei verschiedene Dinge.
+  2. **Stummschalten:** Silences liegen unter Alerts, Wartungsfenster unter Benachrichtigungen; der Reiter heißt
+     „Silences“, der Knopf „Stummschalten“.
+  3. **Gruppen:** Ihre Einstellungen liegen an vier Stellen (Gruppen, Module, Logs, Updates). Organisation → Module klappt
+     alle Module für jede Gruppe auf (3 300 px), fast alle „Nicht eingerichtet“.
+  4. **Node-Seite:** Kopf und Reiter belegen auf jedem der 11 Reiter rund 460 px, viel davon Tags und Online-Zeiten.
+- **Ziel:** Ein Wort, eine Bedeutung; eine Seite je Gruppe; was sich selten ändert, steht nicht im Kopf jedes Reiters.
+- **Abnahme:** Alle Einstellungen einer Gruppe sind von Organisation → Gruppen mit einem Klick erreichbar; Vorschläge für
+  Module führen dorthin; axe grün, Budget eingehalten.
+- **Abhängig von:** V1.1-16
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

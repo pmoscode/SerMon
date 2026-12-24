@@ -81,7 +81,7 @@ test.describe('agent CA (mocked API)', () => {
 		await expect(
 			page
 				.getByRole('navigation', { name: 'Main navigation' })
-				.getByRole('link', { name: 'Organizations' })
+				.getByRole('link', { name: 'Instance' })
 		).toHaveAttribute('aria-current', 'page');
 		await expect(page.getByText(/in 60 days\. After that agents and server refuse/)).toBeVisible();
 		await expect(page.getByRole('row', { name: /Issuing/ })).toContainText('12');

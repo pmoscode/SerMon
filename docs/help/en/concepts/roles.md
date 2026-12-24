@@ -16,7 +16,7 @@ several roles add up, and without a role on a group you don't see its nodes.
 
 Everything a viewer may, plus on the group:
 
-- Acknowledge and silence alerts.
+- Acknowledge and mute alerts.
 - Trigger updates and reboots.
 - Add nodes (enrollment token), renew a node's keys, unlock locked nodes and allow a takeover
   ([identity](help:concepts/node-identity)).

@@ -158,7 +158,7 @@ describe('AddNode', () => {
 			.toBeVisible();
 		await expect
 			.element(page.getByRole('link', { name: 'Create a group' }))
-			.toHaveAttribute('href', '/admin');
+			.toHaveAttribute('href', '/admin?tab=groups');
 		await expect
 			.element(page.getByRole('button', { name: 'Create command' }))
 			.not.toBeInTheDocument();

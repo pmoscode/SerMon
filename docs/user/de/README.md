@@ -17,7 +17,7 @@ English version: [User guide](../en/README.md).
 3. [Flotte](#3-flotte)
 4. [Die Node-Seite](#4-die-node-seite)
 5. [Nodes hinzufügen, verschieben, deaktivieren und löschen](#5-nodes-hinzufügen-verschieben-deaktivieren-und-löschen)
-6. [Alerts und Silences](#6-alerts-und-silences)
+6. [Alerts und Stummschalten](#6-alerts-und-stummschalten)
 7. [Benachrichtigungen](#7-benachrichtigungen)
 8. [Logs und Live-Ansicht](#8-logs-und-live-ansicht)
 9. [Security-Dashboard](#9-security-dashboard)
@@ -92,9 +92,10 @@ Die Node-Seite zeigt alles zu einem Server, vom Überblick zu den Details: oben 
 Systemdetails wie Kernel und Agent-Version klappen auf), dann der Reiter **Übersicht** mit dem Befund (Kennzahlen über
 der Schwelle, offene Alerts, Sperre – je mit dem Weg zum passenden Reiter) und vier Charts. Die übrigen Reiter sind
 gruppiert: Ressourcen (CPU, Speicher, Datenträger mit den Dateisystemen und ihrer Prognose, Netzwerk), Aktivität
-(Prozesse live, Logs, Security), Pflege (Updates, Module) und Identität. Alle Charts teilen sich den Zeitraum oben; Ziehen zoomt, Doppelklick setzt zurück. Jeder Chart hat ein ⓘ
-mit der Erklärung seiner Metrik und typischen Ursachen. Unter den Tags stehen die **Online-Zeiten** eines Nodes, der
-nur zeitweise läuft (etwa ein Backup-Server); Admins der Gruppe tragen sie dort ein.
+(Prozesse live, Logs, Security), Pflege (Updates, Module) und Verwalten. Alle Charts teilen sich den Zeitraum oben;
+Ziehen zoomt, Doppelklick setzt zurück. Jeder Chart hat ein ⓘ mit der Erklärung seiner Metrik und typischen Ursachen.
+Unter **Verwalten** steht, was sich selten ändert: Tags, Gruppe, Identität, Deaktivieren und Löschen und die
+**Online-Zeiten** eines Nodes, der nur zeitweise läuft (etwa ein Backup-Server).
 
 - [Node](../../help/de/pages/node.md)
 - [Charts und Zeitraum](../../help/de/concepts/charts.md)
@@ -110,7 +111,7 @@ nur zeitweise läuft (etwa ein Backup-Server); Admins der Gruppe tragen sie dort
 Server als root ausgeführt, installiert er den Agent, prüft dessen Signatur und meldet den Node an; Sekunden später
 steht er in der Flotte.
 
-Admins der alten und der neuen Gruppe verschieben einen Node im Reiter Identität in eine andere Gruppe: Danach sehen
+Admins der alten und der neuen Gruppe verschieben einen Node im Reiter Verwalten in eine andere Gruppe: Danach sehen
 ihn die Mitglieder der neuen Gruppe mit seiner Historie, und sein Agent bekommt sofort Konfiguration, Module und
 Zugangsdaten der neuen Gruppe.
 
@@ -122,14 +123,15 @@ werden nach einer Frist gelöscht, die sich bis dahin abbrechen lässt). Den Age
 - [In eine andere Gruppe verschieben](../../help/de/concepts/node-move.md)
 - [Deaktivieren und Löschen](../../help/de/concepts/node-lifecycle.md)
 
-## 6. Alerts und Silences
+## 6. Alerts und Stummschalten
 
 Die Seite **Alerts** zeigt, was gerade feuert, mit Stufe, Node, Regel und Verlauf. Jeder Alert erklärt seine Ursache
 und was zu tun ist – das ist der Hilfetext seiner Regel. **Quittieren** heißt: Jemand kümmert sich; Wiederholungen und
 Eskalation hören auf. Alerts derselben Regel stehen gebündelt in einer Zeile und lassen sich mit **Alle quittieren** in
-einem Schritt bearbeiten. **Stummschalten** öffnet eine Silence für die Regel auf dem Node; für geplante Arbeiten legst
-du eine Silence mit Kommentar und Ende an (bis zu 30 Tage). Silences halten nur Benachrichtigungen zurück, der Alert
-bleibt sichtbar.
+einem Schritt bearbeiten. **Stummschalten** hält die Benachrichtigungen der Regel auf dem Node für
+eine Zeit zurück; der Alert bleibt sichtbar. Der Reiter **Stummschalten** sammelt beides: Stummschaltungen auf Zeit (mit
+Kommentar, bis zu 30 Tage) und **Wartungsfenster**, die „Node offline“ und „Reboot“ jede Woche zur gleichen Zeit stumm
+schalten.
 
 Im Reiter **Regeln** stehen die mitgelieferten Regeln mit ihren Schwellen; Admins schalten sie ab, passen sie an oder
 importieren eigene (YAML). Der Reiter **Statistik** zeigt, welche Regeln am häufigsten feuern und wie schnell reagiert
@@ -143,8 +145,7 @@ wird.
 
 Unter **Benachrichtigungen** legen Admins Kanäle an (E-Mail, ntfy, Slack, Teams, Discord, Mattermost, Telegram, Gotify,
 Pushover, Webhook) und mit Policies fest, welche Alerts wohin gehen, mit Gruppierung, Wiederholung und Eskalation.
-Wartungsfenster schalten „Node offline“ und „Reboot“ jede Woche zur gleichen Zeit stumm. Das Protokoll zeigt jede
-Zustellung der letzten 30 Tage.
+Das Protokoll zeigt jede Zustellung der letzten 30 Tage.
 
 - [Benachrichtigungen](../../help/de/pages/notifications.md)
 - Kanäle: [E-Mail](../../help/de/channels/email.md), [ntfy](../../help/de/channels/ntfy.md),
@@ -195,7 +196,7 @@ TLS-Zertifikate, HTTP- und TCP-Checks, SMART und Prometheus-Exporter. Sie sind i
 Findet ein Agent einen Dienst, schlägt SerMon das passende Modul vor; Admins schalten es je Gruppe ein und tragen
 Zugangsdaten ein (verschlüsselt gespeichert, nie wieder angezeigt). Was ein Modul erreichen darf, legt der Betreiber
 auf dem Host fest. Die Node-Seite zeigt im Reiter **Module**, wie es jedem Modul geht. Einen unpassenden Vorschlag
-blenden Admins für die ganze Gruppe aus; unter **Organisation → Module** lässt er sich wieder anzeigen.
+blenden Admins für die ganze Gruppe aus; auf der Seite der Gruppe lässt er sich wieder anzeigen.
 
 - [Module](../../help/de/concepts/modules.md)
 - Einzelne Module: [nginx](../../help/de/modules/nginx.md), [Apache](../../help/de/modules/apache.md),
@@ -238,11 +239,14 @@ widerrufen. Die Adresse ist der Schlüssel: Wer sie hat, sieht das Dashboard.
 ## 15. Die Organisation verwalten
 
 Admins für alle Gruppen verwalten unter **Organisation** Mitglieder und Rollen, Einladungen, Node-Gruppen, die Pflicht
-zur Zwei-Faktor-Anmeldung, SSO-Gruppen, Log-Einstellungen, Module, die Aufbewahrung von Logs und Events und lesen das
-Audit-Log. Die Kontingente setzt der Betreiber der Instanz; er verwaltet als Superadmin auch die Organisationen selbst und
-stellt unter **Agent-CA** rechtzeitig vor ihrem Ablauf die Zertifizierungsstelle der Agents um.
+zur Zwei-Faktor-Anmeldung, SSO-Gruppen, die Aufbewahrung von Logs und Events und lesen das Audit-Log. Jede Gruppe hat
+eine eigene Seite (**Gruppen → Einstellungen**) mit ihren Modulen, Logs und Updates.
+
+Die Kontingente setzt der Betreiber der Instanz; er verwaltet als Superadmin unter **Instanz** auch die Organisationen
+selbst und stellt im Reiter **Agent-CA** rechtzeitig vor ihrem Ablauf die Zertifizierungsstelle der Agents um.
 
 - [Organisation](../../help/de/pages/admin.md)
+- [Gruppe](../../help/de/pages/group.md)
 - [Aufbewahrung](../../help/de/concepts/retention.md)
 - [Organisationen der Instanz (Superadmin)](../../help/de/pages/organizations.md)
 - [Agent-CA und ihre Umstellung (Superadmin)](../../help/de/pages/agent_ca.md)

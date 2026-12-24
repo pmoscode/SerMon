@@ -29,5 +29,5 @@ audit log.
 
 ## Update policies
 
-Every group has a policy; without one of its own it only reports. Admins change it here or as YAML, see
-[Update policy](help:concepts/update-policy).
+Every group has a policy; without one of its own it only reports. **Edit** opens it on the
+[group's page](help:pages/group), also as YAML; more in [Update policy](help:concepts/update-policy).

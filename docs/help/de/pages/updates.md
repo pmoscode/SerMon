@@ -30,5 +30,5 @@ hebt es auf. Beides steht im Audit-Log.
 
 ## Update-Policies
 
-Jede Gruppe hat eine Policy; ohne eigene meldet sie nur. Admins ändern sie hier oder als YAML, siehe
-[Update-Policy](help:concepts/update-policy).
+Jede Gruppe hat eine Policy; ohne eigene meldet sie nur. **Bearbeiten** öffnet sie auf der
+[Seite der Gruppe](help:pages/group), auch als YAML; mehr unter [Update-Policy](help:concepts/update-policy).

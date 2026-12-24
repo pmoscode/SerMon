@@ -90,7 +90,7 @@
 </script>
 
 <form class="flex flex-col gap-4 rounded-md border border-border p-4" onsubmit={submit} novalidate>
-	<h3 class="font-medium">{moduleLabel(moduleId)}</h3>
+	<h2 class="font-medium">{moduleLabel(moduleId)}</h2>
 	{#if moduleWarning(moduleId)}
 		<p
 			role="note"

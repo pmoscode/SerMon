@@ -2,23 +2,23 @@
 
 Administration of the organization for admins of all groups: members and their roles, invitations, node groups, required two-factor authentication and the audit log.
 
-The areas are on the left in four groups: **Access** (members, invitations, SSO groups, security), **Structure** (groups, modules), **Data** (logs, quotas, retention) and **Evidence** (audit log).
+The areas are on the left in four groups: **Access** (members, invitations, SSO groups, sign-in), **Structure** (groups), **Data** (logs, quotas, retention) and **Evidence** (audit log).
 
 ## Roles
 
 - **Viewers** see nodes, metrics and (if allowed) logs.
-- **Operators** may also add nodes, acknowledge and silence alerts, trigger updates and reboots and unlock locked nodes.
+- **Operators** may also add nodes, acknowledge and mute alerts, trigger updates and reboots and unlock locked nodes.
 - **Admins** of a group manage that group; admins of **all groups** the whole organization.
 
 A role applies to one group or to all groups. Several roles add up. Details: [roles and rights](help:concepts/roles).
 
+## Groups
+
+The **Groups** tab creates, renames and deletes groups. **Settings** opens the page of a group with its modules, logs and updates. More: [Group](help:pages/group).
+
 ## Logs
 
-The **Logs** tab sets what each group's agents send, whether viewers see logs and which redaction rules of your own apply; it also shows which settings each agent applied. More: [log settings](help:concepts/log_settings).
-
-## Modules
-
-The **Modules** tab turns on, per group, the modules its nodes' agents have, and sets them up; below are the group's dismissed suggestions with **Show again**. More: [Modules](help:concepts/modules).
+The **Logs** tab sets for the whole organization whether viewers see logs, whether the live view shows command lines and which redaction rules of your own apply. Below is what each group sends and which settings each agent applied; it is changed on the group's page. More: [log settings](help:concepts/log_settings).
 
 ## SSO groups
 

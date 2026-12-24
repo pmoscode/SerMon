@@ -84,13 +84,13 @@ Alle Löschjobs laufen stündlich; die Fristen stehen in der [Referenz](configur
   ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). Auf dem Host danach den Agent entfernen:
   `curl -fsSL https://SERVER/install.sh | sudo sh -s -- --uninstall` zeigt, was entfernt wird, mit `--yes` geschieht es
   (Pakete, Dienste, Konfiguration, Daten, Paketquelle, User `sermon`; [Härtung](hardening.md)).
-- **Organisation löschen** (Superadmin, Seite „Organisationen“): „Zum Löschen vormerken“ sperrt sie sofort – Mitglieder
+- **Organisation löschen** (Superadmin, „Instanz → Organisationen“): „Zum Löschen vormerken“ sperrt sie sofort – Mitglieder
   abgemeldet, Agents getrennt, Tokens und Einladungen ungültig – und löscht sie nach `SERMON_ORG_DELETION_GRACE` (ab
   Werk 30 Tage) mit allen Daten und den Konten ohne weitere Mitgliedschaft. Die Admins bekommen Mails beim Sperren,
   beim Aufheben und 7 Tage vor dem Löschen. Während der Sperre lässt sich ihr Audit-Log mit Hash-Kette herunterladen
   ([ADR 0029](../../adr/0029-organisationen-verwalten-sperren-loeschen.md)).
 - **Konten:** Ein Konto ohne Mitgliedschaft löscht der Server nach `SERMON_ACCOUNT_DELETION_GRACE` (ab Werk 30 Tage;
-  Superadmins nie). Auf Antrag löscht es ein Superadmin sofort (Seite „Organisationen“).
+  Superadmins nie). Auf Antrag löscht es ein Superadmin sofort („Instanz → Organisationen“).
 
 ## Enrollment-Tokens
 
@@ -100,9 +100,9 @@ Stunde, 1 bis 1000 Nutzungen, ab Werk 1. Der Server speichert nur den Hash; ein 
 - Für einen Rollout auf viele Hosts ein Token mit passender Zahl an Nutzungen und kurzer Gültigkeit nehmen, nicht eines
   für Wochen.
 - Jede Nutzung löst die Regel `security.enrollment.token_used` aus (Warnung, T3) – so fällt ein gestohlenes Token auf.
-  Für einen geplanten Massen-Rollout vorher eine Silence anlegen, statt die Regel abzuschalten.
+  Für einen geplanten Massen-Rollout vorher eine Stummschaltung anlegen, statt die Regel abzuschalten.
 - Wird ein Host neu installiert, kennt der Server seine `machine-id` und lehnt ab; „Übernahme erlauben“ auf der
-  Node-Seite (Reiter „Identität“) öffnet dafür eine Stunde ([Identität](../../help/de/concepts/node-identity.md)).
+  Node-Seite (Reiter „Verwalten“) öffnet dafür eine Stunde ([Identität](../../help/de/concepts/node-identity.md)).
 - Ein Token ins Skript nur über `SERMON_ENROLLMENT_TOKEN` oder `--token-file` geben, nie als Argument
   ([Härtung](hardening.md#optionen-von-installsh)).
 
@@ -130,7 +130,7 @@ Agents. Agents werden nie neuer als ihr Server (außer im Kanal `beta`).
 - **Agent-Zertifikate gelten 30 Tage.** Nach zwei Dritteln erzeugt der Agent selbst einen neuen Schlüssel und holt ein
   neues Zertifikat über den Stream; das alte gilt noch 1 Stunde. Zu tun ist nichts. Läuft das Zertifikat ab, während der Node offline ist (je nach letzter Rotation nach 10 bis 30
   Tagen ohne Verbindung), muss er neu angemeldet werden.
-- **Rotation auf Abruf** (Verdacht auf einen kopierten Schlüssel): auf der Node-Seite, Reiter „Identität“ – rotieren,
+- **Rotation auf Abruf** (Verdacht auf einen kopierten Schlüssel): auf der Node-Seite, Reiter „Verwalten“ – rotieren,
   nur widerrufen, entsperren ([Identität](../../help/de/concepts/node-identity.md)).
 - **Das Server-Zertifikat der Agent-API gilt 7 Tage** und wird im Speicher automatisch erneuert, für die Namen aus
   `SERMON_AGENT_HOSTNAMES`.
@@ -138,7 +138,7 @@ Agents. Agents werden nie neuer als ihr Server (außer im Kanal `beta`).
   ihrer Erzeugung (bei `init` bzw. beim letzten CA-Wechsel). Der Server erneuert sie nicht von selbst; nach dem Ablauf
   lehnen Agents und Server einander ab, und jeder Host muss neu angemeldet werden. Das Self-Monitoring warnt die
   Superadmins ab 90 Tagen vor dem Ablauf (Mail und Band in der UI, kritisch ab 30 Tagen). Der **CA-Wechsel** auf der
-  Seite **Agent-CA** (Superadmins, unter „Organisationen“, [Hilfe](../../help/de/pages/agent_ca.md)) zeigt Ablauf und
+  Seite **Agent-CA** (Superadmins, unter „Instanz“, [Hilfe](../../help/de/pages/agent_ca.md)) zeigt Ablauf und
   Stand und führt ihn mit erneuter Bestätigung durch:
   1. **Umstellung starten:** Eine neue CA stellt ab dann alle Zertifikate aus; die Agents bekommen beim nächsten
      Verbinden ein Trust-Bundle mit beiden Roots und holen bei ihrer nächsten Rotation ein Zertifikat der neuen CA.
@@ -170,7 +170,7 @@ Agents. Agents werden nie neuer als ihr Server (außer im Kanal `beta`).
   `scripts/load-report.sh`.
 - Je Node höchstens 2 000 aktive Serien, je Organisation 250 000 (T9); darüber verwirft der Ingest neue Serien
   (Self-Monitoring „verworfene Samples“). Kontingente je Organisation (Nodes, Mitglieder, Samples pro Sekunde, Serien)
-  setzen Superadmins auf der Seite „Organisationen“.
+  setzen Superadmins unter „Instanz → Organisationen“.
 - Loki ist auf 1 GiB Speicher begrenzt (`SERMON_LOKI_MEMORY`, `SERMON_LOKI_GOMEMLIMIT`). Gemessen mit 50 Nodes und
   143 Logzeilen pro Sekunde: Go-Heap höchstens 418 MiB, RSS 599 MiB; der Container zählt mit dem Page-Cache bis
   793 MiB. Für mehr Nodes oder Logs ist das nicht gemessen: Heben Sie beide gemeinsam an

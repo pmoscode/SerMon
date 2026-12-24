@@ -85,20 +85,33 @@ describe('ModuleSettingsPanel', () => {
 		if (stepUpState.open) stepUpState.finish(false);
 	});
 
-	it('lists per group the modules its agents have', async () => {
+	it('shows what the group runs, the other modules of its agents on demand (V1.1-17)', async () => {
 		catalog();
-		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(settings());
-		render(ModuleSettingsPanel);
-		await expect.element(page.getByRole('heading', { name: 'web' })).toBeVisible();
+		const data = settings();
+		data.groups[0].available.push('smart');
+		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(data);
+		render(ModuleSettingsPanel, { group: web });
 		await expect.element(page.getByText('Test module (simulate)')).toBeVisible();
 		// The help text of the module (V1-10).
 		await expect.element(page.getByRole('button', { name: 'Help: Simulation' })).toBeVisible();
 		await expect.element(page.getByText('On · every 20 s')).toBeVisible();
+		const more = page.getByRole('button', { name: 'More modules (1)' });
+		await expect.element(more).toHaveAttribute('aria-expanded', 'false');
+		expect(page.getByText('SMART').elements()).toHaveLength(0);
+		await more.click();
+		await expect.element(page.getByRole('button', { name: 'Set up: SMART' })).toBeVisible();
+		// A module the server doesn't know is not offered, nor are the other groups' modules.
+		expect(document.body.textContent).not.toContain('unknown_one');
+	});
+
+	it('says when the agents of the group reported nothing', async () => {
+		catalog();
+		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(settings());
+		render(ModuleSettingsPanel, { group: db });
 		await expect
 			.element(page.getByText("The nodes of this group haven't reported any modules yet."))
 			.toBeVisible();
-		// A module the server doesn't know is not offered.
-		expect(document.body.textContent).not.toContain('unknown_one');
+		expect(document.body.textContent).not.toContain('Test module (simulate)');
 	});
 
 	it('saves a module after the step-up and shows what the server refuses', async () => {
@@ -111,8 +124,8 @@ describe('ModuleSettingsPanel', () => {
 				new ConnectError('simulate: value: 1001 is not within 0 to 1000', Code.InvalidArgument)
 			)
 			.mockResolvedValueOnce({} as never);
-		render(ModuleSettingsPanel);
-		await page.getByRole('button', { name: 'Set up: Test module (simulate) (web)' }).click();
+		render(ModuleSettingsPanel, { group: web });
+		await page.getByRole('button', { name: 'Set up: Test module (simulate)' }).click();
 		await expect.element(page.getByLabelText('Value')).toHaveValue('3');
 		// The stored credential is named, its value never shown.
 		expect(page.getByTestId('secret-state').element().textContent?.trim()).toBe('Set');
@@ -141,10 +154,25 @@ describe('ModuleSettingsPanel', () => {
 
 	it('opens the module a suggestion names, with the agent suggestion', async () => {
 		catalog();
+		const data = settings();
+		data.groups[1].available = ['simulate', 'smart'];
+		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(data);
+		render(ModuleSettingsPanel, {
+			group: db,
+			opening: { module: 'simulate', suggestion: '{"value":42}' }
+		});
+		// Not set up yet, but at the top with its form; the others stay folded.
+		await expect.element(page.getByLabelText('Value')).toHaveValue('42');
+		await expect.element(page.getByRole('button', { name: 'More modules (1)' })).toBeVisible();
+	});
+
+	it('opens nothing for a module the group does not offer', async () => {
+		catalog();
 		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(settings());
-		render(ModuleSettingsPanel, { opening: { group: db, module: 'smart', suggestion: '{}' } });
-		// db has no node with smart: not offered, nothing opens.
-		await expect.element(page.getByRole('heading', { name: 'db' })).toBeVisible();
+		render(ModuleSettingsPanel, { group: db, opening: { module: 'smart', suggestion: '{}' } });
+		await expect
+			.element(page.getByText("The nodes of this group haven't reported any modules yet."))
+			.toBeVisible();
 		expect(page.getByRole('button', { name: 'Save' }).elements()).toHaveLength(0);
 	});
 
@@ -156,12 +184,12 @@ describe('ModuleSettingsPanel', () => {
 		const show = vi
 			.spyOn(modulesApi.modules, 'setModuleHintDismissed')
 			.mockResolvedValue({} as never);
-		render(ModuleSettingsPanel);
+		render(ModuleSettingsPanel, { group: web });
 		const list = page.getByTestId('dismissed-hints');
 		await expect.element(list).toBeVisible();
 		expect(list.elements()).toHaveLength(1);
 		expect(list.element().textContent).toContain('Dismissed suggestions');
-		await page.getByRole('button', { name: 'Show again: SMART (web)' }).click();
+		await page.getByRole('button', { name: 'Show again: SMART' }).click();
 		await vi.waitFor(() =>
 			expect(show).toHaveBeenCalledWith({ groupId: web, moduleId: 'smart', dismissed: false })
 		);
@@ -172,8 +200,8 @@ describe('ModuleSettingsPanel', () => {
 		catalog();
 		vi.spyOn(modulesApi.modules, 'getModuleSettings').mockResolvedValue(settings());
 		const remove = vi.spyOn(modulesApi.modules, 'removeGroupModule').mockResolvedValue({} as never);
-		render(ModuleSettingsPanel);
-		await page.getByRole('button', { name: 'Remove: Test module (simulate) (web)' }).click();
+		render(ModuleSettingsPanel, { group: web });
+		await page.getByRole('button', { name: 'Remove: Test module (simulate)' }).click();
 		await vi.waitFor(() =>
 			expect(remove).toHaveBeenCalledWith({ groupId: web, moduleId: 'simulate' })
 		);
@@ -277,12 +305,8 @@ describe('NodeModules', () => {
 		await expect.element(hint.getByText('Seen: process:smartd')).toBeVisible();
 		const link = hint.getByRole('link', { name: 'Enable' }).element() as HTMLAnchorElement;
 		const q = new URL(link.href).searchParams;
-		expect([q.get('tab'), q.get('group'), q.get('module'), q.get('suggest')]).toEqual([
-			'modules',
-			web,
-			'smart',
-			'{"exclude":["sdb"]}'
-		]);
+		expect(new URL(link.href).pathname).toBe(`/groups/${web}`);
+		expect([q.get('module'), q.get('suggest')]).toEqual(['smart', '{"exclude":["sdb"]}']);
 	});
 
 	it('lets admins dismiss a suggestion for the group (V1-25)', async () => {

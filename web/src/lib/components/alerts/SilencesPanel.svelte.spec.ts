@@ -122,7 +122,7 @@ describe('SilencesPanel', () => {
 		session([]);
 		render(SilencesPanel);
 		await expect.element(page.getByText('db work')).toBeVisible();
-		expect(page.getByRole('button', { name: 'New silence' }).elements()).toHaveLength(0);
+		expect(page.getByRole('button', { name: 'New mute' }).elements()).toHaveLength(0);
 		expect(page.getByRole('button', { name: 'End now' }).elements()).toHaveLength(0);
 	});
 });

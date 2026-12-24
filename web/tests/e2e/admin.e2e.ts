@@ -99,7 +99,7 @@ test.describe('organization admin (mocked API)', () => {
 		await expect(page.getByText(/\/invite#smi_link$/)).toBeVisible();
 		await page.screenshot({ path: 'test-results/admin-invite.png', fullPage: true });
 
-		for (const tab of ['Groups', 'Security', 'Quotas', 'Audit log']) {
+		for (const tab of ['Groups', 'Sign-in', 'Quotas', 'Audit log']) {
 			await page.getByRole('tab', { name: tab, exact: true }).click();
 			results = await new AxeBuilder({ page }).analyze();
 			expect(results.violations, tab).toEqual([]);
@@ -171,6 +171,15 @@ test.describe('organization admin (mocked API)', () => {
 		await dialog.getByRole('button', { name: 'Confirm' }).click();
 		await expect(page.getByText('Viewers see no logs and security events.')).toBeVisible();
 
+		await page.getByLabel('Sample line to test').fill('password=hunter2');
+		await page.getByRole('button', { name: 'Test', exact: true }).click();
+		await expect(page.getByTestId('redaction-result')).toHaveText('password=***');
+
+		// What the agents of a group send is on the page of the group (V1.1-17).
+		await page.getByRole('link', { name: 'Edit the settings of web' }).click();
+		await expect(page).toHaveURL(/\/groups\/g1\?tab=logs$/);
+		await expect(page.getByRole('table')).toContainText('web-01');
+		await expect(page.getByRole('table')).not.toContainText('db-01');
 		await page.getByRole('button', { name: 'Edit the settings of web' }).click();
 		await page.getByRole('button', { name: 'Add a pattern' }).click();
 		await page.getByLabel('Pattern 1', { exact: true }).fill('/var/log/nginx/*.log');
@@ -183,10 +192,62 @@ test.describe('organization admin (mocked API)', () => {
 			groupId: 'g1',
 			settings: { enabled: true, files: [{ pattern: '/var/log/nginx/*.log' }] }
 		});
+	});
 
-		await page.getByLabel('Sample line to test').fill('password=hunter2');
-		await page.getByRole('button', { name: 'Test', exact: true }).click();
-		await expect(page.getByTestId('redaction-result')).toHaveText('password=***');
+	// V1.1-17: one page per group, from the list of groups; the tab stays in the address.
+	test('gathers the settings of a group on one page', async ({ page }) => {
+		let saved: unknown;
+		await mockApi(
+			page,
+			adminApi({
+				'ModuleService/ListModules': () => ({ json: {} }),
+				'ModuleService/GetModuleSettings': () => ({
+					json: { version: '1', groups: [{ groupId: 'g1', groupName: 'web' }] }
+				}),
+				'UpdatePolicyService/ListUpdatePolicies': () => ({
+					json: {
+						policies: [
+							{
+								groupId: 'g1',
+								groupName: 'web',
+								spec: { mode: 'UPDATE_MODE_REPORT', maxParallel: 1, healthCheckMinutes: 10 }
+							}
+						]
+					}
+				}),
+				'UpdatePolicyService/SetUpdatePolicy': (body) => {
+					saved = body;
+					return { json: {} };
+				}
+			})
+		);
+		await page.goto('/admin?tab=groups');
+		await page.getByRole('link', { name: 'web', exact: true }).click();
+		await expect(page.getByRole('heading', { level: 1, name: 'web' })).toBeVisible();
+		await expect(
+			page.getByRole('navigation').getByRole('link', { name: 'Organization' })
+		).toHaveAttribute('aria-current', 'page');
+		await expect(
+			page.getByText("The nodes of this group haven't reported any modules")
+		).toBeVisible();
+		let results = await new AxeBuilder({ page }).analyze();
+		expect(results.violations, 'modules').toEqual([]);
+		await expectNoSideScroll(page);
+
+		await page.getByRole('tab', { name: 'Updates' }).click();
+		await expect(page).toHaveURL(/\/groups\/g1\?tab=updates$/);
+		const form = page.getByRole('form', { name: 'Update policy of web' });
+		await expect(form).toBeVisible();
+		results = await new AxeBuilder({ page }).analyze();
+		expect(results.violations, 'updates').toEqual([]);
+		await expectNoSideScroll(page);
+		await form.getByRole('button', { name: 'Save' }).click();
+		await expect.poll(() => saved).toMatchObject({ groupId: 'g1' });
+
+		await page.goto('/groups/gone');
+		await expect(page.getByRole('heading', { name: 'Group not found' })).toBeVisible();
+		await page.getByRole('link', { name: 'All groups' }).click();
+		await expect(page).toHaveURL(/\/admin\?tab=groups$/);
 	});
 
 	// M5-30: the organization's own retention, within the limits and the cap, after the step-up.

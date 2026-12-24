@@ -1,6 +1,6 @@
 # Notifications
 
-Where alerts are reported: channels, the policies that route alerts to them, maintenance windows and the delivery log. Only admins of the organization manage them, and changes ask for your password again.
+Where alerts are reported: channels, the policies that route alerts to them and the delivery log. Only admins of the organization manage them, and changes ask for your password again.
 
 ## Channels
 
@@ -18,9 +18,9 @@ A policy decides which alerts go to which channels:
 
 Without any policy, all alerts go to all enabled channels. As soon as there is a policy – even a disabled one – only the policies apply.
 
-## Maintenance windows
+## Muting
 
-Every week on the chosen days, from the start time for the given duration in the chosen time zone, the alerts “node offline” and “reboot” of the chosen groups (none: all groups) are muted. Other alerts still notify. For one-off work use a silence on the alerts page.
+Hold back notifications for a while or in a weekly maintenance window: under [Alerts → Muting](/alerts?tab=silences), more in the [help on alerts](help:pages/alerts).
 
 ## Log
 

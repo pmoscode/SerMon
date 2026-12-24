@@ -166,7 +166,7 @@
 					<div class="flex flex-wrap gap-2">
 						<Button
 							size="sm"
-							href={`${resolve('/(app)/admin')}?${enableQuery(data.groupId, hint.moduleId, hint.suggestedConfigJson)}`}
+							href={`${resolve('/(app)/groups/[id]', { id: data.groupId })}?${enableQuery(hint.moduleId, hint.suggestedConfigJson)}`}
 						>
 							{m.modules_hint_enable()}
 						</Button>

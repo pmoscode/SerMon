@@ -52,7 +52,7 @@
 		updates: () => m.nav_updates(),
 		notifications: () => m.nav_notifications(),
 		admin: () => m.nav_admin(),
-		organizations: () => m.nav_organizations()
+		instance: () => m.nav_instance()
 	};
 
 	/** The entries and what each does; the ranked list holds only the plain data. */

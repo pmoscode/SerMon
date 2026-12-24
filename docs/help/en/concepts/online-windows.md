@@ -1,6 +1,6 @@
 # Online windows
 
-Some hosts run only at times by plan, such as a backup server that works a few hours at night and then switches itself off. For them you enter **online windows** on the node page: windows per weekday with start, duration and time zone. Without windows a node always runs, as before.
+Some hosts run only at times by plan, such as a backup server that works a few hours at night and then switches itself off. For them you enter online windows on the node page under **Manage**: windows per weekday with start, duration and time zone. Without windows a node always runs, as before.
 
 ## What a window means
 

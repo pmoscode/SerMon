@@ -94,7 +94,7 @@ test('nginx is suggested, enabled with the step-up, delivers metrics and alerts 
 	const groupId = group.group!.id;
 	ageStepUp(admin.email);
 	await page.goto(`/nodes/${nodeId}?tab=identity`);
-	await page.getByRole('tab', { name: 'Identity' }).click();
+	await page.getByRole('tab', { name: 'Manage' }).click();
 	await page.getByRole('button', { name: 'Move to another group …' }).click();
 	await page.getByRole('combobox', { name: 'New group' }).selectOption({ label: 'web' });
 	await expect(page.getByText(/only the members of the new group see the node/)).toBeVisible();
@@ -127,7 +127,7 @@ test('nginx is suggested, enabled with the step-up, delivers metrics and alerts 
 	const enabled = Date.now();
 	await expect(
 		page
-			.getByRole('region', { name: 'web', exact: true })
+			.getByRole('tabpanel', { name: 'Modules' })
 			.getByRole('listitem')
 			.filter({ hasText: 'nginx web server' })
 	).toContainText('On');

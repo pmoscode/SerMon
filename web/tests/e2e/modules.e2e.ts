@@ -114,6 +114,8 @@ test('suggests a module in the fleet and sets it up for the group after the step
 	await expectNoSideScroll(page);
 
 	await hint.getByRole('link', { name: 'Enable' }).click();
+	await expect(page).toHaveURL(new RegExp(`/groups/${group}\\?module=simulate`));
+	await expect(page.getByRole('heading', { level: 1, name: 'web' })).toBeVisible();
 	await expect(page.getByRole('tab', { name: 'Modules' })).toHaveAttribute('aria-selected', 'true');
 	await expect(page.getByLabel('Value')).toHaveValue('42');
 	await expect(page.getByLabel(/^Token/)).toHaveAttribute('type', 'password');
@@ -177,14 +179,13 @@ test('dismisses a suggestion for the group and shows it again', async ({ page })
 	await expect(page.getByTestId('fleet-module-hint')).toHaveCount(0);
 	expect(calls).toEqual([{ groupId: group, moduleId: 'simulate', dismissed: true }]);
 
-	await page.goto('/admin');
-	await page.getByRole('tab', { name: 'Modules' }).click();
+	await page.goto(`/groups/${group}`);
 	const dismissed = page.getByTestId('dismissed-hints');
 	await expect(dismissed).toContainText('Dismissed suggestions');
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations, 'dismissed suggestions').toEqual([]);
 	await expectNoSideScroll(page);
-	await dismissed.getByRole('button', { name: 'Show again: Test module (simulate) (web)' }).click();
+	await dismissed.getByRole('button', { name: 'Show again: Test module (simulate)' }).click();
 	await expect(dismissed).toHaveCount(0);
 	expect(calls[1]).toEqual({ groupId: group, moduleId: 'simulate' });
 });

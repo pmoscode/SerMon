@@ -122,37 +122,13 @@ describe('LogSettingsPanel', () => {
 		expect(set.mock.calls[1][0]).toEqual({ hideCommandLines: true });
 	});
 
-	it('edits a group and refuses what the agent would not take', async () => {
+	it('leads to the page of a group for its settings (V1.1-17)', async () => {
 		vi.spyOn(adminApi.logSettings, 'getLogSettings').mockResolvedValue(settings());
-		const save = vi
-			.spyOn(adminApi.logSettings, 'setGroupLogSettings')
-			.mockResolvedValue({} as never);
 		render(LogSettingsPanel);
-		await page.getByRole('button', { name: 'Edit the settings of web' }).click();
-		await page.getByRole('button', { name: 'Add a pattern' }).click();
-		await page.getByLabelText('Pattern 2', { exact: true }).fill('/var/log/[ab].log');
-		await page.getByRole('button', { name: 'Save', exact: true }).click();
-		await expect.element(page.getByText(/Only \* and \? are wildcards/)).toBeVisible();
-		expect(save).not.toHaveBeenCalled();
-
-		await page.getByLabelText('Pattern 2', { exact: true }).fill('/srv/app/logs/*.log');
-		await page.getByLabelText('Start of an entry in pattern 2').fill('^\\d{4}-');
-		await page.getByLabelText('Excluded units').fill('cron.service\nsnapd.service');
-		await page.getByLabelText('Minimum severity').selectOptions('Error and above');
-		await page.getByRole('button', { name: 'Save', exact: true }).click();
-		await vi.waitFor(() => expect(save).toHaveBeenCalled());
-		expect(save.mock.calls[0][0]).toEqual({
-			groupId: web,
-			settings: {
-				enabled: true,
-				minSeverity: LogSeverity.ERROR,
-				excludeUnits: ['cron.service', 'snapd.service'],
-				files: [
-					{ pattern: '/var/log/nginx/*.log', multilineStart: '' },
-					{ pattern: '/srv/app/logs/*.log', multilineStart: '^\\d{4}-' }
-				]
-			}
-		});
+		await expect
+			.element(page.getByRole('link', { name: 'Edit the settings of web' }))
+			.toHaveAttribute('href', `/groups/${web}?tab=logs`);
+		expect(page.getByRole('button', { name: 'Edit the settings of web' }).elements()).toEqual([]);
 	});
 
 	it("shows the server's reason for a refused rule and tests rules before saving", async () => {

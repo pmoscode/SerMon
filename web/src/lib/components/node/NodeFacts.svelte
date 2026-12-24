@@ -5,9 +5,11 @@
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
 	import type { Snippet } from 'svelte';
 	import type { Node } from '#lib/api/gen/sermon/web/v1/node_pb.js';
+	import TagList from '#lib/components/fleet/TagList.svelte';
 	import Meter from '#lib/components/fleet/Meter.svelte';
 	import StatusBadge from '#lib/components/fleet/StatusBadge.svelte';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { assess, type Status } from '#lib/fleet/status.js';
 	import {
 		formatAgo,
@@ -21,26 +23,25 @@
 
 	/**
 	 * Header of the node detail (KONZEPT §8.2, §16, V1-27): who it is, how it is and the key
-	 * figures at once; the system's details fold out. `actions` go to the right of the name,
-	 * `tags` (tags, online windows) into columns of their own above the details (V1.1-12).
+	 * figures at once; the system's details fold out. `actions` go to the right of the name. Tags
+	 * and online windows take a line only if set; they are edited in the tab "Manage" (V1.1-17).
 	 */
 	let {
 		node,
 		now,
 		status,
-		actions,
-		tags
+		actions
 	}: {
 		node: Node;
 		now: Date;
 		/** The status raised by open alerts (V1-27); without: from the figures. */
 		status?: Status;
 		actions?: Snippet;
-		tags?: Snippet;
 	} = $props();
 	const locale = $derived(localeState.current);
 	const f = $derived(node.figures);
 	let details = $state(false);
+	const tagged = $derived(Object.keys(node.tags).length > 0);
 </script>
 
 <section class="flex flex-col gap-4 rounded-xl border bg-card p-4" aria-labelledby="node-title">
@@ -83,10 +84,32 @@
 					? m.node_contact_ago({ ago: formatAgo(timestampDate(node.lastSeenAt), now, locale) })
 					: m.node_never_seen()}
 			</p>
+			{#if tagged || node.nextWindowTime}
+				<div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+					<TagList tags={node.tags} />
+					{#if node.nextWindowTime}
+						<span class="text-muted-foreground">
+							{m.online_windows_next({
+								time: formatTimestamp(Number(node.nextWindowTime.seconds), locale)
+							})}
+						</span>
+					{/if}
+				</div>
+			{/if}
 		</div>
-		{#if actions}
-			<div class="flex flex-wrap items-center gap-2">{@render actions()}</div>
-		{/if}
+		<div class="flex flex-wrap items-center gap-2">
+			<Button
+				variant="ghost"
+				size="sm"
+				aria-expanded={details}
+				aria-controls="node-details"
+				onclick={() => (details = !details)}
+			>
+				{m.node_details()}
+				<ChevronDown class={['transition-transform', details && 'rotate-180']} aria-hidden="true" />
+			</Button>
+			{@render actions?.()}
+		</div>
 	</div>
 	{#if node.online}
 		<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -107,64 +130,41 @@
 			</div>
 		</div>
 	{/if}
-	{#if tags}
-		<!-- What admins set on the node, each in its own column with its action (V1.1-12). -->
-		<div data-testid="node-settings" class="grid gap-4 border-t pt-3 sm:grid-cols-2">
-			{@render tags()}
-		</div>
+	{#if details}
+		<dl
+			id="node-details"
+			class="grid grid-cols-2 gap-x-6 gap-y-2 border-t pt-3 text-sm sm:grid-cols-3 lg:grid-cols-6"
+		>
+			<div>
+				<dt class="text-xs text-muted-foreground">{m.node_kernel()}</dt>
+				<dd class="font-mono break-all">{node.kernelRelease || '–'}</dd>
+			</div>
+			<div>
+				<dt class="text-xs text-muted-foreground">{m.node_cpus()}</dt>
+				<dd class="font-mono tabular-nums">{node.cpuCount}</dd>
+			</div>
+			<div>
+				<dt class="text-xs text-muted-foreground">{m.node_memory()}</dt>
+				<dd class="font-mono tabular-nums">{formatBytes(Number(node.memoryBytes), locale)}</dd>
+			</div>
+			<div>
+				<dt class="flex items-center gap-0.5 text-xs text-muted-foreground">
+					{m.figure_uptime()}<HelpTip topic="figures/uptime" />
+				</dt>
+				<dd>{f?.uptimeSeconds === undefined ? '–' : formatDuration(f.uptimeSeconds, locale)}</dd>
+			</div>
+			<div>
+				<dt class="text-xs text-muted-foreground">{m.node_agent()}</dt>
+				<dd class="font-mono">{node.agentVersion || '–'}</dd>
+			</div>
+			<div>
+				<dt class="text-xs text-muted-foreground">{m.node_enrolled()}</dt>
+				<dd>
+					{node.enrolledAt
+						? formatTimestamp(timestampDate(node.enrolledAt).getTime() / 1000, locale)
+						: '–'}
+				</dd>
+			</div>
+		</dl>
 	{/if}
-	<div class="flex flex-col gap-3 border-t pt-3">
-		<div>
-			<button
-				type="button"
-				class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-				aria-expanded={details}
-				aria-controls="node-details"
-				onclick={() => (details = !details)}
-			>
-				<ChevronDown
-					class={['size-4 transition-transform', !details && '-rotate-90']}
-					aria-hidden="true"
-				/>
-				{m.node_details()}
-			</button>
-		</div>
-		{#if details}
-			<dl
-				id="node-details"
-				class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3 lg:grid-cols-6"
-			>
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.node_kernel()}</dt>
-					<dd class="font-mono break-all">{node.kernelRelease || '–'}</dd>
-				</div>
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.node_cpus()}</dt>
-					<dd class="font-mono tabular-nums">{node.cpuCount}</dd>
-				</div>
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.node_memory()}</dt>
-					<dd class="font-mono tabular-nums">{formatBytes(Number(node.memoryBytes), locale)}</dd>
-				</div>
-				<div>
-					<dt class="flex items-center gap-0.5 text-xs text-muted-foreground">
-						{m.figure_uptime()}<HelpTip topic="figures/uptime" />
-					</dt>
-					<dd>{f?.uptimeSeconds === undefined ? '–' : formatDuration(f.uptimeSeconds, locale)}</dd>
-				</div>
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.node_agent()}</dt>
-					<dd class="font-mono">{node.agentVersion || '–'}</dd>
-				</div>
-				<div>
-					<dt class="text-xs text-muted-foreground">{m.node_enrolled()}</dt>
-					<dd>
-						{node.enrolledAt
-							? formatTimestamp(timestampDate(node.enrolledAt).getTime() / 1000, locale)
-							: '–'}
-					</dd>
-				</div>
-			</dl>
-		{/if}
-	</div>
 </section>

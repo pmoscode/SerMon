@@ -5,8 +5,8 @@ ab Werk aus und laufen erst, wenn ein Admin sie für eine Node-Gruppe einschalte
 
 ## Einschalten
 
-Unter **Organisation → Module** steht je Gruppe, welche Module die Agents ihrer Nodes kennen. **Einrichten** öffnet
-das Formular des Moduls; jede Änderung fragt noch einmal nach dem Passwort, steht im Audit-Log und erreicht die
+Die [Seite einer Gruppe](help:pages/group) (**Organisation → Gruppen → Einstellungen**) zeigt ihre eingerichteten
+Module und hinter **Weitere Module** die übrigen. **Einrichten** öffnet das Formular des Moduls; jede Änderung fragt noch einmal nach dem Passwort, steht im Audit-Log und erreicht die
 verbundenen Agents sofort. Der Server prüft die Eingaben vor, maßgeblich ist der Agent: Lehnt er eine Konfiguration
 ab, zeigt der Node „Konfiguration abgelehnt“ mit dem Grund.
 
@@ -35,7 +35,7 @@ Dienste in Containern zählen nicht: Ein nginx in einem Docker-Container ist kei
 
 Passt ein Vorschlag nicht, blendet ein Admin ihn mit **Ausblenden** aus – für alle Nodes der Gruppe und für alle
 Mitglieder, mit Eintrag im Audit-Log. Er bleibt ausgeblendet, auch wenn der Agent den Dienst weiter oder anders sieht.
-Unter **Organisation → Module** stehen die ausgeblendeten Vorschläge je Gruppe; **Wieder anzeigen** holt einen zurück.
+Die ausgeblendeten Vorschläge stehen auf der Seite der Gruppe; **Wieder anzeigen** holt einen zurück.
 
 ## Zustände
 

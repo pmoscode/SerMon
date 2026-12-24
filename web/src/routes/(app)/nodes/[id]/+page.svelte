@@ -10,8 +10,6 @@
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import NodeFacts from '#lib/components/node/NodeFacts.svelte';
 	import NodeOverview from '#lib/components/node/NodeOverview.svelte';
-	import NodeOnlineWindows from '#lib/components/node/NodeOnlineWindows.svelte';
-	import NodeTags from '#lib/components/node/NodeTags.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
@@ -162,10 +160,6 @@
 					{m.node_compare()}
 				</Button>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-			{/snippet}
-			{#snippet tags()}
-				<NodeTags node={nodeState.node!} onchange={() => void nodeState.load()} />
-				<NodeOnlineWindows node={nodeState.node!} onchange={() => void nodeState.load()} />
 			{/snippet}
 		</NodeFacts>
 		<!-- Only a node without (verified) security events shows the notice: it loads then (budget). -->
@@ -332,14 +326,10 @@
 
 			<Tabs.Content value="identity" class="pt-4">
 				{#if tab === 'identity'}
-					{#await Promise.all( [import('#lib/components/node/NodeIdentity.svelte'), import('#lib/components/node/NodeGroupMove.svelte'), import('#lib/components/node/NodeLifecycle.svelte')] )}
+					{#await import('#lib/components/node/NodeManage.svelte')}
 						<p role="status" class="text-muted-foreground">{m.loading()}</p>
-					{:then [{ default: NodeIdentity }, { default: NodeGroupMove }, { default: NodeLifecycle }]}
-						<div class="flex flex-col gap-6">
-							<NodeIdentity node={nodeState.node} {now} onchange={() => void nodeState.load()} />
-							<NodeGroupMove node={nodeState.node} onchange={() => void nodeState.load()} />
-							<NodeLifecycle node={nodeState.node} {now} onchange={() => void nodeState.load()} />
-						</div>
+					{:then { default: NodeManage }}
+						<NodeManage node={nodeState.node} {now} onchange={() => void nodeState.load()} />
 					{/await}
 				{/if}
 			</Tabs.Content>

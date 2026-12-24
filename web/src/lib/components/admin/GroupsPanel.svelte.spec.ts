@@ -35,6 +35,13 @@ describe('GroupsPanel', () => {
 		await expect.element(page.getByLabelText('New group')).toHaveValue('');
 	});
 
+	it('leads to the page of a group with all its settings (V1.1-17)', async () => {
+		render(GroupsPanel, { groups, onChange: vi.fn() });
+		await expect
+			.element(page.getByRole('link', { name: 'web', exact: true }))
+			.toHaveAttribute('href', '/groups/g1');
+	});
+
 	it('renames and deletes after a second click', async () => {
 		const rename = vi.spyOn(adminApi.access, 'renameNodeGroup').mockResolvedValue({} as never);
 		const remove = vi.spyOn(adminApi.access, 'deleteNodeGroup').mockResolvedValue({} as never);

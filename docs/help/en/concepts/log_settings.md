@@ -12,6 +12,8 @@ Command lines can contain secrets, even though the redaction replaces the known 
 
 ## Per group
 
+On the [group's page](help:pages/group), tab **Logs**:
+
 - **Send logs:** off means the group's agents send no logs. Security events still come.
 - **Minimum severity** and **excluded units** (systemd units or syslog identifiers) save storage and noise.
 - **Log files:** absolute patterns with `*` and `?`, e.g. `/var/log/nginx/*.log`. An entry starts with a line the regular expression matches (e.g. `^\d{4}-` for lines with a date); without one, indented lines belong to the entry before. The agents read only below the directories their host allows (`log_file_prefixes` in `agent.toml`, default `/var/log`) – never their own keys.

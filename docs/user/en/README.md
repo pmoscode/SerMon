@@ -17,7 +17,7 @@ Deutsche Fassung: [Benutzerhandbuch](../de/README.md).
 3. [Fleet](#3-fleet)
 4. [The node page](#4-the-node-page)
 5. [Adding, moving, deactivating and deleting nodes](#5-adding-moving-deactivating-and-deleting-nodes)
-6. [Alerts and silences](#6-alerts-and-silences)
+6. [Alerts and muting](#6-alerts-and-muting)
 7. [Notifications](#7-notifications)
 8. [Logs and live view](#8-logs-and-live-view)
 9. [Security dashboard](#9-security-dashboard)
@@ -53,7 +53,7 @@ the organization at the top of the page.
 
 ## 2. Roles and rights
 
-Every member has roles on node groups: **viewers** look, **operators** act (acknowledge, silence, updates, reboots,
+Every member has roles on node groups: **viewers** look, **operators** act (acknowledge, mute, updates, reboots,
 adding nodes), **admins** of a group manage its nodes, **admins of all groups** the whole organization. You don't see
 the nodes of a group you have no role on – not in searches, dashboards or exports either. If a button is missing, the
 role usually is; ask an admin of your organization.
@@ -91,9 +91,10 @@ The node page shows everything about a server, from the overview down to the det
 figures (the system details such as kernel and agent version fold out), then the **Overview** tab with the findings
 (figures above their thresholds, open alerts, a lock – each with the way to its tab) and four charts. The other tabs
 are grouped: resources (CPU, memory, disks with the file systems and their forecast, network), activity (processes
-live, logs, security), maintenance (updates, modules) and identity. All charts share the time range at the top; dragging zooms, a double click resets. Every chart has an ⓘ
-explaining its metric and typical causes. Below the tags are the **online windows** of a node that runs only at times
-(such as a backup server); admins of the group enter them there.
+live, logs, security), maintenance (updates, modules) and manage. All charts share the time range at the top; dragging
+zooms, a double click resets. Every chart has an ⓘ explaining its metric and typical causes. **Manage** gathers what
+rarely changes: tags, group, identity, deactivating and deleting, and the **online windows** of a node that runs only
+at times (such as a backup server).
 
 - [Node](../../help/en/pages/node.md)
 - [Charts and time range](../../help/en/concepts/charts.md)
@@ -108,7 +109,7 @@ explaining its metric and typical causes. Below the tags are the **online window
 **Add node** (operators) creates an installation command with an enrollment token for a group. Run as root on the
 server, it installs the agent, checks its signature and enrolls the node; seconds later it shows up in the fleet.
 
-Admins of the old and the new group move a node into another group on the Identity tab: then the members of the new
+Admins of the old and the new group move a node into another group on the Manage tab: then the members of the new
 group see it with its history, and its agent gets the new group's configuration, modules and credentials at once.
 
 Admins of a group deactivate a node (it sends nothing anymore, its data stays) or delete it (its data is deleted after
@@ -119,12 +120,14 @@ agent itself (without `--yes` it only lists what it would remove).
 - [Moving to another group](../../help/en/concepts/node-move.md)
 - [Deactivating and deleting](../../help/en/concepts/node-lifecycle.md)
 
-## 6. Alerts and silences
+## 6. Alerts and muting
 
 The **Alerts** page shows what fires right now, with severity, node, rule and history. Every alert explains its cause
 and what to do – the help text of its rule. **Acknowledge** means: someone takes care of it; repeats and escalation
-stop. Alerts of the same rule are bundled in one line; **Acknowledge all** handles them in one step. **Silence** opens a silence for the rule on the node; for planned work you create a silence with a comment and an
-end (up to 30 days). Silences only hold back notifications; the alert stays visible.
+stop. Alerts of the same rule are bundled in one line; **Acknowledge all** handles them in one step. **Mute** holds
+back the notifications of the rule on the node for a while; the alert stays visible. The **Muting** tab gathers both:
+mutes for a while (with a comment, up to 30 days) and **maintenance windows**, which mute "node offline" and "reboot"
+every week at the same time.
 
 The **Rules** tab lists the shipped rules with their thresholds; admins turn them off, adjust them or import rules of
 their own (YAML). The **Statistics** tab shows which rules fire most and how fast people react.
@@ -136,9 +139,8 @@ their own (YAML). The **Statistics** tab shows which rules fire most and how fas
 ## 7. Notifications
 
 Under **Notifications** admins create channels (e-mail, ntfy, Slack, Teams, Discord, Mattermost, Telegram, Gotify,
-Pushover, webhook) and use policies to decide which alerts go where, with grouping, repeats and escalation. Maintenance
-windows mute "node offline" and "reboot" every week at the same time. The log shows every delivery of the last
-30 days.
+Pushover, webhook) and use policies to decide which alerts go where, with grouping, repeats and escalation. The log
+shows every delivery of the last 30 days.
 
 - [Notifications](../../help/en/pages/notifications.md)
 - Channels: [e-mail](../../help/en/channels/email.md), [ntfy](../../help/en/channels/ntfy.md),
@@ -188,7 +190,7 @@ certificates, HTTP and TCP checks, SMART and Prometheus exporters. They are buil
 When an agent finds a service, SerMon suggests the matching module; admins turn it on per group and enter credentials
 (stored encrypted, never shown again). What a module may reach is set by the operator on the host. The **Modules** tab
 of the node page shows how every module is doing. Admins dismiss a suggestion that doesn't fit for the whole group;
-**Organization → Modules** shows it again.
+the page of the group shows it again.
 
 - [Modules](../../help/en/concepts/modules.md)
 - Single modules: [nginx](../../help/en/modules/nginx.md), [Apache](../../help/en/modules/apache.md),
@@ -231,11 +233,15 @@ key: whoever has it sees the dashboard.
 ## 15. Managing the organization
 
 Admins of all groups manage, under **Organization**, members and roles, invitations, node groups, required two-factor
-authentication, SSO groups, log settings, modules, the retention of logs and events, and read the audit log. The
-quotas are set by the operator of the instance, who as superadmin also manages the organizations themselves and,
-under **Agent CA**, rolls the agents' certificate authority over in good time before it expires.
+authentication, SSO groups, the retention of logs and events, and read the audit log. Every group has a page of its own
+(**Groups → Settings**) with its modules, logs and updates.
+
+The quotas are set by the operator of the instance, who as superadmin also manages, under **Instance**, the
+organizations themselves and, in the **Agent CA** tab, rolls the agents' certificate authority over in good time before
+it expires.
 
 - [Organization](../../help/en/pages/admin.md)
+- [Group](../../help/en/pages/group.md)
 - [Retention](../../help/en/concepts/retention.md)
 - [Organizations of the instance (superadmin)](../../help/en/pages/organizations.md)
 - [Agent CA and its rollover (superadmin)](../../help/en/pages/agent_ca.md)

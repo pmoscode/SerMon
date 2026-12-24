@@ -28,9 +28,8 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 - **Werte beim Überfahren in allen Diagrammen** (V1.1-11): Wie die Zeitreihen zeigen jetzt auch das Log-Histogramm,
   das Chart der fehlgeschlagenen Logins, die kleinen Verläufe in Flotte, Kapazität und Stat-Widgets und die Heatmap
   unter dem Mauszeiger Zeitpunkt bzw. Zeitraum und Wert (je Schweregrad bzw. Node). Ziehen zum Zoomen bleibt.
-- **Übersichtlichere Seiten** (V1.1-12): Dichte Seiten sind in Abschnitte gegliedert. Auf der Node-Seite stehen Tags
-  und Online-Zeiten in eigenen Spalten mit eigenem Bearbeiten-Knopf, der Reiter Updates teilt sich in Updates, Agent und
-  Läufe. Security und Logs zeigen die Filter in einer abgesetzten Leiste, Security dazu die Abschnitte Überblick und
+- **Übersichtlichere Seiten** (V1.1-12): Dichte Seiten sind in Abschnitte gegliedert. Auf der Node-Seite teilt sich
+  der Reiter Updates in Updates, Agent und Läufe. Security und Logs zeigen die Filter in einer abgesetzten Leiste, Security dazu die Abschnitte Überblick und
   Events. Auf der Seite Updates steht „Updates pausieren“ bei den Update-Policies, der Hinweis auf eine Pause bleibt
   oben. Bei den Kanälen sind Abschalten und Löschen von den übrigen Aktionen abgesetzt. Die Zeitraum-Leiste im Reiter
   Module erscheint erst, wenn ein Modul läuft.
@@ -49,6 +48,15 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 - **Flotte ohne Doppelungen** (V1.1-16): Jeder Node steht einmal da, auffällige zuerst und mit den Namen ihrer offenen
   Alerts auf der Kachel. Die Zahl der Befunde steht nur noch im Lagebild; haben mindestens drei Nodes denselben offenen
   Alert, nennt es ihn einmal. Der CPU-Verlauf ist beschriftet, die Tabelle zeigt offene Alerts neben dem Status.
+- **Eine Seite je Gruppe** (V1.1-17): Module, Logs und Updates einer Gruppe stehen zusammen unter „Organisation →
+  Gruppen → Einstellungen“ statt an drei Stellen. Sichtbar sind die eingerichteten Module, die übrigen hinter „Weitere
+  Module“. „Organisation → Logs“ regelt, was für alle Gruppen gilt.
+- **Stummschalten an einem Ort** (V1.1-17): Der Reiter „Silences“ der Alerts heißt „Stummschalten“ und enthält jetzt auch
+  die Wartungsfenster, die bisher unter „Benachrichtigungen“ standen.
+- **Klarere Namen** (V1.1-17): „Organisationen“ im Menü der Superadmins heißt „Instanz“ (Organisationen und Agent-CA),
+  „Sicherheit“ im Kontomenü „Kontosicherheit“ und in der Organisation „Anmeldung“. „Security“ meint nur noch die Ereignisse.
+- **Schlanker Kopf der Node-Seite** (V1.1-17): Tags und Online-Zeiten stehen dort nur noch, wenn es sie gibt. Bearbeitet
+  werden sie im Reiter „Verwalten“ (bisher „Identität“), zusammen mit Gruppe, Schlüssel, Deaktivieren und Löschen.
 
 ## Behoben
 

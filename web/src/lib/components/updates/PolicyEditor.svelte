@@ -44,7 +44,6 @@
 	/** The submission of the form: only its button shows the spinner (V1.1-10). */
 	const submitting = new Pending();
 	let failure = $state('');
-	let done = $state('');
 
 	const windowed = $derived(mode !== UpdateMode.REPORT || autoReboot || agentAuto);
 	const complete = $derived(
@@ -60,10 +59,8 @@
 	async function act(action: () => Promise<unknown>) {
 		busy = true;
 		failure = '';
-		done = '';
 		try {
 			await withStepUp(action);
-			done = m.policy_saved();
 			onsaved();
 		} catch (error) {
 			failure = notifyError(error);
@@ -253,6 +250,5 @@
 			</Button>
 		</div>
 	{/if}
-	{#if done}<p class="text-sm" aria-live="polite">{done}</p>{/if}
 	{#if failure}<p role="alert" class="text-sm text-destructive">{failure}</p>{/if}
 </form>

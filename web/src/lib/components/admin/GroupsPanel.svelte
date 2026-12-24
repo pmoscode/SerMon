@@ -9,7 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { withStepUp } from '#lib/stores/stepup.svelte.js';
 
-	/** Node groups: create, rename, delete (deleting needs a step-up). */
+	/** Node groups: create, open, rename, delete (deleting needs a step-up). */
 	let { groups, onChange }: { groups: NodeGroup[]; onChange: () => Promise<void> } = $props();
 
 	let name = $state('');
@@ -85,14 +85,20 @@
 						</Button>
 					</form>
 				{:else}
-					<span class="font-medium">{group.name}</span>
+					<a
+						class="font-medium underline-offset-2 hover:underline"
+						href={resolve('/(app)/groups/[id]', { id: group.id })}
+					>
+						{group.name}
+					</a>
 					<span class="flex flex-wrap gap-1">
 						<Button
 							size="sm"
-							variant="ghost"
-							href={`${resolve('/(app)/updates')}?group=${group.id}`}
+							variant="outline"
+							aria-label={m.group_settings_of({ group: group.name })}
+							href={resolve('/(app)/groups/[id]', { id: group.id })}
 						>
-							{m.policy_link()}
+							{m.group_settings()}
 						</Button>
 						<Button
 							size="sm"

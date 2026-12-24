@@ -6,7 +6,7 @@ Tags are free `key=value` pairs on a node, such as `env=prod` or `role=db`. They
 
 - **Filters:** The fleet overview filters by a tag; the search finds tags.
 - **Rules:** A rule's selector can ask for tags (`selector: { tags: { env: prod } }`); it then applies only to nodes that carry all of them.
-- **Notifications:** Notification policies and silences can match the node's tags, e.g. "page only for `env=prod` at night" or "mute `role=backup` during the migration".
+- **Notifications:** Notification policies and mutes can match the node's tags, e.g. "page only for `env=prod` at night" or "mute `role=backup` during the migration".
 
 ## Rules for tags
 

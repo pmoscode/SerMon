@@ -19,7 +19,8 @@
 	}: {
 		nodes: NodeConfigStatus[];
 		version: bigint;
-		groupNames: Map<string, string>;
+		/** Without: the nodes of one group, no column for it. */
+		groupNames?: Map<string, string>;
 		now: Date;
 	} = $props();
 </script>
@@ -34,7 +35,9 @@
 				<thead>
 					<tr>
 						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_node()}</th>
-						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_group()}</th>
+						{#if groupNames}
+							<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_group()}</th>
+						{/if}
 						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_state()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_reported()}</th>
 					</tr>
@@ -43,7 +46,9 @@
 					{#each nodes as n (n.nodeId)}
 						<tr class="border-t border-border align-top">
 							<td class="px-3 py-2 font-medium">{n.hostname}</td>
-							<td class="px-3 py-2">{groupNames.get(n.groupId) ?? '–'}</td>
+							{#if groupNames}
+								<td class="px-3 py-2">{groupNames.get(n.groupId) ?? '–'}</td>
+							{/if}
 							<td class="flex flex-col gap-1 px-3 py-2">
 								{#if n.error}
 									<span class="inline-flex items-center gap-1 text-critical">

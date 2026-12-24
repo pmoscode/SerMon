@@ -58,7 +58,7 @@
 		updates: PackageCheck,
 		notifications: Megaphone,
 		admin: Users,
-		organizations: Building2
+		instance: Building2
 	};
 	const labels: Record<NavItemId, () => string> = {
 		fleet: () => m.nav_fleet(),
@@ -73,7 +73,7 @@
 		updates: () => m.nav_updates(),
 		notifications: () => m.nav_notifications(),
 		admin: () => m.nav_admin(),
-		organizations: () => m.nav_organizations()
+		instance: () => m.nav_instance()
 	};
 	const headings: Record<NavSectionId, () => string> = {
 		monitor: () => m.nav_section_monitor(),

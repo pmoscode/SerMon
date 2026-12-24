@@ -59,7 +59,7 @@ test.describe('organizations (mocked API)', () => {
 			}
 		});
 		await page.goto('/fleet');
-		await page.getByRole('navigation').getByRole('link', { name: 'Organizations' }).click();
+		await page.getByRole('navigation').getByRole('link', { name: 'Instance' }).click();
 
 		const alpha = page.getByRole('row', { name: /Alpha GmbH/ });
 		await expect(alpha).toContainText('12');
@@ -167,9 +167,9 @@ test.describe('organizations (mocked API)', () => {
 	test('is not there for others', async ({ page }) => {
 		await mockApi(page, installed(true));
 		await page.goto('/organizations');
-		await expect(
-			page.getByRole('navigation').getByRole('link', { name: 'Organizations' })
-		).toHaveCount(0);
+		await expect(page.getByRole('navigation').getByRole('link', { name: 'Instance' })).toHaveCount(
+			0
+		);
 		await expect(page.getByRole('alert')).toHaveText('Superadmins only.');
 	});
 });

@@ -3,7 +3,6 @@
 	import ChannelsPanel from '#lib/components/notify/ChannelsPanel.svelte';
 	import DeliveriesPanel from '#lib/components/notify/DeliveriesPanel.svelte';
 	import PoliciesPanel from '#lib/components/notify/PoliciesPanel.svelte';
-	import WindowsPanel from '#lib/components/notify/WindowsPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
 	import { updateAddress } from '#lib/navigation/navigate.js';
@@ -11,7 +10,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
 
-	const TABS = ['channels', 'policies', 'windows', 'deliveries'] as const;
+	const TABS = ['channels', 'policies', 'deliveries'] as const;
 	const tab = $derived(tabOf(page.url.searchParams, TABS));
 </script>
 
@@ -28,12 +27,10 @@
 		<Tabs.List aria-label={m.notifications_title()}>
 			<Tabs.Trigger value="channels">{m.channels_title()}</Tabs.Trigger>
 			<Tabs.Trigger value="policies">{m.policies_title()}</Tabs.Trigger>
-			<Tabs.Trigger value="windows">{m.windows_title()}</Tabs.Trigger>
 			<Tabs.Trigger value="deliveries">{m.deliveries_title()}</Tabs.Trigger>
 		</Tabs.List>
 		<Tabs.Content value="channels" class="pt-4"><ChannelsPanel /></Tabs.Content>
 		<Tabs.Content value="policies" class="pt-4"><PoliciesPanel /></Tabs.Content>
-		<Tabs.Content value="windows" class="pt-4"><WindowsPanel /></Tabs.Content>
 		<Tabs.Content value="deliveries" class="pt-4"><DeliveriesPanel /></Tabs.Content>
 	</Tabs.Root>
 {/if}

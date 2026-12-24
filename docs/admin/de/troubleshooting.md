@@ -27,7 +27,7 @@ Das Log des Agents nennt den Grund in einer Zeile `session failed: …`:
 
 | Meldung (Ausschnitt) | Ursache | Abhilfe |
 |---|---|---|
-| `the server rejected this agent's certificate (revoked, node locked or removed)` | Das Zertifikat steht auf der Denylist: Node deaktiviert, gelöscht, gesperrt oder Schlüssel widerrufen | Node-Seite, Reiter „Identität“: bei einer harmlosen Sperre entsperren; sonst neu anmelden (unten) |
+| `the server rejected this agent's certificate (revoked, node locked or removed)` | Das Zertifikat steht auf der Denylist: Node deaktiviert, gelöscht, gesperrt oder Schlüssel widerrufen | Node-Seite, Reiter „Verwalten“: bei einer harmlosen Sperre entsperren; sonst neu anmelden (unten) |
 | `the agent certificate has expired` | zu lange offline, die automatische Rotation kam nicht dazu | neu anmelden (unten) |
 | `certificate not valid for name …` | Der Name in `agent_url` fehlt in `SERMON_AGENT_HOSTNAMES` | `SERMON_AGENT_HOSTNAMES` ergänzen, `docker compose up -d` |
 | `UnknownIssuer` | Auf Port 8443 antwortet nicht die Agent-API dieses Servers: ein TLS-Proxy davor, oder eine neu aufgesetzte Instanz mit neuer Agent-CA | Port 8443 muss direkt beim Server ankommen; nach einem neuen `init` die Hosts neu anmelden |
@@ -84,7 +84,7 @@ Aus `sha256 Fingerprint=AB:CD:…` wird `--ca-fingerprint sha256:AB:CD:…`.
 - In `/metrics` ([Betrieb](operations.md#self-monitoring)): `sermon_server_ingest_rejected_samples_total` (Zeit
   unplausibel oder Rate-Limit), `…_dropped_series_total` (Serien-Limit), `…_unknown_samples_total` (Metrik nicht im
   Katalog, meist ein Agent neuer als der Server), `…_late_samples_total`.
-- Kontingente der Organisation (Samples pro Sekunde und Node, Serien pro Node) auf der Seite „Organisationen“. Drosselt
+- Kontingente der Organisation (Samples pro Sekunde und Node, Serien pro Node) unter „Instanz → Organisationen“. Drosselt
   der Server, schreibt der Agent das ins Log.
 - Ingest-Lag hoch: Last von Server und Datenbank prüfen (`docker stats`).
 
@@ -92,7 +92,7 @@ Aus `sha256 Fingerprint=AB:CD:…` wird `--ca-fingerprint sha256:AB:CD:…`.
 
 - **Auf dem Host verboten:** `allow_logs = false` in `agent.toml` – die Log-Einstellungen zeigen dann
   „allow_logs = false“ beim Node. Logdateien außerhalb von `log_file_prefixes` werden nie gelesen.
-- **In der Organisation aus:** „Organisation → Log-Einstellungen“, Schalter „Logs senden“ je Gruppe, Mindest-Schweregrad,
+- **In der Organisation aus:** Seite der Gruppe („Organisation → Gruppen → Einstellungen“), Reiter „Logs“: Schalter „Logs senden“, Mindest-Schweregrad,
   ausgeschlossene Units ([Log-Einstellungen](../../help/de/concepts/log_settings.md)). Lehnt ein Agent die Einstellungen
   ab (etwa eine Regex), steht der Grund unter „Stand pro Node“.
 - **Loki:** Ohne `SERMON_LOKI_URL` warnt der Server beim Start (`SERMON_LOKI_URL is not set`). Ist Loki nicht erreichbar,
@@ -137,7 +137,7 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # die Läufe (Paketmanager, 
 
 1. **Gibt es den Alert?** Seite „Alerts“. Wenn nicht: Regel abgeschaltet, Schwelle nicht erreicht, oder für
    „Offline“/„Reboot“ ein Wartungsfenster.
-2. **Stumm?** Eine Silence oder ein Wartungsfenster unterdrückt nur die Benachrichtigung, der Alert bleibt sichtbar.
+2. **Stumm?** Eine Stummschaltung oder ein Wartungsfenster („Alerts → Stummschalten“) unterdrückt nur die Benachrichtigung, der Alert bleibt sichtbar.
 3. **Wohin?** Sobald es eine einzige Policy gibt (auch eine abgeschaltete), gehen Alerts nur noch über Policies.
 4. **Zustellung:** „Benachrichtigungen → Protokoll“ zeigt jeden Versuch mit Fehler (nur der Host des Ziels, nie
    Zugangsdaten). **Test senden** am Kanal stellt sofort zu.

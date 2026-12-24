@@ -248,7 +248,7 @@ longer than set.
 
 **Deleting a node** (admins of the group): the node is deactivated at once and, after a grace period (default 7 days,
 at least 24 hours, `SERMON_NODE_DELETION_GRACE`), deleted with its metrics, anomalies, security events, alerts and
-logs. What stays: the entries in the audit log, the delivery log until its period ends and silences naming the node.
+logs. What stays: the entries in the audit log, the delivery log until its period ends and mutes naming the node.
 
 **Deleting an organization** (superadmin): the organization is locked and, after a grace period (default 30 days, at
 least 7 days, `SERMON_ORG_DELETION_GRACE`), deleted with logs, metrics, events, audit log, nodes and all other data;

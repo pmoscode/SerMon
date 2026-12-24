@@ -18,6 +18,10 @@ import { rpcError, stepUpError } from '#lib/test/fakes.js';
 import { helpState } from '#lib/stores/help.svelte.js';
 import AlertsView from './AlertsView.svelte';
 
+// The filters go to the URL (V1.1-15); a component test has no router.
+const goto = vi.hoisted(() => vi.fn<(path: string) => Promise<void>>(() => Promise.resolve()));
+vi.mock('$app/navigation', () => ({ goto }));
+
 const now = Date.now();
 const hostile = '<img src=x onerror=alert(1)>';
 
@@ -157,6 +161,7 @@ describe('AlertsView', () => {
 		render(AlertsView);
 
 		await page.getByLabelText('State').selectOptions('pending');
+		expect(goto.mock.lastCall?.[0]).toMatch(/\?state=pending$/);
 		await expect.element(page.getByRole('article')).toMatchTextContent('db-01');
 		await page.getByLabelText('State').selectOptions('');
 		await page.getByLabelText('Group').selectOptions('web');

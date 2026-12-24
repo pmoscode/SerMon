@@ -4,12 +4,14 @@
 	import { AlertsState } from '#lib/alerts/alerts.svelte.js';
 	import { ruleHelp, type RuleHelp } from '#lib/alerts/rulehelp.js';
 	import { alertingApi } from '#lib/api/alerting.js';
+	import { UrlFilter } from '#lib/navigation/filter.svelte.js';
 	import {
+		ALERT_FILTERS,
 		bySection,
 		countAlerts,
 		filterAlerts,
 		groupsOf,
-		type Kind,
+		kinds,
 		type Section
 	} from '#lib/alerts/view.js';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
@@ -26,9 +28,8 @@
 	let { onSilence }: { onSilence?: (alert: Alert) => void } = $props();
 	const alerts = new AlertsState();
 	const silenceGroups = $derived(sessionState.current?.silenceGroupIds ?? []);
-	let search = $state('');
-	let group = $state('');
-	let stateFilter = $state<Kind | ''>('');
+	const filter = new UrlFilter(...ALERT_FILTERS);
+	const stateFilter = $derived(kinds.find((k) => k === filter.values.state) ?? '');
 
 	$effect(() => alerts.start());
 
@@ -43,7 +44,13 @@
 	});
 
 	const list = $derived(alerts.alerts);
-	const shown = $derived(filterAlerts(list, { search, group, state: stateFilter }));
+	const shown = $derived(
+		filterAlerts(list, {
+			search: filter.values.q,
+			group: filter.values.group,
+			state: stateFilter
+		})
+	);
 	const counts = $derived(countAlerts(list));
 	const groups = $derived(groupsOf(list));
 	const now = $derived(new Date(alerts.updatedAt ?? Date.now()));
@@ -51,7 +58,7 @@
 
 	// V1-27: what needs someone first; pending and resolved folded until opened or filtered.
 	const sections = $derived(bySection(shown));
-	const filtered = $derived(search !== '' || group !== '' || stateFilter !== '');
+	const filtered = $derived(filter.active);
 	let unfolded = $state<Section[]>(['open', 'handled']);
 	const toggle = (s: Section) =>
 		(unfolded = unfolded.includes(s) ? unfolded.filter((u) => u !== s) : [...unfolded, s]);
@@ -61,12 +68,6 @@
 		pending: () => m.alerts_section_pending(),
 		resolved: () => m.alerts_section_resolved()
 	};
-
-	function reset() {
-		search = '';
-		group = '';
-		stateFilter = '';
-	}
 
 	const acknowledge = (a: Alert) => (a.key ? alerts.acknowledge(a.key) : Promise.resolve(''));
 </script>
@@ -99,7 +100,7 @@
 					id="alerts-search"
 					type="search"
 					class="w-64"
-					bind:value={search}
+					bind:value={() => filter.values.q, (v) => filter.set('q', v)}
 					placeholder={m.alerts_search_hint()}
 				/>
 			</div>
@@ -108,7 +109,7 @@
 				<select
 					id="alerts-state"
 					class="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-					bind:value={stateFilter}
+					bind:value={() => stateFilter, (v) => filter.set('state', v)}
 				>
 					<option value="">{m.alerts_state_all({ count: String(list.length) })}</option>
 					<option value="firing">{m.alerts_state_firing({ count: String(counts.firing) })}</option>
@@ -126,7 +127,7 @@
 					<select
 						id="alerts-group"
 						class="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-						bind:value={group}
+						bind:value={() => filter.values.group, (v) => filter.set('group', v)}
 					>
 						<option value="">{m.alerts_group_all()}</option>
 						{#each groups as g (g.id)}
@@ -148,7 +149,7 @@
 		{#if shown.length === 0}
 			<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
 				<p>{m.alerts_no_match()}</p>
-				<Button variant="outline" onclick={reset}>{m.alerts_reset_filter()}</Button>
+				<Button variant="outline" onclick={() => filter.clear()}>{m.alerts_reset_filter()}</Button>
 			</div>
 		{:else}
 			{#each sections as sec (sec.section)}

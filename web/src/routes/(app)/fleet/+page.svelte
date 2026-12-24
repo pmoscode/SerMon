@@ -27,10 +27,12 @@
 		countByStatus,
 		filterNodes,
 		groupsOf,
+		statuses,
 		tagsOf,
 		type Status
 	} from '#lib/fleet/status.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
+	import { UrlFilter } from '#lib/navigation/filter.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
 
@@ -39,10 +41,8 @@
 	type View = 'tiles' | 'table';
 
 	const fleet = new FleetState();
-	let search = $state('');
-	let group = $state('');
-	let status = $state<Status | ''>('');
-	let tag = $state('');
+	const filter = new UrlFilter('q', 'group', 'status', 'tag');
+	const status = $derived(statuses.find((s) => s === filter.values.status) ?? '');
 	let view = $state<View>(readView());
 	// Groups folded away (V1-27), kept like the view.
 	let collapsed = $state<string[]>(readCollapsed());
@@ -139,9 +139,20 @@
 	const needs = $derived(attention(nodes, alerts));
 	const raised = $derived(new Map(needs.map((a) => [a.node.nodeId, a.status])));
 	const statusOf = (n: NodeSummary): Status => raised.get(n.nodeId) ?? assess(n).status;
-	const shown = $derived(filterNodes(nodes, { search, group, status, tag }, statusOf));
+	const shown = $derived(
+		filterNodes(
+			nodes,
+			{
+				search: filter.values.q,
+				group: filter.values.group,
+				status,
+				tag: filter.values.tag
+			},
+			statusOf
+		)
+	);
 	const counts = $derived(countByStatus(nodes, statusOf));
-	const filtered = $derived(search !== '' || group !== '' || status !== '' || tag !== '');
+	const filtered = $derived(filter.active);
 	const sections = $derived(byGroup(shown));
 	const openCount = $derived(needs.reduce((sum, a) => sum + a.alerts.length, 0));
 	// Nodes with security updates (M4-15) and a pending reboot, in the situation.
@@ -151,13 +162,6 @@
 	const tags = $derived(tagsOf(nodes));
 	const now = $derived(new Date(fleet.updatedAt ?? Date.now()));
 	const timeFormat = $derived(new Intl.DateTimeFormat(localeState.current, { timeStyle: 'short' }));
-
-	function resetFilter() {
-		search = '';
-		group = '';
-		status = '';
-		tag = '';
-	}
 
 	const select =
 		'h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
@@ -210,7 +214,12 @@
 			anomalyRate={anomalyRate === undefined ? undefined : percent.format(anomalyRate)}
 		>
 			{#snippet counters()}
-				<FleetHeader total={nodes.length} {counts} active={status} onSelect={(s) => (status = s)} />
+				<FleetHeader
+					total={nodes.length}
+					{counts}
+					active={status}
+					onSelect={(s) => filter.set('status', s)}
+				/>
 			{/snippet}
 		</FleetSituation>
 
@@ -236,14 +245,18 @@
 							id="fleet-search"
 							type="search"
 							class="w-56"
-							bind:value={search}
+							bind:value={() => filter.values.q, (v) => filter.set('q', v)}
 							placeholder={m.fleet_search_hint()}
 						/>
 					</div>
 					{#if groups.length > 1}
 						<div class="flex flex-col gap-1">
 							<Label for="fleet-group" class="text-xs">{m.fleet_group()}</Label>
-							<select id="fleet-group" class={select} bind:value={group}>
+							<select
+								id="fleet-group"
+								class={select}
+								bind:value={() => filter.values.group, (v) => filter.set('group', v)}
+							>
 								<option value="">{m.fleet_group_all()}</option>
 								{#each groups as g (g.id)}
 									<option value={g.id}>{g.name}</option>
@@ -254,7 +267,11 @@
 					{#if tags.length > 0}
 						<div class="flex flex-col gap-1">
 							<Label for="fleet-tag" class="text-xs">{m.fleet_tag()}</Label>
-							<select id="fleet-tag" class="{select} font-mono" bind:value={tag}>
+							<select
+								id="fleet-tag"
+								class="{select} font-mono"
+								bind:value={() => filter.values.tag, (v) => filter.set('tag', v)}
+							>
 								<option value="">{m.fleet_tag_all()}</option>
 								{#each tags as pair (pair)}
 									<option value={pair}>{pair}</option>
@@ -293,7 +310,7 @@
 			{#if shown.length === 0}
 				<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
 					<p>{m.fleet_no_match()}</p>
-					<Button variant="outline" onclick={resetFilter}>{m.fleet_reset_filter()}</Button>
+					<Button variant="outline" onclick={() => filter.clear()}>{m.fleet_reset_filter()}</Button>
 				</div>
 			{:else if view === 'table'}
 				<NodeTable nodes={shown} sparklines={fleet.sparklines} {now} {statusOf} />

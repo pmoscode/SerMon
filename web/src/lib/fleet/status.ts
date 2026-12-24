@@ -6,7 +6,15 @@ import { tagPairs } from '#lib/tags/tags.js';
  * warning from 80 %, critical from 90 % CPU, memory or the fullest file system.
  */
 /** scheduled: off as planned, a node with online windows (V1.1-02, ADR 0048). */
-export type Status = 'ok' | 'warning' | 'critical' | 'offline' | 'scheduled' | 'deactivated';
+export const statuses = [
+	'ok',
+	'warning',
+	'critical',
+	'offline',
+	'scheduled',
+	'deactivated'
+] as const;
+export type Status = (typeof statuses)[number];
 
 export const WARNING = 0.8;
 export const CRITICAL = 0.9;

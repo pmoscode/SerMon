@@ -36,6 +36,8 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   Module erscheint erst, wenn ein Modul läuft.
 - **Reiter in der Adresse** (V1.1-13): Alerts, Benachrichtigungen, Organisation und die Node-Seite merken sich den
   offenen Reiter in der URL (`?tab=…`). Neu laden, Lesezeichen und geteilte Links öffnen denselben Reiter.
+- **Filter in der Adresse** (V1.1-15): Suche, Gruppe, Zustand und Tag der Flotte und der Alerts stehen wie bei Logs und
+  Security in der URL. Die gefilterte Liste übersteht das Neuladen und lässt sich als Link teilen.
 - **Neue Farben** (V1.1-14): Die Oberfläche hat mit Indigo eine Hauptfarbe, hell und dunkel. Sie zeigt die wichtigste
   Aktion einer Ansicht, die offene Seite in der Navigation und alles Ausgewählte (Reiter, Zeitraum, Filter). Rot steht
   nur noch für Löschen und Kritisches, „Löschen“ ist deshalb überall rot. „Quittieren“ ist nicht mehr gefüllt, damit

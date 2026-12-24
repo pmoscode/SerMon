@@ -7592,6 +7592,19 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Abnahme:** Kontraste nach WCAG 2.2 AA in beiden Themes, axe und `just e2e` grün, Budget je Seite eingehalten.
 - **Abhängig von:** V1.1-13
 
+#### ☑ V1.1-15 – Filter von Flotte und Alerts in der URL · W · S
+> Erledigt (2026-12-24): `UrlFilter` (`lib/navigation/filter.svelte.ts`) hält die Werte und schreibt sie mit `replace` in
+> die Adresse (`updateAddress`, dieselbe Funktion wie für die Reiter); ein anderer Link auf die Seite bringt seine
+> eigenen Filter mit. Die Filter der Alerts bleiben, während ein anderer Reiter offen ist. Unbekannte Zustände in der URL
+> filtern nichts. Tests: `query.test.ts` (neu), `AlertsView.svelte.spec.ts`, je ein E2E-Test in `fleet` und `alerts`
+> (tippen, neu laden, Link in der Navigation, anderer Reiter); mit dem alten Code rot. KONZEPT §17.
+- **Befund (Durchsicht der UI, 2026-12-23):** Logs und Security behalten ihre Filter in der URL, Flotte und Alerts
+  verlieren sie beim Neuladen; eine gefilterte Liste lässt sich nicht teilen.
+- **Ziel:** Suche, Gruppe, Zustand und Tag stehen in der URL. Es bleibt dabei: Listen, die der Browser ganz kennt
+  (Flotte, Alerts), filtern sofort; Abfragen beim Server (Logs, Security) starten mit „Suchen“.
+- **Abnahme:** Neuladen und geteilte Links zeigen dieselbe Liste; „Zurück“ verlässt die Seite; Tippen bleibt flüssig.
+- **Abhängig von:** V1.1-13
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

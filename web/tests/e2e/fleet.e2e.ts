@@ -124,6 +124,36 @@ test.describe('fleet overview (mocked API)', () => {
 		await expect(page.getByRole('table')).toBeVisible();
 	});
 
+	// V1.1-15: a filter survives a reload and can be shared, like in the logs.
+	test('keeps the filters in the URL', async ({ page }) => {
+		await mockApi(page, fleetApi);
+		await page.goto('/fleet');
+		const tiles = page.getByRole('article');
+		await expect(tiles).toHaveCount(3);
+
+		const search = page.getByLabel('Search');
+		await search.pressSequentially('web-0');
+		await expect(tiles).toHaveCount(2);
+		await expect(search).toHaveValue('web-0');
+		await expect(search).toBeFocused();
+		await expect(page).toHaveURL(/\/fleet\?q=web-0$/);
+		await page.getByLabel('Tag', { exact: true }).selectOption('env=prod');
+		await expect(page).toHaveURL(/\/fleet\?q=web-0&tag=env%3Dprod$/);
+		await page.reload();
+		await expect(tiles).toHaveCount(1);
+		await expect(search).toHaveValue('web-0');
+
+		// The way back to the whole fleet: its link in the navigation.
+		await page.getByRole('link', { name: 'Fleet', exact: true }).first().click();
+		await expect(page).toHaveURL(/\/fleet$/);
+		await expect(tiles).toHaveCount(3);
+		await expect(search).toHaveValue('');
+
+		// A state nobody knows (an edited link) filters nothing.
+		await page.goto('/fleet?status=evil');
+		await expect(tiles).toHaveCount(3);
+	});
+
 	// V1-27: an open alert raises its node, a handled one doesn't; the count is in the navigation.
 	test('raises a node by its open alerts', async ({ page }) => {
 		const alert = (nodeId: string, extra: object = {}) => ({

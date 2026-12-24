@@ -134,6 +134,30 @@ test.describe('alert page (mocked API)', () => {
 		);
 	});
 
+	// V1.1-15: the filters live in the URL and stay while another tab is open.
+	test('keeps the filters through a reload and another tab', async ({ page }) => {
+		await mockApi(page, {
+			...installed(true),
+			'AlertSilenceService/ListSilences': () => ({ json: {} }),
+			'AlertRuleService/ListAlertRules': () => ({ json: {} }),
+			'AlertService/ListAlerts': () => ({ json: { alerts } })
+		});
+		await page.goto('/alerts');
+		await expect(page.getByRole('article')).toHaveCount(2);
+		await page.getByLabel('Group').selectOption('g2');
+		await expect(page).toHaveURL(/\/alerts\?group=g2$/);
+		await page.reload();
+		await expect(page.getByRole('article')).toHaveCount(1);
+
+		await page.getByRole('tab', { name: 'Rules' }).click();
+		await expect(page).toHaveURL(/\/alerts\?group=g2&tab=rules$/);
+		await page.getByRole('tab', { name: 'Active' }).click();
+		await expect(page).toHaveURL(/\/alerts\?group=g2$/);
+		await expect(page.getByRole('article')).toHaveCount(1);
+		await page.goto('/alerts?state=evil');
+		await expect(page.getByRole('article')).toHaveCount(2);
+	});
+
 	test('explains the quiet state and is reachable from the navigation', async ({ page }) => {
 		await mockApi(page, {
 			...installed(true),

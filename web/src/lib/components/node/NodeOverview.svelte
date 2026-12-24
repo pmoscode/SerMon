@@ -74,7 +74,7 @@
 		<h2 id="findings-title" class="text-sm font-semibold">{m.node_findings_title()}</h2>
 		{#if findings === 0}
 			<p
-				class="flex items-center gap-2 rounded-lg border border-l-4 border-l-emerald-600 bg-card px-4 py-3 text-sm"
+				class="flex items-center gap-2 rounded-lg border border-l-4 border-l-ok-solid bg-card px-4 py-3 text-sm"
 			>
 				<CircleCheck class="size-4 text-ok" aria-hidden="true" />
 				{m.node_findings_none()}

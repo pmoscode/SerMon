@@ -38,10 +38,10 @@
 
 	const tone = $derived(
 		attention === 0
-			? 'border-l-emerald-600'
+			? 'border-l-ok-solid'
 			: worst === 'critical'
-				? 'border-l-red-600'
-				: 'border-l-amber-500'
+				? 'border-l-critical-solid'
+				: 'border-l-warning-solid'
 	);
 	const pill =
 		'inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-0.5 hover:bg-muted';

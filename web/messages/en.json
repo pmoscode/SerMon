@@ -1017,6 +1017,7 @@
 	"secdash_pick_user": "Show events of {user}",
 	"secdash_empty_user": "(empty)",
 	"secdash_table_title": "Events",
+	"secdash_overview_title": "Overview",
 	"secdash_count": "{count} events",
 	"secdash_count_more": "{count} events, more available",
 	"secdash_empty": "No events for this filter.",

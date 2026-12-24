@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Section from '#lib/components/layout/Section.svelte';
 	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
 	import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
 	import { resolve } from '$app/paths';
@@ -158,10 +159,10 @@
 	</div>
 {:else}
 	<div class="flex flex-col gap-8">
-		<UpdatesPause {pausedSince} onchange={load} />
+		<UpdatesPause part="notice" {pausedSince} onchange={load} />
 
-		<section aria-labelledby="updates-nodes" class="flex flex-col gap-3">
-			<h2 id="updates-nodes" class="text-lg font-medium">{m.updatespage_nodes()}</h2>
+		<!-- Nodes, rollouts and policies as sections; pausing belongs to the policies (V1.1-12). -->
+		<Section title={m.updatespage_nodes()} variant="plain">
 			<div class="flex flex-wrap gap-2" role="group" aria-label={m.updatespage_summary()}>
 				{#each filters as f (f.value)}
 					<button
@@ -227,18 +228,14 @@
 					</table>
 				</div>
 			{/if}
-		</section>
+		</Section>
 
-		<section aria-labelledby="updates-rollouts" class="flex flex-col gap-3">
-			<h2 id="updates-rollouts" class="text-lg font-medium">{m.updatespage_rollouts()}</h2>
+		<Section title={m.updatespage_rollouts()} variant="plain">
 			<RolloutList {rollouts} onchange={load} />
-		</section>
+		</Section>
 
-		<section aria-labelledby="updates-policies" class="flex flex-col gap-3">
-			<h2 id="updates-policies" class="flex items-center gap-1 text-lg font-medium">
-				{m.updatespage_policies()}
-				<HelpTip topic="concepts/update-policy" />
-			</h2>
+		<Section title={m.updatespage_policies()} topic="concepts/update-policy" variant="plain">
+			<UpdatesPause part="control" {pausedSince} onchange={load} />
 			{#if releases}
 				<p class="text-sm text-muted-foreground">{m.updatespage_releases({ list: releases })}</p>
 			{/if}
@@ -274,6 +271,6 @@
 					</li>
 				{/each}
 			</ul>
-		</section>
+		</Section>
 	</div>
 {/if}

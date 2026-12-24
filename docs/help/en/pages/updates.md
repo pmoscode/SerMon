@@ -22,7 +22,7 @@ skipped, runs the node hasn't begun are withdrawn; nodes updating right now fini
 
 ## Pause updates
 
-Admins pause all updates of the organization here, for instance when an account may be taken over: no rollout starts
+Admins pause all updates of the organization in the section **Update policies of the groups**, for instance when an account may be taken over: no rollout starts
 another node, waiting runs don't go to the nodes, updates, reboots and agent updates by hand are refused. Runs under
 way go to their end. The notice at the top shows everybody since when; **Resume updates** lifts it. Both are in the
 audit log.

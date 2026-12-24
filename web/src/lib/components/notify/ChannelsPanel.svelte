@@ -158,17 +158,25 @@
 								</span>
 							{/if}
 						</span>
-						<span class="flex flex-wrap gap-1">
+						<!-- Using the channel, then switching it off or removing it (V1.1-12). -->
+						<span class="flex flex-wrap items-center gap-1">
 							<Button size="sm" variant="outline" onclick={() => test(c)}>
 								{m.channel_test()}
 							</Button>
 							<Button size="sm" variant="ghost" onclick={() => (editing = c)}>
 								{m.channel_edit()}
 							</Button>
+							<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 							<Button size="sm" variant="ghost" disabled={busy} onclick={() => toggle(c)}>
 								{c.enabled ? m.channel_disable() : m.channel_enable()}
 							</Button>
-							<Button size="sm" variant="ghost" disabled={busy} onclick={() => remove(c)}>
+							<Button
+								size="sm"
+								variant="ghost"
+								class="text-destructive hover:text-destructive"
+								disabled={busy}
+								onclick={() => remove(c)}
+							>
 								{confirmDelete === c.id ? m.admin_delete_confirm() : m.admin_delete()}
 							</Button>
 						</span>

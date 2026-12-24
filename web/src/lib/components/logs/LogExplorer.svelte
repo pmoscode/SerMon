@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Section from '#lib/components/layout/Section.svelte';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import Radio from '@lucide/svelte/icons/radio';
@@ -117,42 +118,41 @@
 		onZoom={(from, to) => onFilter({ ...filter, from, to })}
 	/>
 
-	<div class="flex flex-col gap-2">
-		<div class="flex flex-wrap items-center gap-2">
-			<h2 class="text-lg font-medium">{m.logs_lines_title()}</h2>
+	<Section title={m.logs_lines_title()} variant="plain" landmark={false} class="gap-2">
+		{#snippet meta()}
 			{#if explorer.status === 'ready'}
 				<span class="text-sm text-muted-foreground">
 					{explorer.more ? m.logs_lines_count_more({ count }) : m.logs_lines_count({ count })}
 				</span>
 			{/if}
-			<div class="ml-auto flex flex-wrap gap-2">
-				<Button variant="ghost" size="sm" onclick={search} busy={explorer.status === 'loading'}>
-					<RefreshCw aria-hidden="true" />
-					{m.logs_refresh()}
-				</Button>
-				{#if explorer.live !== 'off'}
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={() => (explorer.paused ? explorer.resume() : explorer.pause())}
-					>
-						{#if explorer.paused}<Play aria-hidden="true" />{m.logs_live_resume()}{:else}<Pause
-								aria-hidden="true"
-							/>{m.logs_live_pause()}{/if}
-					</Button>
-				{/if}
+		{/snippet}
+		{#snippet actions()}
+			<Button variant="ghost" size="sm" onclick={search} busy={explorer.status === 'loading'}>
+				<RefreshCw aria-hidden="true" />
+				{m.logs_refresh()}
+			</Button>
+			{#if explorer.live !== 'off'}
 				<Button
-					variant={explorer.live === 'off' ? 'outline' : 'secondary'}
+					variant="outline"
 					size="sm"
-					aria-pressed={explorer.live !== 'off'}
-					onclick={toggleLive}
+					onclick={() => (explorer.paused ? explorer.resume() : explorer.pause())}
 				>
-					{#if explorer.live === 'off'}<Radio
+					{#if explorer.paused}<Play aria-hidden="true" />{m.logs_live_resume()}{:else}<Pause
 							aria-hidden="true"
-						/>{m.logs_live_start()}{:else}<Square aria-hidden="true" />{m.logs_live_stop()}{/if}
+						/>{m.logs_live_pause()}{/if}
 				</Button>
-			</div>
-		</div>
+			{/if}
+			<Button
+				variant={explorer.live === 'off' ? 'outline' : 'secondary'}
+				size="sm"
+				aria-pressed={explorer.live !== 'off'}
+				onclick={toggleLive}
+			>
+				{#if explorer.live === 'off'}<Radio aria-hidden="true" />{m.logs_live_start()}{:else}<Square
+						aria-hidden="true"
+					/>{m.logs_live_stop()}{/if}
+			</Button>
+		{/snippet}
 
 		<div aria-live="polite" class="flex flex-col gap-1 text-sm">
 			{#if liveText}<p class="text-muted-foreground">{liveText}</p>{/if}
@@ -220,7 +220,7 @@
 				<p class="text-sm text-muted-foreground">{m.logs_lines_limit({ count })}</p>
 			{/if}
 		{/if}
-	</div>
+	</Section>
 </div>
 
 <LogContextDialog

@@ -22,7 +22,7 @@
 	/**
 	 * Header of the node detail (KONZEPT §8.2, §16, V1-27): who it is, how it is and the key
 	 * figures at once; the system's details fold out. `actions` go to the right of the name,
-	 * `tags` below the details.
+	 * `tags` (tags, online windows) into columns of their own above the details (V1.1-12).
 	 */
 	let {
 		node,
@@ -109,8 +109,14 @@
 			</div>
 		</div>
 	{/if}
+	{#if tags}
+		<!-- What admins set on the node, each in its own column with its action (V1.1-12). -->
+		<div data-testid="node-settings" class="grid gap-4 border-t pt-3 sm:grid-cols-2">
+			{@render tags()}
+		</div>
+	{/if}
 	<div class="flex flex-col gap-3 border-t pt-3">
-		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+		<div>
 			<button
 				type="button"
 				class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -124,7 +130,6 @@
 				/>
 				{m.node_details()}
 			</button>
-			{@render tags?.()}
 		</div>
 		{#if details}
 			<dl

@@ -23,7 +23,7 @@ aktualisieren, laufen ohne Neustart zu Ende.
 
 ## Updates pausieren
 
-Admins pausieren hier alle Updates der Organisation, etwa bei einem Verdacht auf ein übernommenes Konto: Kein Rollout
+Admins pausieren im Abschnitt **Update-Policies der Gruppen** alle Updates der Organisation, etwa bei einem Verdacht auf ein übernommenes Konto: Kein Rollout
 startet mehr einen Node, wartende Läufe gehen nicht an die Nodes, Updates, Neustarts und Agent-Updates von Hand werden
 abgelehnt. Was schon läuft, geht zu Ende. Der Hinweis oben zeigt allen, seit wann pausiert ist; **Updates fortsetzen**
 hebt es auf. Beides steht im Audit-Log.

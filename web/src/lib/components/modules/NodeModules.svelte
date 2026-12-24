@@ -37,6 +37,7 @@
 		nodeId,
 		now,
 		chart,
+		toolbar,
 		refreshMs = REFRESH_SLOW
 	}: {
 		nodeId: string;
@@ -45,6 +46,8 @@
 		refreshMs?: number;
 		/** A chart of one metric; the node page has the chart component loaded already. */
 		chart?: Snippet<[metric: string, title: string, unit: Unit]>;
+		/** Above the modules, only when they have charts: the time range (V1.1-12). */
+		toolbar?: Snippet;
 	} = $props();
 
 	let data = $state.raw<GetNodeModulesResponse | undefined>(undefined);
@@ -185,6 +188,8 @@
 
 		{#if enabled.length === 0}
 			<p class="text-sm text-muted-foreground">{m.modules_node_none()}</p>
+		{:else if chart}
+			{@render toolbar?.()}
 		{/if}
 		{#each enabled as setting (setting.moduleId)}
 			{@const health = healthOf(setting.moduleId)}

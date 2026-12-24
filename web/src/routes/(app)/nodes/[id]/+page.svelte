@@ -100,19 +100,31 @@
 	});
 
 	/** The tabs with charts: they get the time range (V1-27). */
-	const CHART_TABS = new Set([
-		'overview',
-		'cpu',
-		'memory',
-		'disk',
-		'network',
-		'updates',
-		'modules'
-	]);
+	const CHART_TABS = new Set(['overview', 'cpu', 'memory', 'disk', 'network', 'updates']);
 
 	const id = $derived(nodeState.id);
 	const now = $derived(new Date(nodeState.updatedAt));
 </script>
+
+{#snippet rangeBar()}
+	<div class="flex flex-col gap-2">
+		<div class="flex flex-wrap items-center gap-2">
+			<TimeRangePicker />
+			<Button variant="outline" size="sm" onclick={checkUnusual}>
+				{m.unusual_title()}
+			</Button>
+			{#if anomalies.learningDay > 0}
+				<span class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground">
+					{m.anomaly_learning({ day: anomalies.learningDay })}
+					<HelpTip topic="concepts/anomalies" />
+				</span>
+			{/if}
+		</div>
+		{#if Unusual && checked}
+			<Unusual nodeId={id} range={checked} auto />
+		{/if}
+	</div>
+{/snippet}
 
 <svelte:head>
 	<title>{nodeState.node ? displayText(nodeState.node.hostname) : m.node_title()} · SerMon</title>
@@ -181,23 +193,7 @@
 
 			{#if CHART_TABS.has(tab)}
 				<!-- The time range of the charts, only where there are charts. -->
-				<div class="flex flex-col gap-2 pt-4">
-					<div class="flex flex-wrap items-center gap-2">
-						<TimeRangePicker />
-						<Button variant="outline" size="sm" onclick={checkUnusual}>
-							{m.unusual_title()}
-						</Button>
-						{#if anomalies.learningDay > 0}
-							<span class="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground">
-								{m.anomaly_learning({ day: anomalies.learningDay })}
-								<HelpTip topic="concepts/anomalies" />
-							</span>
-						{/if}
-					</div>
-					{#if Unusual && checked}
-						<Unusual nodeId={id} range={checked} auto />
-					{/if}
-				</div>
+				<div class="pt-4">{@render rangeBar()}</div>
 			{/if}
 
 			<Tabs.Content value="overview" class="pt-4">
@@ -320,7 +316,8 @@
 					{#await import('#lib/components/modules/NodeModules.svelte')}
 						<p role="status" class="text-muted-foreground">{m.loading()}</p>
 					{:then { default: NodeModules }}
-						<NodeModules nodeId={id} {now}>
+						<!-- The time range only once a module has charts (V1.1-12). -->
+						<NodeModules nodeId={id} {now} toolbar={rangeBar}>
 							{#snippet chart(metric: string, title: string, unit: Unit)}
 								<MetricChart nodeId={id} {title} {unit} height={140} queries={[{ metric }]} />
 							{/snippet}

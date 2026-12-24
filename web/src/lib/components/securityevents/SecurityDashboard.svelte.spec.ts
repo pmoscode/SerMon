@@ -161,6 +161,21 @@ describe('SecurityDashboard', () => {
 		);
 	});
 
+	it('groups figures and chart into the overview, the list into the events (V1.1-12)', async () => {
+		stubFleet();
+		stubOverview();
+		stubList(event({ user: 'alice' }));
+		show();
+		const overview = page.getByRole('region', { name: 'Overview' });
+		await expect.element(overview.getByRole('figure')).toBeVisible();
+		await expect.element(overview.getByText('42', { exact: true })).toBeVisible();
+		const events = page.getByRole('region', { name: 'Events' });
+		await expect.element(events.getByRole('button', { name: /CSV/ })).toBeVisible();
+		expect(overview.element().contains(events.element())).toBe(false);
+		const form = page.getByRole('form');
+		expect(form.element().contains(overview.element())).toBe(false);
+	});
+
 	it('asks the overview and the list for the range and filter', async () => {
 		stubFleet();
 		const overview = stubOverview();

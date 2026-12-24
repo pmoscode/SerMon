@@ -8,6 +8,9 @@ import { openAlerts } from './open.svelte.js';
 /** How often the list refreshes (the engine evaluates every 10 s). */
 export const REFRESH_INTERVAL = 15_000;
 
+/** How many alerts AcknowledgeAlerts takes in one call. */
+const MAX_KEYS = 200;
+
 /** The active alerts of the alert page and their refresh. */
 export class AlertsState {
 	alerts = $state<Alert[]>([]);
@@ -40,12 +43,20 @@ export class AlertsState {
 	}
 
 	/**
-	 * Acknowledges an alert (asking for the password where the server wants a step-up) and
-	 * reloads; returns the message of a failure, empty on success or a cancelled step-up.
+	 * Acknowledges alerts (asking for the password where the server wants a step-up) and reloads;
+	 * returns the message of a failure, empty on success or a cancelled step-up. Several go in one
+	 * call (V1.1-16): the channels hear of them together.
 	 */
-	async acknowledge(key: AlertKey): Promise<string> {
+	async acknowledge(keys: AlertKey[]): Promise<string> {
+		const { alerts } = alertingApi;
 		try {
-			await withStepUp(() => alertingApi.alerts.acknowledgeAlert({ key }));
+			if (keys.length === 1) await withStepUp(() => alerts.acknowledgeAlert({ key: keys[0] }));
+			else {
+				for (let i = 0; i < keys.length; i += MAX_KEYS) {
+					const part = keys.slice(i, i + MAX_KEYS);
+					await withStepUp(() => alerts.acknowledgeAlerts({ keys: part }));
+				}
+			}
 			await this.load();
 			return '';
 		} catch (error) {

@@ -7605,6 +7605,38 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
 - **Abnahme:** Neuladen und geteilte Links zeigen dieselbe Liste; „Zurück“ verlässt die Seite; Tippen bleibt flüssig.
 - **Abhängig von:** V1.1-13
 
+#### ☑ V1.1-16 – Alerts und Flotte kompakter, gesammelt quittieren · S/W · M · 🔒
+> Erledigt (2026-12-24):
+> - **Alerts:** `AlertCard` ist eine Zeile, `AlertBundle` (neu) fasst die Alerts einer Regel zusammen (`byRule`): Zahl,
+>   Hosts, jüngster Zeitpunkt; bis drei aufgeklappt, mehr eingeklappt, mit einem Filter immer offen. Ob es offen beginnt,
+>   entscheidet sich beim ersten Anzeigen, damit sich nichts beim Lesen schließt. Felder, die schon in der Dimension
+>   stehen, entfallen.
+> - **Gesammelt quittieren:** `AlertService.AcknowledgeAlerts` (1 bis 200 Schlüssel). Einzelaufrufe aus dem Browser hätten
+>   je Alert eine eigene Runde und damit eine eigene Nachricht erzeugt; jetzt ist es eine Runde, gruppiert nach der
+>   Policy (pro Node oder Sammelnachricht). Rechte, versiegelte Dimensionen und Step-up werden für alle geprüft, bevor
+>   sich etwas ändert; ein fremder Node ergibt `NotFound`. Beendete oder schon quittierte Alerts bleiben außen vor.
+>   Gespeichert wird einzeln: Eine Transaktion über viele Zeilen könnte sich mit dem Speichern der Engine verklemmen.
+>   Fällt die Datenbank dazwischen aus, erfahren die Kanäle, was gespeichert ist.
+> - **Flotte:** `FleetAttention` entfällt; auffällige Nodes stehen als Kachel vorn und nennen ihre offenen Alerts
+>   (`AlertNames`, auch in der Tabelle), die Gruppen zeigen die übrigen („2 von 3“). Die Filter stehen über beidem und
+>   springen beim Tippen nicht mehr. Das Lagebild nennt einen Alert, den mindestens drei Nodes gemeinsam haben
+>   (`commonCause`), mit Link. Die Regel „Enrollment-Token benutzt“ bleibt unverändert, sie ist ein Sicherheitshinweis.
+> - **Gemessen** (13 Nodes, 21 Alerts, 1440 px): Alert-Seite 984 px statt 4 900 px.
+> - **Tests:** `service_test.go` (eine Runde, Rechte, Step-up, Ausfall), `alert_integration_test.go` (zwei Alerts, eine
+>   Zustellung), Isolation und Step-up je RPC; `view.test.ts`, `attention.test.ts`, `AlertsView.svelte.spec.ts`,
+>   `FleetSituation.svelte.spec.ts`, E2E `alerts` und `fleet`. KONZEPT §16, Hilfe und Handbuch (DE/EN).
+- **Befund (Durchsicht der UI, 2026-12-23):**
+  1. **Alerts:** Jeder ist eine rund 200 px hohe Karte, 21 ergeben 4 900 px; 13 davon waren derselbe Hinweis
+     „Enrollment-Token benutzt“. Quittieren geht nur einzeln.
+  2. **Flotte:** Die Zahl der Befunde steht dreimal oben, auffällige Nodes stehen doppelt da (Liste und Kachel), die
+     CPU-Kurve steht unbeschriftet neben „Uptime“.
+  3. **Neue Nodes** stehen sofort auf „Warnung“, weil ihr Enrollment einen Alert auslöst.
+- **Ziel:** Eine Zeile je Alert, gebündelt nach Regel, ein Bündel in einem Schritt quittieren; jeder Node einmal, mit dem
+  Grund auf der Kachel. Die Regel zum Enrollment-Token bleibt, nur die Anzeige bündelt.
+- **Abnahme:** Ein Bündel mit 13 Alerts ist eine Zeile und mit einem Klick (und einem Step-up) quittiert; ein Alert ohne
+  Recht verhindert alles; kein Node doppelt; axe grün, Budget eingehalten.
+- **Abhängig von:** V1.1-15
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

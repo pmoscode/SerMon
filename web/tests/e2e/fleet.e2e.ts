@@ -67,20 +67,23 @@ test.describe('fleet overview (mocked API)', () => {
 		const tiles = page.getByRole('article');
 		await expect(tiles).toHaveCount(3);
 		await expect(tiles.filter({ hasText: 'web-02' })).toContainText('Critical');
-		// V1-27: the situation first, then what needs attention and why, then the nodes by group.
+		// V1-27, V1.1-16: the situation first, then what needs attention, then the others by group –
+		// each node once, the findings counted once.
 		await expect(page.getByRole('heading', { name: 'Nodes with findings: 2' })).toBeVisible();
-		const attention = page.getByTestId('fleet-attention');
+		const attention = page.getByRole('region', { name: 'Needs attention' }).getByRole('article');
 		await expect(attention).toHaveCount(2);
-		await expect(attention.first()).toContainText(/web-02[\s\S]*CPU\s*93\s?%/);
+		await expect(attention.first()).toContainText(/web-02[\s\S]*web ·[\s\S]*CPU\s*93\s?%/);
 		await expect(attention.nth(1)).toContainText(/db-01[\s\S]*Last seen 10 minutes ago/);
-		await expect(page.getByRole('heading', { name: /^db \(1\)/ })).toBeVisible();
-		await page.getByRole('button', { name: /^db/ }).click();
+		await expect(page.getByRole('link', { name: 'web-02' })).toHaveCount(1);
+		// The group of the healthy one says that another of its nodes stands above.
+		await expect(page.getByRole('heading', { name: /^web \(1 of 2\)/ })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /^db \(/ })).toHaveCount(0);
+		await page.getByRole('button', { name: /^web/ }).click();
 		await expect(tiles).toHaveCount(2);
-		await page.getByRole('button', { name: /^db/ }).click();
+		await page.getByRole('button', { name: /^web/ }).click();
 		await expect(tiles).toHaveCount(3);
-		await expect(page.getByRole('article').filter({ hasText: 'db-01' })).toContainText(
-			'Last seen 10 minutes ago'
-		);
+		// The curve next to the uptime says what it is.
+		await expect(tiles.filter({ hasText: 'web-01' })).toContainText('CPU 15 min');
 		await page.screenshot({ path: 'test-results/fleet-tiles.png', fullPage: true });
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
@@ -103,8 +106,8 @@ test.describe('fleet overview (mocked API)', () => {
 		await page.getByLabel('Tag', { exact: true }).selectOption('env=prod');
 		await expect(tiles).toHaveCount(1);
 		await expect(tiles.first()).toContainText('web-01');
-		// A filter hides the list of what needs attention: the nodes shown are what was asked for.
-		await expect(page.getByTestId('fleet-attention')).toHaveCount(0);
+		// With a filter there is one list: the nodes shown are what was asked for.
+		await expect(page.getByRole('region', { name: 'Needs attention' })).toHaveCount(0);
 		await page.getByLabel('Tag', { exact: true }).selectOption('role=web');
 		await expect(tiles).toHaveCount(2);
 		await page.getByLabel('Tag', { exact: true }).selectOption('');
@@ -171,13 +174,42 @@ test.describe('fleet overview (mocked API)', () => {
 		await page.goto('/fleet');
 
 		await expect(page.getByRole('article').filter({ hasText: 'web-01' })).toContainText('Critical');
-		await expect(page.getByTestId('fleet-attention').first()).toContainText(
-			/web-01[\s\S]*SSH brute force/
-		);
+		const attention = page.getByRole('region', { name: 'Needs attention' }).getByRole('article');
+		await expect(attention.filter({ hasText: 'web-01' })).toContainText('SSH brute force');
+		// web-02 is critical by its CPU; its muted alert is no reason.
+		await expect(attention.filter({ hasText: 'web-02' })).not.toContainText('SSH brute force');
 		await expect(page.getByRole('link', { name: 'Open alerts: 1' })).toBeVisible();
 		await expect(page.getByRole('link', { name: /^Alerts\s*1\s+open alerts$/ })).toBeVisible();
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 		await expectNoSideScroll(page);
+
+		// The table names the reason next to the state.
+		await page.getByRole('button', { name: 'Table' }).click();
+		await expect(page.getByRole('row').filter({ hasText: 'web-01' })).toContainText(
+			/Critical\s*SSH brute force/
+		);
+	});
+
+	// V1.1-16: after a rollout every new node has the same finding; the situation says it once.
+	test('names a finding many nodes share and leads to its alerts', async ({ page }) => {
+		const alerts = nodes.map((n) => ({
+			key: { ruleId: 'security.enrollment.token_used', nodeId: n.nodeId, dimension: '' },
+			state: 'ALERT_STATE_WARNING',
+			ruleName: { de: 'Enrollment-Token benutzt', en: 'Enrollment token used' },
+			hostname: n.hostname,
+			groupId: n.groupId,
+			groupName: n.groupName
+		}));
+		await mockApi(page, {
+			...fleetApi,
+			'AlertSilenceService/ListSilences': () => ({ json: {} }),
+			'AlertRuleService/ListAlertRules': () => ({ json: {} }),
+			'AlertService/ListAlerts': () => ({ json: { alerts } })
+		});
+		await page.goto('/fleet');
+		await page.getByRole('link', { name: 'Enrollment token used: 3 nodes' }).click();
+		await expect(page).toHaveURL(/\/alerts\?q=Enrollment\+token\+used$/);
+		await expect(page.getByRole('article')).toHaveCount(3);
 	});
 
 	test('explains the empty fleet', async ({ page }) => {

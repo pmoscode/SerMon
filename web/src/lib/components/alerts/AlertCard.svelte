@@ -12,9 +12,11 @@
 	import {
 		alertValue,
 		dimensionText,
+		edge,
 		fieldLabel,
 		fieldValue,
 		ruleName,
+		shownFields,
 		unverifiedSource
 	} from '#lib/alerts/view.js';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
@@ -23,6 +25,7 @@
 	import { formatAgo } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { alertLogsQuery } from '#lib/logs/link.js';
+	import { displayText } from '#lib/logs/text.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import AlertStateBadge from './AlertStateBadge.svelte';
 	import AlertTimeline from './AlertTimeline.svelte';
@@ -30,17 +33,20 @@
 	import type { RuleHelp } from '#lib/alerts/rulehelp.js';
 
 	/**
-	 * One alert with its state, values and actions. Host names, dimensions and fields come from
-	 * the monitored hosts: they are shown as text only (no {@html}).
+	 * One alert as a row (V1.1-16) with its state, values and actions. Host names, dimensions and
+	 * fields come from the monitored hosts: they are shown as text only (no {@html}).
 	 */
 	let {
 		alert,
 		now,
 		onAcknowledge,
 		onSilence,
-		help
+		help,
+		bundled = false
 	}: {
 		alert: Alert;
+		/** Below its rule (AlertBundle): the row is about the host. */
+		bundled?: boolean;
 		/** The help of the alert's rule (V1-29), when the rules are loaded. */
 		help?: RuleHelp;
 		now: Date;
@@ -59,8 +65,7 @@
 	/** When it began to fire; pending alerts by their start. */
 	const fired = $derived(alert.fireTime ? timestampDate(alert.fireTime) : since);
 	const unverified = $derived(unverifiedSource(alert.fields));
-	// The source is the note below, not another field.
-	const fields = $derived(Object.entries(alert.fields).filter(([name]) => name !== 'source'));
+	const fields = $derived(shownFields(alert));
 	const historyId = $derived(
 		`history-${alert.key?.ruleId}-${alert.key?.nodeId}-${alert.key?.dimension}`.replace(
 			/[^A-Za-z0-9_-]/g,
@@ -75,36 +80,42 @@
 	}
 </script>
 
+{#snippet place()}
+	<a
+		class="font-medium text-foreground underline-offset-4 hover:underline"
+		href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}
+	>
+		{displayText(alert.hostname)}
+	</a>
+{/snippet}
+
 <article
-	class="rounded-lg border bg-card p-4 text-card-foreground"
+	class="flex flex-wrap items-start gap-x-3 gap-y-1.5 border-l-4 px-3 py-2.5 {edge(alert.state)}"
 	aria-label={`${name} – ${alert.hostname}`}
 >
-	<div class="flex flex-wrap items-start gap-x-3 gap-y-2">
-		<AlertStateBadge state={alert.state} class="mt-0.5" />
-		<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+	<AlertStateBadge state={alert.state} class="mt-0.5 w-full shrink-0 sm:w-20" />
+	<div class="flex min-w-56 flex-1 flex-col gap-0.5 text-sm">
+		<div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground">
 			<!-- Below the sections of the list (V1-27); the rule's help next to its name (V1-29). -->
-			<h3 class="flex items-start gap-1 font-medium break-words">
-				<span>{name}</span>
-				{#if help}<RuleHelpTip {name} {help} />{/if}
-			</h3>
-			<p class="text-sm text-muted-foreground">
-				{m.alert_on()}
-				<a
-					class="text-foreground underline-offset-4 hover:underline"
-					href={resolve('/(app)/nodes/[id]', { id: alert.key?.nodeId ?? '' })}
-				>
-					{alert.hostname}
-				</a>
-				· {alert.groupName}
-				{#if dimension}
-					· <span class="break-all">{dimension}</span>
-				{/if}
-			</p>
-		</div>
-		<div class="flex flex-wrap items-center gap-2">
+			{#if bundled}
+				<h4>
+					<span class="sr-only">{name} {m.alert_on()}</span>
+					{@render place()}
+				</h4>
+			{:else}
+				<h3 class="flex items-center gap-0.5 font-medium break-words text-foreground">
+					<span>{name}</span>
+					{#if help}<RuleHelpTip {name} {help} />{/if}
+				</h3>
+				<span>{m.alert_on()} {@render place()}</span>
+			{/if}
+			<span>· {alert.groupName}</span>
+			{#if dimension}
+				<span class="break-all">· {dimension}</span>
+			{/if}
 			{#if alert.muted}
 				<span
-					class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs"
+					class="inline-flex items-center gap-1 rounded-md border px-1.5 text-xs"
 					title={m.alert_muted_hint()}
 				>
 					<BellOff class="size-3.5" aria-hidden="true" />
@@ -114,7 +125,7 @@
 			{/if}
 			{#if alert.flapping}
 				<span
-					class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs"
+					class="inline-flex items-center gap-1 rounded-md border px-1.5 text-xs"
 					title={m.alert_flapping_hint()}
 				>
 					<Repeat class="size-3.5" aria-hidden="true" />
@@ -123,46 +134,53 @@
 				</span>
 			{/if}
 		</div>
+
+		<dl class="flex flex-wrap gap-x-4 gap-y-0.5">
+			<div class="flex gap-1">
+				<dt class="text-muted-foreground">{m.alert_value()}</dt>
+				<dd class="tabular-nums">{alertValue(alert.unit, alert.value, localeState.current)}</dd>
+			</div>
+			{#if since}
+				<div class="flex gap-1">
+					<dt class="text-muted-foreground">{m.alert_since()}</dt>
+					<dd>
+						<time datetime={since.toISOString()}>{formatAgo(since, now, localeState.current)}</time>
+					</dd>
+				</div>
+			{/if}
+			{#each fields as [field, value] (field)}
+				<div class="flex gap-1">
+					<dt class="shrink-0 text-muted-foreground">{fieldLabel(field)}</dt>
+					<dd class="break-all">{fieldValue(field, value, localeState.current)}</dd>
+				</div>
+			{/each}
+		</dl>
+
+		{#if unverified}
+			<p role="note" class="inline-flex items-center gap-1 text-warning">
+				<ShieldAlert class="size-4 shrink-0" aria-hidden="true" />
+				{m.alert_source_unverified_note()}
+				<HelpTip topic="concepts/unverified-source" />
+			</p>
+		{/if}
+
+		{#if alert.acknowledgedBy}
+			<p class="inline-flex items-center gap-1 text-muted-foreground">
+				<CheckCheck class="size-4 shrink-0" aria-hidden="true" />
+				{m.alert_acknowledged({
+					name: alert.acknowledgedBy,
+					ago: alert.acknowledgeTime
+						? formatAgo(timestampDate(alert.acknowledgeTime), now, localeState.current)
+						: ''
+				})}
+			</p>
+		{/if}
+		{#if error}
+			<p role="alert" class="text-destructive">{error}</p>
+		{/if}
 	</div>
 
-	<dl
-		class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr_auto_1fr]"
-	>
-		<dt class="text-muted-foreground">{m.alert_value()}</dt>
-		<dd class="tabular-nums">{alertValue(alert.unit, alert.value, localeState.current)}</dd>
-		{#if since}
-			<dt class="text-muted-foreground">{m.alert_since()}</dt>
-			<dd>
-				<time datetime={since.toISOString()}>{formatAgo(since, now, localeState.current)}</time>
-			</dd>
-		{/if}
-		{#each fields as [field, value] (field)}
-			<dt class="text-muted-foreground">{fieldLabel(field)}</dt>
-			<dd class="break-all">{fieldValue(field, value, localeState.current)}</dd>
-		{/each}
-	</dl>
-
-	{#if unverified}
-		<p role="note" class="mt-2 inline-flex items-center gap-1 text-sm text-warning">
-			<ShieldAlert class="size-4 shrink-0" aria-hidden="true" />
-			{m.alert_source_unverified_note()}
-			<HelpTip topic="concepts/unverified-source" />
-		</p>
-	{/if}
-
-	{#if alert.acknowledgedBy}
-		<p class="mt-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
-			<CheckCheck class="size-4" aria-hidden="true" />
-			{m.alert_acknowledged({
-				name: alert.acknowledgedBy,
-				ago: alert.acknowledgeTime
-					? formatAgo(timestampDate(alert.acknowledgeTime), now, localeState.current)
-					: ''
-			})}
-		</p>
-	{/if}
-
-	<div class="mt-3 flex flex-wrap items-center gap-2">
+	<div class="flex flex-wrap items-center sm:gap-1">
 		{#if alert.canAcknowledge}
 			<Button
 				variant="outline"
@@ -178,6 +196,7 @@
 			<Button
 				size="sm"
 				variant="ghost"
+				class="max-sm:px-1.5"
 				onclick={() => onSilence(alert)}
 				aria-label={m.alert_silence_label({ rule: name, host: alert.hostname })}
 			>
@@ -188,6 +207,7 @@
 		<Button
 			size="sm"
 			variant="ghost"
+			class="max-sm:px-1.5"
 			aria-expanded={open}
 			aria-controls={historyId}
 			aria-label={m.alert_details_label({ rule: name, host: alert.hostname })}
@@ -196,14 +216,11 @@
 			{m.alert_details()}
 			<ChevronDown class={['transition-transform', open && 'rotate-180']} aria-hidden="true" />
 		</Button>
-		{#if error}
-			<p role="alert" class="text-sm text-destructive">{error}</p>
-		{/if}
 	</div>
 
-	<div id={historyId}>
+	<div id={historyId} class={['basis-full', !open && 'hidden']}>
 		{#if open}
-			<div class="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+			<div class="flex flex-wrap items-center gap-2 border-t pt-3">
 				<Button
 					size="sm"
 					variant="outline"

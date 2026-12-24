@@ -128,6 +128,25 @@ func (h *AlertHandler) AcknowledgeAlert(ctx context.Context, req *connect.Reques
 	return connect.NewResponse(&webv1.AcknowledgeAlertResponse{}), nil
 }
 
+// AcknowledgeAlerts acknowledges several firing alerts in one step (V1.1-16).
+func (h *AlertHandler) AcknowledgeAlerts(ctx context.Context, req *connect.Request[webv1.AcknowledgeAlertsRequest]) (*connect.Response[webv1.AcknowledgeAlertsResponse], error) {
+	c, err := callerFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
+	keys := make([]alert.Key, len(req.Msg.GetKeys()))
+	for i, k := range req.Msg.GetKeys() {
+		if keys[i], err = keyOf(k); err != nil {
+			return nil, err
+		}
+	}
+	n, err := h.svc.AcknowledgeAll(ctx, c, keys)
+	if err != nil {
+		return nil, h.fail(ctx, "acknowledge alerts", err)
+	}
+	return connect.NewResponse(&webv1.AcknowledgeAlertsResponse{Acknowledged: int32(n)}), nil //nolint:gosec // G115: at most 200 keys
+}
+
 func (h *AlertHandler) fail(ctx context.Context, op string, err error) error {
 	switch {
 	case errors.Is(err, access.ErrForbidden):

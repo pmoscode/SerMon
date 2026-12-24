@@ -4,6 +4,7 @@ import { AlertSchema, AlertState, type Alert } from '#lib/api/gen/sermon/web/v1/
 import { formatBytes, formatDuration, formatPercent } from '#lib/format/format.js';
 import {
 	alertValue,
+	byRule,
 	countAlerts,
 	fieldLabel,
 	fieldValue,
@@ -13,6 +14,7 @@ import {
 	kindOf,
 	ruleName,
 	sectionOf,
+	shownFields,
 	unverifiedSource
 } from './view.js';
 
@@ -123,5 +125,36 @@ describe('alert sections', () => {
 			['handled', 1],
 			['pending', 1]
 		]);
+	});
+});
+
+// V1.1-16: 13 times the same finding is one line, not 13 cards.
+describe('alerts by rule', () => {
+	it('bundles the alerts of a rule where its first one stands', () => {
+		const memory = { ruleId: 'system.memory.usage_high', nodeId: 'n1', dimension: '' };
+		const cpu = [alert({}), alert({ hostname: 'web-02' }), alert({ hostname: 'web-03' })];
+		const mem = alert({ key: memory });
+		const bundles = byRule([cpu[0], mem, cpu[1], cpu[2]]);
+		expect(bundles.map((b) => b.ruleId)).toEqual([
+			'system.cpu.usage_high',
+			'system.memory.usage_high'
+		]);
+		expect(bundles[0].alerts).toEqual(cpu);
+		expect(bundles[1].alerts).toEqual([mem]);
+		expect(byRule([])).toEqual([]);
+	});
+
+	it('leaves out fields the dimension or the note tells already', () => {
+		const a = alert({
+			dimensionLabels: { ip: '192.0.2.7' },
+			fields: { ip: '192.0.2.7', user: 'root', source: 'unverified', port: '22' }
+		});
+		expect(shownFields(a)).toEqual([
+			['user', 'root'],
+			['port', '22']
+		]);
+		// Another value under the same name is news.
+		const b = alert({ dimensionLabels: { ip: '192.0.2.7' }, fields: { ip: '192.0.2.8' } });
+		expect(shownFields(b)).toEqual([['ip', '192.0.2.8']]);
 	});
 });

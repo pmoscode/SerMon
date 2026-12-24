@@ -771,6 +771,98 @@ func (*AcknowledgeAlertResponse) Descriptor() ([]byte, []int) {
 	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{8}
 }
 
+// AcknowledgeAlertsRequest names the instances.
+type AcknowledgeAlertsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// keys of the instances.
+	Keys          []*AlertKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcknowledgeAlertsRequest) Reset() {
+	*x = AcknowledgeAlertsRequest{}
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcknowledgeAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcknowledgeAlertsRequest) ProtoMessage() {}
+
+func (x *AcknowledgeAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcknowledgeAlertsRequest.ProtoReflect.Descriptor instead.
+func (*AcknowledgeAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *AcknowledgeAlertsRequest) GetKeys() []*AlertKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+// AcknowledgeAlertsResponse is the result.
+type AcknowledgeAlertsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// acknowledged is how many alerts are acknowledged now by this call.
+	Acknowledged  int32 `protobuf:"varint,1,opt,name=acknowledged,proto3" json:"acknowledged,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcknowledgeAlertsResponse) Reset() {
+	*x = AcknowledgeAlertsResponse{}
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcknowledgeAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcknowledgeAlertsResponse) ProtoMessage() {}
+
+func (x *AcknowledgeAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcknowledgeAlertsResponse.ProtoReflect.Descriptor instead.
+func (*AcknowledgeAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *AcknowledgeAlertsResponse) GetAcknowledged() int32 {
+	if x != nil {
+		return x.Acknowledged
+	}
+	return 0
+}
+
 // GetAlertStatisticsRequest is the range.
 type GetAlertStatisticsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -782,7 +874,7 @@ type GetAlertStatisticsRequest struct {
 
 func (x *GetAlertStatisticsRequest) Reset() {
 	*x = GetAlertStatisticsRequest{}
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[9]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +886,7 @@ func (x *GetAlertStatisticsRequest) String() string {
 func (*GetAlertStatisticsRequest) ProtoMessage() {}
 
 func (x *GetAlertStatisticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[9]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +899,7 @@ func (x *GetAlertStatisticsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAlertStatisticsRequest.ProtoReflect.Descriptor instead.
 func (*GetAlertStatisticsRequest) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{9}
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetAlertStatisticsRequest) GetDays() int32 {
@@ -843,7 +935,7 @@ type AlertFigures struct {
 
 func (x *AlertFigures) Reset() {
 	*x = AlertFigures{}
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[10]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -855,7 +947,7 @@ func (x *AlertFigures) String() string {
 func (*AlertFigures) ProtoMessage() {}
 
 func (x *AlertFigures) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[10]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -868,7 +960,7 @@ func (x *AlertFigures) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlertFigures.ProtoReflect.Descriptor instead.
 func (*AlertFigures) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{10}
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AlertFigures) GetFirings() uint32 {
@@ -946,7 +1038,7 @@ type RuleStatistics struct {
 
 func (x *RuleStatistics) Reset() {
 	*x = RuleStatistics{}
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[11]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -958,7 +1050,7 @@ func (x *RuleStatistics) String() string {
 func (*RuleStatistics) ProtoMessage() {}
 
 func (x *RuleStatistics) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[11]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -971,7 +1063,7 @@ func (x *RuleStatistics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuleStatistics.ProtoReflect.Descriptor instead.
 func (*RuleStatistics) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{11}
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RuleStatistics) GetRuleId() string {
@@ -1029,7 +1121,7 @@ type GetAlertStatisticsResponse struct {
 
 func (x *GetAlertStatisticsResponse) Reset() {
 	*x = GetAlertStatisticsResponse{}
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[12]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1133,7 @@ func (x *GetAlertStatisticsResponse) String() string {
 func (*GetAlertStatisticsResponse) ProtoMessage() {}
 
 func (x *GetAlertStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sermon_web_v1_alert_proto_msgTypes[12]
+	mi := &file_sermon_web_v1_alert_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1146,7 @@ func (x *GetAlertStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAlertStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*GetAlertStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{12}
+	return file_sermon_web_v1_alert_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetAlertStatisticsResponse) GetFrom() *timestamppb.Timestamp {
@@ -1151,7 +1243,11 @@ const file_sermon_web_v1_alert_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2 .sermon.web.v1.AlertHistoryEntryR\aentries\"L\n" +
 	"\x17AcknowledgeAlertRequest\x121\n" +
 	"\x03key\x18\x01 \x01(\v2\x17.sermon.web.v1.AlertKeyB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\x1a\n" +
-	"\x18AcknowledgeAlertResponse\":\n" +
+	"\x18AcknowledgeAlertResponse\"T\n" +
+	"\x18AcknowledgeAlertsRequest\x128\n" +
+	"\x04keys\x18\x01 \x03(\v2\x17.sermon.web.v1.AlertKeyB\v\xbaH\b\x92\x01\x05\b\x01\x10\xc8\x01R\x04keys\"?\n" +
+	"\x19AcknowledgeAlertsResponse\x12\"\n" +
+	"\facknowledged\x18\x01 \x01(\x05R\facknowledged\":\n" +
 	"\x19GetAlertStatisticsRequest\x12\x1d\n" +
 	"\x04days\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x040\a0\x1eR\x04days\"\x9e\x02\n" +
 	"\fAlertFigures\x12\x18\n" +
@@ -1191,12 +1287,13 @@ const file_sermon_web_v1_alert_proto_rawDesc = "" +
 	" ALERT_HISTORY_KIND_STATE_CHANGED\x10\x01\x12#\n" +
 	"\x1fALERT_HISTORY_KIND_ACKNOWLEDGED\x10\x02\x12'\n" +
 	"#ALERT_HISTORY_KIND_FLAPPING_STARTED\x10\x03\x12'\n" +
-	"#ALERT_HISTORY_KIND_FLAPPING_STOPPED\x10\x042\xa2\x03\n" +
+	"#ALERT_HISTORY_KIND_FLAPPING_STOPPED\x10\x042\x8a\x04\n" +
 	"\fAlertService\x12V\n" +
 	"\n" +
 	"ListAlerts\x12 .sermon.web.v1.ListAlertsRequest\x1a!.sermon.web.v1.ListAlertsResponse\"\x03\x90\x02\x01\x12e\n" +
 	"\x0fGetAlertHistory\x12%.sermon.web.v1.GetAlertHistoryRequest\x1a&.sermon.web.v1.GetAlertHistoryResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\x10AcknowledgeAlert\x12&.sermon.web.v1.AcknowledgeAlertRequest\x1a'.sermon.web.v1.AcknowledgeAlertResponse\x12n\n" +
+	"\x10AcknowledgeAlert\x12&.sermon.web.v1.AcknowledgeAlertRequest\x1a'.sermon.web.v1.AcknowledgeAlertResponse\x12f\n" +
+	"\x11AcknowledgeAlerts\x12'.sermon.web.v1.AcknowledgeAlertsRequest\x1a(.sermon.web.v1.AcknowledgeAlertsResponse\x12n\n" +
 	"\x12GetAlertStatistics\x12(.sermon.web.v1.GetAlertStatisticsRequest\x1a).sermon.web.v1.GetAlertStatisticsResponse\"\x03\x90\x02\x01B\xb9\x01\n" +
 	"\x11com.sermon.web.v1B\n" +
 	"AlertProtoP\x01ZBgithub.com/pmoscode/SerMon/server/internal/gen/sermon/web/v1;webv1\xa2\x02\x03SWX\xaa\x02\rSermon.Web.V1\xca\x02\rSermon\\Web\\V1\xe2\x02\x19Sermon\\Web\\V1\\GPBMetadata\xea\x02\x0fSermon::Web::V1b\x06proto3"
@@ -1214,7 +1311,7 @@ func file_sermon_web_v1_alert_proto_rawDescGZIP() []byte {
 }
 
 var file_sermon_web_v1_alert_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_sermon_web_v1_alert_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_sermon_web_v1_alert_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_sermon_web_v1_alert_proto_goTypes = []any{
 	(AlertState)(0),                    // 0: sermon.web.v1.AlertState
 	(AlertHistoryKind)(0),              // 1: sermon.web.v1.AlertHistoryKind
@@ -1227,60 +1324,65 @@ var file_sermon_web_v1_alert_proto_goTypes = []any{
 	(*GetAlertHistoryResponse)(nil),    // 8: sermon.web.v1.GetAlertHistoryResponse
 	(*AcknowledgeAlertRequest)(nil),    // 9: sermon.web.v1.AcknowledgeAlertRequest
 	(*AcknowledgeAlertResponse)(nil),   // 10: sermon.web.v1.AcknowledgeAlertResponse
-	(*GetAlertStatisticsRequest)(nil),  // 11: sermon.web.v1.GetAlertStatisticsRequest
-	(*AlertFigures)(nil),               // 12: sermon.web.v1.AlertFigures
-	(*RuleStatistics)(nil),             // 13: sermon.web.v1.RuleStatistics
-	(*GetAlertStatisticsResponse)(nil), // 14: sermon.web.v1.GetAlertStatisticsResponse
-	nil,                                // 15: sermon.web.v1.Alert.LabelsEntry
-	nil,                                // 16: sermon.web.v1.Alert.DimensionLabelsEntry
-	nil,                                // 17: sermon.web.v1.Alert.FieldsEntry
-	nil,                                // 18: sermon.web.v1.AlertHistoryEntry.FieldsEntry
-	nil,                                // 19: sermon.web.v1.RuleStatistics.LabelsEntry
-	(*LocalizedText)(nil),              // 20: sermon.web.v1.LocalizedText
-	(*timestamppb.Timestamp)(nil),      // 21: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),        // 22: google.protobuf.Duration
+	(*AcknowledgeAlertsRequest)(nil),   // 11: sermon.web.v1.AcknowledgeAlertsRequest
+	(*AcknowledgeAlertsResponse)(nil),  // 12: sermon.web.v1.AcknowledgeAlertsResponse
+	(*GetAlertStatisticsRequest)(nil),  // 13: sermon.web.v1.GetAlertStatisticsRequest
+	(*AlertFigures)(nil),               // 14: sermon.web.v1.AlertFigures
+	(*RuleStatistics)(nil),             // 15: sermon.web.v1.RuleStatistics
+	(*GetAlertStatisticsResponse)(nil), // 16: sermon.web.v1.GetAlertStatisticsResponse
+	nil,                                // 17: sermon.web.v1.Alert.LabelsEntry
+	nil,                                // 18: sermon.web.v1.Alert.DimensionLabelsEntry
+	nil,                                // 19: sermon.web.v1.Alert.FieldsEntry
+	nil,                                // 20: sermon.web.v1.AlertHistoryEntry.FieldsEntry
+	nil,                                // 21: sermon.web.v1.RuleStatistics.LabelsEntry
+	(*LocalizedText)(nil),              // 22: sermon.web.v1.LocalizedText
+	(*timestamppb.Timestamp)(nil),      // 23: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),        // 24: google.protobuf.Duration
 }
 var file_sermon_web_v1_alert_proto_depIdxs = []int32{
 	2,  // 0: sermon.web.v1.Alert.key:type_name -> sermon.web.v1.AlertKey
 	0,  // 1: sermon.web.v1.Alert.state:type_name -> sermon.web.v1.AlertState
-	20, // 2: sermon.web.v1.Alert.rule_name:type_name -> sermon.web.v1.LocalizedText
-	15, // 3: sermon.web.v1.Alert.labels:type_name -> sermon.web.v1.Alert.LabelsEntry
-	16, // 4: sermon.web.v1.Alert.dimension_labels:type_name -> sermon.web.v1.Alert.DimensionLabelsEntry
-	21, // 5: sermon.web.v1.Alert.since:type_name -> google.protobuf.Timestamp
-	21, // 6: sermon.web.v1.Alert.fire_time:type_name -> google.protobuf.Timestamp
-	21, // 7: sermon.web.v1.Alert.acknowledge_time:type_name -> google.protobuf.Timestamp
-	17, // 8: sermon.web.v1.Alert.fields:type_name -> sermon.web.v1.Alert.FieldsEntry
+	22, // 2: sermon.web.v1.Alert.rule_name:type_name -> sermon.web.v1.LocalizedText
+	17, // 3: sermon.web.v1.Alert.labels:type_name -> sermon.web.v1.Alert.LabelsEntry
+	18, // 4: sermon.web.v1.Alert.dimension_labels:type_name -> sermon.web.v1.Alert.DimensionLabelsEntry
+	23, // 5: sermon.web.v1.Alert.since:type_name -> google.protobuf.Timestamp
+	23, // 6: sermon.web.v1.Alert.fire_time:type_name -> google.protobuf.Timestamp
+	23, // 7: sermon.web.v1.Alert.acknowledge_time:type_name -> google.protobuf.Timestamp
+	19, // 8: sermon.web.v1.Alert.fields:type_name -> sermon.web.v1.Alert.FieldsEntry
 	1,  // 9: sermon.web.v1.AlertHistoryEntry.kind:type_name -> sermon.web.v1.AlertHistoryKind
 	0,  // 10: sermon.web.v1.AlertHistoryEntry.from:type_name -> sermon.web.v1.AlertState
 	0,  // 11: sermon.web.v1.AlertHistoryEntry.to:type_name -> sermon.web.v1.AlertState
-	21, // 12: sermon.web.v1.AlertHistoryEntry.time:type_name -> google.protobuf.Timestamp
-	18, // 13: sermon.web.v1.AlertHistoryEntry.fields:type_name -> sermon.web.v1.AlertHistoryEntry.FieldsEntry
+	23, // 12: sermon.web.v1.AlertHistoryEntry.time:type_name -> google.protobuf.Timestamp
+	20, // 13: sermon.web.v1.AlertHistoryEntry.fields:type_name -> sermon.web.v1.AlertHistoryEntry.FieldsEntry
 	3,  // 14: sermon.web.v1.ListAlertsResponse.alerts:type_name -> sermon.web.v1.Alert
 	2,  // 15: sermon.web.v1.GetAlertHistoryRequest.key:type_name -> sermon.web.v1.AlertKey
 	4,  // 16: sermon.web.v1.GetAlertHistoryResponse.entries:type_name -> sermon.web.v1.AlertHistoryEntry
 	2,  // 17: sermon.web.v1.AcknowledgeAlertRequest.key:type_name -> sermon.web.v1.AlertKey
-	22, // 18: sermon.web.v1.AlertFigures.mtta:type_name -> google.protobuf.Duration
-	22, // 19: sermon.web.v1.AlertFigures.mttr:type_name -> google.protobuf.Duration
-	20, // 20: sermon.web.v1.RuleStatistics.rule_name:type_name -> sermon.web.v1.LocalizedText
-	19, // 21: sermon.web.v1.RuleStatistics.labels:type_name -> sermon.web.v1.RuleStatistics.LabelsEntry
-	12, // 22: sermon.web.v1.RuleStatistics.figures:type_name -> sermon.web.v1.AlertFigures
-	21, // 23: sermon.web.v1.GetAlertStatisticsResponse.from:type_name -> google.protobuf.Timestamp
-	21, // 24: sermon.web.v1.GetAlertStatisticsResponse.to:type_name -> google.protobuf.Timestamp
-	12, // 25: sermon.web.v1.GetAlertStatisticsResponse.totals:type_name -> sermon.web.v1.AlertFigures
-	13, // 26: sermon.web.v1.GetAlertStatisticsResponse.rules:type_name -> sermon.web.v1.RuleStatistics
-	5,  // 27: sermon.web.v1.AlertService.ListAlerts:input_type -> sermon.web.v1.ListAlertsRequest
-	7,  // 28: sermon.web.v1.AlertService.GetAlertHistory:input_type -> sermon.web.v1.GetAlertHistoryRequest
-	9,  // 29: sermon.web.v1.AlertService.AcknowledgeAlert:input_type -> sermon.web.v1.AcknowledgeAlertRequest
-	11, // 30: sermon.web.v1.AlertService.GetAlertStatistics:input_type -> sermon.web.v1.GetAlertStatisticsRequest
-	6,  // 31: sermon.web.v1.AlertService.ListAlerts:output_type -> sermon.web.v1.ListAlertsResponse
-	8,  // 32: sermon.web.v1.AlertService.GetAlertHistory:output_type -> sermon.web.v1.GetAlertHistoryResponse
-	10, // 33: sermon.web.v1.AlertService.AcknowledgeAlert:output_type -> sermon.web.v1.AcknowledgeAlertResponse
-	14, // 34: sermon.web.v1.AlertService.GetAlertStatistics:output_type -> sermon.web.v1.GetAlertStatisticsResponse
-	31, // [31:35] is the sub-list for method output_type
-	27, // [27:31] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	2,  // 18: sermon.web.v1.AcknowledgeAlertsRequest.keys:type_name -> sermon.web.v1.AlertKey
+	24, // 19: sermon.web.v1.AlertFigures.mtta:type_name -> google.protobuf.Duration
+	24, // 20: sermon.web.v1.AlertFigures.mttr:type_name -> google.protobuf.Duration
+	22, // 21: sermon.web.v1.RuleStatistics.rule_name:type_name -> sermon.web.v1.LocalizedText
+	21, // 22: sermon.web.v1.RuleStatistics.labels:type_name -> sermon.web.v1.RuleStatistics.LabelsEntry
+	14, // 23: sermon.web.v1.RuleStatistics.figures:type_name -> sermon.web.v1.AlertFigures
+	23, // 24: sermon.web.v1.GetAlertStatisticsResponse.from:type_name -> google.protobuf.Timestamp
+	23, // 25: sermon.web.v1.GetAlertStatisticsResponse.to:type_name -> google.protobuf.Timestamp
+	14, // 26: sermon.web.v1.GetAlertStatisticsResponse.totals:type_name -> sermon.web.v1.AlertFigures
+	15, // 27: sermon.web.v1.GetAlertStatisticsResponse.rules:type_name -> sermon.web.v1.RuleStatistics
+	5,  // 28: sermon.web.v1.AlertService.ListAlerts:input_type -> sermon.web.v1.ListAlertsRequest
+	7,  // 29: sermon.web.v1.AlertService.GetAlertHistory:input_type -> sermon.web.v1.GetAlertHistoryRequest
+	9,  // 30: sermon.web.v1.AlertService.AcknowledgeAlert:input_type -> sermon.web.v1.AcknowledgeAlertRequest
+	11, // 31: sermon.web.v1.AlertService.AcknowledgeAlerts:input_type -> sermon.web.v1.AcknowledgeAlertsRequest
+	13, // 32: sermon.web.v1.AlertService.GetAlertStatistics:input_type -> sermon.web.v1.GetAlertStatisticsRequest
+	6,  // 33: sermon.web.v1.AlertService.ListAlerts:output_type -> sermon.web.v1.ListAlertsResponse
+	8,  // 34: sermon.web.v1.AlertService.GetAlertHistory:output_type -> sermon.web.v1.GetAlertHistoryResponse
+	10, // 35: sermon.web.v1.AlertService.AcknowledgeAlert:output_type -> sermon.web.v1.AcknowledgeAlertResponse
+	12, // 36: sermon.web.v1.AlertService.AcknowledgeAlerts:output_type -> sermon.web.v1.AcknowledgeAlertsResponse
+	16, // 37: sermon.web.v1.AlertService.GetAlertStatistics:output_type -> sermon.web.v1.GetAlertStatisticsResponse
+	33, // [33:38] is the sub-list for method output_type
+	28, // [28:33] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_sermon_web_v1_alert_proto_init() }
@@ -1295,7 +1397,7 @@ func file_sermon_web_v1_alert_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sermon_web_v1_alert_proto_rawDesc), len(file_sermon_web_v1_alert_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

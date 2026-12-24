@@ -8,7 +8,10 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-exclamation-point';
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { ruleName } from '#lib/alerts/view.js';
+	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import type { Status } from '#lib/fleet/status.js';
+	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
@@ -21,6 +24,7 @@
 		attention,
 		worst,
 		openAlerts,
+		cause,
 		securityNodes,
 		rebootNodes,
 		anomalyRate,
@@ -30,6 +34,8 @@
 		attention: number;
 		worst: Status | undefined;
 		openAlerts: number | undefined;
+		/** The open alert many nodes share, named once (V1.1-16). */
+		cause?: { alert: Alert; nodes: number };
 		securityNodes: number;
 		rebootNodes: number;
 		anomalyRate: string | undefined;
@@ -66,11 +72,9 @@
 						? m.fleet_situation_ok()
 						: m.fleet_situation_attention({ count: attention })}
 				</h2>
-				<p class="text-sm text-muted-foreground">
-					{attention === 0
-						? m.fleet_situation_ok_text({ count: total })
-						: m.fleet_situation_attention_text({ count: total - attention, total })}
-				</p>
+				{#if attention === 0}
+					<p class="text-sm text-muted-foreground">{m.fleet_situation_ok_text({ count: total })}</p>
+				{/if}
 			</div>
 		</div>
 		{@render counters()}
@@ -82,6 +86,15 @@
 					<a href={resolve('/(app)/alerts')} class="{pill} border-critical-solid/40 text-critical">
 						<Bell class="size-3.5" aria-hidden="true" />
 						{m.fleet_situation_alerts({ count: openAlerts })}
+					</a>
+				</li>
+			{/if}
+			{#if cause}
+				{@const rule = ruleName(cause.alert, localeState.current)}
+				<li>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() with the query of the filter -->
+					<a href={`${resolve('/(app)/alerts')}?${new URLSearchParams({ q: rule })}`} class={pill}>
+						{m.fleet_situation_cause({ rule, count: cause.nodes })}
 					</a>
 				</li>
 			{/if}

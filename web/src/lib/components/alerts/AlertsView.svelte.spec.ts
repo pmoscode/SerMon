@@ -204,6 +204,124 @@ describe('AlertsView', () => {
 		expect(page.getByRole('button', { name: /Acknowledge/ }).elements()).toHaveLength(0);
 	});
 
+	// V1.1-16: 13 new nodes are one line with one button, not 13 cards.
+	const token = (n: number, over: { canAcknowledge?: boolean } = {}) =>
+		create(AlertSchema, {
+			key: {
+				ruleId: 'security.enrollment.token_used',
+				nodeId: `0193f5a0-0000-7000-8000-0000000001${String(n).padStart(2, '0')}`,
+				dimension: ''
+			},
+			state: AlertState.WARNING,
+			ruleName: { de: 'Enrollment-Token benutzt', en: 'Enrollment token used' },
+			hostname: `new-${String(n).padStart(2, '0')}`,
+			groupId: 'g1',
+			groupName: 'web',
+			since: timestampFromMs(now - n * 60_000),
+			value: 1,
+			unit: 'count',
+			canAcknowledge: over.canAcknowledge ?? true
+		});
+	const tokens = (count: number) => Array.from({ length: count }, (_, i) => token(i + 1));
+
+	it('bundles the alerts of a rule, folded when there are many', async () => {
+		const single = create(AlertSchema, { ...brute, muted: false });
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(single, ...tokens(13)));
+		render(AlertsView);
+
+		const cards = page.getByRole('article');
+		await expect.element(cards.first()).toMatchTextContent('SSH brute force');
+		expect(cards.elements()).toHaveLength(1);
+		const toggle = page.getByRole('button', { name: /^Enrollment token used/ });
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(toggle).toMatchTextContent('(13)');
+		// Folded it still says where and since when.
+		await expect
+			.element(page.getByText('new-01, new-02, new-03 and 10 more · latest 1 minute ago'))
+			.toBeVisible();
+		await toggle.click();
+		expect(cards.elements()).toHaveLength(14);
+		await expect.element(cards.nth(1)).toMatchTextContent(/Enrollment token used on new-01/);
+	});
+
+	it('shows hidden characters of a host name instead of letting it reorder the others', async () => {
+		const evil = create(AlertSchema, { ...token(1), hostname: 'evil\u202e' });
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(evil, token(2)));
+		render(AlertsView);
+		await expect.element(page.getByText(/^evil⟨U\+202E⟩, new-02 ·/)).toBeVisible();
+		await expect.element(page.getByRole('link', { name: 'evil⟨U+202E⟩' })).toBeVisible();
+	});
+
+	it('shows a small bundle open and any bundle while a filter is on', async () => {
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(...tokens(3)));
+		const view = await render(AlertsView);
+		await expect.element(page.getByRole('article').first()).toMatchTextContent('new-01');
+		expect(page.getByRole('article').elements()).toHaveLength(3);
+		await view.unmount();
+
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(...tokens(13)));
+		render(AlertsView);
+		await expect
+			.element(page.getByRole('button', { name: /^Enrollment token used/ }))
+			.toHaveAttribute('aria-expanded', 'false');
+		await page.getByLabelText('Search').fill('new-1');
+		expect(page.getByRole('article').elements()).toHaveLength(4);
+	});
+
+	it('controls the rows of its own section when a rule is in two', async () => {
+		const handled = tokens(4).map((a, i) =>
+			create(AlertSchema, {
+				...a,
+				key: { ...a.key!, dimension: `d=${i}` },
+				canAcknowledge: false,
+				acknowledgedBy: 'Mia'
+			})
+		);
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(...tokens(5), ...handled));
+		render(AlertsView);
+		const toggles = page.getByRole('button', { name: /^Enrollment token used/ });
+		await expect.element(toggles.nth(1)).toBeVisible();
+		const ids = toggles.elements().map((t) => t.getAttribute('aria-controls')!);
+		expect(new Set(ids).size).toBe(2);
+		await toggles.nth(1).click();
+		expect(document.getElementById(ids[0])!.querySelectorAll('article')).toHaveLength(0);
+		expect(document.getElementById(ids[1])!.querySelectorAll('article')).toHaveLength(4);
+	});
+
+	it('acknowledges a bundle at once, only what the caller may, with one step-up', async () => {
+		const list = [...tokens(4), token(5, { canAcknowledge: false })];
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(...list));
+		const one = vi.spyOn(alertingApi.alerts, 'acknowledgeAlert');
+		const all = vi
+			.spyOn(alertingApi.alerts, 'acknowledgeAlerts')
+			.mockRejectedValueOnce(stepUpError())
+			.mockResolvedValueOnce({ acknowledged: 4 } as never);
+		render(AlertsView);
+
+		await page
+			.getByRole('button', { name: 'Acknowledge all (4): Enrollment token used', exact: true })
+			.click();
+		await vi.waitFor(() => expect(stepUpState.open).toBe(true));
+		stepUpState.finish(true);
+		await vi.waitFor(() => expect(all).toHaveBeenCalledTimes(2));
+		expect(all.mock.calls[1][0]).toEqual({ keys: list.slice(0, 4).map((a) => a.key) });
+		expect(one).not.toHaveBeenCalled();
+	});
+
+	it('acknowledges more than a call takes in several calls', async () => {
+		const many = Array.from({ length: 201 }, (_, i) =>
+			create(AlertSchema, { ...token(1), key: { ...token(1).key!, dimension: `d=${i}` } })
+		);
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(...many));
+		const all = vi
+			.spyOn(alertingApi.alerts, 'acknowledgeAlerts')
+			.mockResolvedValue({ acknowledged: 1 } as never);
+		render(AlertsView);
+		await page.getByRole('button', { name: /^Acknowledge all \(201\)/ }).click();
+		await vi.waitFor(() => expect(all).toHaveBeenCalledTimes(2));
+		expect(all.mock.calls.map((c) => c[0].keys?.length)).toEqual([200, 1]);
+	});
+
 	it('explains an alert that stopped firing meanwhile', async () => {
 		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(brute));
 		vi.spyOn(alertingApi.alerts, 'acknowledgeAlert').mockRejectedValue(

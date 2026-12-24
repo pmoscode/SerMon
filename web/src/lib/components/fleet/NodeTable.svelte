@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
 	import { resolve } from '$app/paths';
+	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import type { Spark } from '#lib/fleet/fleet.svelte.js';
@@ -8,6 +9,7 @@
 	import { formatAgo, formatDuration, formatPercent, formatValue } from '#lib/format/format.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import AlertNames from './AlertNames.svelte';
 	import Sparkline from './Sparkline.svelte';
 	import StatusBadge from './StatusBadge.svelte';
 	import TagList from './TagList.svelte';
@@ -17,13 +19,16 @@
 		nodes,
 		sparklines,
 		now,
-		statusOf = (n: NodeSummary) => assess(n).status
+		statusOf = (n: NodeSummary) => assess(n).status,
+		alertsOf = () => []
 	}: {
 		nodes: NodeSummary[];
 		sparklines: Record<string, Spark>;
 		now: Date;
 		/** The status raised by open alerts (V1-27). */
 		statusOf?: StatusOf;
+		/** The open alerts of a node, the reason of its status (V1.1-16). */
+		alertsOf?: (n: NodeSummary) => Alert[];
 	} = $props();
 	const locale = $derived(localeState.current);
 	const percent = (v: number | undefined) => (v === undefined ? '–' : formatPercent(v, locale));
@@ -66,9 +71,7 @@
 						{m.figure_uptime()}<HelpTip topic="figures/uptime" />
 					</span>
 				</th>
-				<th scope="col" class="px-3 py-2 font-medium">
-					<span class="sr-only">{m.fleet_col_trend()}</span>
-				</th>
+				<th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{m.fleet_trend()}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -83,7 +86,10 @@
 						<TagList tags={node.tags} class="mt-1 font-normal" />
 						<UpdateBadges {node} class="mt-1 font-normal" />
 					</th>
-					<td class="px-3 py-2"><StatusBadge status={statusOf(node)} /></td>
+					<td class="px-3 py-2">
+						<StatusBadge status={statusOf(node)} />
+						<AlertNames alerts={alertsOf(node)} class="mt-1" />
+					</td>
 					{#if node.online}
 						<td class="px-3 py-2 text-right font-mono tabular-nums">{percent(f?.cpuBusyRatio)}</td>
 						<td class="px-3 py-2 text-right font-mono tabular-nums">

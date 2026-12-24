@@ -4,6 +4,7 @@ package webapi_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -96,5 +97,64 @@ func ownerQuery(t *testing.T, sql string, dest any) {
 	defer func() { _ = conn.Close(ctx) }()
 	if err := conn.QueryRow(ctx, sql).Scan(dest); err != nil {
 		t.Fatalf("%s: %v", sql, err)
+	}
+}
+
+// V1.1-16: several alerts in one call; the rights and the step-up count for all of them.
+func TestAlertAPI_AcknowledgesSeveralAtOnce(t *testing.T) {
+	s := newStack(t, 1000)
+	seedAccessFixtures(t)
+	seedChannelAlpha(t)
+	ctx := context.Background()
+	brute := &webv1.AlertKey{RuleId: "security.ssh.bruteforce", NodeId: nodeAl, Dimension: "ip=192.0.2.7"}
+	other := &webv1.AlertKey{RuleId: "security.ssh.bruteforce", NodeId: nodeAl, Dimension: "ip=192.0.2.8"}
+	ownerSQL(t, `INSERT INTO alert_instances (org_id, rule_id, node_id, dimension, state, since, fired_at, flapping, value, flips, fields)
+		SELECT org_id, rule_id, node_id, 'ip=192.0.2.8', state, since, fired_at, flapping, value, flips, fields
+		FROM alert_instances WHERE node_id = '`+nodeAl+`' AND dimension = 'ip=192.0.2.7'`)
+	req := func(keys ...*webv1.AlertKey) *connect.Request[webv1.AcknowledgeAlertsRequest] {
+		return connect.NewRequest(&webv1.AcknowledgeAlertsRequest{Keys: keys})
+	}
+
+	mia := login(t, s, "mia@example.org")
+	if _, err := mia.alerts.AcknowledgeAlerts(ctx, req(brute, other)); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Errorf("viewer acknowledges: %v", err)
+	}
+	ann := login(t, s, "ann@example.org")
+	for name, r := range map[string]*connect.Request[webv1.AcknowledgeAlertsRequest]{
+		"no key": req(), "too many": req(slices.Repeat([]*webv1.AlertKey{brute}, 201)...), "bad key": req(brute, &webv1.AlertKey{RuleId: "x", NodeId: nodeAl}),
+	} {
+		if _, err := ann.alerts.AcknowledgeAlerts(ctx, r); connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	ownerSQL(t, "UPDATE sessions SET step_up_at = now() - interval '1 hour' WHERE user_id = '"+annID+"'")
+	if _, err := ann.alerts.AcknowledgeAlerts(ctx, req(brute, other)); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("with an old login: %v", err)
+	}
+	ann = login(t, s, "ann@example.org")
+	// Without Alpha's silence the channel hears of it, by its policy: one message for the node.
+	ownerSQL(t, "DELETE FROM alert_silences WHERE id = '"+silenceAl+"'")
+	res, err := ann.alerts.AcknowledgeAlerts(ctx, req(brute, other))
+	if err != nil || res.Msg.GetAcknowledged() != 2 {
+		t.Fatalf("AcknowledgeAlerts() = %v, %v", res, err)
+	}
+	const queued = "FROM notification_deliveries WHERE org_id = '" + orgAlpha + "' AND status <> 'failed'"
+	var messages, items int
+	ownerQuery(t, "SELECT count(*) "+queued, &messages)
+	if messages != 1 {
+		t.Fatalf("%d messages queued, want one for both alerts", messages)
+	}
+	ownerQuery(t, "SELECT jsonb_array_length(notification->'items') "+queued, &items)
+	if items != 2 {
+		t.Errorf("%d alerts in the message, want 2", items)
+	}
+	list, _ := ann.alerts.ListAlerts(ctx, connect.NewRequest(&webv1.ListAlertsRequest{}))
+	for _, a := range list.Msg.GetAlerts() {
+		if a.GetAcknowledgedBy() == "" {
+			t.Errorf("not acknowledged: %v", a)
+		}
+	}
+	if _, err := ann.alerts.AcknowledgeAlerts(ctx, req(brute, other)); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("again: %v", err)
 	}
 }

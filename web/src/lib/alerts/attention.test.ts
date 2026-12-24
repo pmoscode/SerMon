@@ -2,7 +2,7 @@ import { create } from '@bufbuild/protobuf';
 import { describe, expect, it } from 'vitest';
 import { AlertSchema, AlertState, type Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 import { NodeSummarySchema, type NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
-import { attention, needsAction, raise } from './attention.js';
+import { attention, commonCause, needsAction, raise } from './attention.js';
 
 type NodeExtra = {
 	online?: boolean;
@@ -67,7 +67,6 @@ describe('attention', () => {
 			['down', 'offline']
 		]);
 		expect(list[0].alerts).toHaveLength(1);
-		expect(list[1].figures).toEqual([{ figure: 'filesystem', value: 0.95 }]);
 	});
 
 	it('raises the status by an alert, never lowers it', () => {
@@ -121,5 +120,29 @@ describe('raise', () => {
 		expect(raise('offline', critical)).toBe('offline');
 		expect(raise('deactivated', critical)).toBe('deactivated');
 		expect(raise('ok', [alert('a', AlertState.CRITICAL, { muted: true })])).toBe('ok');
+	});
+});
+
+// V1.1-16: after a rollout every new node has the same finding (enrollment token used); the
+// situation says so once.
+describe('commonCause', () => {
+	const rule = (nodeId: string, ruleId: string, dimension = '') =>
+		create(AlertSchema, { key: { ruleId, nodeId, dimension }, state: AlertState.WARNING });
+	const nodes = ['a', 'b', 'c', 'd'].map((id) => node(id));
+
+	it('names the rule that is open on most nodes, from three nodes on', () => {
+		const alerts = [
+			...['a', 'b', 'c', 'd'].map((id) => rule(id, 'security.enrollment.token_used')),
+			...['a', 'b', 'c'].map((id) => rule(id, 'system.cpu.usage_high'))
+		];
+		const cause = commonCause(attention(nodes, alerts));
+		expect(cause?.alert.key?.ruleId).toBe('security.enrollment.token_used');
+		expect(cause?.nodes).toBe(4);
+	});
+
+	it('counts nodes, not alerts', () => {
+		const alerts = [1, 2, 3].map((n) => rule('a', 'security.ssh.bruteforce', `ip=${n}`));
+		expect(commonCause(attention(nodes, alerts))).toBeUndefined();
+		expect(commonCause([])).toBeUndefined();
 	});
 });

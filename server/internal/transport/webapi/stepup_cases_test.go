@@ -23,6 +23,7 @@ var stepUpRequired = map[string]string{
 	"/sermon.web.v1.AgentCAService/StartAgentCARollover":              "the trust of every agent",
 	"/sermon.web.v1.AgentCAService/RetireAgentCA":                     "the trust of every agent",
 	"/sermon.web.v1.AlertService/AcknowledgeAlert":                    "security alerts: silences the reminders of an attack (other alerts need none)",
+	"/sermon.web.v1.AlertService/AcknowledgeAlerts":                   "security alerts: silences the reminders of an attack (other alerts need none)",
 	"/sermon.web.v1.EnrollmentTokenService/CreateEnrollmentToken":     "lets machines join the organization",
 	"/sermon.web.v1.LogSettingsService/SetGroupLogSettings":           "what agents send and redact (M3-25)",
 	"/sermon.web.v1.LogSettingsService/ResetGroupLogSettings":         "what agents send and redact (M3-25)",

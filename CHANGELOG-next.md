@@ -42,6 +42,13 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   Aktion einer Ansicht, die offene Seite in der Navigation und alles Ausgewählte (Reiter, Zeitraum, Filter). Rot steht
   nur noch für Löschen und Kritisches, „Löschen“ ist deshalb überall rot. „Quittieren“ ist nicht mehr gefüllt, damit
   viele Alerts ruhiger wirken. Kontraste von Löschen-Knöpfen und grauem Text sind besser.
+- **Alerts kompakt und gesammelt quittieren** (V1.1-16): Ein Alert ist eine Zeile statt einer Karte. Alerts derselben
+  Regel stehen in einem Bündel mit Zahl, Hosts und jüngstem Zeitpunkt; ab vier Alerts ist es eingeklappt. „Alle
+  quittieren“ bearbeitet ein Bündel in einem Schritt, etwa „Enrollment-Token benutzt“ nach der Installation vieler Nodes.
+  Die Kanäle bekommen das gruppiert, wie es die Policy festlegt.
+- **Flotte ohne Doppelungen** (V1.1-16): Jeder Node steht einmal da, auffällige zuerst und mit den Namen ihrer offenen
+  Alerts auf der Kachel. Die Zahl der Befunde steht nur noch im Lagebild; haben mindestens drei Nodes denselben offenen
+  Alert, nennt es ihn einmal. Der CPU-Verlauf ist beschriftet, die Tabelle zeigt offene Alerts neben dem Status.
 
 ## Behoben
 

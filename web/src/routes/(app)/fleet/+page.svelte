@@ -9,9 +9,8 @@
 	import { resolve } from '$app/paths';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
-	import { attention } from '#lib/alerts/attention.js';
+	import { attention, commonCause } from '#lib/alerts/attention.js';
 	import { fleetRate, loadRates } from '#lib/anomalies/fleet.js';
-	import FleetAttention from '#lib/components/fleet/FleetAttention.svelte';
 	import FleetHeader from '#lib/components/fleet/FleetHeader.svelte';
 	import FleetSituation from '#lib/components/fleet/FleetSituation.svelte';
 	import NodeTable from '#lib/components/fleet/NodeTable.svelte';
@@ -137,8 +136,9 @@
 
 	const nodes = $derived(fleet.summary?.nodes ?? []);
 	const needs = $derived(attention(nodes, alerts));
-	const raised = $derived(new Map(needs.map((a) => [a.node.nodeId, a.status])));
-	const statusOf = (n: NodeSummary): Status => raised.get(n.nodeId) ?? assess(n).status;
+	const needsById = $derived(new Map(needs.map((a) => [a.node.nodeId, a])));
+	const statusOf = (n: NodeSummary): Status => needsById.get(n.nodeId)?.status ?? assess(n).status;
+	const alertsOf = (n: NodeSummary): Alert[] => needsById.get(n.nodeId)?.alerts ?? [];
 	const shown = $derived(
 		filterNodes(
 			nodes,
@@ -153,7 +153,11 @@
 	);
 	const counts = $derived(countByStatus(nodes, statusOf));
 	const filtered = $derived(filter.active);
-	const sections = $derived(byGroup(shown));
+	// V1.1-16: each node once. What needs attention stands first, whatever its group; the groups
+	// show the others. A filter and the table show what was asked for, in one list.
+	const split = $derived(view === 'tiles' && !filtered && needs.length > 0);
+	const sections = $derived(byGroup(split ? shown.filter((n) => !needsById.has(n.nodeId)) : shown));
+	const sizes = $derived(new Map(byGroup(nodes).map((g) => [g.id, g.nodes.length])));
 	const openCount = $derived(needs.reduce((sum, a) => sum + a.alerts.length, 0));
 	// Nodes with security updates (M4-15) and a pending reboot, in the situation.
 	const securityNodes = $derived(nodes.filter((n) => n.securityUpdates > 0).length);
@@ -163,6 +167,7 @@
 	const now = $derived(new Date(fleet.updatedAt ?? Date.now()));
 	const timeFormat = $derived(new Intl.DateTimeFormat(localeState.current, { timeStyle: 'short' }));
 
+	const grid = 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
 	const select =
 		'h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 </script>
@@ -170,6 +175,18 @@
 <svelte:head>
 	<title>{m.fleet_title()} · SerMon</title>
 </svelte:head>
+
+{#snippet tile(node: NodeSummary, level: 3 | 4, group = false)}
+	<NodeTile
+		{node}
+		status={statusOf(node)}
+		alerts={alertsOf(node)}
+		sparkline={fleet.sparklines[node.nodeId]}
+		{now}
+		{level}
+		{group}
+	/>
+{/snippet}
 
 <PageHeader title={m.fleet_title()} topic="pages/fleet">
 	{#if fleet.stale && fleet.updatedAt}
@@ -209,6 +226,7 @@
 			attention={needs.length}
 			worst={needs[0]?.status}
 			openAlerts={alertsLoaded ? openCount : undefined}
+			cause={commonCause(needs)}
 			{securityNodes}
 			{rebootNodes}
 			anomalyRate={anomalyRate === undefined ? undefined : percent.format(anomalyRate)}
@@ -223,16 +241,7 @@
 			{/snippet}
 		</FleetSituation>
 
-		<!-- 2. What needs attention, each with why. -->
-		{#if needs.length > 0 && !filtered}
-			<FleetAttention items={needs} {now} />
-		{/if}
-
-		{#if ModuleHints}
-			<ModuleHints />
-		{/if}
-
-		<!-- 3. All nodes, by group; the details are one click away (node page, table). -->
+		<!-- 2. The nodes, each once; the details are one click away (node page, table). -->
 		<section aria-labelledby="fleet-all" class="flex flex-col gap-3">
 			<div class="flex flex-wrap items-end gap-3">
 				<h2 id="fleet-all" class="mr-auto self-center text-sm font-semibold">
@@ -307,27 +316,36 @@
 			<p class="sr-only" role="status">
 				{m.fleet_shown({ shown: String(shown.length), total: String(nodes.length) })}
 			</p>
+			{#if split}
+				<section aria-labelledby="attention-title" class="flex flex-col gap-2">
+					<h3 id="attention-title" class="text-sm font-medium">{m.fleet_attention_title()}</h3>
+					<div class={grid}>
+						{#each needs as a (a.node.nodeId)}
+							{@render tile(a.node, 4, groups.length > 1)}
+						{/each}
+					</div>
+				</section>
+			{/if}
+			{#if ModuleHints}
+				<ModuleHints />
+			{/if}
 			{#if shown.length === 0}
 				<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
 					<p>{m.fleet_no_match()}</p>
 					<Button variant="outline" onclick={() => filter.clear()}>{m.fleet_reset_filter()}</Button>
 				</div>
 			{:else if view === 'table'}
-				<NodeTable nodes={shown} sparklines={fleet.sparklines} {now} {statusOf} />
-			{:else if sections.length === 1}
-				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+				<NodeTable nodes={shown} sparklines={fleet.sparklines} {now} {statusOf} {alertsOf} />
+			{:else if sections.length === 1 && !split}
+				<div class={grid}>
 					{#each shown as node (node.nodeId)}
-						<NodeTile
-							{node}
-							status={statusOf(node)}
-							sparkline={fleet.sparklines[node.nodeId]}
-							{now}
-						/>
+						{@render tile(node, 3)}
 					{/each}
 				</div>
 			{:else}
 				{#each sections as g (g.id)}
 					{@const open = !collapsed.includes(g.id) || filtered}
+					{@const size = split ? (sizes.get(g.id) ?? 0) : g.nodes.length}
 					{@const problems = g.nodes.filter((n) => statusOf(n) !== 'ok')}
 					<div class="flex flex-col gap-2">
 						<h3>
@@ -344,7 +362,11 @@
 									aria-hidden="true"
 								/>
 								<span class="font-medium">{g.name}</span>
-								<span class="text-muted-foreground">({g.nodes.length})</span>
+								<span class="text-muted-foreground">
+									({size === g.nodes.length
+										? size
+										: m.fleet_group_part({ count: g.nodes.length, total: size })})
+								</span>
 								{#if problems.length > 0}
 									<StatusBadge status={statusOf(problems[0])} />
 								{/if}
@@ -352,18 +374,9 @@
 							</button>
 						</h3>
 						{#if open}
-							<div
-								id="fleet-group-{g.id}"
-								class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-							>
+							<div id="fleet-group-{g.id}" class={grid}>
 								{#each g.nodes as node (node.nodeId)}
-									<NodeTile
-										{node}
-										status={statusOf(node)}
-										sparkline={fleet.sparklines[node.nodeId]}
-										{now}
-										level={4}
-									/>
+									{@render tile(node, 4)}
 								{/each}
 							</div>
 						{/if}

@@ -5,7 +5,7 @@ The active alerts of the nodes you may see: what fires, what waits for its durat
 ## Reading this page
 
 - The list has sections: **Open – needs someone** (firing, neither acknowledged nor muted), **Being handled** (acknowledged or muted), **Pending** and **Recently resolved**; the last two are folded until you open them or filter. The navigation shows the number of open alerts.
-
+- Alerts **of the same rule** stand together: one line names how many, the hosts and the latest time. Up to three are unfolded, more open with a click on the name; with a filter you always see all of them.
 - **Critical** and **Warning** fire and notify the channels. **Pending** waits until the condition has held long enough (the rule's duration). **Resolved** ended recently and leaves the list once it stays quiet.
 - **Muted** means a silence or maintenance window holds back the notifications; the alert itself goes on and stays visible here.
 - **Flapping** alerts change too often; their notifications are throttled until they are stable again.
@@ -17,6 +17,8 @@ The active alerts of the nodes you may see: what fires, what waits for its durat
 ## Acknowledging
 
 Acknowledging says “someone is on it”: reminders and escalation of the alert stop until it ends or becomes critical, and the channels hear who acknowledged it. Operators of the node's group may acknowledge; security alerts ask for your password again, because acknowledging them stops their escalation.
+
+**Acknowledge all** at a rule acknowledges its alerts in one step, for example “Enrollment token used” after installing many nodes. It covers only the alerts you see and may acknowledge; one that ended meanwhile is left out. The channels hear of it grouped like the firing: one message per node or one digest, depending on the policy.
 
 ## Silences
 

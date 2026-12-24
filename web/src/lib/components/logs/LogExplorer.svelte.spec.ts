@@ -327,7 +327,9 @@ describe('LogExplorer', () => {
 		const bars = page.getByTestId('log-histogram').element().querySelectorAll('rect');
 		expect(bars).toHaveLength(3);
 		const xs = [...bars].map((r) => Number(r.getAttribute('x')));
-		expect(Math.min(...xs)).toBeLessThan(10);
+		// In the last minute before a whole step the first point is in the second bar.
+		const bar = Math.floor((first - from) / (4 * hour)) * (1000 / (14 * 6));
+		expect(Math.min(...xs)).toBeLessThan(bar + 10);
 		expect(Math.max(...xs)).toBeGreaterThan(980);
 	});
 

@@ -113,7 +113,7 @@
 		/>
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<TimeRangePicker />
-			<div class="flex gap-1" role="group" aria-label={m.compare_view()}>
+			<div class="flex flex-wrap gap-1" role="group" aria-label={m.compare_view()}>
 				{#each views as v (v.view)}
 					<Button
 						variant="outline"

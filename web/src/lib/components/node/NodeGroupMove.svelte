@@ -105,7 +105,7 @@
 					</select>
 					<p>{m.nodemove_warning()}</p>
 				{/if}
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					{#if choices.length > 0}
 						<Button size="sm" disabled={busy || !target} onclick={move}>
 							{m.nodemove_confirm()}

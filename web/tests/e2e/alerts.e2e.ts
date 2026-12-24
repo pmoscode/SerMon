@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const key = {
 	ruleId: 'security.ssh.bruteforce',
@@ -105,12 +105,14 @@ test.describe('alert page (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/alerts.png', fullPage: true });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		// V1-29: the ⓘ of an alert explains it by its rule and leads to the help of its metric.
 		await page.getByRole('button', { name: 'Help: File system full soon' }).click();
 		const tip = page.getByRole('dialog', { name: 'Help: File system full soon' });
 		await expect(tip).toContainText('The file system fills up within days.');
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await tip.getByRole('button', { name: /^What does .* measure\?$/ }).click();
 		await expect(page.getByRole('dialog').getByRole('heading', { level: 2 }).first()).toBeVisible();
 		await page.keyboard.press('Escape');
@@ -144,6 +146,7 @@ test.describe('alert page (mocked API)', () => {
 		await expect(page.getByRole('heading', { name: 'No active alerts' })).toBeVisible();
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 });
 
@@ -208,6 +211,7 @@ test.describe('rule editor (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/rules.png', fullPage: true });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByRole('button', { name: 'Import' })).toBeVisible();
 		expect(imports).toHaveLength(2);
@@ -255,6 +259,7 @@ test.describe('rule editor (mocked API)', () => {
 		expect(asked[1]).toEqual({ days: 30 });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('leads from an alert to the charts of its node around the time (M3-19)', async ({

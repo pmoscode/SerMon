@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { gzipSync } from 'node:zlib';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -115,6 +115,7 @@ test.describe('capacity (mocked API)', () => {
 		await expect(top.nth(1)).toContainText('<img src=x');
 		await page.screenshot({ path: 'test-results/capacity.png', fullPage: true });
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('shows 20 file systems first, the rest on request', async ({ page }) => {

@@ -224,7 +224,7 @@
 					{/each}
 					<p class="w-full text-xs text-muted-foreground">{m.window_groups_hint()}</p>
 				</fieldset>
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<Button type="submit" busy={submitting.active} disabled={busy || !complete}>
 						{editing === 'new' ? m.window_create() : m.admin_save()}
 					</Button>
@@ -255,7 +255,7 @@
 							})}
 						</span>
 					</span>
-					<span class="flex gap-1">
+					<span class="flex flex-wrap gap-1">
 						<Button size="sm" variant="ghost" onclick={() => edit(w)}>{m.channel_edit()}</Button>
 						<Button size="sm" variant="ghost" disabled={busy} onclick={() => remove(w)}>
 							{confirmDelete === w.id ? m.admin_delete_confirm() : m.admin_delete()}

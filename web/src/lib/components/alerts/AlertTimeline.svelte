@@ -76,7 +76,7 @@
 					{#each Object.entries(e.fields) as [name, value] (name)}
 						<span>
 							<span class="text-muted-foreground">{fieldLabel(name)}:</span>
-							{fieldValue(name, value)}
+							{fieldValue(name, value, localeState.current)}
 						</span>
 					{/each}
 				</li>

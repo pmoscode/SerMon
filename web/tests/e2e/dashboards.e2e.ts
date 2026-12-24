@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const me = '0193f5a0-0000-7000-8000-0000000000ff';
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
@@ -132,6 +132,7 @@ test.describe('dashboards (mocked API)', () => {
 		await expect(list.getByRole('link', { name: hostile })).toBeVisible();
 		expect(await page.locator('img[src="x"]').count()).toBe(0);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('creates a dashboard and builds it with the keyboard', async ({ page }) => {
@@ -170,6 +171,7 @@ test.describe('dashboards (mocked API)', () => {
 			'Memory: column 1, row 3, 7 × 4'
 		);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Database' })).toBeVisible();
 		const saved = seen.update?.[0] as { revision: string; spec: Spec };
@@ -362,6 +364,7 @@ test.describe('dashboards (mocked API)', () => {
 		);
 		expect(forHost.every((q) => q.selector.nodeIds[0] === web01)).toBe(true);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		// The variable: another node, kept in the URL.
 		seen.query = [];

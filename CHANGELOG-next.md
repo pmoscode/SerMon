@@ -34,9 +34,16 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
   Events. Auf der Seite Updates steht „Updates pausieren“ bei den Update-Policies, der Hinweis auf eine Pause bleibt
   oben. Bei den Kanälen sind Abschalten und Löschen von den übrigen Aktionen abgesetzt. Die Zeitraum-Leiste im Reiter
   Module erscheint erst, wenn ein Modul läuft.
+- **Reiter in der Adresse** (V1.1-13): Alerts, Benachrichtigungen, Organisation und die Node-Seite merken sich den
+  offenen Reiter in der URL (`?tab=…`). Neu laden, Lesezeichen und geteilte Links öffnen denselben Reiter.
 
 ## Behoben
 
+- **Oberfläche auf dem Smartphone** (V1.1-13): Keine Seite ist mehr breiter als der Bildschirm (ab 320 px); die Suche
+  in der Kopfzeile, Diagramme, der Zeitraum und Schaltflächen passen sich an, breite Tabellen scrollen in ihrem Rahmen.
+  Auf der Node-Seite verdecken die Reiter den Zeitraum nicht mehr.
+- **Zeit in Alerts** (V1.1-13): „Ereignis um“ steht in der Zeitzone des Browsers statt als UTC-Text.
+- **Symbol im Browser-Tab** (V1.1-13): SerMon hat ein eigenes statt des Logos von Svelte.
 - **TimescaleDB 2.32.3:** Die Datenbank läuft auf dem neuen Image. Ab TimescaleDB 2.32.2 startet der Scheduler keine
   Jobs eines Superusers mehr, wenn die Datenbank einer normalen Rolle gehört; die eigenen Jobs der Erweiterung wären
   dauerhaft gescheitert (`permission denied to run background job as superuser`, das Self-Monitoring hätte gewarnt).

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { envelopes, installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -89,6 +89,7 @@ test('the log explorer shows hostile lines as text and passes axe', async ({ pag
 
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 });
 
 test('the filters live in the URL', async ({ page }) => {
@@ -141,6 +142,7 @@ test('the context of an entry opens in a dialog', async ({ page }) => {
 	await expect(dialog.locator('[aria-current="true"]')).toContainText('txt.exe');
 	const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
 });

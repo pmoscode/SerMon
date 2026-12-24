@@ -47,7 +47,7 @@
 
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-center gap-2">
-		<div role="group" aria-label={m.range_label()} class="inline-flex gap-1">
+		<div role="group" aria-label={m.range_label()} class="inline-flex flex-wrap gap-1">
 			{#each [7, 30] as const as d (d)}
 				<Button
 					variant={days === d ? 'secondary' : 'ghost'}

@@ -190,7 +190,7 @@
 		<section class="flex flex-col gap-2" aria-labelledby="capacity-trends">
 			<div class="flex flex-wrap items-center gap-2">
 				<h2 id="capacity-trends" class="text-lg font-medium">{m.capacity_trends()}</h2>
-				<div class="flex gap-1" role="group" aria-label={m.capacity_sort()}>
+				<div class="flex flex-wrap gap-1" role="group" aria-label={m.capacity_sort()}>
 					{#each [['cpu', m.capacity_by_cpu()], ['memory', m.capacity_by_memory()]] as [key, label] (key)}
 						<Button
 							variant="outline"

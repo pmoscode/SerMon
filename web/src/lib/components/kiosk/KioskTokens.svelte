@@ -109,7 +109,7 @@
 		<div class="flex flex-col gap-1 rounded-md border border-amber-500 p-3" role="status">
 			<p class="text-sm">{m.kiosk_token_created()}</p>
 			<Label for="kiosk-address">{m.kiosk_token_address()}</Label>
-			<div class="flex gap-2">
+			<div class="flex flex-wrap gap-2">
 				<Input id="kiosk-address" class="font-mono text-xs" readonly value={address} />
 				<Button variant="outline" onclick={copy}>
 					{copied ? m.kiosk_token_copied() : m.kiosk_token_copy()}

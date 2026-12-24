@@ -1436,7 +1436,8 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   **synchronisiert** (Crosshair, Zoom). Jedes Diagramm zeigt unter dem Mauszeiger Zeit bzw. Zeitraum und die Werte an
   dieser Stelle (`ChartTip`, V1.1-11): Zeitreihen, Balken (Logs, Logins), Sparklines und Heatmap.
 - **Design:** Light/Dark/System, klare Typografie, Statusfarben **nicht nur über Farbe** (zusätzlich Icon oder Text),
-  responsive bis Tablet; das Smartphone wird für Alerts und die Übersicht optimiert.
+  responsive bis Tablet; das Smartphone wird für Alerts und die Übersicht optimiert. Ab 320 px scrollt keine Seite
+  seitwärts, breite Tabellen scrollen in ihrem Rahmen (V1.1-13, geprüft in den E2E-Tests jeder Seite).
 - **Rückmeldung (V1.1-10):** Jede Schaltfläche, die eine Anfrage auslöst, zeigt einen Spinner, solange sie läuft
   (`Button` mit `busy`, von selbst bei einem `onclick`, der ein Promise liefert; `aria-busy`). Ansichten mit Zuständen,
   die sich im Hintergrund ändern (Rollouts, Zustellungen, Module, Agent-CA, Security-Events), laden von selbst nach
@@ -1445,7 +1446,7 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 - **Gliederung (V1.1-12):** Seiten mit viel Inhalt teilen ihn in Abschnitte (`Section`: Überschrift mit Hilfe und
   Aktionen; als Karte oder, wenn der Inhalt eigene Rahmen hat, als Gruppe mit Trennlinie). Filter stehen abgesetzt in
   einer Filterleiste (`FilterBar`) mit Suchen und Zurücksetzen am Ende, der Zeitraum darüber. Zerstörende Aktionen
-  stehen hinter einer Trennlinie von den übrigen.
+  stehen hinter einer Trennlinie von den übrigen. Der offene Reiter einer Seite steht in der URL (`?tab=`, V1.1-13).
 - **Barrierefreiheit:** Ziel **WCAG 2.2 AA**, Tastaturbedienung, Screenreader-Labels, automatische axe-Checks in CI.
 - **Hilfe zum Inhalt:**
     - **ⓘ-Tooltips** an jeder Metrik und Kennzahl („Was ist iowait?“, „Was bedeutet Steal-Time?“) mit kurzem Text und

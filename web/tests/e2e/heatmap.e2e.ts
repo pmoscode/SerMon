@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { gzipSync } from 'node:zlib';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -84,6 +84,7 @@ test.describe('heatmap (mocked API)', () => {
 			.toBe(6 * 3600_000);
 		await page.screenshot({ path: 'test-results/heatmap.png', fullPage: true });
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		// Another kind, the highest first, as a table.
 		await page.getByRole('button', { name: 'Memory', exact: true }).click();
@@ -99,6 +100,7 @@ test.describe('heatmap (mocked API)', () => {
 		await expect(rows.nth(3)).toContainText('app-01');
 		await expect(rows.nth(3)).toContainText('–');
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('explains an empty fleet', async ({ page }) => {

@@ -15,11 +15,13 @@
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
-	import { parseNodeView } from '#lib/alerts/links.js';
+	import { nodeTabs, parseNodeRange } from '#lib/alerts/links.js';
 	import type { LogFilter } from '#lib/logs/filter.js';
 	import type { SecurityFilter } from '#lib/security/filter.js';
 	import { displayText } from '#lib/logs/text.js';
 	import { NodeState } from '#lib/node/node.svelte.js';
+	import { openTab } from '#lib/navigation/navigate.js';
+	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { timeRange } from '#lib/stores/timerange.svelte.js';
 	import { localeState } from '#lib/i18n/locale.svelte.js';
@@ -34,10 +36,12 @@
 	// The anomaly band of every chart and the learning phase (M4-25).
 	const anomalies = new NodeAnomalies(page.params.id ?? '');
 	provideNodeAnomalies(anomalies);
-	// A link from an alert (M3-19) names the range of the charts and the area to open.
-	const linked = parseNodeView(page.url.searchParams);
-	if (linked.range) timeRange.zoom(linked.range.from, linked.range.to);
-	let tab = $state<string>(linked.tab ?? 'overview');
+	// A link from an alert (M3-19) names the range of the charts and the area to open; the open
+	// area stays in the URL (V1.1-13).
+	const linked = parseNodeRange(page.url.searchParams);
+	if (linked) timeRange.zoom(linked.from, linked.to);
+	const tab = $derived(tabOf(page.url.searchParams, nodeTabs));
+	const show = (next: string) => openTab(withTab(page.url, next, nodeTabs, ['from', 'to']));
 	// The filter of the logs tab, from its first opening (the module loads with the tab).
 	let logFilter = $state<LogFilter | undefined>();
 	// The filter of the security tab, from its first opening (the module loads with the tab).
@@ -171,9 +175,9 @@
 			{/await}
 		{/if}
 
-		<Tabs.Root bind:value={tab}>
+		<Tabs.Root bind:value={() => tab, show}>
 			<!-- From the overview down to the details: resources, activity, maintenance, settings (V1-27). -->
-			<Tabs.List aria-label={m.node_areas()} class="h-auto flex-wrap justify-start">
+			<Tabs.List aria-label={m.node_areas()} class="justify-start">
 				<Tabs.Trigger value="overview">{m.node_tab_overview()}</Tabs.Trigger>
 				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 				<Tabs.Trigger value="cpu">{m.node_tab_cpu()}</Tabs.Trigger>
@@ -197,7 +201,7 @@
 			{/if}
 
 			<Tabs.Content value="overview" class="pt-4">
-				<NodeOverview node={nodeState.node} {now} {alerts} {ruleName} onTab={(t) => (tab = t)} />
+				<NodeOverview node={nodeState.node} {now} {alerts} {ruleName} onTab={show} />
 			</Tabs.Content>
 
 			<!-- The resource areas load when their tab opens (V1-27, budget). -->

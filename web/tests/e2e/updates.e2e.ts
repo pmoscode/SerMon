@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -106,6 +106,7 @@ test('the updates page shows the nodes by status, the rollouts and the policies'
 	await expect(page.getByText('Agent versions: stable 0.5.0 · beta 0.6.0-rc.1')).toBeVisible();
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 });
 
 test('the updates page loads less than 200 KiB of JavaScript', async ({ page }) => {

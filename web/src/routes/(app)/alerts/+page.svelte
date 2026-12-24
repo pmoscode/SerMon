@@ -5,15 +5,20 @@
 	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import RulesPanel from '#lib/components/rules/RulesPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import { page } from '$app/state';
+	import { openTab } from '#lib/navigation/navigate.js';
+	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 
-	let tab = $state('alerts');
+	const TABS = ['alerts', 'silences', 'rules', 'statistics'] as const;
+	const tab = $derived(tabOf(page.url.searchParams, TABS));
+	const show = (next: string) => openTab(withTab(page.url, next, TABS));
 	let draft = $state<SilenceDraft | undefined>(undefined);
 
 	/** "Mute" on an alert opens a silence for its rule on its node. */
 	function silence(a: Alert) {
 		draft = { groupIds: [a.groupId], nodeIds: [a.key?.nodeId ?? ''], rules: [a.key?.ruleId ?? ''] };
-		tab = 'silences';
+		show('silences');
 	}
 </script>
 
@@ -26,7 +31,7 @@
 	<HelpTip topic="pages/alerts" />
 </div>
 
-<Tabs.Root bind:value={tab}>
+<Tabs.Root bind:value={() => tab, show}>
 	<Tabs.List aria-label={m.alerts_title()}>
 		<Tabs.Trigger value="alerts">{m.alerts_tab_active()}</Tabs.Trigger>
 		<Tabs.Trigger value="silences">{m.alerts_tab_silences()}</Tabs.Trigger>

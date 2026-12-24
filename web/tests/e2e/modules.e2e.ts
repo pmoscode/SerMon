@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 // M5-07: the modules – suggested in the fleet and at the node, set up per group by an admin
 // after the step-up; axe on every view.
@@ -111,6 +111,7 @@ test('suggests a module in the fleet and sets it up for the group after the step
 	);
 	let results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations, 'fleet with a suggestion').toEqual([]);
+	await expectNoSideScroll(page);
 
 	await hint.getByRole('link', { name: 'Enable' }).click();
 	await expect(page.getByRole('tab', { name: 'Modules' })).toHaveAttribute('aria-selected', 'true');
@@ -118,6 +119,7 @@ test('suggests a module in the fleet and sets it up for the group after the step
 	await expect(page.getByLabel(/^Token/)).toHaveAttribute('type', 'password');
 	results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations, 'open form').toEqual([]);
+	await expectNoSideScroll(page);
 
 	await page.getByLabel('Value').fill('2000');
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -181,6 +183,7 @@ test('dismisses a suggestion for the group and shows it again', async ({ page })
 	await expect(dismissed).toContainText('Dismissed suggestions');
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations, 'dismissed suggestions').toEqual([]);
+	await expectNoSideScroll(page);
 	await dismissed.getByRole('button', { name: 'Show again: Test module (simulate) (web)' }).click();
 	await expect(dismissed).toHaveCount(0);
 	expect(calls[1]).toEqual({ groupId: group, moduleId: 'simulate' });
@@ -241,4 +244,5 @@ test('shows the modules of a node with their state and passes axe', async ({ pag
 	expect(await page.locator('main script').count()).toBe(0);
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 });

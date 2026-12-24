@@ -229,7 +229,7 @@
 		<p class="text-xs text-muted-foreground">{m.channel_secrets_note()}</p>
 	{/if}
 
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		<Button type="submit" {busy} disabled={busy || !complete}>
 			{editing ? m.admin_save() : m.channel_create()}
 		</Button>

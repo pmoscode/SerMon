@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, unauthenticated } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const group = (id: string, name: string) => ({
 	groupId: id,
@@ -84,6 +84,7 @@ test.describe('fleet overview (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/fleet-tiles.png', fullPage: true });
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		const summary = page.getByRole('group', { name: 'Summary' });
 		await summary.getByRole('button', { name: /Offline/ }).click();
@@ -117,6 +118,7 @@ test.describe('fleet overview (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/fleet-table.png', fullPage: true });
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.reload();
 		await expect(page.getByRole('table')).toBeVisible();
@@ -145,6 +147,7 @@ test.describe('fleet overview (mocked API)', () => {
 		await expect(page.getByRole('link', { name: 'Open alerts: 1' })).toBeVisible();
 		await expect(page.getByRole('link', { name: /^Alerts\s*1\s+open alerts$/ })).toBeVisible();
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('explains the empty fleet', async ({ page }) => {

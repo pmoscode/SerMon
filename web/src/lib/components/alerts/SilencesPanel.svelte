@@ -255,7 +255,7 @@
 							bind:value={comment}></textarea>
 					</div>
 				</div>
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<Button type="submit" busy={submitting.active} disabled={busy || !complete}>
 						{m.silence_create()}
 					</Button>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHART_WINDOW, chartsQuery, parseNodeView, tabOfCategory } from './links.js';
+import { tabOf } from '#lib/navigation/tabs.js';
+import { CHART_WINDOW, chartsQuery, nodeTabs, parseNodeRange, tabOfCategory } from './links.js';
 
 const at = Date.parse('2026-11-24T10:00:00Z');
 
@@ -28,20 +29,14 @@ describe('links from alerts into the node page', () => {
 	});
 
 	it('reads the node page URL and drops invalid values', () => {
-		const view = parseNodeView(
-			new URLSearchParams(chartsQuery(at, at + CHART_WINDOW * 2, 'network'))
-		);
-		expect(view).toEqual({
-			range: { from: at - CHART_WINDOW, to: at + CHART_WINDOW },
-			tab: 'network'
-		});
-		expect(parseNodeView(new URLSearchParams('from=x&to=y&tab=evil'))).toEqual({});
+		const link = new URLSearchParams(chartsQuery(at, at + CHART_WINDOW * 2, 'network'));
+		expect(parseNodeRange(link)).toEqual({ from: at - CHART_WINDOW, to: at + CHART_WINDOW });
+		expect(tabOf(link, nodeTabs)).toBe('network');
+		expect(parseNodeRange(new URLSearchParams('from=x&to=y'))).toBeUndefined();
 		expect(
-			parseNodeView(
-				new URLSearchParams('from=2026-11-24T10:00:00Z&to=2026-11-24T09:00:00Z&tab=logs')
-			)
-		).toEqual({ tab: 'logs' });
+			parseNodeRange(new URLSearchParams('from=2026-11-24T10:00:00Z&to=2026-11-24T09:00:00Z'))
+		).toBeUndefined();
 		// V1-27: the overview is the first tab.
-		expect(parseNodeView(new URLSearchParams('tab=overview'))).toEqual({ tab: 'overview' });
+		expect(tabOf(new URLSearchParams(), nodeTabs)).toBe('overview');
 	});
 });

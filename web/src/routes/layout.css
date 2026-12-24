@@ -111,4 +111,12 @@
 	body {
 		@apply bg-background font-sans text-foreground antialiased;
 	}
+	/*
+	 * Text for screen readers only (sr-only) is positioned absolutely: inside a box that scrolls
+	 * but is not positioned itself, it widens the whole page instead of the box (V1.1-13).
+	 */
+	.overflow-x-auto,
+	.overflow-auto {
+		position: relative;
+	}
 }

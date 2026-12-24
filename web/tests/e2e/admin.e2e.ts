@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const admin = { ...session, orgAdmin: true, enrollGroupIds: ['*'] };
 const groups = [
@@ -83,6 +83,7 @@ test.describe('organization admin (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/admin-members.png', fullPage: true });
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Invitations' }).click();
 		await page.getByLabel('Email address').fill('new@example.org');
@@ -91,6 +92,7 @@ test.describe('organization admin (mocked API)', () => {
 		await expect(dialog).toBeVisible();
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await dialog.getByLabel('Password').fill('correct horse battery');
 		await dialog.getByRole('button', { name: 'Confirm' }).click();
 
@@ -101,6 +103,7 @@ test.describe('organization admin (mocked API)', () => {
 			await page.getByRole('tab', { name: tab, exact: true }).click();
 			results = await new AxeBuilder({ page }).analyze();
 			expect(results.violations, tab).toEqual([]);
+			await expectNoSideScroll(page);
 		}
 		await expect(page.getByText('role.grant')).toBeVisible();
 		await page.getByRole('tab', { name: 'Quotas' }).click();
@@ -160,6 +163,7 @@ test.describe('organization admin (mocked API)', () => {
 		expect(await page.locator('table script').count()).toBe(0);
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('button', { name: 'Hide from viewers' }).click();
 		const dialog = page.getByRole('dialog');
@@ -172,6 +176,7 @@ test.describe('organization admin (mocked API)', () => {
 		await page.getByLabel('Pattern 1', { exact: true }).fill('/var/log/nginx/*.log');
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations, 'open form').toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect.poll(() => saved.length).toBe(1);
 		expect(saved[0]).toMatchObject({
@@ -220,6 +225,7 @@ test.describe('organization admin (mocked API)', () => {
 		await expect(events).toHaveValue('90');
 		await expect(page.getByText('Cap of this organization: 180 days')).toBeVisible();
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('spinbutton', { name: 'Logs (days)' }).fill('3');
 		await page.getByRole('button', { name: 'Save' }).click();
 		const dialog = page.getByRole('dialog');
@@ -270,6 +276,7 @@ test.describe('add node (mocked API)', () => {
 		await expect(page).toHaveURL('/nodes/add');
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('button', { name: 'Create command' }).click();
 		await expect(page.locator('pre')).toContainText('SERMON_ENROLLMENT_TOKEN=sme_abc');
@@ -282,6 +289,7 @@ test.describe('add node (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/add-node.png', fullPage: true });
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 });
 
@@ -303,6 +311,7 @@ test.describe('invitation link (mocked API)', () => {
 		await expect(page.getByText('Alpha GmbH invites new@example.org as Operator.')).toBeVisible();
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByLabel('Name').fill('Neu');
 		await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
 		await page.getByLabel('Repeat password').fill('correct horse battery');
@@ -381,6 +390,7 @@ test.describe('SSO groups (mocked API)', () => {
 		await expect(page.getByRole('row').nth(1)).toContainText('web');
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByLabel('Group at the provider').fill('admins');
 		await page
@@ -395,5 +405,6 @@ test.describe('SSO groups (mocked API)', () => {
 		expect(created).toEqual([{ oidcGroup: 'admins', role: 'ROLE_ADMIN' }]);
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 });

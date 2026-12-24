@@ -7545,6 +7545,30 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   erreichbar, `just e2e` und die Demo grün; Budget je Seite eingehalten; keine Inline-Styles (CSP).
 - **Abhängig von:** V1.1-10, V1.1-11 (dieselben Komponenten)
 
+#### ☑ V1.1-13 – Fehler der Oberfläche: schmale Bildschirme, Reiter in der URL, Zeit der Alerts · W · S
+> Erledigt (2026-12-24): Umgesetzt wie geplant. `lib/navigation/tabs.ts` (`tabOf`, `withTab`) und `openTab` ersetzen den
+> Verlaufseintrag, „Zurück“ verlässt also die Seite. Die Reiterleiste bricht im Baustein `ui/tabs` um, nicht je Seite.
+> Diagramme halten ihre Spalte nicht mehr offen (`contain-inline-size`): Sie wurden mit dem Fenster breiter, aber nie
+> wieder schmaler. Dazu gefunden und behoben: Das Kontomenü warf im Dev-Server beim Wechsel der Sprache einen Fehler
+> (der Produktions-Build nicht). Tests: `tabs.test.ts` (neu), `view.test.ts`, `links.test.ts`,
+> `AlertsView.svelte.spec.ts`; `expectNoSideScroll` prüft in 19 E2E-Dateien an jeder axe-Prüfung 320 px Breite; mit dem
+> alten Code rot. KONZEPT §17.
+- **Befund (Durchsicht der UI, 2026-12-23, 18 Seiten, 1440 und 390 px):**
+  1. **Smartphone:** Jede Seite ist mindestens 218 px zu breit, weil die Suche in der Kopfzeile nicht schrumpft;
+     Security, Organisationen, Vergleich und die Node-Seite ragen auch selbst heraus.
+  2. **Node-Seite, schmal:** Die Reiter brechen um, ihre Leiste bleibt einzeilig; die zweite Zeile liegt über dem
+     Zeitraum.
+  3. **Alerts:** „Ereignis um“ zeigt den UTC-Text des Servers (`2026-12-24T09:41:09Z`).
+  4. **Reiter:** Benachrichtigungen, Alerts und Organisation vergessen den offenen Reiter beim Neuladen; die Node-Seite
+     liest `?tab=`, schreibt es aber nicht.
+  5. **Symbol im Browser-Tab:** noch das Logo von Svelte.
+- **Ziel:** Keine Seite scrollt ab 320 px seitwärts (WCAG 2.2, 1.4.10); breite Tabellen scrollen in ihrem Rahmen. Der
+  offene Reiter steht in der URL (`?tab=`), der erste ohne Parameter. Zeiten in Alerts in der Zeitzone des Browsers.
+  Eigenes Symbol.
+- **Abnahme:** E2E bei 320 px auf jeder Seite, Neuladen behält den Reiter; Links aus Alerts und Vorschlägen
+  (`from`/`to`, `group`/`module`) gehen wie bisher; Budget je Seite eingehalten.
+- **Abhängig von:** V1.1-12
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

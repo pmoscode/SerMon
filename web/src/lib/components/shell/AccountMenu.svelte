@@ -37,7 +37,8 @@
 >
 	<CircleUser aria-hidden="true" />
 	<span class="sr-only">{m.account_menu()}:</span>
-	<span class="max-w-32 truncate">{name}</span>
+	<!-- On a phone the icon alone: the search keeps its room (V1.1-13). -->
+	<span class="max-w-32 truncate max-sm:sr-only">{name}</span>
 </Button>
 {#if Popup && anchor}
 	<Popup {name} {anchor} bind:open {onLogout} />

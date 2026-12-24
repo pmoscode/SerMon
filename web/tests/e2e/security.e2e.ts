@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -97,6 +97,7 @@ test('the security dashboard shows hostile names as text and passes axe', async 
 
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 });
 
 test('the filter lives in the URL', async ({ page }) => {
@@ -160,6 +161,7 @@ test('the node page has a security tab that leads to the dashboard', async ({ pa
 	await expect(page.getByLabel('Node', { exact: true })).toHaveCount(0);
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 	await page.getByRole('link', { name: 'Open in the security dashboard' }).click();
 	await expect(page).toHaveURL(new RegExp(`/security\\?node=${web01}`));
 	await expect(page.getByLabel('Node', { exact: true })).toHaveValue(web01);

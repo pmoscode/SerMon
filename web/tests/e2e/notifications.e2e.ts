@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const admin = { ...session, orgAdmin: true, enrollGroupIds: ['*'], silenceGroupIds: ['*'] };
 const SECRET = 'tk_e2e_fixture_secret'; // betterleaks:allow
@@ -77,21 +77,27 @@ test.describe('notification settings (mocked API)', () => {
 		await expect(page.getByRole('alert')).toContainText('Test failed: POST ntfy.example: HTTP 404');
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Policies' }).click();
 		await expect(page.getByRole('note')).toContainText('all alerts go to all enabled channels');
 		await page.getByRole('button', { name: 'New policy' }).click();
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Maintenance windows' }).click();
 		await page.getByRole('button', { name: 'New maintenance window' }).click();
 		await expect(page.getByLabel('Time zone')).toBeVisible();
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Log' }).click();
 		await expect(page.getByText('No deliveries yet.')).toBeVisible();
+		// V1.1-13: the open tab is in the URL, a reload keeps it.
+		await expect(page).toHaveURL(/\/notifications\?tab=deliveries$/);
+		await page.reload();
 		await expect(page.getByRole('tab', { name: 'Log' })).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByRole('tab', { name: 'Maintenance windows' })).toHaveAttribute(
 			'aria-selected',
@@ -144,6 +150,7 @@ test.describe('notification settings (mocked API)', () => {
 		await page.getByLabel('Comment (why?)').fill('Load test');
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('button', { name: 'Mute', exact: true }).click();
 		await expect
 			.poll(() => silence)

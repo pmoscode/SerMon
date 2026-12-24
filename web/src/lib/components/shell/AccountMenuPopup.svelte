@@ -15,7 +15,7 @@
 		anchor,
 		open = $bindable(),
 		onLogout
-	}: { name: string; anchor: HTMLElement; open: boolean; onLogout: () => void } = $props();
+	}: { name: string; anchor: HTMLElement | null; open: boolean; onLogout: () => void } = $props();
 </script>
 
 <Popover.Root bind:open>
@@ -26,11 +26,12 @@
 		class="flex w-72 flex-col gap-3"
 		customAnchor={anchor}
 		onInteractOutside={(event) => {
-			if (anchor.contains(event.target as Node)) event.preventDefault();
+			if (anchor?.contains(event.target as Node)) event.preventDefault();
 		}}
 		onCloseAutoFocus={(event) => {
 			event.preventDefault();
-			anchor.focus();
+			// Gone when another language rebuilt the header under the open menu.
+			anchor?.focus();
 		}}
 	>
 		<p class="truncate text-sm text-muted-foreground" title={m.user_menu({ name })}>

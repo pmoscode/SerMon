@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, type Handler } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const web01 = '0193f5a0-0000-7000-8000-000000000001';
 const db01 = '0193f5a0-0000-7000-8000-000000000002';
@@ -80,6 +80,7 @@ test.describe('compare (mocked API)', () => {
 		expect(cpuQuery?.selector?.labels).toEqual({ mode: 'idle' });
 		expect(await page.locator('img[src="x"]').count()).toBe(0);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		// Overlaid: one chart per metric; the view is part of the URL.
 		await page.getByRole('button', { name: 'Overlaid' }).click();
@@ -94,6 +95,7 @@ test.describe('compare (mocked API)', () => {
 		await expect(page.getByRole('note')).toContainText('No data in the time range: app-01');
 		await page.screenshot({ path: 'test-results/compare.png', fullPage: true });
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('button', { name: 'Remove app-01' }).click();
 		await page.getByRole('button', { name: 'Remove web-01' }).click();

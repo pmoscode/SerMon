@@ -140,7 +140,7 @@
 				<Button
 					variant="outline"
 					size="sm"
-					class="ml-auto w-full max-w-xs justify-start text-muted-foreground sm:ml-0"
+					class="max-w-xs min-w-0 flex-1 justify-start text-muted-foreground"
 					aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
 					onclick={openPalette}
 				>

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const nodeId = '0193f5a0-0000-7000-8000-000000000001';
 const now = Date.now();
@@ -126,6 +126,13 @@ test.describe('node detail (mocked API)', () => {
 		await expect(page.getByRole('figure', { name: 'Network' })).toBeVisible();
 		await page.screenshot({ path: 'test-results/node-overview.png', fullPage: true });
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
+		// V1.1-13: on a phone the areas wrap inside their bar, nothing covers the second line.
+		await page.setViewportSize({ width: 390, height: 844 });
+		const bar = await page.getByRole('tablist').boundingBox();
+		const last = await page.getByRole('tab', { name: 'Identity' }).boundingBox();
+		expect(last!.y + last!.height).toBeLessThanOrEqual(bar!.y + bar!.height);
+		await page.setViewportSize({ width: 1280, height: 720 });
 		await page.getByRole('button', { name: 'System details' }).click();
 		await expect(page.getByText('6.12.0', { exact: true })).toBeVisible();
 
@@ -147,6 +154,7 @@ test.describe('node detail (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/node-cpu.png', fullPage: true });
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Disks' }).click();
 		const fs = page.getByRole('table');
@@ -156,8 +164,11 @@ test.describe('node detail (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/node-disk.png', fullPage: true });
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('tab', { name: 'Network' }).click();
+		// V1.1-13: the tab is in the URL; replaced, so "back" leaves the node and not each tab.
+		await expect(page).toHaveURL(new RegExp(`/nodes/${nodeId}\\?tab=network$`));
 		await page.getByLabel('Show in bit/s').check();
 		await expect(page.getByRole('figure', { name: 'Throughput' })).toBeVisible();
 	});
@@ -240,6 +251,7 @@ test.describe('node detail (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/node-identity.png', fullPage: true });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	// M5-29: an admin deletes a node from the identity tab with its host name; the node then shows
@@ -281,6 +293,7 @@ test.describe('node detail (mocked API)', () => {
 			Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)))
 		);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await confirm.click();
 		await expect(page.getByText(/The node will be deleted on/)).toBeVisible();
 		expect(deleted).toEqual({ nodeId, confirmHostname: 'web-01' });
@@ -323,6 +336,7 @@ test.describe('node detail (mocked API)', () => {
 			Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)))
 		);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('button', { name: 'Move node' }).click();
 		await expect(page.getByText('Moved to db.')).toBeVisible();
 		expect(moved).toEqual({ nodeId, groupId: 'g2' });
@@ -352,6 +366,7 @@ test.describe('node detail (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/node-tags.png', fullPage: true });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByLabel('New tags').fill('env=prod, role=db');
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect.poll(() => sent).toEqual({ nodeId, tags: { env: 'prod', role: 'db' } });
@@ -397,6 +412,7 @@ test.describe('node detail (mocked API)', () => {
 		await expect(page.getByRole('group', { name: 'Window 1' })).toBeVisible();
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByRole('group', { name: 'Window 1' }).getByLabel('Sunday').check();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect

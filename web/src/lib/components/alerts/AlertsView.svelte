@@ -7,6 +7,7 @@
 	import { UrlFilter } from '#lib/navigation/filter.svelte.js';
 	import {
 		ALERT_FILTERS,
+		byRule,
 		bySection,
 		countAlerts,
 		filterAlerts,
@@ -22,7 +23,7 @@
 	import { coversGroups } from '#lib/notify/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
-	import AlertCard from './AlertCard.svelte';
+	import AlertBundle from './AlertBundle.svelte';
 
 	/** The active alerts with filters, refreshed every 15 s (M2-16). */
 	let { onSilence }: { onSilence?: (alert: Alert) => void } = $props();
@@ -69,7 +70,9 @@
 		resolved: () => m.alerts_section_resolved()
 	};
 
-	const acknowledge = (a: Alert) => (a.key ? alerts.acknowledge(a.key) : Promise.resolve(''));
+	const acknowledge = (list: Alert[]) =>
+		alerts.acknowledge(list.flatMap((a) => (a.key ? [a.key] : [])));
+	const silencer = (a: Alert) => (coversGroups(silenceGroups, [a.groupId]) ? onSilence : undefined);
 </script>
 
 {#if alerts.status === 'loading'}
@@ -154,7 +157,7 @@
 		{:else}
 			{#each sections as sec (sec.section)}
 				{@const open = filtered || unfolded.includes(sec.section)}
-				<section class="flex flex-col gap-3" aria-labelledby="alerts-{sec.section}">
+				<section class="flex flex-col gap-2" aria-labelledby="alerts-{sec.section}">
 					<h2 id="alerts-{sec.section}">
 						<button
 							type="button"
@@ -174,16 +177,18 @@
 						</button>
 					</h2>
 					{#if open}
-						<div id="alerts-list-{sec.section}" class="flex flex-col gap-3">
-							{#each sec.alerts as a (`${a.key?.ruleId}|${a.key?.nodeId}|${a.key?.dimension}`)}
-								<AlertCard
-									alert={a}
+						<div
+							id="alerts-list-{sec.section}"
+							class="divide-y overflow-hidden rounded-lg border bg-card text-card-foreground"
+						>
+							{#each byRule(sec.alerts) as bundle (bundle.ruleId)}
+								<AlertBundle
+									alerts={bundle.alerts}
 									{now}
-									help={help.get(a.key?.ruleId ?? '')}
+									help={help.get(bundle.ruleId)}
+									unfolded={filtered}
 									onAcknowledge={acknowledge}
-									onSilence={onSilence && coversGroups(silenceGroups, [a.groupId])
-										? onSilence
-										: undefined}
+									{silencer}
 								/>
 							{/each}
 						</div>

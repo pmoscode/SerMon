@@ -247,6 +247,10 @@ var tenantIsolationCases = map[string]isolationCase{
 		_, err := e.alerts.AcknowledgeAlert(ctx, connect.NewRequest(&webv1.AcknowledgeAlertRequest{Key: alertKeyA(e)}))
 		return err
 	}},
+	"/sermon.web.v1.AlertService/AcknowledgeAlerts": {run: func(ctx context.Context, e isolationEnv) error {
+		_, err := e.alerts.AcknowledgeAlerts(ctx, connect.NewRequest(&webv1.AcknowledgeAlertsRequest{Keys: []*webv1.AlertKey{alertKeyA(e)}}))
+		return err
+	}},
 	"/sermon.web.v1.DashboardService/ListDashboards": {list: true, run: func(ctx context.Context, e isolationEnv) error {
 		res, err := e.dashboards.ListDashboards(ctx, connect.NewRequest(&webv1.ListDashboardsRequest{}))
 		if err == nil && (strings.Contains(res.Msg.String(), e.dashboardA) || strings.Contains(res.Msg.String(), "alpha-board") || leaks(e, res.Msg.String())) {

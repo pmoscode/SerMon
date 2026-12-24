@@ -65,9 +65,9 @@ Exporten. Fehlt dir ein Knopf, fehlt dir meist die Rolle; frag einen Admin deine
 
 Die Startseite **Flotte** liest sich von oben nach unten: zuerst das **Lagebild** in einem Satz („Alles in Ordnung“
 oder wie viele Nodes einen Befund haben) mit den Zählern je Status und Links zu offenen Alerts, Security-Updates und
-nötigen Neustarts; darunter **Braucht Aufmerksamkeit** mit jedem auffälligen Node und dem Grund (Kennzahl über der
-Schwelle, offline seit, offene Alerts); zuletzt **Alle Nodes**, nach Gruppen geordnet (einklappbar) als Kacheln oder
-Tabelle. Ein offener Alert hebt den Status seines Nodes an. Die Suche (Name und Tags) und die Filter nach Gruppe und
+nötigen Neustarts; darunter **Alle Nodes** als Kacheln oder Tabelle, jeder genau einmal: zuerst unter **Braucht
+Aufmerksamkeit** die auffälligen mit dem Grund auf der Kachel (Kennzahl über der Schwelle, offline seit, offene
+Alerts), danach die übrigen nach Gruppen (einklappbar). Ein offener Alert hebt den Status seines Nodes an. Die Suche (Name und Tags) und die Filter nach Gruppe und
 Tag grenzen die Liste ein; ein Klick öffnet den Node. Vorschläge für Module stehen eingeklappt in einer Zeile.
 Ein Node mit Online-Zeiten, der außerhalb seiner Fenster aus ist, steht als **Planmäßig aus** da und zählt nicht zu
 den Ausfällen.
@@ -126,7 +126,8 @@ werden nach einer Frist gelöscht, die sich bis dahin abbrechen lässt). Den Age
 
 Die Seite **Alerts** zeigt, was gerade feuert, mit Stufe, Node, Regel und Verlauf. Jeder Alert erklärt seine Ursache
 und was zu tun ist – das ist der Hilfetext seiner Regel. **Quittieren** heißt: Jemand kümmert sich; Wiederholungen und
-Eskalation hören auf. **Stummschalten** öffnet eine Silence für die Regel auf dem Node; für geplante Arbeiten legst
+Eskalation hören auf. Alerts derselben Regel stehen gebündelt in einer Zeile und lassen sich mit **Alle quittieren** in
+einem Schritt bearbeiten. **Stummschalten** öffnet eine Silence für die Regel auf dem Node; für geplante Arbeiten legst
 du eine Silence mit Kommentar und Ende an (bis zu 30 Tage). Silences halten nur Benachrichtigungen zurück, der Alert
 bleibt sichtbar.
 

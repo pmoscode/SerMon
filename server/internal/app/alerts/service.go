@@ -327,59 +327,122 @@ func (s *Service) History(ctx context.Context, c access.Caller, key alert.Key) (
 // becomes critical, and the channels hear who acknowledged it. Operators of the node's group
 // may; security alerts need a fresh step-up.
 func (s *Service) Acknowledge(ctx context.Context, c access.Caller, key alert.Key) error {
-	v, err := s.view(ctx, c.Principal)
-	if err != nil {
+	done, unknown, err := s.acknowledge(ctx, c, []alert.Key{key})
+	switch {
+	case err != nil:
 		return err
-	}
-	node, ok := v.nodes[key.Node]
-	if !ok {
+	case unknown > 0:
 		return access.ErrNotFound
+	case done == 0:
+		return ErrNotFiring
 	}
-	if !v.ack.AllowsGroup(node.Group) {
-		return access.ErrForbidden
+	return nil
+}
+
+// AcknowledgeAll acknowledges several alerts in one step (V1.1-16) and returns how many: the
+// routing gets one round, so that the channels hear of them together. Alerts that ended or were
+// acknowledged meanwhile are left out, ErrNotFiring if none is left. One the caller may not
+// acknowledge refuses all, before anything changes.
+func (s *Service) AcknowledgeAll(ctx context.Context, c access.Caller, keys []alert.Key) (int, error) {
+	done, _, err := s.acknowledge(ctx, c, keys)
+	if err == nil && done == 0 {
+		return 0, ErrNotFiring
 	}
-	if key, err = s.unseal(c.Principal.Org, key); err != nil {
-		return err
-	}
-	rules, err := s.d.Rules.RuleInfos(ctx, c.Principal.Org)
+	return done, err
+}
+
+// acknowledge returns how many alerts it acknowledged and how many of the keys name no alert.
+func (s *Service) acknowledge(ctx context.Context, c access.Caller, keys []alert.Key) (done, unknown int, err error) {
+	keys, err = s.mayAcknowledge(ctx, c, keys)
 	if err != nil {
-		return fmt.Errorf("rules: %w", err)
-	}
-	now := s.d.Now()
-	if security(key.Rule, rules[key.Rule]) && now.Sub(c.StepUpAt) > access.StepUpMaxAge {
-		return access.ErrStepUpRequired
+		return 0, 0, err
 	}
 	org, err := orgScope(c.Principal.Org)
 	if err != nil {
-		return err
+		return 0, 0, err
 	}
 	instances, err := s.d.Store.Instances(ctx, org)
 	if err != nil {
-		return fmt.Errorf("list alerts: %w", err)
-	}
-	i := slices.IndexFunc(instances, func(x alert.Instance) bool { return x.Key == key })
-	if i < 0 {
-		return access.ErrNotFound
-	}
-	t, err := instances[i].Acknowledge(c.Principal.User, now)
-	if errors.Is(err, alert.ErrNotFiring) {
-		return ErrNotFiring
-	} else if err != nil {
-		return fmt.Errorf("acknowledge: %w", err)
-	}
-	rec := alerting.Record{Key: key, Transition: t}
-	if err := s.d.Store.Acknowledge(ctx, org, key, *instances[i].Ack, rec); errors.Is(err, alert.ErrNotFiring) {
-		return ErrNotFiring
-	} else if err != nil {
-		return fmt.Errorf("acknowledge: %w", err)
+		return 0, 0, fmt.Errorf("list alerts: %w", err)
 	}
 	all, err := s.d.Nodes.List(ctx, org)
 	if err != nil {
-		return fmt.Errorf("list nodes: %w", err)
+		return 0, 0, fmt.Errorf("list nodes: %w", err)
 	}
-	// The change alone: the engine's rounds handle reminders and clean-up.
-	s.d.Sink.Deliver(ctx, alerting.Round{Org: c.Principal.Org, Now: now, Records: []alerting.Record{rec}, Instances: instances, Nodes: all, Partial: true})
-	return nil
+	now := s.d.Now()
+	index := make(map[alert.Key]int, len(instances))
+	for i, x := range instances {
+		index[x.Key] = i
+	}
+	// Each on its own: a transaction over many rows could deadlock with the engine's save.
+	var records []alerting.Record
+	for _, key := range keys {
+		i, ok := index[key]
+		if !ok {
+			unknown++
+			continue
+		}
+		var rec alerting.Record
+		if rec, err = s.store(ctx, org, instances[i], c.Principal.User, now); errors.Is(err, alert.ErrNotFiring) {
+			err = nil
+			continue
+		} else if err != nil {
+			break
+		}
+		instances[i].Ack = &alert.Ack{By: c.Principal.User, At: now}
+		records = append(records, rec)
+	}
+	if len(records) > 0 {
+		// The change alone: the engine's rounds handle reminders and clean-up. What is stored is
+		// told, even if the request was cancelled or the database failed meanwhile.
+		s.d.Sink.Deliver(context.WithoutCancel(ctx), alerting.Round{Org: c.Principal.Org, Now: now, Records: records, Instances: instances, Nodes: all, Partial: true})
+	}
+	return len(records), unknown, err
+}
+
+// store acknowledges one instance, alert.ErrNotFiring if it ended or somebody else was faster.
+func (s *Service) store(ctx context.Context, org tenant.Scope, x alert.Instance, by identity.UserID, now time.Time) (alerting.Record, error) {
+	t, err := x.Acknowledge(by, now)
+	if err != nil {
+		return alerting.Record{}, err
+	}
+	rec := alerting.Record{Key: x.Key, Transition: t}
+	if err := s.d.Store.Acknowledge(ctx, org, x.Key, *x.Ack, rec); err != nil {
+		return alerting.Record{}, fmt.Errorf("acknowledge: %w", err)
+	}
+	return rec, nil
+}
+
+// mayAcknowledge returns the keys with their real dimensions if the caller may acknowledge every
+// one of them.
+func (s *Service) mayAcknowledge(ctx context.Context, c access.Caller, keys []alert.Key) ([]alert.Key, error) {
+	v, err := s.view(ctx, c.Principal)
+	if err != nil {
+		return nil, err
+	}
+	rules, err := s.d.Rules.RuleInfos(ctx, c.Principal.Org)
+	if err != nil {
+		return nil, fmt.Errorf("rules: %w", err)
+	}
+	out := make([]alert.Key, len(keys))
+	stepUp := false
+	for i, key := range keys {
+		node, ok := v.nodes[key.Node]
+		if !ok {
+			return nil, access.ErrNotFound
+		}
+		if !v.ack.AllowsGroup(node.Group) {
+			return nil, access.ErrForbidden
+		}
+		if out[i], err = s.unseal(c.Principal.Org, key); err != nil {
+			return nil, err
+		}
+		stepUp = stepUp || security(key.Rule, rules[key.Rule])
+	}
+	if stepUp && s.d.Now().Sub(c.StepUpAt) > access.StepUpMaxAge {
+		return nil, access.ErrStepUpRequired
+	}
+	return out, nil
 }
 
 // MaxStatisticsRecords bounds the history one statistics reads (M3-19); a busier range is

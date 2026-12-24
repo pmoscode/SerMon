@@ -5,7 +5,7 @@ Die aktiven Alerts der Nodes, die du sehen darfst: was feuert, was auf seine Dau
 ## Die Seite lesen
 
 - Die Liste ist in Abschnitte geteilt: **Offen – braucht jemanden** (feuert, weder quittiert noch stumm), **In Bearbeitung** (quittiert oder stumm), **Ausstehend** und **Kürzlich beendet**; die letzten beiden sind eingeklappt, bis du sie öffnest oder filterst. Die Navigation zeigt die Zahl der offenen Alerts.
-
+- Alerts **derselben Regel** stehen zusammen: Eine Zeile nennt Zahl, Hosts und den jüngsten Zeitpunkt. Bis zu drei sind aufgeklappt, mehr öffnest du mit einem Klick auf den Namen; mit einem Filter siehst du immer alle.
 - **Kritisch** und **Warnung** feuern und benachrichtigen die Kanäle. **Ausstehend** wartet, bis die Bedingung lange genug gilt (die Dauer der Regel). **Behoben** endete gerade und verschwindet aus der Liste, sobald es ruhig bleibt.
 - **Stumm** heißt: Eine Silence oder ein Wartungsfenster hält die Benachrichtigungen zurück; der Alert selbst läuft weiter und bleibt hier sichtbar.
 - **Flattert** heißt: Der Alert wechselt zu oft; seine Benachrichtigungen werden gedrosselt, bis er wieder stabil ist.
@@ -17,6 +17,8 @@ Die aktiven Alerts der Nodes, die du sehen darfst: was feuert, was auf seine Dau
 ## Quittieren
 
 Quittieren sagt „jemand kümmert sich“: Erinnerungen und Eskalation des Alerts stoppen, bis er endet oder kritisch wird, und die Kanäle erfahren, wer quittiert hat. Quittieren dürfen Operatoren der Gruppe des Nodes; bei Security-Alerts fragt SerMon noch einmal nach dem Passwort, weil Quittieren ihre Eskalation stoppt.
+
+**Alle quittieren** an einer Regel quittiert ihre Alerts in einem Schritt, z. B. „Enrollment-Token benutzt“ nach der Installation vieler Nodes. Es betrifft nur die Alerts, die du siehst und quittieren darfst; ist einer davon inzwischen beendet, bleibt er außen vor. Die Kanäle bekommen das wie beim Auslösen gruppiert: je Node eine Nachricht oder eine Sammelnachricht, je nach Policy.
 
 ## Silences
 

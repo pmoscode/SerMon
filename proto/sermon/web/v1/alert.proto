@@ -24,6 +24,11 @@ service AlertService {
   // AcknowledgeAlert marks a firing alert as seen; FAILED_PRECONDITION if it does not fire or
   // is acknowledged already (or, with StepUpRequired, for a step-up).
   rpc AcknowledgeAlert(AcknowledgeAlertRequest) returns (AcknowledgeAlertResponse);
+  // AcknowledgeAlerts marks several firing alerts as seen in one step (V1.1-16); the channels
+  // hear of them together. Alerts that ended or were acknowledged meanwhile are left out. One the
+  // caller may not acknowledge refuses all of them; FAILED_PRECONDITION if none is left (or, with
+  // StepUpRequired, for a step-up).
+  rpc AcknowledgeAlerts(AcknowledgeAlertsRequest) returns (AcknowledgeAlertsResponse);
   // GetAlertStatistics returns the loudest rules and the mean times to acknowledgement (MTTA)
   // and resolution (MTTR) of the last 7 or 30 days on the nodes the caller sees (M3-19).
   rpc GetAlertStatistics(GetAlertStatisticsRequest) returns (GetAlertStatisticsResponse) {
@@ -161,6 +166,21 @@ message AcknowledgeAlertRequest {
 
 // AcknowledgeAlertResponse has no fields.
 message AcknowledgeAlertResponse {}
+
+// AcknowledgeAlertsRequest names the instances.
+message AcknowledgeAlertsRequest {
+  // keys of the instances.
+  repeated AlertKey keys = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 200
+  }];
+}
+
+// AcknowledgeAlertsResponse is the result.
+message AcknowledgeAlertsResponse {
+  // acknowledged is how many alerts are acknowledged now by this call.
+  int32 acknowledged = 1;
+}
 
 // GetAlertStatisticsRequest is the range.
 message GetAlertStatisticsRequest {

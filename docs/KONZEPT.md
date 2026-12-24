@@ -1354,17 +1354,22 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 
 1. **Fleet-Übersicht (Startseite)**, von oben nach unten (V1-27):
     - Lagebild in einem Satz („Alles in Ordnung“ / „Nodes mit Befund: n“) mit Zählern je Status als Filter und Links zu
-      offenen Alerts, Nodes mit Security-Updates, nötigen Neustarts und der Anomalie-Rate der Fleet
-    - „Braucht Aufmerksamkeit“: jeder auffällige Node mit Grund (Kennzahl über der Schwelle, offline seit, offene Alerts)
-    - Kachel-Raster aller sichtbaren Nodes, gruppiert nach Gruppe (einklappbar): Ampel (Kennzahlen, angehoben durch
-      offene Alerts), CPU/Mem/Disk als Mini-Gauges, Uptime und Sparkline der letzten 15 min, Badges für Updates und
-      Reboot
+      offenen Alerts, Nodes mit Security-Updates, nötigen Neustarts und der Anomalie-Rate der Fleet; einen Alert, den
+      mindestens drei Nodes gemeinsam haben, nennt es einmal (V1.1-16)
+    - Kachel-Raster aller sichtbaren Nodes, jeder genau einmal (V1.1-16): zuerst „Braucht Aufmerksamkeit“, die
+      schlimmsten vorn, mit dem Grund auf der Kachel (offene Alerts, Kennzahl über der Schwelle, offline seit), dann die
+      übrigen nach Gruppe (einklappbar). Je Kachel: Ampel (Kennzahlen, angehoben durch offene Alerts), CPU/Mem/Disk als
+      Mini-Gauges, Uptime und CPU-Verlauf der letzten 15 min, Badges für Updates und Reboot
     - Umschaltbar zwischen Kachel- und Tabellenansicht; Filter und Suche
 2. **Node-Übersicht:** Kopfzeile (Name, Status, Kennzahlen; Host-Fakten, Uptime, Agent-Version zum Aufklappen), Reiter
    „Übersicht“ mit Befund (Kennzahlen, aktive Alerts, Sperre) und Kerncharts, danach gruppierte Tabs: CPU · Memory ·
    Disk · Netzwerk | Prozesse (Live) · Logs · Security | Updates · Module | Identität.
 3. **Alerts:** aktive Alerts (gruppiert, filterbar, quittierbar), Timeline/Historie, Statistik („lauteste Regeln“,
    MTTA/MTTR).
+    - Ein Alert ist eine Zeile, Alerts derselben Regel stehen in einem Bündel mit Zahl, Hosts und jüngstem Zeitpunkt; ab
+      vier ist es eingeklappt (V1.1-16). Ein Bündel lässt sich in einem Schritt quittieren
+      (`AlertService.AcknowledgeAlerts`, höchstens 200 je Aufruf): Rechte und Step-up gelten für alle, bevor sich etwas
+      ändert, und die Kanäle erhalten eine Runde, gruppiert nach der Policy.
     - Statistik (M3-19): Reiter „Statistik“ für 7 oder 30 Tage aus `alert_history`. Eine Auslösung beginnt beim
       Wechsel von einem ruhigen Zustand auf Warnung oder kritisch; MTTA zählt bis zur ersten Quittung, MTTR bis zur
       Behebung, Auslösungen vor dem Zeitraum fehlen. Die zehn lautesten Regeln mit Nodes, offenen und flatternden

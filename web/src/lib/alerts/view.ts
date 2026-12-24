@@ -180,3 +180,34 @@ export function bySection(list: Alert[]): { section: Section; alerts: Alert[] }[
 		.map((section) => ({ section, alerts: list.filter((a) => sectionOf(a) === section) }))
 		.filter((s) => s.alerts.length > 0);
 }
+
+/** The alerts of one rule (V1.1-16). */
+export interface Bundle {
+	ruleId: string;
+	alerts: Alert[];
+}
+
+/** The alerts by rule, each rule where its first alert stands: the order of the list stays. */
+export function byRule(list: Alert[]): Bundle[] {
+	const bundles = new Map<string, Bundle>();
+	for (const a of list) {
+		const ruleId = a.key?.ruleId ?? '';
+		const bundle = bundles.get(ruleId) ?? { ruleId, alerts: [] };
+		bundle.alerts.push(a);
+		bundles.set(ruleId, bundle);
+	}
+	return [...bundles.values()];
+}
+
+/** The event fields of an alert without what its dimension or the note on its source says. */
+export function shownFields(a: Alert): [string, string][] {
+	return Object.entries(a.fields).filter(
+		([name, value]) => name !== 'source' && a.dimensionLabels[name] !== value
+	);
+}
+
+/** The coloured edge of a row, next to its state in words. */
+export function edge(state: AlertState): string {
+	if (state === AlertState.CRITICAL) return 'border-l-critical-solid';
+	return state === AlertState.WARNING ? 'border-l-warning-solid' : '';
+}

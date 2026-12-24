@@ -41,6 +41,9 @@ const (
 	// AlertServiceAcknowledgeAlertProcedure is the fully-qualified name of the AlertService's
 	// AcknowledgeAlert RPC.
 	AlertServiceAcknowledgeAlertProcedure = "/sermon.web.v1.AlertService/AcknowledgeAlert"
+	// AlertServiceAcknowledgeAlertsProcedure is the fully-qualified name of the AlertService's
+	// AcknowledgeAlerts RPC.
+	AlertServiceAcknowledgeAlertsProcedure = "/sermon.web.v1.AlertService/AcknowledgeAlerts"
 	// AlertServiceGetAlertStatisticsProcedure is the fully-qualified name of the AlertService's
 	// GetAlertStatistics RPC.
 	AlertServiceGetAlertStatisticsProcedure = "/sermon.web.v1.AlertService/GetAlertStatistics"
@@ -55,6 +58,11 @@ type AlertServiceClient interface {
 	// AcknowledgeAlert marks a firing alert as seen; FAILED_PRECONDITION if it does not fire or
 	// is acknowledged already (or, with StepUpRequired, for a step-up).
 	AcknowledgeAlert(context.Context, *connect.Request[v1.AcknowledgeAlertRequest]) (*connect.Response[v1.AcknowledgeAlertResponse], error)
+	// AcknowledgeAlerts marks several firing alerts as seen in one step (V1.1-16); the channels
+	// hear of them together. Alerts that ended or were acknowledged meanwhile are left out. One the
+	// caller may not acknowledge refuses all of them; FAILED_PRECONDITION if none is left (or, with
+	// StepUpRequired, for a step-up).
+	AcknowledgeAlerts(context.Context, *connect.Request[v1.AcknowledgeAlertsRequest]) (*connect.Response[v1.AcknowledgeAlertsResponse], error)
 	// GetAlertStatistics returns the loudest rules and the mean times to acknowledgement (MTTA)
 	// and resolution (MTTR) of the last 7 or 30 days on the nodes the caller sees (M3-19).
 	GetAlertStatistics(context.Context, *connect.Request[v1.GetAlertStatisticsRequest]) (*connect.Response[v1.GetAlertStatisticsResponse], error)
@@ -91,6 +99,12 @@ func NewAlertServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(alertServiceMethods.ByName("AcknowledgeAlert")),
 			connect.WithClientOptions(opts...),
 		),
+		acknowledgeAlerts: connect.NewClient[v1.AcknowledgeAlertsRequest, v1.AcknowledgeAlertsResponse](
+			httpClient,
+			baseURL+AlertServiceAcknowledgeAlertsProcedure,
+			connect.WithSchema(alertServiceMethods.ByName("AcknowledgeAlerts")),
+			connect.WithClientOptions(opts...),
+		),
 		getAlertStatistics: connect.NewClient[v1.GetAlertStatisticsRequest, v1.GetAlertStatisticsResponse](
 			httpClient,
 			baseURL+AlertServiceGetAlertStatisticsProcedure,
@@ -106,6 +120,7 @@ type alertServiceClient struct {
 	listAlerts         *connect.Client[v1.ListAlertsRequest, v1.ListAlertsResponse]
 	getAlertHistory    *connect.Client[v1.GetAlertHistoryRequest, v1.GetAlertHistoryResponse]
 	acknowledgeAlert   *connect.Client[v1.AcknowledgeAlertRequest, v1.AcknowledgeAlertResponse]
+	acknowledgeAlerts  *connect.Client[v1.AcknowledgeAlertsRequest, v1.AcknowledgeAlertsResponse]
 	getAlertStatistics *connect.Client[v1.GetAlertStatisticsRequest, v1.GetAlertStatisticsResponse]
 }
 
@@ -124,6 +139,11 @@ func (c *alertServiceClient) AcknowledgeAlert(ctx context.Context, req *connect.
 	return c.acknowledgeAlert.CallUnary(ctx, req)
 }
 
+// AcknowledgeAlerts calls sermon.web.v1.AlertService.AcknowledgeAlerts.
+func (c *alertServiceClient) AcknowledgeAlerts(ctx context.Context, req *connect.Request[v1.AcknowledgeAlertsRequest]) (*connect.Response[v1.AcknowledgeAlertsResponse], error) {
+	return c.acknowledgeAlerts.CallUnary(ctx, req)
+}
+
 // GetAlertStatistics calls sermon.web.v1.AlertService.GetAlertStatistics.
 func (c *alertServiceClient) GetAlertStatistics(ctx context.Context, req *connect.Request[v1.GetAlertStatisticsRequest]) (*connect.Response[v1.GetAlertStatisticsResponse], error) {
 	return c.getAlertStatistics.CallUnary(ctx, req)
@@ -138,6 +158,11 @@ type AlertServiceHandler interface {
 	// AcknowledgeAlert marks a firing alert as seen; FAILED_PRECONDITION if it does not fire or
 	// is acknowledged already (or, with StepUpRequired, for a step-up).
 	AcknowledgeAlert(context.Context, *connect.Request[v1.AcknowledgeAlertRequest]) (*connect.Response[v1.AcknowledgeAlertResponse], error)
+	// AcknowledgeAlerts marks several firing alerts as seen in one step (V1.1-16); the channels
+	// hear of them together. Alerts that ended or were acknowledged meanwhile are left out. One the
+	// caller may not acknowledge refuses all of them; FAILED_PRECONDITION if none is left (or, with
+	// StepUpRequired, for a step-up).
+	AcknowledgeAlerts(context.Context, *connect.Request[v1.AcknowledgeAlertsRequest]) (*connect.Response[v1.AcknowledgeAlertsResponse], error)
 	// GetAlertStatistics returns the loudest rules and the mean times to acknowledgement (MTTA)
 	// and resolution (MTTR) of the last 7 or 30 days on the nodes the caller sees (M3-19).
 	GetAlertStatistics(context.Context, *connect.Request[v1.GetAlertStatisticsRequest]) (*connect.Response[v1.GetAlertStatisticsResponse], error)
@@ -170,6 +195,12 @@ func NewAlertServiceHandler(svc AlertServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(alertServiceMethods.ByName("AcknowledgeAlert")),
 		connect.WithHandlerOptions(opts...),
 	)
+	alertServiceAcknowledgeAlertsHandler := connect.NewUnaryHandler(
+		AlertServiceAcknowledgeAlertsProcedure,
+		svc.AcknowledgeAlerts,
+		connect.WithSchema(alertServiceMethods.ByName("AcknowledgeAlerts")),
+		connect.WithHandlerOptions(opts...),
+	)
 	alertServiceGetAlertStatisticsHandler := connect.NewUnaryHandler(
 		AlertServiceGetAlertStatisticsProcedure,
 		svc.GetAlertStatistics,
@@ -185,6 +216,8 @@ func NewAlertServiceHandler(svc AlertServiceHandler, opts ...connect.HandlerOpti
 			alertServiceGetAlertHistoryHandler.ServeHTTP(w, r)
 		case AlertServiceAcknowledgeAlertProcedure:
 			alertServiceAcknowledgeAlertHandler.ServeHTTP(w, r)
+		case AlertServiceAcknowledgeAlertsProcedure:
+			alertServiceAcknowledgeAlertsHandler.ServeHTTP(w, r)
 		case AlertServiceGetAlertStatisticsProcedure:
 			alertServiceGetAlertStatisticsHandler.ServeHTTP(w, r)
 		default:
@@ -206,6 +239,10 @@ func (UnimplementedAlertServiceHandler) GetAlertHistory(context.Context, *connec
 
 func (UnimplementedAlertServiceHandler) AcknowledgeAlert(context.Context, *connect.Request[v1.AcknowledgeAlertRequest]) (*connect.Response[v1.AcknowledgeAlertResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.AlertService.AcknowledgeAlert is not implemented"))
+}
+
+func (UnimplementedAlertServiceHandler) AcknowledgeAlerts(context.Context, *connect.Request[v1.AcknowledgeAlertsRequest]) (*connect.Response[v1.AcknowledgeAlertsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sermon.web.v1.AlertService.AcknowledgeAlerts is not implemented"))
 }
 
 func (UnimplementedAlertServiceHandler) GetAlertStatistics(context.Context, *connect.Request[v1.GetAlertStatisticsRequest]) (*connect.Response[v1.GetAlertStatisticsResponse], error) {

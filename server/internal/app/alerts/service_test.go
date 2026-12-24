@@ -47,7 +47,11 @@ type store struct {
 	history   []alerting.Record
 	acks      []alerting.Record
 	since     time.Time
+	// failAfter makes Acknowledge fail once this many are stored (0: never).
+	failAfter int
 }
+
+var errStore = errors.New("database gone")
 
 func (s *store) Instances(_ context.Context, scope tenant.Scope) ([]alert.Instance, error) {
 	if scope.OrgID() != orgA {
@@ -78,6 +82,9 @@ func (s *store) HistorySince(_ context.Context, scope tenant.Scope, since time.T
 }
 
 func (s *store) Acknowledge(_ context.Context, scope tenant.Scope, key alert.Key, ack alert.Ack, rec alerting.Record) error {
+	if s.failAfter > 0 && len(s.acks) >= s.failAfter {
+		return errStore
+	}
 	for i := range s.instances {
 		if scope.OrgID() == orgA && s.instances[i].Key == key && s.instances[i].State.Firing() && s.instances[i].Ack == nil {
 			s.instances[i].Ack = &ack
@@ -339,5 +346,81 @@ func TestAcknowledge_RightsAndStepUp(t *testing.T) {
 		if tc.err == nil && err != nil || tc.err != nil && !errors.Is(err, tc.err) {
 			t.Errorf("%s: %v, want %v", name, err, tc.err)
 		}
+	}
+}
+
+// V1.1-16: several alerts in one step are one round for the routing, so that the channels hear of
+// them in one message; what ended or was acknowledged meanwhile is left out.
+func TestAcknowledgeAll_IsOneRound(t *testing.T) {
+	f := newFixture(t0.Add(5 * time.Minute))
+	c := caller(orgA, all(role.Operator), t0.Add(5*time.Minute))
+	gone := alert.Key{Rule: "system.cpu.steal_high", Node: web}
+	n, err := f.svc.AcknowledgeAll(context.Background(), c, []alert.Key{cpu, mem, ssh, disk, gone, cpu})
+	if err != nil || n != 2 {
+		t.Fatalf("AcknowledgeAll() = %d, %v, want 2", n, err)
+	}
+	if len(f.store.acks) != 2 || f.store.acks[0].Key != cpu || f.store.acks[1].Key != ssh {
+		t.Errorf("stored %+v", f.store.acks)
+	}
+	if len(f.sink.rounds) != 1 {
+		t.Fatalf("%d rounds, want one", len(f.sink.rounds))
+	}
+	r := f.sink.rounds[0]
+	if r.Org != orgA || !r.Partial || len(r.Records) != 2 || r.Records[0].Key != cpu || r.Records[1].Key != ssh || len(r.Nodes) != 2 {
+		t.Errorf("round %+v", r)
+	}
+	for _, i := range r.Instances {
+		if (i.Key == cpu || i.Key == ssh) && i.Ack == nil {
+			t.Errorf("%s in the round without its acknowledgement", i.Key.Rule)
+		}
+	}
+	// Nothing left to acknowledge.
+	if n, err := f.svc.AcknowledgeAll(context.Background(), c, []alert.Key{cpu, disk, gone}); !errors.Is(err, alerts.ErrNotFiring) || n != 0 {
+		t.Errorf("again: %d, %v", n, err)
+	}
+	if len(f.sink.rounds) != 1 {
+		t.Errorf("a round without a change: %+v", f.sink.rounds)
+	}
+}
+
+// One alert the caller may not acknowledge refuses all of them, before anything changes.
+func TestAcknowledgeAll_RightsAndStepUp(t *testing.T) {
+	old := t0.Add(-time.Hour)
+	for name, tc := range map[string]struct {
+		c    access.Caller
+		keys []alert.Key
+		err  error
+	}{
+		"viewer":                 {caller(orgA, all(role.Viewer), t0), []alert.Key{cpu, ssh}, access.ErrForbidden},
+		"one of another group":   {caller(orgA, in(groupA, role.Operator), t0), []alert.Key{cpu, ssh}, access.ErrNotFound},
+		"another organization":   {caller(orgB, all(role.Admin), t0), []alert.Key{cpu}, access.ErrNotFound},
+		"one security, old step": {caller(orgA, all(role.Operator), old), []alert.Key{cpu, ssh}, access.ErrStepUpRequired},
+		"a sealed forged one":    {caller(orgA, all(role.Operator), t0), []alert.Key{cpu, {Rule: ssh.Rule, Node: db, Dimension: "~AAAA"}}, access.ErrNotFound},
+	} {
+		f := newFixture(t0)
+		if n, err := f.svc.AcknowledgeAll(context.Background(), tc.c, tc.keys); !errors.Is(err, tc.err) || n != 0 {
+			t.Errorf("%s: %d, %v, want %v", name, n, err, tc.err)
+		}
+		if len(f.store.acks) != 0 || len(f.sink.rounds) != 0 {
+			t.Errorf("%s: changed %+v", name, f.store.acks)
+		}
+	}
+	// Without a security alert no step-up is needed.
+	f := newFixture(t0)
+	if n, err := f.svc.AcknowledgeAll(context.Background(), caller(orgA, all(role.Operator), old), []alert.Key{cpu}); err != nil || n != 1 {
+		t.Errorf("no security alert: %d, %v", n, err)
+	}
+}
+
+// The database fails half-way: the channels still hear of what is stored.
+func TestAcknowledgeAll_ReportsWhatIsStoredOnFailure(t *testing.T) {
+	f := newFixture(t0)
+	f.store.failAfter = 1
+	_, err := f.svc.AcknowledgeAll(context.Background(), caller(orgA, all(role.Operator), t0), []alert.Key{cpu, ssh})
+	if !errors.Is(err, errStore) {
+		t.Fatalf("error %v", err)
+	}
+	if len(f.sink.rounds) != 1 || len(f.sink.rounds[0].Records) != 1 || f.sink.rounds[0].Records[0].Key != cpu {
+		t.Errorf("rounds %+v", f.sink.rounds)
 	}
 }

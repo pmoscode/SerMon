@@ -134,6 +134,65 @@ test.describe('alert page (mocked API)', () => {
 		);
 	});
 
+	// V1.1-16: 13 new nodes are one line with one button, not 13 cards.
+	test('bundles the alerts of a rule and acknowledges them at once', async ({ page }) => {
+		let done = false;
+		const rollout = Array.from({ length: 13 }, (_, i) => ({
+			key: {
+				ruleId: 'security.enrollment.token_used',
+				nodeId: `0193f5a0-0000-7000-8000-0000000001${String(i + 10)}`
+			},
+			state: 'ALERT_STATE_WARNING',
+			ruleName: { de: 'Enrollment-Token benutzt', en: 'Enrollment token used' },
+			hostname: `new-${String(i + 1).padStart(2, '0')}`,
+			groupId: 'g1',
+			groupName: 'web',
+			since: new Date(Date.now() - 300_000).toISOString(),
+			value: 1,
+			unit: 'count',
+			fields: { token: 'rollout', ip: '192.0.2.9', ts: new Date().toISOString() },
+			canAcknowledge: true
+		}));
+		const calls = await mockApi(page, {
+			...installed(true),
+			'AlertSilenceService/ListSilences': () => ({ json: {} }),
+			'AlertRuleService/ListAlertRules': () => ({ json: {} }),
+			'AlertService/ListAlerts': () => ({
+				json: {
+					alerts: done
+						? rollout.map((a) => ({ ...a, canAcknowledge: false, acknowledgedBy: 'Mia Muster' }))
+						: rollout
+				}
+			}),
+			'AlertService/AcknowledgeAlerts': (body) => {
+				expect((body as { keys: unknown[] }).keys).toHaveLength(13);
+				done = true;
+				return { json: { acknowledged: 13 } };
+			}
+		});
+		await page.goto('/alerts');
+		const toggle = page.getByRole('button', { name: /^Enrollment token used/ });
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(page.getByText('new-01, new-02, new-03 and 10 more')).toBeVisible();
+		await expect(page.getByRole('article')).toHaveCount(0);
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
+
+		await toggle.click();
+		await expect(page.getByRole('article')).toHaveCount(13);
+		// A row, not a card: 13 of them were 2,600 px before.
+		const row = await page.getByRole('article').first().boundingBox();
+		expect(row!.height).toBeLessThan(100);
+		await page.screenshot({ path: 'test-results/alerts-bundle.png', fullPage: true });
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+		await expectNoSideScroll(page);
+
+		await page.getByRole('button', { name: 'Acknowledge all (13): Enrollment token used' }).click();
+		await expect(page.getByRole('heading', { name: /^Being handled .* \(13\)$/ })).toBeVisible();
+		await expect(page.getByRole('button', { name: /^Acknowledge/ })).toHaveCount(0);
+		expect(calls.filter((c) => c === 'AlertService/AcknowledgeAlerts')).toHaveLength(1);
+	});
+
 	// V1.1-15: the filters live in the URL and stay while another tab is open.
 	test('keeps the filters through a reload and another tab', async ({ page }) => {
 		await mockApi(page, {

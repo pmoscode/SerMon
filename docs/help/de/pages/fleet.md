@@ -4,7 +4,8 @@ Die Übersicht aller Server, die du in deinen Node-Gruppen sehen darfst – mit 
 
 ## So liest du die Seite
 
-- Von oben nach unten: das **Lagebild** in einem Satz mit den Zählern je Status (ein Klick filtert) und dem, was sonst offen ist (Alerts, Security-Updates, Neustarts); dann **Braucht Aufmerksamkeit** mit dem Grund je Node; zuletzt **Alle Nodes** nach Gruppen, jede Gruppe einklappbar.
+- Von oben nach unten: das **Lagebild** in einem Satz mit den Zählern je Status (ein Klick filtert) und dem, was sonst offen ist (Alerts, Security-Updates, Neustarts); dann **Alle Nodes**: zuerst die, für die gilt **Braucht Aufmerksamkeit**, die schlimmsten vorn, danach die übrigen nach Gruppen, jede Gruppe einklappbar. Jeder Node steht genau einmal da; „2 von 3“ an einer Gruppe heißt, dass einer ihrer Nodes weiter oben steht. Mit einem Filter und in der Tabelle stehen alle Treffer in einer Liste.
+- Warum ein Node auffällt, steht auf seiner Kachel: die Namen seiner offenen Alerts, ein gelber oder roter Balken über der Schwelle oder „Zuletzt gesehen“. Haben viele Nodes denselben offenen Alert, nennt ihn das Lagebild einmal; der Klick führt zu diesen Alerts.
 - Der Status kommt aus den Kennzahlen (Warnung ab 80 %, kritisch ab 90 %) und wird von offenen Alerts des Nodes angehoben: ein kritischer Alert macht ihn kritisch. Quittierte und stummgeschaltete Alerts zählen nicht.
 - **Online** heißt: Der Agent hat sich in den letzten 60 Sekunden gemeldet. Ein Server ohne Kontakt erscheint als **offline**, auch wenn er nur das Netz verloren hat.
 - Die Kennzahlen zeigen den letzten Wert der vergangenen Minute: [CPU-Auslastung](help:figures/cpu_busy), [Arbeitsspeicher](help:figures/memory_used) und [vollstes Dateisystem](help:figures/filesystem_max_used), [Uptime](help:figures/uptime) und der CPU-Verlauf der letzten 15 Minuten auf den Kacheln; [Load pro CPU](help:figures/load_per_cpu) und [Netzwerk](help:figures/network) zusätzlich in der Tabelle.

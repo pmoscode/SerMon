@@ -104,7 +104,7 @@ describe('colours in the components', () => {
 
 	it('come from the tokens, never straight from the palette', () => {
 		const palette =
-			/\b(?:text|bg|border|ring|fill|stroke|decoration|outline|divide|from|to)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
+			/\b(?:text|bg|border(?:-[xytrblse])?|ring|fill|stroke|decoration|outline|divide|shadow|accent|caret|from|via|to)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
 		const used = files.flatMap((f) =>
 			[...readFileSync(f, 'utf8').matchAll(palette)].map(([name]) => `${f}: ${name}`)
 		);

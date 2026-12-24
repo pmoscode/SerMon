@@ -169,7 +169,7 @@
 										</span>
 										<span class="text-sm text-muted-foreground">{summary(setting)}</span>
 									</div>
-									<div class="flex gap-2">
+									<div class="flex flex-wrap gap-2">
 										<Button
 											variant="outline"
 											size="sm"

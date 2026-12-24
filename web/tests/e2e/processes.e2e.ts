@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { envelopes, installed, mockApi } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const nodeId = '0193f5a0-0000-7000-8000-000000000001';
 const hostile = '<img src=x onerror=alert(1)><script>alert(2)</script>\u202Egpj.exe';
@@ -118,6 +118,7 @@ test('the process tab streams only while open, shows host texts as text and pass
 
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 
 	await page.getByRole('button', { name: /Details of .*gpj\.exe, PID 900/ }).click();
 	const drawer = page.getByRole('dialog');

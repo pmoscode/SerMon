@@ -41,16 +41,11 @@ export function chartsQuery(at: number, now: number, category?: string): string 
 	return `?${params}`;
 }
 
-/** What the URL of the node page asks for: a range and an area; invalid values are dropped. */
-export function parseNodeView(params: { get(name: string): string | null }): {
-	range?: { from: number; to: number };
-	tab?: NodeTab;
-} {
-	const out: { range?: { from: number; to: number }; tab?: NodeTab } = {};
+/** The range the URL of the node page asks for, if it is valid; its area is read by tabOf. */
+export function parseNodeRange(
+	params: Pick<URLSearchParams, 'get'>
+): { from: number; to: number } | undefined {
 	const from = Date.parse(params.get('from') ?? '');
 	const to = Date.parse(params.get('to') ?? '');
-	if (Number.isFinite(from) && Number.isFinite(to) && to > from) out.range = { from, to };
-	const tab = params.get('tab');
-	if (tab && (nodeTabs as readonly string[]).includes(tab)) out.tab = tab as NodeTab;
-	return out;
+	return Number.isFinite(from) && Number.isFinite(to) && to > from ? { from, to } : undefined;
 }

@@ -102,7 +102,7 @@
 							{m.rollout_cancel_title()}
 						</p>
 						<p>{m.rollout_cancel_text()}</p>
-						<div class="flex gap-2">
+						<div class="flex flex-wrap gap-2">
 							<Button variant="destructive" size="sm" disabled={busy} onclick={() => cancel(r)}>
 								{m.rollout_cancel_confirm()}
 							</Button>

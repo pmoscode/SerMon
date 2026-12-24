@@ -263,7 +263,7 @@
 				<p id="login-code-hint" class="text-sm text-muted-foreground">{m.login_code_hint()}</p>
 			{/if}
 		</div>
-		<div class="flex gap-2">
+		<div class="flex flex-wrap gap-2">
 			<Button type="button" variant="outline" onclick={back}>{m.back()}</Button>
 			<Button type="submit" class="flex-1" {busy} disabled={busy}>
 				{busy ? m.login_busy() : m.login_code_submit()}

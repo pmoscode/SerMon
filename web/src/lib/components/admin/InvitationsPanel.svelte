@@ -138,7 +138,7 @@
 						</span>
 					{/if}
 				</span>
-				<span class="flex gap-1">
+				<span class="flex flex-wrap gap-1">
 					<Button
 						size="sm"
 						variant="ghost"

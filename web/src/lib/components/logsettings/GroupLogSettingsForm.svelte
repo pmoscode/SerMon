@@ -170,7 +170,7 @@
 		</Button>
 	</fieldset>
 
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		<Button type="submit" size="sm" {busy} disabled={busy}>
 			{busy ? m.logsettings_saving() : m.logsettings_save()}
 		</Button>

@@ -13,6 +13,7 @@
 		alertValue,
 		dimensionText,
 		fieldLabel,
+		fieldValue,
 		ruleName,
 		unverifiedSource
 	} from '#lib/alerts/view.js';
@@ -137,7 +138,7 @@
 		{/if}
 		{#each fields as [field, value] (field)}
 			<dt class="text-muted-foreground">{fieldLabel(field)}</dt>
-			<dd class="break-all">{value}</dd>
+			<dd class="break-all">{fieldValue(field, value, localeState.current)}</dd>
 		{/each}
 	</dl>
 

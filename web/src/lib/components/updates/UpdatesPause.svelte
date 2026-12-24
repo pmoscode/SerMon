@@ -86,7 +86,7 @@
 		>
 			<p id="pause-confirm" class="font-medium">{m.updates_pause_title()}</p>
 			<p>{m.updates_pause_text()}</p>
-			<div class="flex gap-2">
+			<div class="flex flex-wrap gap-2">
 				<Button variant="destructive" size="sm" disabled={busy} onclick={() => set(true)}>
 					{m.updates_pause()}
 				</Button>

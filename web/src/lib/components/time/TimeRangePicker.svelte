@@ -15,7 +15,7 @@
 </script>
 
 <div class="flex flex-wrap items-center gap-2">
-	<div role="group" aria-label={m.range_label()} class="inline-flex gap-1">
+	<div role="group" aria-label={m.range_label()} class="inline-flex flex-wrap gap-1">
 		{#each presets as preset (preset)}
 			{@const active = timeRange.live && timeRange.preset === preset}
 			<Button

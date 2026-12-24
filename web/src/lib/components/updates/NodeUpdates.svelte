@@ -355,7 +355,7 @@
 						<p>{m.updates_packages_omitted({ total: node.totalCount })}</p>
 					{/if}
 					<PackageTable packages={chosen} caption={m.updates_confirm_title()} />
-					<div class="flex gap-2">
+					<div class="flex flex-wrap gap-2">
 						<Button
 							variant="destructive"
 							size="sm"
@@ -380,7 +380,7 @@
 						<Label for="reboot-reason">{m.updates_reboot_reason()}</Label>
 						<Input id="reboot-reason" bind:value={reason} maxlength={200} />
 					</div>
-					<div class="flex gap-2">
+					<div class="flex flex-wrap gap-2">
 						<Button
 							variant="destructive"
 							size="sm"

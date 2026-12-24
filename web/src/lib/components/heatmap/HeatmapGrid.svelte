@@ -121,7 +121,7 @@
 		{/if}
 	</p>
 	<div class="flex gap-2">
-		<ul class="w-40 shrink-0 text-xs" aria-hidden="true">
+		<ul class="w-24 shrink-0 text-xs sm:w-40" aria-hidden="true">
 			{#each rows as r (r.nodeId)}
 				<li class="truncate leading-4" style:height="{ROW}px">{displayText(r.hostname)}</li>
 			{/each}
@@ -165,7 +165,7 @@
 				aria-hidden="true"
 			>
 				<span>{time.format(start)}</span>
-				<span>{time.format(start + (columns * step) / 2)}</span>
+				<span class="max-sm:hidden">{time.format(start + (columns * step) / 2)}</span>
 				<span>{time.format(start + columns * step)}</span>
 			</div>
 		</div>

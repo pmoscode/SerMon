@@ -120,9 +120,20 @@ export function fieldLabel(name: string): string {
 	return fieldLabels[name]?.() ?? name;
 }
 
-/** The value of an event field as shown: the unverified source in words, others as they are. */
-export function fieldValue(name: string, value: string): string {
-	return name === 'source' && value === 'unverified' ? m.alert_source_unverified() : value;
+const UTC_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+/**
+ * The value of an event field as shown: the unverified source in words, the time of the event
+ * (the server sends UTC) in local time with seconds, others as they are.
+ */
+export function fieldValue(name: string, value: string, locale: Locale): string {
+	if (name === 'source' && value === 'unverified') return m.alert_source_unverified();
+	if (name === 'ts' && UTC_TIME.test(value) && Number.isFinite(Date.parse(value))) {
+		return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' }).format(
+			new Date(value)
+		);
+	}
+	return value;
 }
 
 /** The alert counts events from a log file anyone on the host could write to (ADR 0025). */

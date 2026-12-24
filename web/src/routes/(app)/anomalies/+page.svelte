@@ -86,40 +86,42 @@
 	{:else if ranked.length === 0}
 		<p class="text-sm text-muted-foreground">{m.anomalies_none()}</p>
 	{:else}
-		<table class="w-full max-w-3xl text-sm">
-			<caption class="sr-only">{m.anomalies_by_rate()}</caption>
-			<thead class="text-left text-xs text-muted-foreground">
-				<tr>
-					<th scope="col" class="py-1 pr-3 font-normal">{m.unusual_node()}</th>
-					<th scope="col" class="py-1 pr-3 font-normal">{m.anomalies_rate_now()}</th>
-					<th scope="col" class="py-1 font-normal">{m.anomalies_rate_max()}</th>
-				</tr>
-			</thead>
-			<tbody class="divide-y">
-				{#each ranked as { node, rate } (node.nodeId)}
+		<div class="overflow-x-auto">
+			<table class="w-full max-w-3xl text-sm">
+				<caption class="sr-only">{m.anomalies_by_rate()}</caption>
+				<thead class="text-left text-xs text-muted-foreground">
 					<tr>
-						<td class="py-1 pr-3">
-							<a
-								class="underline-offset-2 hover:underline"
-								href={resolve('/(app)/nodes/[id]', { id: node.nodeId })}
-							>
-								{displayText(node.hostname)}
-							</a>
-						</td>
-						<td class="py-1 pr-3 tabular-nums">
-							{percent.format(rate.last)}
-							{#if rate.last >= HIGH}
-								<span class="ml-1 inline-flex items-center gap-1 text-xs text-destructive">
-									<TriangleAlert class="size-3.5" aria-hidden="true" />
-									{m.anomalies_high()}
-								</span>
-							{/if}
-						</td>
-						<td class="py-1 tabular-nums">{percent.format(rate.max)}</td>
+						<th scope="col" class="py-1 pr-3 font-normal">{m.unusual_node()}</th>
+						<th scope="col" class="py-1 pr-3 font-normal">{m.anomalies_rate_now()}</th>
+						<th scope="col" class="py-1 font-normal">{m.anomalies_rate_max()}</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody class="divide-y">
+					{#each ranked as { node, rate } (node.nodeId)}
+						<tr>
+							<td class="py-1 pr-3">
+								<a
+									class="underline-offset-2 hover:underline"
+									href={resolve('/(app)/nodes/[id]', { id: node.nodeId })}
+								>
+									{displayText(node.hostname)}
+								</a>
+							</td>
+							<td class="py-1 pr-3 tabular-nums">
+								{percent.format(rate.last)}
+								{#if rate.last >= HIGH}
+									<span class="ml-1 inline-flex items-center gap-1 text-xs text-destructive">
+										<TriangleAlert class="size-3.5" aria-hidden="true" />
+										{m.anomalies_high()}
+									</span>
+								{/if}
+							</td>
+							<td class="py-1 tabular-nums">{percent.format(rate.max)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{/if}
 
 	<UnusualPanel {range} {hostnames} auto />

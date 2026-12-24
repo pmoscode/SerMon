@@ -71,11 +71,24 @@ describe('alert view', () => {
 
 	it('names an unverified source in words and keeps other values', () => {
 		expect(fieldLabel('source')).toBe('Source');
-		expect(fieldValue('source', 'unverified')).toBe('not verified');
-		expect(fieldValue('source', 'journal')).toBe('journal');
-		expect(fieldValue('user', 'unverified')).toBe('unverified');
+		expect(fieldValue('source', 'unverified', 'en')).toBe('not verified');
+		expect(fieldValue('source', 'journal', 'en')).toBe('journal');
+		expect(fieldValue('user', 'unverified', 'en')).toBe('unverified');
 		expect(unverifiedSource({ source: 'unverified' })).toBe(true);
 		expect(unverifiedSource({ user: 'unverified' })).toBe(false);
+	});
+
+	// V1.1-13: the server sends the time of an event in UTC; the page shows local time everywhere.
+	it('shows the time of an event like every other time, with seconds', () => {
+		const at = new Date('2026-12-24T09:41:27Z');
+		for (const locale of ['de', 'en'] as const) {
+			const local = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' });
+			expect(fieldValue('ts', '2026-12-24T09:41:27Z', locale)).toBe(local.format(at));
+		}
+		// Anything else stays as it came: the text of a host is never guessed into a date.
+		expect(fieldValue('ts', '1', 'en')).toBe('1');
+		expect(fieldValue('ts', '2026-99-99T00:00:00Z', 'en')).toBe('2026-99-99T00:00:00Z');
+		expect(fieldValue('user', '2026-12-24T09:41:27Z', 'en')).toBe('2026-12-24T09:41:27Z');
 	});
 
 	it('formats values in the units of the rules', () => {

@@ -194,7 +194,7 @@
 	</fieldset>
 
 	{#if problem}<p role="alert" class="text-sm text-destructive">{problem}</p>{/if}
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2">
 		<Button type="submit" {busy} disabled={busy || !complete}>
 			{initial ? m.admin_save() : m.policy_create()}
 		</Button>

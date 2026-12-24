@@ -27,4 +27,9 @@ und steht in `CHANGELOG-next.md`.
   prüfen (`domain/schedule`, zwei Wochen voraus) und an Node und Richtlinie zeigen, oder Updates beim nächsten Start
   nachholen.
 
+- `just dev` mit leerer Datenbank (2026-12-23, beim Aufbau einer Testumgebung aus `deploy/dev/compose.yaml`): Als
+  Superuser `sermon` scheitert Migration 13 mit TimescaleDB 2.32.3 (`permission denied to run background job as
+  superuser "sermon"`); als `sermon_owner` läuft sie. `just dev` selbst ist damit noch nicht nachgestellt; vorhandene
+  Dev-Datenbanken betrifft es nicht. Abhilfe: `just dev` wie die Produktion als `sermon_owner` migrieren lassen.
+
 ## Eingeplant

@@ -109,7 +109,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-3">
-		<div class="flex gap-1" role="group" aria-label={m.heatmap_kind()}>
+		<div class="flex flex-wrap gap-1" role="group" aria-label={m.heatmap_kind()}>
 			{#each kinds as k (k.kind)}
 				<Button
 					variant="outline"

@@ -36,7 +36,10 @@
 	const id = $props.id();
 </script>
 
-<section class="flex flex-col gap-2 rounded-lg border bg-card p-3" aria-labelledby="{id}-title">
+<section
+	class="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3"
+	aria-labelledby="{id}-title"
+>
 	<h2 id="{id}-title" class="flex items-center gap-1 text-sm font-medium">
 		{title}<HelpTip {topic} />
 	</h2>

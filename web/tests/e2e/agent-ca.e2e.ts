@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const day = 24 * 60 * 60 * 1000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * day).toISOString();
@@ -87,6 +87,7 @@ test.describe('agent CA (mocked API)', () => {
 		await expect(page.getByRole('row', { name: /Issuing/ })).toContainText('12');
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.screenshot({ path: 'test-results/agent-ca.png', fullPage: true });
 
 		await page.getByRole('button', { name: 'Start the rollover' }).click();
@@ -98,6 +99,7 @@ test.describe('agent CA (mocked API)', () => {
 		await expect(page.getByRole('row', { name: /Previous, still trusted/ })).toBeVisible();
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByRole('button', { name: 'Retire the previous CA' }).click();
 		await page.getByRole('button', { name: 'Retire the previous CA' }).click();

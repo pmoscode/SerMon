@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 // The RFC 6238 test secret in base32 – a fixture, not a secret.
 const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'; // betterleaks:allow
@@ -28,6 +28,7 @@ test.describe('two-factor authentication (mocked API)', () => {
 		await expect(page.getByLabel('Code')).toBeFocused();
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.getByLabel('Code').fill('123456');
 		await page.getByRole('button', { name: 'Confirm' }).click();
 
@@ -55,6 +56,7 @@ test.describe('two-factor authentication (mocked API)', () => {
 		await qr.screenshot({ path: 'test-results/totp-qr.png' });
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByLabel('Enter the 6-digit code shown').fill('123456');
 		await page.getByRole('button', { name: 'Activate' }).click();
@@ -115,6 +117,7 @@ test('lists the linked identity, says when one is taken and unlinks it', async (
 	await expect(page.getByText(/linked to another account already/)).toBeVisible();
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations).toEqual([]);
+	await expectNoSideScroll(page);
 	await page.getByRole('button', { name: 'Unlink' }).click();
 	await page.getByRole('button', { name: 'Really unlink' }).click();
 	await expect(page.getByRole('button', { name: 'Link with Keycloak' })).toBeVisible();

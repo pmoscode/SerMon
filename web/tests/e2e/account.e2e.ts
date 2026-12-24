@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 // V1-17: the own account – name, address with the mailed code, export – from the account menu.
 test.describe('account (mocked API)', () => {
@@ -39,6 +39,7 @@ test.describe('account (mocked API)', () => {
 		await expect(page.getByRole('heading', { name: 'Account', level: 1 })).toBeVisible();
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 
 		await page.getByLabel('New e-mail address').fill('mia@example.net');
 		await page.getByRole('button', { name: 'Change address' }).click();

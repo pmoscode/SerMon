@@ -146,7 +146,7 @@
 				<p role="alert">
 					{confirm === 'unlock' ? m.identity_unlock_warning() : m.identity_revoke_warning()}
 				</p>
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<Button
 						variant="destructive"
 						size="sm"

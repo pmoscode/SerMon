@@ -288,7 +288,11 @@
 			</span>
 		{/if}
 	</figcaption>
-	<div class="relative" bind:clientWidth={width}>
+	<!--
+		The canvas has a fixed width: without contain-inline-size it would hold the column open and
+		the chart could grow, but never shrink with the window (V1.1-13).
+	-->
+	<div class="relative contain-inline-size" bind:clientWidth={width}>
 		<div bind:this={container} aria-hidden="true" class="sermon-chart"></div>
 		{#if tooltip && hover}
 			<div

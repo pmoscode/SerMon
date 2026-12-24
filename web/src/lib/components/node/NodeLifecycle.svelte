@@ -145,7 +145,7 @@
 					</label>
 					<Input id="{id}-host" bind:value={typed} autocomplete="off" class="max-w-xs" />
 				{/if}
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<!-- Darker red than the variant: 4.5:1 on its tinted background (axe). -->
 					<Button
 						variant="destructive"

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { installed, mockApi, session } from './api';
-import { expect, test } from './fixtures';
+import { expect, expectNoSideScroll, test } from './fixtures';
 
 const superadmin = { ...session, superadmin: true };
 const organizations = [
@@ -68,6 +68,7 @@ test.describe('organizations (mocked API)', () => {
 		await expect(page.getByRole('row', { name: /Beta AG/ })).toContainText('Default');
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await page.screenshot({ path: 'test-results/organizations.png', fullPage: true });
 
 		await page.getByRole('button', { name: 'Edit Beta AG' }).click();
@@ -91,6 +92,7 @@ test.describe('organizations (mocked API)', () => {
 		await expect(page.getByText(/\/invite#smi_first$/)).toBeVisible();
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	// M2-33: lock with the typed name, download the audit log, then delete at once.
@@ -133,6 +135,7 @@ test.describe('organizations (mocked API)', () => {
 		await expect(panel.getByText(/Members are signed out at once/)).toBeVisible();
 		let results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 		await panel.getByLabel('Type the name “Beta AG” to confirm').fill('Beta AG');
 		await panel.getByRole('button', { name: 'Lock', exact: true }).last().click();
 		await expect(
@@ -158,6 +161,7 @@ test.describe('organizations (mocked API)', () => {
 		expect(calls).toEqual(['lock Beta AG', 'export', 'delete']);
 		results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('is not there for others', async ({ page }) => {

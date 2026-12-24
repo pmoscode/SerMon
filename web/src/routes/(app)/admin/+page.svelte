@@ -12,6 +12,8 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
 	import { openingOf } from '#lib/modules/link.js';
+	import { openTab } from '#lib/navigation/navigate.js';
+	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
 
@@ -20,8 +22,21 @@
 	let invitations = $state<Invitation[]>([]);
 	let status = $state<'loading' | 'ready'>('loading');
 	// A suggestion ("nginx detected – enable the module?") opens the module's form (M5-07).
-	const opening = openingOf(page.url.searchParams);
-	let tab = $state(opening ? 'modules' : 'members');
+	const opening = $derived(openingOf(page.url.searchParams));
+	const TABS = [
+		'members',
+		'invitations',
+		'sso',
+		'security',
+		'groups',
+		'modules',
+		'logs',
+		'quotas',
+		'retention',
+		'audit'
+	] as const;
+	type Tab = (typeof TABS)[number];
+	const tab = $derived(tabOf(page.url.searchParams, TABS));
 	let failure = $state('');
 
 	async function load() {
@@ -47,7 +62,11 @@
 	});
 
 	/** The areas of the page in groups (V1-27). */
-	const areas = [
+	const areas: {
+		id: string;
+		label: () => string;
+		tabs: { value: Tab; label: () => string }[];
+	}[] = [
 		{
 			id: 'access',
 			label: () => m.admin_area_access(),
@@ -107,7 +126,7 @@
 	{/if}
 	<!-- Ten areas in four groups, from who has access down to the evidence (V1-27). -->
 	<Tabs.Root
-		bind:value={tab}
+		bind:value={() => tab, (next) => openTab(withTab(page.url, next, TABS))}
 		orientation="vertical"
 		class="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]"
 	>

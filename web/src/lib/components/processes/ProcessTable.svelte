@@ -75,7 +75,7 @@
 	onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)}
 	style:height="60vh"
 	style:overflow="auto"
-	class="rounded-md border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+	class="relative rounded-md border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 	tabindex="0"
 	role="region"
 	aria-label={m.procs_title()}

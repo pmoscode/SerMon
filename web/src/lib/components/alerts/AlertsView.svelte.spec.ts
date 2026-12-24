@@ -38,7 +38,7 @@ const brute = create(AlertSchema, {
 	labels: { category: 'security' },
 	value: 60,
 	unit: 'count',
-	fields: { user: hostile },
+	fields: { user: hostile, ts: '2026-12-24T09:41:27Z' },
 	muted: true,
 	canAcknowledge: true
 });
@@ -106,6 +106,11 @@ describe('AlertsView', () => {
 		await expect.element(cards.first()).toMatchTextContent('ip: 192.0.2.7');
 		// The hostile user name stays text.
 		await expect.element(cards.first()).toMatchTextContent(hostile);
+		// V1.1-13: the time of the event in local time, not the UTC text of the server.
+		const local = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'medium' });
+		await expect
+			.element(cards.first())
+			.toMatchTextContent(local.format(new Date('2026-12-24T09:41:27Z')));
 		expect(document.querySelector('img')).toBeNull();
 		await expect.element(cards.nth(1)).toMatchTextContent('Pending');
 		await expect.element(cards.nth(1)).toMatchTextContent('5.25 h'); // the matcher normalizes the no-break space;

@@ -169,7 +169,7 @@
 					<p class="text-sm">
 						{confirming === 'start' ? m.agentca_explain_start() : m.agentca_explain_retire()}
 					</p>
-					<div class="flex gap-2">
+					<div class="flex flex-wrap gap-2">
 						<Button type="button" disabled={busy} onclick={() => run(confirming!)}>
 							{confirming === 'start' ? m.agentca_action_start() : m.agentca_action_retire()}
 						</Button>

@@ -5,7 +5,7 @@ Everything about one server, from the overview down to the details: a header wit
 ## Reading this page
 
 - **Overview** names what stands out – figures above their thresholds, open alerts, a lock – each with the way to its tab, and shows CPU, memory, network and disks. Without findings it says “Nothing unusual”.
-- The tabs are grouped: resources (CPU, memory, disks, network), activity (processes, logs, security), maintenance (updates, modules) and identity. **System details** below the key figures folds out kernel, CPUs, memory, uptime, agent version and enrollment.
+- The tabs are grouped: resources (CPU, memory, disks, network), activity (processes, logs, security), maintenance (updates, modules) and manage. **System details** in the header folds out kernel, CPUs, memory, uptime, agent version and enrollment.
 
 - All charts show the same time range and follow the mouse pointer together. Dragging zooms, a double-click resets – more in [Charts and time range](help:concepts/charts).
 - Every chart has an ⓘ explaining the metric.
@@ -14,7 +14,7 @@ Everything about one server, from the overview down to the details: a header wit
 - A notice below the name appears if the node cannot deliver security events or they only come unverified from a log file – more in [Source of security events](help:concepts/security-source).
 - The **Processes (live)** tab shows the processes as in `top`, updated every 2 seconds – sortable, with filters, as a tree and with details per process. It runs only while it is open; more in [Live view of the processes](help:concepts/live-view).
 - The **Security** tab shows the node's security events with totals, chart, top IPs and top users; "Open in the security dashboard" leads to the [Security](/security) page with the same filter – more in [Security](help:pages/security_events).
-- The Identity tab shows whether the node is locked, its last address and an open takeover window; operators rotate, revoke and unlock the key there or allow the takeover after a reinstallation – more in [Node identity](help:concepts/node-identity). Admins also move the node into another group there ([Move to another group](help:concepts/node-move)).
+- The **Manage** tab gathers what rarely changes: [tags](help:concepts/tags), [online windows](help:concepts/online-windows), group, identity and [deactivating and deleting](help:concepts/node-lifecycle). It shows whether the node is locked, its last address and an open takeover window; operators rotate, revoke and unlock the key there or allow the takeover after a reinstallation – more in [Node identity](help:concepts/node-identity). Admins also move the node into another group there ([Move to another group](help:concepts/node-move)).
 
 ## Modules
 

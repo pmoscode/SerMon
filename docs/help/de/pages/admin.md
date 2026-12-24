@@ -2,7 +2,7 @@
 
 Verwaltung der Organisation für Admins aller Gruppen: Mitglieder und ihre Rollen, Einladungen, Node-Gruppen, die Pflicht zur Zwei-Faktor-Anmeldung und das Audit-Log.
 
-Die Bereiche stehen links in vier Gruppen: **Zugang** (Mitglieder, Einladungen, SSO-Gruppen, Sicherheit), **Struktur** (Gruppen, Module), **Daten** (Logs, Kontingente, Aufbewahrung) und **Nachweis** (Audit-Log).
+Die Bereiche stehen links in vier Gruppen: **Zugang** (Mitglieder, Einladungen, SSO-Gruppen, Anmeldung), **Struktur** (Gruppen), **Daten** (Logs, Kontingente, Aufbewahrung) und **Nachweis** (Audit-Log).
 
 ## Rollen
 
@@ -12,13 +12,13 @@ Die Bereiche stehen links in vier Gruppen: **Zugang** (Mitglieder, Einladungen, 
 
 Eine Rolle gilt für eine Gruppe oder für alle Gruppen. Mehrere Rollen ergänzen sich. Im Einzelnen: [Rollen und Rechte](help:concepts/roles).
 
+## Gruppen
+
+Der Reiter **Gruppen** legt Gruppen an, benennt sie um und löscht sie. **Einstellungen** öffnet die Seite einer Gruppe mit ihren Modulen, Logs und Updates. Mehr dazu: [Gruppe](help:pages/group).
+
 ## Logs
 
-Der Reiter **Logs** legt fest, was die Agents jeder Gruppe senden, ob Viewer Logs sehen und welche eigenen Redaction-Regeln gelten; er zeigt auch, welche Einstellungen jeder Agent angewendet hat. Mehr dazu: [Log-Einstellungen](help:concepts/log_settings).
-
-## Module
-
-Der Reiter **Module** schaltet je Gruppe die Module ein, die die Agents ihrer Nodes kennen, und richtet sie ein; darunter stehen die ausgeblendeten Vorschläge der Gruppe mit **Wieder anzeigen**. Mehr dazu: [Module](help:concepts/modules).
+Der Reiter **Logs** legt für die ganze Organisation fest, ob Viewer Logs sehen, ob die Live-Ansicht Befehlszeilen zeigt und welche eigenen Redaction-Regeln gelten. Darunter steht, was jede Gruppe sendet und welche Einstellungen jeder Agent angewendet hat; geändert wird das auf der Seite der Gruppe. Mehr dazu: [Log-Einstellungen](help:concepts/log_settings).
 
 ## SSO-Gruppen
 

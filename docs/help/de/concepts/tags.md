@@ -6,7 +6,7 @@ Tags sind freie Paare `key=value` an einem Node, etwa `env=prod` oder `role=db`.
 
 - **Filter:** Die Flottenübersicht filtert nach einem Tag, die Suche findet Tags.
 - **Regeln:** Der Selektor einer Regel kann Tags verlangen (`selector: { tags: { env: prod } }`); dann gilt sie nur für Nodes mit allen genannten Tags.
-- **Benachrichtigungen:** Notification-Policies und Silences können auf Tags des Nodes passen, z. B. „nur `env=prod` nachts anrufen“ oder „`role=backup` während der Migration stumm“.
+- **Benachrichtigungen:** Notification-Policies und Stummschaltungen können auf Tags des Nodes passen, z. B. „nur `env=prod` nachts anrufen“ oder „`role=backup` während der Migration stumm“.
 
 ## Regeln für Tags
 

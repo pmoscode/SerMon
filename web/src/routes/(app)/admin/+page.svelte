@@ -11,7 +11,6 @@
 	import SecurityPolicyPanel from '#lib/components/admin/SecurityPolicyPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
-	import { openingOf } from '#lib/modules/link.js';
 	import { updateAddress } from '#lib/navigation/navigate.js';
 	import { tabOf, withTab } from '#lib/navigation/tabs.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -21,15 +20,12 @@
 	let members = $state<Member[]>([]);
 	let invitations = $state<Invitation[]>([]);
 	let status = $state<'loading' | 'ready'>('loading');
-	// A suggestion ("nginx detected – enable the module?") opens the module's form (M5-07).
-	const opening = $derived(openingOf(page.url.searchParams));
 	const TABS = [
 		'members',
 		'invitations',
 		'sso',
 		'security',
 		'groups',
-		'modules',
 		'logs',
 		'quotas',
 		'retention',
@@ -80,10 +76,7 @@
 		{
 			id: 'structure',
 			label: () => m.admin_area_structure(),
-			tabs: [
-				{ value: 'groups', label: () => m.admin_tab_groups() },
-				{ value: 'modules', label: () => m.admin_tab_modules() }
-			]
+			tabs: [{ value: 'groups', label: () => m.admin_tab_groups() }]
 		},
 		{
 			id: 'data',
@@ -121,7 +114,7 @@
 			{failure}
 		</p>
 	{/if}
-	<!-- Ten areas in four groups, from who has access down to the evidence (V1-27). -->
+	<!-- Nine areas in four groups, from who has access down to the evidence (V1-27). -->
 	<Tabs.Root
 		bind:value={() => tab, (next) => updateAddress(withTab(page.url, next, TABS))}
 		orientation="vertical"
@@ -172,16 +165,6 @@
 						<p role="status" class="text-muted-foreground">{m.loading()}</p>
 					{:then { default: LogSettingsPanel }}
 						<LogSettingsPanel />
-					{/await}
-				{/if}
-			</Tabs.Content>
-			<!-- Loaded on demand like the log settings (budget). -->
-			<Tabs.Content value="modules" class="pt-0">
-				{#if tab === 'modules'}
-					{#await import('#lib/components/modules/ModuleSettingsPanel.svelte')}
-						<p role="status" class="text-muted-foreground">{m.loading()}</p>
-					{:then { default: ModuleSettingsPanel }}
-						<ModuleSettingsPanel {opening} />
 					{/await}
 				{/if}
 			</Tabs.Content>

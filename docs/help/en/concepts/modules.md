@@ -5,7 +5,8 @@ by default, and run only once an admin turns them on for a node group.
 
 ## Turning them on
 
-**Organization → Modules** lists per group the modules its nodes' agents have. **Set up** opens the module's form;
+The [page of a group](help:pages/group) (**Organization → Groups → Settings**) shows the modules set up for it and,
+behind **More modules**, the others. **Set up** opens the module's form;
 every change asks for the password again, is in the audit log and reaches the connected agents at once. The server
 checks the input first, the agent has the last word: if it refuses a configuration, the node shows "Configuration
 refused" with the reason.
@@ -35,7 +36,7 @@ containers don't count: an nginx in a Docker container is no nginx of the host. 
 
 If a suggestion doesn't fit, an admin hides it with **Dismiss** – for all nodes of the group and every member, with an
 entry in the audit log. It stays hidden, even if the agent keeps seeing the service or sees it differently.
-**Organization → Modules** lists the dismissed suggestions per group; **Show again** brings one back.
+The dismissed suggestions are on the group's page; **Show again** brings one back.
 
 ## States
 

@@ -29,14 +29,11 @@
 </script>
 
 <section
-	class={['flex min-w-0 flex-col gap-2', editing && 'sm:col-span-2']}
+	class="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
 	aria-labelledby="tags-title"
 >
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h2
-			id="tags-title"
-			class="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"
-		>
+		<h2 id="tags-title" class="flex items-center gap-1 text-lg font-medium">
 			{m.tags_label()}
 			<HelpTip topic="concepts/tags" />
 		</h2>

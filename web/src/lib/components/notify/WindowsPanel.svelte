@@ -234,7 +234,9 @@
 				</div>
 			</form>
 		{:else}
-			<Button class="self-start" onclick={() => edit('new')}>{m.window_new()}</Button>
+			<Button variant="outline" class="self-start" onclick={() => edit('new')}>
+				{m.window_new()}
+			</Button>
 		{/if}
 		<ul class="divide-y rounded-lg border" aria-label={m.windows_title()}>
 			{#each windows as w (w.id)}

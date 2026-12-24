@@ -7,7 +7,7 @@ Ein Node gehört zu genau einer Gruppe; sie bestimmt, wer ihn sieht, und was sei
 - **Wer ihn sieht:** ab sofort nur die Mitglieder der neuen Gruppe (und wer Rechte auf alle Gruppen hat) – mit seiner ganzen Historie: Metriken, Events, Alerts und Logs gehen mit. Mitglieder nur der alten Gruppe sehen ihn nicht mehr.
 - **Sein Agent:** Die Version der Konfiguration steigt, der Agent bekommt sofort Log-Einstellungen, Module und Zugangsdaten der neuen Gruppe. Die Zugangsdaten der alten Gruppe ersetzt er ganz; er behält keine davon. Über eine andere Server-Instanz dauert das bis zu einer Minute.
 - **Alerts:** Regeln, Benachrichtigungen und Wartungsfenster der neuen Gruppe gelten. Offene Alerts bleiben beim Node, wenn ihre Regel auch für die neue Gruppe gilt; eine Regel nur der alten Gruppe beendet sie in der nächsten Runde.
-- **Silences** werden nicht geändert: Eine Silence der alten Gruppe – auch eine, die den Node nennt – schaltet ihn nicht mehr stumm, eine der neuen Gruppe sofort.
+- **Stummschaltungen** werden nicht geändert: Eine der alten Gruppe – auch eine, die den Node nennt – schaltet ihn nicht mehr stumm, eine der neuen Gruppe sofort.
 - **Updates:** Ein Rollout der alten Gruppe lässt ihn aus (sein Platz steht im Verlauf als übersprungen). Die Update-Policy der neuen Gruppe gilt ab ihrem nächsten Fenster; ein Rollout, der dort schon läuft, nimmt ihn nicht mehr auf.
 - **Vorschläge für Module:** Es gelten die ausgeblendeten Vorschläge der neuen Gruppe.
 

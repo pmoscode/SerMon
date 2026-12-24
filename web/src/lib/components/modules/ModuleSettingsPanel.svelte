@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { modulesApi } from '#lib/api/modules.js';
 	import type {
 		GetModuleSettingsResponse,
@@ -16,14 +17,17 @@
 	import ModuleForm from './ModuleForm.svelte';
 
 	/**
-	 * The modules of every node group (ADR 0039, M5-07): which run and how. A group offers the
-	 * modules its nodes' agents have built in. Every change asks for a recent re-authentication.
+	 * The modules of a node group (ADR 0039, M5-07): which run and how. A group offers the modules
+	 * its nodes' agents have built in; those it doesn't run are folded (V1.1-17). Every change asks
+	 * for a recent re-authentication.
 	 */
 	let {
+		group: groupId,
 		opening
 	}: {
+		group: string;
 		/** A module to open at once, e.g. from "nginx detected – enable the module?". */
-		opening?: { group: string; module: string; suggestion?: string };
+		opening?: { module: string; suggestion?: string };
 	} = $props();
 
 	let data = $state.raw<GetModuleSettingsResponse | undefined>(undefined);
@@ -31,7 +35,8 @@
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let failure = $state('');
 	// svelte-ignore state_referenced_locally
-	let editing = $state<{ group: string; module: string; suggestion?: string } | undefined>(opening);
+	let editing = $state<{ module: string; suggestion?: string } | undefined>(opening);
+	let more = $state(false);
 	let busy = $state(false);
 
 	async function load() {
@@ -64,10 +69,10 @@
 		}
 	}
 
-	async function save(group: GroupModuleSettings, module: string, saved: Saved) {
+	async function save(module: string, saved: Saved) {
 		const message = await change(() =>
 			modulesApi.modules.setGroupModule({
-				groupId: group.groupId,
+				groupId,
 				setting: {
 					moduleId: module,
 					enabled: saved.enabled,
@@ -85,11 +90,11 @@
 		return message;
 	}
 
-	async function showAgain(group: GroupModuleSettings, module: string) {
+	async function showAgain(module: string) {
 		busy = true;
 		failure = await change(() =>
 			modulesApi.modules.setModuleHintDismissed({
-				groupId: group.groupId,
+				groupId,
 				moduleId: module,
 				dismissed: false
 			})
@@ -97,10 +102,10 @@
 		busy = false;
 	}
 
-	async function remove(group: GroupModuleSettings, module: string) {
+	async function remove(module: string) {
 		busy = true;
 		failure = await change(() =>
-			modulesApi.modules.removeGroupModule({ groupId: group.groupId, moduleId: module })
+			modulesApi.modules.removeGroupModule({ groupId, moduleId: module })
 		);
 		busy = false;
 	}
@@ -111,6 +116,14 @@
 		const ids = new Set([...g.modules.map((s) => s.moduleId), ...g.available]);
 		return [...ids].filter((id) => known.has(id)).sort();
 	}
+
+	const group = $derived(data?.groups.find((g) => g.groupId === groupId));
+	const settingOf = (id: string) => group?.modules.find((s) => s.moduleId === id);
+	const ids = $derived(group ? offered(group) : []);
+	// Where it stands is decided by what the group runs, not by the open form: nothing jumps.
+	const listed = (id: string) => settingOf(id) !== undefined || id === opening?.module;
+	const running = $derived(ids.filter(listed));
+	const others = $derived(ids.filter((id) => !listed(id)));
 
 	const schemaOf = (id: string) => catalog.find((c) => c.id === id);
 
@@ -140,7 +153,53 @@
 		</Button>
 	</div>
 {:else}
-	<div class="flex max-w-4xl flex-col gap-8">
+	{#snippet entry(id: string)}
+		{@const setting = settingOf(id)}
+		{@const module = schemaOf(id)}
+		<li class="flex flex-col gap-2 p-3">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-col">
+					<span class="flex items-center gap-1 font-medium">
+						{moduleLabel(id)}<HelpTip topic={`modules/${id}`} />
+					</span>
+					<span class="text-sm text-muted-foreground">{summary(setting)}</span>
+				</div>
+				<div class="flex flex-wrap gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						aria-label="{m.modules_edit()}: {moduleLabel(id)}"
+						onclick={() => (editing = { module: id })}
+					>
+						{m.modules_edit()}
+					</Button>
+					{#if setting}
+						<Button
+							variant="ghost-destructive"
+							size="sm"
+							disabled={busy}
+							aria-label="{m.modules_remove()}: {moduleLabel(id)}"
+							onclick={() => remove(id)}
+						>
+							{m.modules_remove()}
+						</Button>
+					{/if}
+				</div>
+			</div>
+			{#if module && editing?.module === id}
+				<ModuleForm
+					moduleId={id}
+					schemaJson={module.schemaJson}
+					{setting}
+					secretsSet={setting?.secretsSet ?? []}
+					suggestion={editing.suggestion}
+					onSave={(saved) => save(id, saved)}
+					onCancel={() => (editing = undefined)}
+				/>
+			{/if}
+		</li>
+	{/snippet}
+	<div class="flex max-w-4xl flex-col gap-6">
 		<div class="flex items-center gap-2">
 			<p class="text-sm text-muted-foreground">{m.modules_intro()}</p>
 			<HelpTip topic="concepts/modules" />
@@ -150,85 +209,63 @@
 				{failure}
 			</p>
 		{/if}
-		{#each data.groups as group (group.groupId)}
-			{@const ids = offered(group)}
-			<section class="flex flex-col gap-2" aria-labelledby="modules-{group.groupId}">
-				<h2 id="modules-{group.groupId}" class="text-lg font-medium">{group.groupName}</h2>
-				{#if ids.length === 0}
-					<p class="text-sm text-muted-foreground">{m.modules_group_none()}</p>
-				{:else}
-					<ul class="flex flex-col divide-y divide-border rounded-md border border-border">
-						{#each ids as id (id)}
-							{@const setting = group.modules.find((s) => s.moduleId === id)}
-							{@const module = schemaOf(id)}
-							<li class="flex flex-col gap-2 p-3">
-								<div class="flex flex-wrap items-center justify-between gap-2">
-									<div class="flex flex-col">
-										<span class="flex items-center gap-1 font-medium">
-											{moduleLabel(id)}<HelpTip topic={`modules/${id}`} />
-										</span>
-										<span class="text-sm text-muted-foreground">{summary(setting)}</span>
-									</div>
-									<div class="flex flex-wrap gap-2">
-										<Button
-											variant="outline"
-											size="sm"
-											aria-label="{m.modules_edit()}: {moduleLabel(id)} ({group.groupName})"
-											onclick={() => (editing = { group: group.groupId, module: id })}
-										>
-											{m.modules_edit()}
-										</Button>
-										{#if setting}
-											<Button
-												variant="ghost-destructive"
-												size="sm"
-												disabled={busy}
-												aria-label="{m.modules_remove()}: {moduleLabel(id)} ({group.groupName})"
-												onclick={() => remove(group, id)}
-											>
-												{m.modules_remove()}
-											</Button>
-										{/if}
-									</div>
-								</div>
-								{#if module && editing?.group === group.groupId && editing.module === id}
-									<ModuleForm
-										moduleId={id}
-										schemaJson={module.schemaJson}
-										{setting}
-										secretsSet={setting?.secretsSet ?? []}
-										suggestion={editing.suggestion}
-										onSave={(saved) => save(group, id, saved)}
-										onCancel={() => (editing = undefined)}
-									/>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				{/if}
-				{#if group.dismissedHints.length > 0}
-					<div class="flex flex-col gap-1" data-testid="dismissed-hints">
-						<h3 class="text-sm font-medium">{m.modules_dismissed_title()}</h3>
-						<p class="text-sm text-muted-foreground">{m.modules_dismissed_help()}</p>
-						<ul class="flex flex-col gap-1">
-							{#each group.dismissedHints as id (id)}
-								<li class="flex flex-wrap items-center gap-2 text-sm">
-									<span>{moduleLabel(id)}</span>
-									<Button
-										variant="outline"
-										size="sm"
-										disabled={busy}
-										aria-label="{m.modules_dismissed_show()}: {moduleLabel(id)} ({group.groupName})"
-										onclick={() => showAgain(group, id)}
-									>
-										{m.modules_dismissed_show()}
-									</Button>
-								</li>
-							{/each}
-						</ul>
+		{#if ids.length === 0}
+			<p class="text-sm text-muted-foreground">{m.modules_group_none()}</p>
+		{:else}
+			{#if running.length > 0}
+				<ul class="flex flex-col divide-y rounded-md border">
+					{#each running as id (id)}{@render entry(id)}{/each}
+				</ul>
+			{:else}
+				<p class="text-sm text-muted-foreground">{m.modules_none_set()}</p>
+			{/if}
+			{#if others.length > 0}
+				<div class="flex flex-col gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						class="self-start"
+						aria-expanded={more}
+						aria-controls="more-modules"
+						onclick={() => (more = !more)}
+					>
+						{m.modules_more({ count: others.length })}
+						<ChevronDown
+							class={['transition-transform', more && 'rotate-180']}
+							aria-hidden="true"
+						/>
+					</Button>
+					<div id="more-modules">
+						{#if more}
+							<ul class="flex flex-col divide-y rounded-md border">
+								{#each others as id (id)}{@render entry(id)}{/each}
+							</ul>
+						{/if}
 					</div>
-				{/if}
-			</section>
-		{/each}
+				</div>
+			{/if}
+		{/if}
+		{#if group && group.dismissedHints.length > 0}
+			<div class="flex flex-col gap-1" data-testid="dismissed-hints">
+				<h2 class="text-sm font-medium">{m.modules_dismissed_title()}</h2>
+				<p class="text-sm text-muted-foreground">{m.modules_dismissed_help()}</p>
+				<ul class="flex flex-col gap-1">
+					{#each group.dismissedHints as id (id)}
+						<li class="flex flex-wrap items-center gap-2 text-sm">
+							<span>{moduleLabel(id)}</span>
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={busy}
+								aria-label="{m.modules_dismissed_show()}: {moduleLabel(id)}"
+								onclick={() => showAgain(id)}
+							>
+								{m.modules_dismissed_show()}
+							</Button>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
 	</div>
 {/if}

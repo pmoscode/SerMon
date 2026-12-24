@@ -12,6 +12,8 @@ Befehlszeilen können Secrets enthalten, auch wenn die Redaction die bekannten M
 
 ## Pro Gruppe
 
+Auf der [Seite der Gruppe](help:pages/group), Reiter **Logs**:
+
 - **Logs senden:** aus heißt, die Agents der Gruppe senden keine Logs. Security-Events kommen weiter.
 - **Mindest-Schweregrad** und **ausgeschlossene Units** (systemd-Units oder Syslog-Kennungen) sparen Speicher und Lärm.
 - **Logdateien:** absolute Muster mit `*` und `?`, z. B. `/var/log/nginx/*.log`. Ein Eintrag beginnt mit einer Zeile, auf die der reguläre Ausdruck passt (z. B. `^\d{4}-` für Zeilen mit Datum); ohne Ausdruck gehören eingerückte Zeilen zum Eintrag davor. Die Agents lesen nur unter den Verzeichnissen, die ihr Host erlaubt (`log_file_prefixes` in `agent.toml`, Standard `/var/log`) – nie ihre eigenen Schlüssel.

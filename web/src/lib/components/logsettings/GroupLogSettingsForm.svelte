@@ -66,7 +66,7 @@
 </script>
 
 <form class="flex flex-col gap-4 rounded-md border border-border p-4" onsubmit={submit} novalidate>
-	<h3 class="font-medium">{m.logsettings_edit_title({ group: group.groupName })}</h3>
+	<h2 class="font-medium">{m.logsettings_edit_title({ group: group.groupName })}</h2>
 	{#if failure}
 		<p role="alert" class="rounded-md border border-destructive/50 p-3 text-sm text-destructive">
 			{failure}

@@ -61,7 +61,7 @@ describe('NodeOverview', () => {
 		await expect.element(findings).toMatchTextContent(/SSH brute force.*2 minutes ago/);
 		await page.getByRole('button', { name: 'Details' }).click();
 		expect(onTab).toHaveBeenCalledWith('disk');
-		await page.getByRole('button', { name: 'Identity' }).click();
+		await page.getByRole('button', { name: 'Manage' }).click();
 		expect(onTab).toHaveBeenCalledWith('identity');
 	});
 });

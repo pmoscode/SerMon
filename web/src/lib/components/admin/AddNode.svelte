@@ -131,7 +131,9 @@
 		<div class="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
 			<p class="text-sm">{m.addnode_no_groups()}</p>
 			{#if sessionState.current?.orgAdmin}
-				<Button href={resolve('/(app)/admin')} variant="outline">{m.addnode_create_group()}</Button>
+				<Button href={`${resolve('/(app)/admin')}?tab=groups`} variant="outline">
+					{m.addnode_create_group()}
+				</Button>
 			{/if}
 		</div>
 	{:else if !secret}

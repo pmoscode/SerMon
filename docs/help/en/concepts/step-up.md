@@ -10,7 +10,7 @@ confirmation then holds for 15 minutes for all actions.
 - **Own account:** changing display name and e-mail address, exporting your own data.
 - **Sign-in:** setting up or turning off a second factor, generating new recovery codes, adding and deleting passkeys,
   unlinking an SSO identity, changing required two-factor authentication.
-- **What alerts:** importing, enabling, disabling or resetting alert rules, creating silences, changing channels,
+- **What alerts:** importing, enabling, disabling or resetting alert rules, muting alerts, changing channels,
   policies and maintenance windows, acknowledging alerts of security rules.
 - **Nodes:** creating enrollment tokens, renewing keys, unlocking, allowing a takeover, setting tags, deactivating,
   deleting and cancelling a deletion.
@@ -19,7 +19,7 @@ confirmation then holds for 15 minutes for all actions.
 - **Data:** changing log settings and redaction, who sees logs and command lines, changing retention, creating
   kiosk tokens.
 
-What only takes access away or only concerns your own view – ending a silence, revoking a token, changing a dashboard
+What only takes access away or only concerns your own view – ending a mute, revoking a token, changing a dashboard
 – needs no confirmation.
 
 ## Good to know

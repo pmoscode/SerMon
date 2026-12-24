@@ -415,7 +415,7 @@ Grenze. Metriken und das Audit-Log folgen der Instanz.
   - **Nur widerrufen** (`revoke_only`): Bei Verdacht auf einen **gestohlenen** Schlüssel könnte der gerade verbundene
     Agent der Dieb sein und bekäme bei einer Rotation das neue Zertifikat. Dann werden alle Zertifikate sofort
     widerrufen und die Sessions beendet, ohne Rotation; die echten Hosts werden neu enrollt.
-- **In der UI** (M2-23): Die Node-Seite zeigt eine Sperre sofort im Kopf; der Reiter „Identität“ zeigt Sperrgrund,
+- **In der UI** (M2-23): Die Node-Seite zeigt eine Sperre sofort im Kopf; der Reiter „Verwalten“ zeigt Sperrgrund,
   letzte Adresse und ein offenes Übernahmefenster. Operatoren der Gruppe können dort rotieren, widerrufen,
   **entsperren** (das alte Zertifikat gilt wieder – bei Verdacht auf Diebstahl stattdessen widerrufen) und eine
   **Übernahme erlauben** (eine Stunde: Das nächste Enrollment mit derselben `machine-id` und einem Token **derselben
@@ -851,7 +851,8 @@ von neuer IP“ dienen die bekannten Quellen pro Node und User (M3-16, oben).
 - **Silences und Wartungsfenster:** zeitlich begrenzt, per Selektor (Matcher wie bei den Policies, dazu einzelne
   Nodes). Sie schalten Benachrichtigungen stumm, nicht die Auswertung; was nach dem Ende noch feuert, kommt einmal.
   Wöchentliche Wartungsfenster pro Gruppe schalten Reboot- und Offline-Alerts stumm; während Update-Wartungsfenstern
-  geschieht das **automatisch** ([ADR 0019](docs/adr/0019-alerting.md), Nachtrag M2-15).
+  geschieht das **automatisch** ([ADR 0019](docs/adr/0019-alerting.md), Nachtrag M2-15). In der UI stehen beide unter
+  Alerts → „Stummschalten“ (V1.1-17); im Code und im Protokoll heißen sie weiter Silence und Window.
 - **Auswertung:** Die Engine läuft im Server alle 10 s. Schwellwert-Regeln fragen den `MetricStore` über die typisierte
   Query-Schicht ab (Fenster bis 15 min aus dem Ringpuffer, längere aus TimescaleDB), Event-Regeln lesen die neuen Security-Events aus PostgreSQL (`received_at`). Ein Strom im Prozess ginge nicht: Ingest und Auswertung einer Org laufen auf verschiedenen Server-Instanzen (Lease, M2-07).
 
@@ -1165,7 +1166,7 @@ Kanäle der dritten Welle (M2-13):
 - Ausbaustufe (v2): Isolation Forest bzw. k-means auf Feature-Vektoren als zusätzlicher Detektor hinter demselben
   Interface `Detector`.
 
-### Umsetzung ([ADR 0037](adr/0037-anomalie-erkennung.md))
+### Umsetzung ([ADR 0037](docs/adr/0037-anomalie-erkennung.md))
 
 - **Baselines** in `anomaly_baselines` (RLS) je Serie und Stunde der Woche in UTC; stündlich wird nur der Bucket der
   abgelaufenen Stunde aus `metrics_1m` neu gerechnet (rund 1,4 Mio. Punkte bei 6 000 Serien). EWMA und Entprellung
@@ -1280,7 +1281,7 @@ spec:
 - Bei Installation per Skript lädt der Helper die neue Binary, **prüft die Signatur gegen den eingebetteten Public
   Key**, ersetzt sie atomar und startet sie neu. Ein Rollback erfolgt, wenn der Agent nach 2 min nicht verbunden ist.
 - **Kanäle:** `stable` / `beta` pro Gruppe; Ringe für einen gestaffelten Rollout.
-- **Umsetzung ([ADR 0036](adr/0036-self-update-und-paket-repos.md)):** Der Agent lädt Binary und Signatur über seine
+- **Umsetzung ([ADR 0036](docs/adr/0036-self-update-und-paket-repos.md)):** Der Agent lädt Binary und Signatur über seine
   mTLS-Verbindung (`AgentService.FetchAgentRelease`), der Helper prüft eine root-eigene Kopie (minisign, Release-Key in
   den Helper kompiliert, Datei, Architektur und Version im Trusted Comment, nur neuer als die installierte) und ersetzt
   nur `/usr/local/bin/sermon-agent` atomar. Die neue Version bestätigt nach ihrer ersten Session
@@ -1363,7 +1364,8 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
     - Umschaltbar zwischen Kachel- und Tabellenansicht; Filter und Suche
 2. **Node-Übersicht:** Kopfzeile (Name, Status, Kennzahlen; Host-Fakten, Uptime, Agent-Version zum Aufklappen), Reiter
    „Übersicht“ mit Befund (Kennzahlen, aktive Alerts, Sperre) und Kerncharts, danach gruppierte Tabs: CPU · Memory ·
-   Disk · Netzwerk | Prozesse (Live) · Logs · Security | Updates · Module | Identität.
+   Disk · Netzwerk | Prozesse (Live) · Logs · Security | Updates · Module | Verwalten (Tags, Online-Zeiten, Gruppe,
+   Identität, Deaktivieren und Löschen; V1.1-17). Tags und das nächste Online-Fenster stehen im Kopf nur, wenn es sie gibt.
 3. **Alerts:** aktive Alerts (gruppiert, filterbar, quittierbar), Timeline/Historie, Statistik („lauteste Regeln“,
    MTTA/MTTR).
     - Ein Alert ist eine Zeile, Alerts derselben Regel stehen in einem Bündel mit Zahl, Hosts und jüngstem Zeitpunkt; ab
@@ -1437,6 +1439,10 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
   Zahl der offenen) · Auswerten (Dashboards, Kapazität, Heatmap, Vergleich, Anomalien) · Ereignisse (Logs, Security,
   Updates) · Verwalten (Benachrichtigungen, Organisation, Instanz); Org-Switcher, globale Suche bzw. **Command-Palette
   (Ctrl/⌘+K)** für Nodes, Seiten und Aktionen. Unter `lg` klappt die Navigation aus einem Menü.
+- **Namen und Orte (V1.1-17):** Ein Wort hat eine Bedeutung: „Security“ meint die Ereignisse, das eigene Konto hat
+  „Kontosicherheit“, die Organisation „Anmeldung“; „Instanz“ ist der Bereich der Superadmins (Organisationen,
+  Agent-CA). Was eine Gruppe betrifft, steht auf ihrer Seite `/groups/<id>` (Module, Logs, Updates), erreichbar über
+  Organisation → Gruppen; Organisation → Logs regelt nur, was für alle gilt.
 - **Zeit:** Globaler Zeitbereich-Picker (Presets + absolut), Live-Modus mit Auto-Refresh; alle Charts einer Seite sind
   **synchronisiert** (Crosshair, Zoom). Jedes Diagramm zeigt unter dem Mauszeiger Zeit bzw. Zeitraum und die Werte an
   dieser Stelle (`ChartTip`, V1.1-11): Zeitreihen, Balken (Logs, Logins), Sparklines und Heatmap.

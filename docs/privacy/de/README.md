@@ -252,7 +252,7 @@ sichtbar sein als eingestellt.
 
 **Node löschen** (Admins der Gruppe): Der Node wird sofort deaktiviert und nach einer Frist (ab Werk 7 Tage,
 mindestens 24 Stunden, `SERMON_NODE_DELETION_GRACE`) mit Metriken, Anomalien, Security-Events, Alerts und Logs gelöscht.
-Es bleiben die Einträge im Audit-Log, das Zustellprotokoll bis zu seiner Frist und Silences, die den Node nennen.
+Es bleiben die Einträge im Audit-Log, das Zustellprotokoll bis zu seiner Frist und Stummschaltungen, die den Node nennen.
 
 **Organisation löschen** (Superadmin): Die Organisation wird gesperrt und nach einer Frist (ab Werk 30 Tage,
 mindestens 7 Tage, `SERMON_ORG_DELETION_GRACE`) mit Logs, Metriken, Events, Audit-Log, Nodes und allen übrigen Daten

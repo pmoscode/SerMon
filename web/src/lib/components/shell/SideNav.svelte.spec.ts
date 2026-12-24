@@ -39,6 +39,6 @@ describe('SideNav', () => {
 
 		await expect
 			.element(page.getByRole('list', { name: 'Manage' }))
-			.toMatchTextContent(/Notifications.*Organization.*Organizations/);
+			.toMatchTextContent(/Notifications.*Organization.*Instance/);
 	});
 });

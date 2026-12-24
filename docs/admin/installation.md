@@ -341,7 +341,7 @@ einen Eintrag in `SERMON_OUTBOUND_ALLOWLIST`.
 Eine zum Löschen vorgemerkte Organisation bleibt gesperrt, bis die Frist abläuft; danach löscht der Server sie mit
 allen Daten (Prüfung stündlich, [ADR 0029](../adr/0029-organisationen-verwalten-sperren-loeschen.md)). Die Frist
 setzt `SERMON_ORG_DELETION_GRACE` (Standard `720h` = 30 Tage, mindestens `168h` = 7 Tage). Wer das Audit-Log einer
-Organisation aufbewahren muss, lädt es während der Sperre auf der Seite „Organisationen“ herunter.
+Organisation aufbewahren muss, lädt es während der Sperre unter „Instanz → Organisationen“ herunter.
 
 ## Nodes löschen
 
@@ -356,7 +356,7 @@ mindestens `24h`; Superadmins nie), abgelaufene Einladungen sofort; beide Audit-
 `SERMON_AUDIT_RETENTION` lang (Standard `17520h` = 2 Jahre, `2160h` bis `87600h`). Security-Events und Verlauf der
 Alerts behalten Organisationen ohne eigene Einstellung `SERMON_EVENT_RETENTION` lang (Standard `2160h` = 90 Tage,
 ganze Tage von `168h` bis `8760h`). Prüfung stündlich. Auf Antrag
-löscht ein Superadmin ein Konto auf der Seite „Organisationen“. Mehr in der
+löscht ein Superadmin ein Konto unter „Instanz → Organisationen“. Mehr in der
 [Vorlage zur DSGVO-Dokumentation](../privacy/de/README.md).
 
 ## Wenn die Standardnetze kollidieren

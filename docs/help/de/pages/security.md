@@ -1,4 +1,4 @@
-# Sicherheit
+# Kontosicherheit
 
 Hier richtest du die Zwei-Faktor-Anmeldung für dein Konto ein: Nach dem Passwort fragt SerMon zusätzlich einen Code aus einer Authenticator-App ab.
 

@@ -4,7 +4,6 @@
 	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
 	import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import {
 		type ListFleetUpdatesResponse,
 		type NodeUpdates,
@@ -13,7 +12,6 @@
 	import { UpdateStatus } from '#lib/api/gen/sermon/web/v1/update_status_pb.js';
 	import { AgentUpdate, type UpdatePolicy } from '#lib/api/gen/sermon/web/v1/update_policy_pb.js';
 	import { updatesApi } from '#lib/api/updates.js';
-	import PolicyEditor from '#lib/components/updates/PolicyEditor.svelte';
 	import RolloutList from '#lib/components/updates/RolloutList.svelte';
 	import UpdatesPause from '#lib/components/updates/UpdatesPause.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -40,7 +38,6 @@
 	let releases = $state('');
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
 	let filter = $state<Filter>('');
-	let editing = $state(page.url.searchParams.get('group') ?? '');
 	let now = $state(new Date());
 
 	const locale = $derived(localeState.current);
@@ -81,8 +78,8 @@
 	});
 
 	/**
-	 * The nodes and rollouts again, in the background (V1.1-10): fast while a rollout runs. The
-	 * policies stay, so an open editor keeps its input; a failure keeps what is shown.
+	 * The nodes and rollouts again, in the background (V1.1-10): fast while a rollout runs. A
+	 * failure keeps what is shown.
 	 */
 	async function refresh() {
 		if (status !== 'ready') return;
@@ -254,18 +251,16 @@
 							</span>
 							{#if sessionState.current?.orgAdmin}
 								<Button
-									variant="ghost"
+									href={`${resolve('/(app)/groups/[id]', { id: p.groupId })}?tab=updates`}
+									variant="outline"
 									size="sm"
 									class="ml-auto"
-									onclick={() => (editing = editing === p.groupId ? '' : p.groupId)}
+									aria-label={m.updatespage_edit_of({ group: p.groupName })}
 								>
 									{m.updatespage_edit()}
 								</Button>
 							{/if}
 						</div>
-						{#if editing === p.groupId && sessionState.current?.orgAdmin}
-							<PolicyEditor policy={p} onsaved={load} />
-						{/if}
 					</li>
 				{/each}
 			</ul>

@@ -1,6 +1,6 @@
 # Benachrichtigungen
 
-Wohin Alerts gemeldet werden: Kanäle, die Policies, die Alerts zu ihnen leiten, Wartungsfenster und das Zustellprotokoll. Verwalten dürfen das nur Admins der Organisation, und Änderungen fragen noch einmal nach dem Passwort.
+Wohin Alerts gemeldet werden: Kanäle, die Policies, die Alerts zu ihnen leiten, und das Zustellprotokoll. Verwalten dürfen das nur Admins der Organisation, und Änderungen fragen noch einmal nach dem Passwort.
 
 ## Kanäle
 
@@ -18,9 +18,9 @@ Eine Policy entscheidet, welche Alerts an welche Kanäle gehen:
 
 Ohne eine einzige Policy gehen alle Alerts an alle aktiven Kanäle. Sobald es eine Policy gibt – auch eine abgeschaltete –, gelten nur noch die Policies.
 
-## Wartungsfenster
+## Stummschalten
 
-Jede Woche an den gewählten Tagen, ab der Startzeit für die angegebene Dauer in der gewählten Zeitzone, sind die Alerts „Node offline“ und „Reboot“ der gewählten Gruppen (keine Auswahl: alle Gruppen) stumm. Andere Alerts melden weiter. Für einmalige Arbeiten gibt es Silences auf der Alert-Seite.
+Benachrichtigungen auf Zeit oder in einem wöchentlichen Wartungsfenster zurückhalten: unter [Alerts → Stummschalten](/alerts?tab=silences), mehr in der [Hilfe zu Alerts](help:pages/alerts).
 
 ## Protokoll
 

@@ -1,4 +1,4 @@
-# Security
+# Account security
 
 Set up two-factor authentication for your account here: after the password, SerMon also asks for a code from an authenticator app.
 

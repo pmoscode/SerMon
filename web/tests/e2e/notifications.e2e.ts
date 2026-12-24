@@ -55,6 +55,10 @@ test.describe('notification settings (mocked API)', () => {
 			}),
 			'NotificationChannelService/ListDeliveries': () => ({ json: {} }),
 			'NotificationPolicyService/ListPolicies': () => ({ json: {} }),
+			'AlertService/ListAlerts': () => ({ json: {} }),
+			'AlertRuleService/ListAlertRules': () => ({ json: {} }),
+			'FleetService/GetFleetSummary': () => ({ json: {} }),
+			'AlertSilenceService/ListSilences': () => ({ json: {} }),
 			'MaintenanceWindowService/ListMaintenanceWindows': () => ({ json: {} }),
 			'AccessService/ListNodeGroups': () => ({ json: groups })
 		});
@@ -86,24 +90,24 @@ test.describe('notification settings (mocked API)', () => {
 		expect(results.violations).toEqual([]);
 		await expectNoSideScroll(page);
 
-		await page.getByRole('tab', { name: 'Maintenance windows' }).click();
-		await page.getByRole('button', { name: 'New maintenance window' }).click();
-		await expect(page.getByLabel('Time zone')).toBeVisible();
-		results = await new AxeBuilder({ page }).analyze();
-		expect(results.violations).toEqual([]);
-		await expectNoSideScroll(page);
-
 		await page.getByRole('tab', { name: 'Log' }).click();
 		await expect(page.getByText('No deliveries yet.')).toBeVisible();
 		// V1.1-13: the open tab is in the URL, a reload keeps it.
 		await expect(page).toHaveURL(/\/notifications\?tab=deliveries$/);
 		await page.reload();
 		await expect(page.getByRole('tab', { name: 'Log' })).toHaveAttribute('aria-selected', 'true');
-		await expect(page.getByRole('tab', { name: 'Maintenance windows' })).toHaveAttribute(
-			'aria-selected',
-			'false'
-		);
+		await expect(page.getByRole('tab', { name: 'Maintenance windows' })).toHaveCount(0);
 		await page.screenshot({ path: 'test-results/notifications.png', fullPage: true });
+
+		// V1.1-17: silences and maintenance windows mute alerts, so both stand there.
+		await page.goto('/alerts?tab=silences');
+		await expect(page.getByRole('heading', { name: 'For a while' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Maintenance windows' })).toBeVisible();
+		await page.getByRole('button', { name: 'New maintenance window' }).click();
+		await expect(page.getByLabel('Time zone')).toBeVisible();
+		results = await new AxeBuilder({ page }).analyze();
+		expect(results.violations).toEqual([]);
+		await expectNoSideScroll(page);
 	});
 
 	test('mutes an alert from the alert page', async ({ page }) => {
@@ -142,10 +146,12 @@ test.describe('notification settings (mocked API)', () => {
 		});
 		await page.goto('/alerts');
 		await page.getByRole('button', { name: 'Mute High CPU usage on web-01' }).click();
-		await expect(page.getByRole('tab', { name: 'Silences' })).toHaveAttribute(
+		await expect(page.getByRole('tab', { name: 'Muting' })).toHaveAttribute(
 			'aria-selected',
 			'true'
 		);
+		// Maintenance windows are for admins of the organization.
+		await expect(page.getByRole('heading', { name: 'Maintenance windows' })).toHaveCount(0);
 		await expect(page.getByRole('textbox', { name: 'Rules' })).toHaveValue('system.cpu.usage_high');
 		await page.getByLabel('Comment (why?)').fill('Load test');
 		const results = await new AxeBuilder({ page }).analyze();

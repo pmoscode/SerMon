@@ -27,7 +27,7 @@ The agent's log names the reason in a line `session failed: …`:
 
 | Message (excerpt) | Cause | Remedy |
 |---|---|---|
-| `the server rejected this agent's certificate (revoked, node locked or removed)` | The certificate is on the denylist: node deactivated, deleted, locked or key revoked | Node page, tab "Identity": unlock if the lock is harmless; otherwise enroll again (below) |
+| `the server rejected this agent's certificate (revoked, node locked or removed)` | The certificate is on the denylist: node deactivated, deleted, locked or key revoked | Node page, tab "Manage": unlock if the lock is harmless; otherwise enroll again (below) |
 | `the agent certificate has expired` | offline too long, the automatic rotation didn't get its turn | enroll again (below) |
 | `certificate not valid for name …` | The name in `agent_url` is missing in `SERMON_AGENT_HOSTNAMES` | add it to `SERMON_AGENT_HOSTNAMES`, `docker compose up -d` |
 | `UnknownIssuer` | Port 8443 isn't answered by this server's agent API: a TLS proxy in front, or a newly set-up instance with a new agent CA | port 8443 must reach the server directly; after a new `init` enroll the hosts again |
@@ -85,7 +85,7 @@ openssl s_client -connect sermon.example.org:443 -servername sermon.example.org 
 - In `/metrics` ([operations](operations.md#self-monitoring)): `sermon_server_ingest_rejected_samples_total`
   (implausible time or rate limit), `…_dropped_series_total` (series limit), `…_unknown_samples_total` (metric not in
   the catalog, e.g. an agent newer than the server), `…_late_samples_total`.
-- The organization's quotas (samples per second and node, series per node) on the page "Organizations". When the
+- The organization's quotas (samples per second and node, series per node) under "Instance → Organizations". When the
   server throttles, the agent says so in its log.
 - High ingest lag: check the load of server and database (`docker stats`).
 
@@ -93,7 +93,7 @@ openssl s_client -connect sermon.example.org:443 -servername sermon.example.org 
 
 - **Forbidden on the host:** `allow_logs = false` in `agent.toml` – the log settings then show "allow_logs = false" at
   the node. Log files outside `log_file_prefixes` are never read.
-- **Off in the organization:** "Organization → Log settings", switch "send logs" per group, minimum severity, excluded
+- **Off in the organization:** page of the group ("Organization → Groups → Settings"), tab "Logs": switch "send logs", minimum severity, excluded
   units ([log settings](../../help/en/concepts/log_settings.md)). If an agent refuses the settings (e.g. a regex), the
   reason is under "state per node".
 - **Loki:** without `SERMON_LOKI_URL` the server warns at startup (`SERMON_LOKI_URL is not set`). If Loki is
@@ -139,7 +139,7 @@ journalctl -u 'sermon-helper-run-*' --since -1d     # the runs (package manager,
 
 1. **Is there an alert?** Page "Alerts". If not: rule switched off, threshold not reached, or a maintenance window for
    "offline"/"reboot".
-2. **Muted?** A silence or a maintenance window suppresses the notification only, the alert stays visible.
+2. **Muted?** A mute or a maintenance window ("Alerts → Muting") suppresses the notification only, the alert stays visible.
 3. **Where to?** As soon as there is a single policy (a disabled one too), alerts go through policies only.
 4. **Delivery:** "Notifications → Log" shows every attempt with its error (only the target's host, never credentials).
    **Send test** on the channel delivers at once.

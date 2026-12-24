@@ -33,7 +33,7 @@ export type NavItemId =
 	| 'updates'
 	| 'notifications'
 	| 'admin'
-	| 'organizations';
+	| 'instance';
 
 export interface NavItem {
 	id: NavItemId;
@@ -83,10 +83,10 @@ export function navSections(roles: { orgAdmin: boolean; superadmin: boolean }): 
 	];
 	const manage: NavItem[] = [
 		...(roles.orgAdmin
-			? [item('notifications', '/(app)/notifications'), item('admin', '/(app)/admin')]
+			? [item('notifications', '/(app)/notifications'), item('admin', '/(app)/admin', '/groups')]
 			: []),
 		// The pages of the instance (V1-19): one item, the pages link each other.
-		...(roles.superadmin ? [item('organizations', '/(app)/organizations', '/agent-ca')] : [])
+		...(roles.superadmin ? [item('instance', '/(app)/organizations', '/agent-ca')] : [])
 	];
 	if (manage.length > 0) sections.push({ id: 'manage', items: manage });
 	return sections;

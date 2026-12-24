@@ -82,13 +82,13 @@ All deletion jobs run hourly; the periods are in the [reference](configuration.m
   ([ADR 0041](../../adr/0041-nodes-deaktivieren-loeschen.md)). On the host, remove the agent afterwards:
   `curl -fsSL https://SERVER/install.sh | sudo sh -s -- --uninstall` lists what goes, `--yes` removes it (packages,
   services, configuration, data, package repository, user `sermon`; [hardening](hardening.md)).
-- **Delete an organization** (superadmin, page "Organizations"): "schedule deletion" locks it at once – members signed
+- **Delete an organization** (superadmin, "Instance → Organizations"): "schedule deletion" locks it at once – members signed
   out, agents disconnected, tokens and invitations void – and deletes it after `SERMON_ORG_DELETION_GRACE` (30 days by
   default) with all its data and the accounts without another membership. The admins get mails when it is locked,
   unlocked and 7 days before the deletion. While it is locked its audit log can be downloaded with the hash chain
   ([ADR 0029](../../adr/0029-organisationen-verwalten-sperren-loeschen.md)).
 - **Accounts:** the server deletes an account without a membership after `SERMON_ACCOUNT_DELETION_GRACE` (30 days by
-  default; superadmins never). On request a superadmin deletes it at once (page "Organizations").
+  default; superadmins never). On request a superadmin deletes it at once ("Instance → Organizations").
 
 ## Enrollment tokens
 
@@ -97,9 +97,9 @@ uses, default 1. The server stores only the hash; a token can be revoked.
 
 - For a rollout to many hosts take a token with a matching number of uses and a short validity, not one for weeks.
 - Every use triggers the rule `security.enrollment.token_used` (warning, T3) – that's how a stolen token shows. For a
-  planned mass rollout create a silence beforehand instead of switching the rule off.
+  planned mass rollout create a mute beforehand instead of switching the rule off.
 - When a host is reinstalled, the server knows its `machine-id` and refuses; "allow takeover" on the node page (tab
-  "Identity") opens an hour for it ([identity](../../help/en/concepts/node-identity.md)).
+  "Manage") opens an hour for it ([identity](../../help/en/concepts/node-identity.md)).
 - Pass a token to the script only by `SERMON_ENROLLMENT_TOKEN` or `--token-file`, never as an argument
   ([hardening](hardening.md#options-of-installsh)).
 
@@ -127,7 +127,7 @@ never become newer than their server (except in the channel `beta`).
   certificate over the stream; the old one stays valid for 1 hour. Nothing to do. If the certificate expires while
   the node is offline (after 10 to 30 days without a connection, depending on the last rotation), it must be enrolled
   again.
-- **Rotation on demand** (suspicion of a copied key): on the node page, tab "Identity" – rotate, revoke only, unlock
+- **Rotation on demand** (suspicion of a copied key): on the node page, tab "Manage" – rotate, revoke only, unlock
   ([identity](../../help/en/concepts/node-identity.md)).
 - **The server certificate of the agent API is valid for 7 days** and renewed automatically in memory, for the names in
   `SERMON_AGENT_HOSTNAMES`.
@@ -135,7 +135,7 @@ never become newer than their server (except in the channel `beta`).
   2 years from its creation (at `init` or the last CA rollover). The server doesn't renew it by itself; after the
   expiry agents and server refuse each other, and every host must be enrolled again. The self-monitoring warns the
   superadmins from 90 days before the expiry (mail and band in the UI, critical from 30 days). The **CA rollover** on
-  the page **Agent CA** (superadmins, next to "Organizations", [help](../../help/en/pages/agent_ca.md)) shows expiry
+  the page **Agent CA** (superadmins, under "Instance", [help](../../help/en/pages/agent_ca.md)) shows expiry
   and state and runs it with a renewed confirmation:
   1. **Start the rollover:** a new CA issues all certificates from then on; the agents receive a trust bundle with
      both roots when they connect next and fetch a certificate of the new CA at their next rotation. Existing agents
@@ -167,7 +167,7 @@ never become newer than their server (except in the channel `beta`).
   `scripts/load-report.sh`.
 - At most 2,000 active series per node and 250,000 per organization (T9); beyond that the ingest drops new series
   (self-monitoring "dropped samples"). Superadmins set quotas per organization (nodes, members, samples per second,
-  series) on the page "Organizations".
+  series) under "Instance → Organizations".
 - Loki is limited to 1 GiB of memory (`SERMON_LOKI_MEMORY`, `SERMON_LOKI_GOMEMLIMIT`). Measured with 50 nodes and 143
   log lines per second: Go heap at most 418 MiB, RSS 599 MiB; the container counts up to 793 MiB with the page cache.
   More nodes or logs are not measured: raise both together ([installation](../installation.md)) and watch Loki's

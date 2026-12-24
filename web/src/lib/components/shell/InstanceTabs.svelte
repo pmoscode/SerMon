@@ -7,7 +7,7 @@
 
 	/** The superadmin's pages of the instance (V1-19): one item in the header, tabs here. */
 	const tabs = [
-		{ href: resolve('/(app)/organizations'), label: () => m.nav_organizations() },
+		{ href: resolve('/(app)/organizations'), label: () => m.orgs_title() },
 		{ href: resolve('/(app)/agent-ca'), label: () => m.nav_agent_ca() }
 	];
 </script>

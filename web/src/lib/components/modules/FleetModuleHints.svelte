@@ -96,7 +96,7 @@
 						{#if sessionState.current?.orgAdmin}
 							<a
 								class="text-primary underline-offset-2 hover:underline"
-								href={`${resolve('/(app)/admin')}?${enableQuery(h.groupId, h.hint?.moduleId ?? '', h.hint?.suggestedConfigJson)}`}
+								href={`${resolve('/(app)/groups/[id]', { id: h.groupId })}?${enableQuery(h.hint?.moduleId ?? '', h.hint?.suggestedConfigJson)}`}
 							>
 								{m.modules_hint_enable()}
 							</a>

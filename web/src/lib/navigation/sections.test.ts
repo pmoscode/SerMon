@@ -15,11 +15,9 @@ describe('navSections', () => {
 
 	it('adds the administration for org admins and the instance for superadmins', () => {
 		expect(ids({ orgAdmin: true, superadmin: true }).slice(3)).toEqual([
-			['manage', ['notifications', 'admin', 'organizations']]
+			['manage', ['notifications', 'admin', 'instance']]
 		]);
-		expect(ids({ orgAdmin: false, superadmin: true }).slice(3)).toEqual([
-			['manage', ['organizations']]
-		]);
+		expect(ids({ orgAdmin: false, superadmin: true }).slice(3)).toEqual([['manage', ['instance']]]);
 	});
 });
 
@@ -33,7 +31,9 @@ describe('currentItem', () => {
 		['/nodes/42', 'fleet'],
 		['/nodes/add', 'fleet'],
 		['/dashboards/7', 'dashboards'],
-		['/agent-ca', 'organizations'],
+		['/organizations', 'instance'],
+		['/agent-ca', 'instance'],
+		['/groups/42', 'admin'],
 		['/security', 'security'],
 		['/settings/security', undefined],
 		['/alerts', 'alerts']

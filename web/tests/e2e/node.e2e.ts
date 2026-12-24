@@ -127,10 +127,13 @@ test.describe('node detail (mocked API)', () => {
 		await page.screenshot({ path: 'test-results/node-overview.png', fullPage: true });
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 		await expectNoSideScroll(page);
+		// V1.1-17: the name, the figures and the areas leave room for the content.
+		const areas = await page.getByRole('tablist').boundingBox();
+		expect(areas!.y).toBeLessThan(330);
 		// V1.1-13: on a phone the areas wrap inside their bar, nothing covers the second line.
 		await page.setViewportSize({ width: 390, height: 844 });
 		const bar = await page.getByRole('tablist').boundingBox();
-		const last = await page.getByRole('tab', { name: 'Identity' }).boundingBox();
+		const last = await page.getByRole('tab', { name: 'Manage' }).boundingBox();
 		expect(last!.y + last!.height).toBeLessThanOrEqual(bar!.y + bar!.height);
 		await page.setViewportSize({ width: 1280, height: 720 });
 		await page.getByRole('button', { name: 'System details' }).click();
@@ -231,20 +234,17 @@ test.describe('node detail (mocked API)', () => {
 		});
 		await page.goto(`/nodes/${nodeId}`);
 		// In the header and, with the way to it, among the findings of the overview (V1-27).
-		await expect(page.getByText('Locked (see Identity)', { exact: true })).toBeVisible();
+		await expect(page.getByText('Locked (see Manage)', { exact: true })).toBeVisible();
 		await expect(page.getByRole('region', { name: 'Findings' })).toContainText(
-			'Locked (see Identity)'
+			'Locked (see Manage)'
 		);
-		await page.getByRole('tab', { name: 'Identity' }).click();
-		await expect(page.getByRole('tab', { name: 'Identity' })).toHaveAttribute(
+		await page.getByRole('tab', { name: 'Manage' }).click();
+		await expect(page.getByRole('tab', { name: 'Manage' })).toHaveAttribute(
 			'aria-selected',
 			'true'
 		);
 		await expect(page.getByRole('tab', { name: 'CPU' })).toHaveAttribute('aria-selected', 'false');
-		await expect(page.getByRole('tab', { name: 'Identity' })).toHaveAttribute(
-			'data-state',
-			'active'
-		);
+		await expect(page.getByRole('tab', { name: 'Manage' })).toHaveAttribute('data-state', 'active');
 		await expect(page.getByText('second session from 192.0.2.66', { exact: false })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Unlock' })).toBeVisible();
 		await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
@@ -282,7 +282,7 @@ test.describe('node detail (mocked API)', () => {
 			}
 		});
 		await page.goto(`/nodes/${nodeId}?tab=identity`);
-		await page.getByRole('tab', { name: 'Identity' }).click();
+		await page.getByRole('tab', { name: 'Manage' }).click();
 		await page.getByRole('button', { name: 'Delete …' }).click();
 		const confirm = page.getByRole('button', { name: 'Delete node' });
 		await expect(confirm).toBeDisabled();
@@ -328,7 +328,7 @@ test.describe('node detail (mocked API)', () => {
 			}
 		});
 		await page.goto(`/nodes/${nodeId}?tab=identity`);
-		await page.getByRole('tab', { name: 'Identity' }).click();
+		await page.getByRole('tab', { name: 'Manage' }).click();
 		await page.getByRole('button', { name: 'Move to another group …' }).click();
 		await expect(page.getByRole('combobox', { name: 'New group' })).toHaveValue('g2');
 		await expect(page.getByText(/only the members of the new group see the node/)).toBeVisible();
@@ -345,7 +345,7 @@ test.describe('node detail (mocked API)', () => {
 		).toBeVisible();
 	});
 
-	// M2-29: tags under the facts; an admin of the group edits them in place (axe in edit mode).
+	// M2-29: tags under the name; an admin of the group edits them under "Manage" (axe in edit mode).
 	test('shows the tags and lets an admin edit them', async ({ page }) => {
 		let sent: unknown;
 		await mockApi(page, {
@@ -361,6 +361,7 @@ test.describe('node detail (mocked API)', () => {
 		});
 		await page.goto(`/nodes/${nodeId}`);
 		await expect(page.getByRole('list', { name: 'Tags' })).toContainText('env=prod');
+		await page.getByRole('tab', { name: 'Manage' }).click();
 		await page.getByRole('button', { name: 'Edit tags' }).click();
 		await expect(page.getByLabel('New tags')).toHaveValue('env=prod, role=web');
 		await page.screenshot({ path: 'test-results/node-tags.png', fullPage: true });
@@ -372,7 +373,7 @@ test.describe('node detail (mocked API)', () => {
 		await expect.poll(() => sent).toEqual({ nodeId, tags: { env: 'prod', role: 'db' } });
 	});
 
-	// V1.1-02: online windows under the facts; an admin of the group edits them (axe in edit mode).
+	// V1.1-02: the next online window under the name; an admin of the group edits them (axe in edit mode).
 	test('shows the online windows and lets an admin edit them', async ({ page }) => {
 		let sent: unknown;
 		await mockApi(page, {
@@ -404,10 +405,12 @@ test.describe('node detail (mocked API)', () => {
 			}
 		});
 		await page.goto(`/nodes/${nodeId}`);
+		await expect(page.getByText('Off as planned').first()).toBeVisible();
+		await expect(page.getByText(/^Next window: /)).toBeVisible();
+		await page.getByRole('tab', { name: 'Manage' }).click();
 		await expect(page.getByRole('list', { name: 'Online windows' })).toContainText(
 			'Saturday from 01:00 for 4 h (UTC)'
 		);
-		await expect(page.getByText('Off as planned').first()).toBeVisible();
 		await page.getByRole('button', { name: 'Edit online windows' }).click();
 		await expect(page.getByRole('group', { name: 'Window 1' })).toBeVisible();
 		const results = await new AxeBuilder({ page }).analyze();

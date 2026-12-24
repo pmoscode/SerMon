@@ -1,6 +1,6 @@
 # Online-Zeiten
 
-Manche Hosts laufen planmäßig nur zeitweise, etwa ein Backup-Server, der nachts ein paar Stunden arbeitet und sich danach selbst ausschaltet. Für sie trägst du auf der Node-Seite **Online-Zeiten** ein: Fenster je Wochentag mit Beginn, Dauer und Zeitzone. Ohne Fenster läuft ein Node immer, wie bisher.
+Manche Hosts laufen planmäßig nur zeitweise, etwa ein Backup-Server, der nachts ein paar Stunden arbeitet und sich danach selbst ausschaltet. Für sie trägst du auf der Node-Seite unter **Verwalten** Online-Zeiten ein: Fenster je Wochentag mit Beginn, Dauer und Zeitzone. Ohne Fenster läuft ein Node immer, wie bisher.
 
 ## Was ein Fenster bedeutet
 

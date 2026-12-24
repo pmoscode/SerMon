@@ -13,6 +13,11 @@ Reference: KONZEPT.md §4.4, §16 (dashboards), §17 (UX & help), §18.3 (web se
 - Data: only via generated Connect clients (`$lib/api`); loading/error/empty states for every async view. Live data via server-streaming with cleanup in `$effect` return.
 - Charts: use the shared uPlot wrapper `$lib/charts/TimeSeries.svelte` (synced crosshair/zoom via the global time range store), unit formatting via `$lib/format` (bytes IEC, bits/s, percent, durations; locale aware).
 - Styling: Tailwind tokens; light/dark via CSS variables; status never by color alone (icon + text).
+- Colors have fixed meanings (V1.1-14, tokens in `web/src/routes/layout.css`): `primary` for the one main action of a
+  view, `accent` for what is chosen (`aria-pressed`/`aria-current` on `Button` do it), `muted` for hover, `destructive`
+  for deleting (`ghost-destructive` first, `destructive` to confirm), `critical`/`warning`/`ok`/`info` (`-solid` for
+  areas) for states, `chart-*` for series. Never palette classes like `text-red-700`; `theme.test.ts` fails on them.
+- Page head: `PageHeader` (`$lib/components/layout`); table heads get their look from `layout.css`, no classes.
 
 ## i18n & help (mandatory)
 - No hard-coded user-visible strings. Paraglide messages in `web/messages/de.json` and `web/messages/en.json` – add **both**.

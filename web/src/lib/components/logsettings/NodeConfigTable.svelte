@@ -31,7 +31,7 @@
 	{:else}
 		<div class="overflow-x-auto rounded-md border border-border">
 			<table class="w-full text-sm">
-				<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+				<thead>
 					<tr>
 						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_node()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.logsettings_group()}</th>
@@ -46,7 +46,7 @@
 							<td class="px-3 py-2">{groupNames.get(n.groupId) ?? '–'}</td>
 							<td class="flex flex-col gap-1 px-3 py-2">
 								{#if n.error}
-									<span class="inline-flex items-center gap-1 text-red-700 dark:text-red-400">
+									<span class="inline-flex items-center gap-1 text-critical">
 										<TriangleAlert class="size-3.5 shrink-0" aria-hidden="true" />
 										{m.logsettings_state_error({ version: String(n.appliedVersion) })}
 									</span>
@@ -66,10 +66,7 @@
 									</span>
 								{:else}
 									<span class="inline-flex items-center gap-1">
-										<CircleCheck
-											class="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400"
-											aria-hidden="true"
-										/>
+										<CircleCheck class="size-3.5 shrink-0 text-ok" aria-hidden="true" />
 										{m.logsettings_state_current({ version: String(n.appliedVersion) })}
 									</span>
 								{/if}

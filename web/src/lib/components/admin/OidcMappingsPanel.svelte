@@ -118,7 +118,7 @@
 		</p>
 		<div class="overflow-x-auto rounded-lg border">
 			<table class="w-full text-sm">
-				<thead class="bg-muted text-left text-xs">
+				<thead>
 					<tr>
 						<th scope="col" class="px-3 py-2 font-medium">{m.oidcmap_group()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.admin_role()}</th>
@@ -151,7 +151,7 @@
 								{:else}
 									<Button
 										size="sm"
-										variant="ghost"
+										variant="ghost-destructive"
 										aria-label={m.oidcmap_delete({ group: mapping.oidcGroup })}
 										onclick={() => (confirmDelete = mapping.id)}
 									>

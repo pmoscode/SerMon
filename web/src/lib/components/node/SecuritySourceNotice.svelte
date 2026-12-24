@@ -16,12 +16,9 @@
 {#if node.securitySource === SecuritySource.NONE}
 	<div
 		role="status"
-		class="flex items-start gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
+		class="flex items-start gap-2 rounded-md border border-warning-solid/50 bg-warning-solid/10 p-3 text-sm"
 	>
-		<ShieldAlert
-			class="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
-			aria-hidden="true"
-		/>
+		<ShieldAlert class="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
 		<div class="flex flex-col gap-1">
 			<p class="flex items-center gap-1 font-medium">
 				{m.security_source_none_title()}

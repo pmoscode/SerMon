@@ -37,7 +37,7 @@
 </script>
 
 <article
-	class="relative flex flex-col gap-3 rounded-lg border bg-card p-3 transition-shadow focus-within:ring-2 focus-within:ring-ring/50 hover:shadow-md data-[status=critical]:border-red-600/60 data-[status=warning]:border-amber-500/60"
+	class="relative flex flex-col gap-3 rounded-lg border bg-card p-3 transition-shadow focus-within:ring-2 focus-within:ring-ring/50 hover:shadow-md data-[status=critical]:border-critical-solid/60 data-[status=warning]:border-warning-solid/60"
 	data-status={shown}
 	aria-labelledby="node-{node.nodeId}"
 >

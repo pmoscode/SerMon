@@ -13,11 +13,11 @@
 	const look = $derived.by(() => {
 		switch (groupOf(severity)) {
 			case 'error':
-				return { icon: OctagonAlert, tone: 'text-red-700 dark:text-red-400' };
+				return { icon: OctagonAlert, tone: 'text-critical' };
 			case 'warning':
-				return { icon: TriangleAlert, tone: 'text-amber-700 dark:text-amber-400' };
+				return { icon: TriangleAlert, tone: 'text-warning' };
 			case 'info':
-				return { icon: Info, tone: 'text-sky-700 dark:text-sky-400' };
+				return { icon: Info, tone: 'text-info' };
 			default:
 				return { icon: Bug, tone: 'text-muted-foreground' };
 		}

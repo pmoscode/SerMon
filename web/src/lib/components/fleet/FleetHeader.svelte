@@ -26,7 +26,7 @@
 		...(counts.deactivated > 0 ? (['deactivated'] as const) : [])
 	]);
 	const button =
-		'flex min-w-16 flex-col items-start rounded-md px-3 py-1.5 text-left hover:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary';
+		'flex min-w-16 flex-col items-start rounded-md border border-transparent px-3 py-1.5 text-left hover:bg-muted aria-pressed:border-primary/40 aria-pressed:bg-accent aria-pressed:text-accent-foreground';
 </script>
 
 <div

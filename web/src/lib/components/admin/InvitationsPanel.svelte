@@ -103,7 +103,7 @@
 	{/if}
 	{#if link}
 		<div
-			class="flex flex-col gap-2 rounded-md border border-amber-500/50 p-3 text-sm"
+			class="flex flex-col gap-2 rounded-md border border-warning-solid/50 p-3 text-sm"
 			role="status"
 		>
 			<p>{m.admin_invite_link()}</p>
@@ -147,7 +147,7 @@
 					>
 						{m.admin_invite_again()}
 					</Button>
-					<Button size="sm" variant="ghost" onclick={() => revoke(inv.id)}>
+					<Button size="sm" variant="ghost-destructive" onclick={() => revoke(inv.id)}>
 						{m.admin_revoke_invitation()}
 					</Button>
 				</span>

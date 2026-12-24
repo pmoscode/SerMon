@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { durationMs, timestampFromMs, timestampMs } from '@bufbuild/protobuf/wkt';
 	import { resolve } from '$app/paths';
 	import { heatmapApi } from '#lib/api/heatmap.js';
@@ -102,12 +103,9 @@
 	<title>{m.heatmap_title()} · SerMon</title>
 </svelte:head>
 
-<div class="flex flex-col gap-4 pt-4">
-	<div class="flex flex-wrap items-baseline gap-2">
-		<h1 class="text-2xl font-semibold tracking-tight">{m.heatmap_title()}</h1>
-		<HelpTip topic="pages/heatmap" />
-	</div>
+<PageHeader title={m.heatmap_title()} topic="pages/heatmap" />
 
+<div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-center gap-3">
 		<div class="flex flex-wrap gap-1" role="group" aria-label={m.heatmap_kind()}>
 			{#each kinds as k (k.kind)}
@@ -115,7 +113,6 @@
 					variant="outline"
 					size="sm"
 					aria-pressed={kind === k.kind}
-					class="aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
 					onclick={() => (kind = k.kind)}
 				>
 					{k.label()}
@@ -186,7 +183,7 @@
 			<div class="overflow-x-auto rounded-lg border">
 				<table class="w-full text-sm">
 					<caption class="sr-only">{m.heatmap_table({ label: current.label() })}</caption>
-					<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+					<thead>
 						<tr>
 							<th scope="col" class="px-3 py-2 font-medium">{m.unusual_node()}</th>
 							<th scope="col" class="px-3 py-2 text-right font-medium">{m.heatmap_mean()}</th>

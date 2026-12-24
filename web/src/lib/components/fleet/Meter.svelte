@@ -21,9 +21,9 @@
 		value === undefined
 			? ''
 			: value >= CRITICAL
-				? 'fill-red-600 dark:fill-red-500'
+				? 'fill-critical-solid'
 				: value >= WARNING
-					? 'fill-amber-500'
+					? 'fill-warning-solid'
 					: 'fill-primary'
 	);
 </script>

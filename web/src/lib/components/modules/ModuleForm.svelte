@@ -95,7 +95,7 @@
 		<p
 			role="note"
 			data-testid="module-warning"
-			class="rounded-md border border-amber-500/60 bg-amber-500/10 p-3 text-sm"
+			class="rounded-md border border-warning-solid/60 bg-warning-solid/10 p-3 text-sm"
 		>
 			{moduleWarning(moduleId)}
 		</p>

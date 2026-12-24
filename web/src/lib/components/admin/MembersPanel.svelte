@@ -92,7 +92,11 @@
 								{m.stepup_cancel()}
 							</Button>
 						{:else}
-							<Button size="sm" variant="ghost" onclick={() => (confirmRemove = member.userId)}>
+							<Button
+								size="sm"
+								variant="ghost-destructive"
+								onclick={() => (confirmRemove = member.userId)}
+							>
 								{m.admin_remove()}
 							</Button>
 						{/if}

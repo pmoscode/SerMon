@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import Server from '@lucide/svelte/icons/server';
@@ -16,7 +17,6 @@
 	import NodeTable from '#lib/components/fleet/NodeTable.svelte';
 	import NodeTile from '#lib/components/fleet/NodeTile.svelte';
 	import StatusBadge from '#lib/components/fleet/StatusBadge.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -167,11 +167,9 @@
 	<title>{m.fleet_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex flex-wrap items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.fleet_title()}</h1>
-	<HelpTip topic="pages/fleet" />
+<PageHeader title={m.fleet_title()} topic="pages/fleet">
 	{#if fleet.stale && fleet.updatedAt}
-		<p role="status" class="text-xs text-amber-700 dark:text-amber-400">
+		<p role="status" class="text-xs text-warning">
 			{m.fleet_stale({ time: timeFormat.format(fleet.updatedAt) })}
 		</p>
 	{/if}
@@ -181,7 +179,7 @@
 			{m.addnode_title()}
 		</Button>
 	{/if}
-</div>
+</PageHeader>
 
 {#if fleet.status === 'loading'}
 	<p role="status" class="text-muted-foreground">{m.loading()}</p>
@@ -266,7 +264,7 @@
 					{/if}
 					<div role="group" aria-label={m.fleet_view()} class="inline-flex gap-1">
 						<Button
-							variant={view === 'tiles' ? 'secondary' : 'ghost'}
+							variant="ghost"
 							size="icon-sm"
 							aria-pressed={view === 'tiles'}
 							aria-label={m.fleet_view_tiles()}
@@ -276,7 +274,7 @@
 							<LayoutGrid aria-hidden="true" />
 						</Button>
 						<Button
-							variant={view === 'table' ? 'secondary' : 'ghost'}
+							variant="ghost"
 							size="icon-sm"
 							aria-pressed={view === 'table'}
 							aria-label={m.fleet_view_table()}

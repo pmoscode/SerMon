@@ -38,20 +38,20 @@
 	const HEIGHT = 100;
 	const MIN_DRAG = 0.01;
 	const fills = [
-		'fill-sky-600 dark:fill-sky-400',
-		'fill-amber-500 dark:fill-amber-400',
-		'fill-violet-600 dark:fill-violet-400',
-		'fill-emerald-600 dark:fill-emerald-400',
-		'fill-rose-600 dark:fill-rose-400',
-		'fill-cyan-700 dark:fill-cyan-400'
+		'fill-chart-1',
+		'fill-chart-2',
+		'fill-chart-3',
+		'fill-chart-4',
+		'fill-chart-5',
+		'fill-chart-6'
 	];
 	const swatches = [
-		'bg-sky-600 dark:bg-sky-400',
-		'bg-amber-500 dark:bg-amber-400',
-		'bg-violet-600 dark:bg-violet-400',
-		'bg-emerald-600 dark:bg-emerald-400',
-		'bg-rose-600 dark:bg-rose-400',
-		'bg-cyan-700 dark:bg-cyan-400'
+		'bg-chart-1',
+		'bg-chart-2',
+		'bg-chart-3',
+		'bg-chart-4',
+		'bg-chart-5',
+		'bg-chart-6'
 	];
 	const restFill = 'fill-muted-foreground/40';
 	const restSwatch = 'bg-muted-foreground/40';

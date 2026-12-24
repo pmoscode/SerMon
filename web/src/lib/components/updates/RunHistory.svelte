@@ -151,9 +151,7 @@
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 						<span class="font-medium">{runKindLabel(run.kind)}{scopeText(run)}</span>
 						<span
-							class={runFailed(run.state)
-								? 'inline-flex items-center gap-1 text-red-700 dark:text-red-400'
-								: ''}
+							class={runFailed(run.state) ? 'inline-flex items-center gap-1 text-critical' : ''}
 						>
 							{#if runFailed(run.state)}<CircleAlert class="size-4" aria-hidden="true" />{/if}
 							{runStateLabel(run.state)}

@@ -214,7 +214,7 @@
 									{:else}
 										<Button
 											size="sm"
-											variant="ghost"
+											variant="ghost-destructive"
 											aria-label={m.passkey_delete({ name: key.name })}
 											onclick={() => (confirmDelete = key.id)}
 										>

@@ -16,13 +16,13 @@
 				return {
 					icon: OctagonAlert,
 					label: m.alert_state_critical(),
-					tone: 'text-red-700 dark:text-red-400'
+					tone: 'text-critical'
 				};
 			case AlertState.WARNING:
 				return {
 					icon: TriangleAlert,
 					label: m.alert_state_warning(),
-					tone: 'text-amber-700 dark:text-amber-400'
+					tone: 'text-warning'
 				};
 			case AlertState.PENDING:
 				return { icon: Hourglass, label: m.alert_state_pending(), tone: 'text-muted-foreground' };
@@ -30,7 +30,7 @@
 				return {
 					icon: CircleCheck,
 					label: m.alert_state_resolved(),
-					tone: 'text-emerald-700 dark:text-emerald-400'
+					tone: 'text-ok'
 				};
 			default:
 				return { icon: CircleCheck, label: m.alert_state_ok(), tone: 'text-muted-foreground' };

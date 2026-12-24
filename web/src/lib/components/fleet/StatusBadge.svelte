@@ -17,17 +17,17 @@
 			ok: {
 				icon: CircleCheck,
 				label: m.status_ok(),
-				tone: 'text-emerald-700 dark:text-emerald-400'
+				tone: 'text-ok'
 			},
 			warning: {
 				icon: TriangleAlert,
 				label: m.status_warning(),
-				tone: 'text-amber-700 dark:text-amber-400'
+				tone: 'text-warning'
 			},
 			critical: {
 				icon: OctagonAlert,
 				label: m.status_critical(),
-				tone: 'text-red-700 dark:text-red-400'
+				tone: 'text-critical'
 			},
 			offline: { icon: CircleOff, label: m.status_offline(), tone: 'text-muted-foreground' },
 			scheduled: { icon: Moon, label: m.status_scheduled(), tone: 'text-muted-foreground' },

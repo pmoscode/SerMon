@@ -89,6 +89,15 @@ describe('AlertsView', () => {
 		expect(pending.searchParams.get('tab')).toBeNull();
 	});
 
+	// V1.1-14: with 20 alerts there would be 20 main actions; the primary colour is for one per view.
+	it('offers acknowledging without the weight of a main action', async () => {
+		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(brute));
+		render(AlertsView);
+		const button = page.getByRole('button', { name: /^Acknowledge/ });
+		await expect.element(button).toBeVisible();
+		expect(button.element().classList.contains('bg-primary')).toBe(false);
+	});
+
 	it('shows the alerts with their state, values and host data as text', async () => {
 		vi.spyOn(alertingApi.alerts, 'listAlerts').mockResolvedValue(listing(brute, disk));
 		render(AlertsView);

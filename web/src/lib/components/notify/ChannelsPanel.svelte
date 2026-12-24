@@ -172,8 +172,7 @@
 							</Button>
 							<Button
 								size="sm"
-								variant="ghost"
-								class="text-destructive hover:text-destructive"
+								variant="ghost-destructive"
 								disabled={busy}
 								onclick={() => remove(c)}
 							>
@@ -184,7 +183,7 @@
 					{#if tests[c.id]}
 						<p
 							role={tests[c.id].ok ? 'status' : 'alert'}
-							class={tests[c.id].ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive'}
+							class={tests[c.id].ok ? 'text-ok' : 'text-destructive'}
 						>
 							{tests[c.id].text}
 						</p>

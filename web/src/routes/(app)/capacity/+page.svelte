@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Lock from '@lucide/svelte/icons/lock';
 	import { timestampDate, timestampMs } from '@bufbuild/protobuf/wkt';
 	import { resolve } from '$app/paths';
@@ -89,12 +90,9 @@
 	<title>{m.capacity_title()} · SerMon</title>
 </svelte:head>
 
-<div class="flex flex-col gap-8 pt-4">
-	<div class="flex flex-wrap items-baseline gap-2">
-		<h1 class="text-2xl font-semibold tracking-tight">{m.capacity_title()}</h1>
-		<HelpTip topic="pages/capacity" />
-	</div>
+<PageHeader title={m.capacity_title()} topic="pages/capacity" />
 
+<div class="flex flex-col gap-8">
 	{#if status === 'loading'}
 		<p role="status" class="text-muted-foreground">{m.loading()}</p>
 	{:else if status === 'error'}
@@ -113,7 +111,7 @@
 				<div class="overflow-x-auto rounded-lg border">
 					<table class="w-full text-sm">
 						<caption class="sr-only">{m.capacity_filesystems()}</caption>
-						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+						<thead>
 							<tr>
 								<th scope="col" class="px-3 py-2 font-medium">{m.unusual_node()}</th>
 								<th scope="col" class="px-3 py-2 font-medium">{m.node_fs_mountpoint()}</th>
@@ -138,7 +136,7 @@
 										{displayText(fs.mountpoint)}
 										{#if fs.readonly}
 											<span
-												class="ml-1 inline-flex items-center gap-0.5 font-sans text-xs text-amber-700 dark:text-amber-400"
+												class="ml-1 inline-flex items-center gap-0.5 font-sans text-xs text-warning"
 											>
 												<Lock class="size-3" aria-hidden="true" />{m.node_fs_readonly()}
 											</span>
@@ -155,7 +153,7 @@
 									</td>
 									<td class="px-3 py-2">
 										{#if fs.fullAt}
-											<span class="text-amber-700 dark:text-amber-400">
+											<span class="text-warning">
 												{m.node_fs_full_in({
 													when: formatIn(timestampDate(fs.fullAt), now, locale)
 												})}
@@ -196,7 +194,6 @@
 							variant="outline"
 							size="sm"
 							aria-pressed={sortBy === key}
-							class="aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
 							onclick={() => (sortBy = key as TrendKey)}
 						>
 							{label}
@@ -218,7 +215,7 @@
 				<div class="overflow-x-auto rounded-lg border">
 					<table class="w-full text-sm">
 						<caption class="sr-only">{m.capacity_top()}</caption>
-						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+						<thead>
 							<tr>
 								<th scope="col" class="px-3 py-2 font-medium">{m.unusual_node()}</th>
 								<th scope="col" class="px-3 py-2 text-right font-medium">

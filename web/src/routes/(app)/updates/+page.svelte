@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Section from '#lib/components/layout/Section.svelte';
 	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
 	import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
@@ -12,7 +13,6 @@
 	import { UpdateStatus } from '#lib/api/gen/sermon/web/v1/update_status_pb.js';
 	import { AgentUpdate, type UpdatePolicy } from '#lib/api/gen/sermon/web/v1/update_policy_pb.js';
 	import { updatesApi } from '#lib/api/updates.js';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import PolicyEditor from '#lib/components/updates/PolicyEditor.svelte';
 	import RolloutList from '#lib/components/updates/RolloutList.svelte';
 	import UpdatesPause from '#lib/components/updates/UpdatesPause.svelte';
@@ -144,11 +144,9 @@
 	<title>{m.updatespage_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.updatespage_title()}</h1>
-	<HelpTip topic="pages/updates" />
+<PageHeader title={m.updatespage_title()} topic="pages/updates">
 	<RefreshHint active={refresher.refreshing} />
-</div>
+</PageHeader>
 
 {#if status === 'loading'}
 	<p role="status" class="text-muted-foreground">{m.loading()}</p>
@@ -167,7 +165,7 @@
 				{#each filters as f (f.value)}
 					<button
 						type="button"
-						class="rounded-lg border px-3 py-1.5 text-left aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
+						class="rounded-lg border px-3 py-1.5 text-left hover:bg-muted aria-pressed:border-primary/40 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
 						aria-pressed={filter === f.value}
 						onclick={() => (filter = filter === f.value ? '' : f.value)}
 					>
@@ -182,7 +180,7 @@
 				<div class="overflow-x-auto rounded-md border">
 					<table class="w-full text-sm">
 						<caption class="sr-only">{m.updatespage_nodes()}</caption>
-						<thead class="bg-muted text-left">
+						<thead>
 							<tr>
 								<th scope="col" class="px-2 py-1">{m.updatespage_col_node()}</th>
 								<th scope="col" class="px-2 py-1">{m.updatespage_col_state()}</th>
@@ -204,7 +202,7 @@
 									</th>
 									<td class="px-2 py-1">
 										{#if n.status === UpdateStatus.SECURITY}
-											<span class="inline-flex items-center gap-1 text-red-700 dark:text-red-400">
+											<span class="inline-flex items-center gap-1 text-critical">
 												<ShieldAlert class="size-4" aria-hidden="true" />
 												{statusLabel(n.status)}
 											</span>

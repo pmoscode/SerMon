@@ -96,7 +96,7 @@
 					<th scope="col" aria-sort={ariaSort(c.key)} class="p-0 font-medium">
 						<button
 							type="button"
-							class="flex w-full items-center gap-1 px-2 py-1.5 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none {c.end
+							class="flex w-full items-center gap-1 px-2 py-1.5 hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none {c.end
 								? 'justify-end'
 								: ''}"
 							onclick={() => onSort(c.key)}

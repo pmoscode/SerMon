@@ -48,7 +48,7 @@
 {:else}
 	<table class="w-full text-sm">
 		<caption class="sr-only">{title}</caption>
-		<thead class="text-left text-xs text-muted-foreground">
+		<thead>
 			<tr>
 				<th scope="col" class="font-medium">{m.widget_table_node()}</th>
 				<th scope="col" class="font-medium">{m.widget_table_series()}</th>

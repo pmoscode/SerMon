@@ -38,13 +38,13 @@
 
 	const tone = $derived(
 		attention === 0
-			? 'border-l-emerald-600'
+			? 'border-l-ok-solid'
 			: worst === 'critical'
-				? 'border-l-red-600'
-				: 'border-l-amber-500'
+				? 'border-l-critical-solid'
+				: 'border-l-warning-solid'
 	);
 	const pill =
-		'inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-0.5 hover:bg-accent';
+		'inline-flex items-center gap-1 rounded-full border bg-background px-2.5 py-0.5 hover:bg-muted';
 </script>
 
 <section
@@ -54,17 +54,11 @@
 	<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
 		<div class="flex min-w-60 flex-1 items-center gap-3">
 			{#if attention === 0}
-				<CircleCheck
-					class="size-8 shrink-0 text-emerald-700 dark:text-emerald-400"
-					aria-hidden="true"
-				/>
+				<CircleCheck class="size-8 shrink-0 text-ok" aria-hidden="true" />
 			{:else if worst === 'critical'}
-				<OctagonAlert class="size-8 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+				<OctagonAlert class="size-8 shrink-0 text-critical" aria-hidden="true" />
 			{:else}
-				<TriangleAlert
-					class="size-8 shrink-0 text-amber-700 dark:text-amber-400"
-					aria-hidden="true"
-				/>
+				<TriangleAlert class="size-8 shrink-0 text-warning" aria-hidden="true" />
 			{/if}
 			<div>
 				<h2 id="situation-title" class="text-lg font-semibold">
@@ -85,10 +79,7 @@
 		<ul class="flex flex-wrap gap-2 text-sm" aria-label={m.fleet_situation_pending()}>
 			{#if openAlerts}
 				<li>
-					<a
-						href={resolve('/(app)/alerts')}
-						class="{pill} border-red-600/40 text-red-700 dark:text-red-400"
-					>
+					<a href={resolve('/(app)/alerts')} class="{pill} border-critical-solid/40 text-critical">
 						<Bell class="size-3.5" aria-hidden="true" />
 						{m.fleet_situation_alerts({ count: openAlerts })}
 					</a>
@@ -96,7 +87,7 @@
 			{/if}
 			{#if securityNodes > 0}
 				<li>
-					<a href={resolve('/(app)/updates')} class="{pill} text-red-700 dark:text-red-400">
+					<a href={resolve('/(app)/updates')} class="{pill} text-critical">
 						<ShieldAlert class="size-3.5" aria-hidden="true" />
 						{m.fleet_security_nodes({ count: securityNodes })}
 					</a>

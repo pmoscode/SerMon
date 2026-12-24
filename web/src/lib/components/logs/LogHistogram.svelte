@@ -34,15 +34,15 @@
 	const MIN_DRAG = 0.01;
 
 	const fill: Record<Group, string> = {
-		error: 'fill-red-600 dark:fill-red-400',
-		warning: 'fill-amber-500 dark:fill-amber-400',
-		info: 'fill-sky-600 dark:fill-sky-400',
+		error: 'fill-critical-solid',
+		warning: 'fill-warning-solid',
+		info: 'fill-info-solid',
 		debug: 'fill-muted-foreground/40'
 	};
 	const swatch: Record<Group, string> = {
-		error: 'bg-red-600 dark:bg-red-400',
-		warning: 'bg-amber-500 dark:bg-amber-400',
-		info: 'bg-sky-600 dark:bg-sky-400',
+		error: 'bg-critical-solid',
+		warning: 'bg-warning-solid',
+		info: 'bg-info-solid',
 		debug: 'bg-muted-foreground/40'
 	};
 

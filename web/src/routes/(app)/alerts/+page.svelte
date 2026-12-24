@@ -1,8 +1,8 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import type { Alert } from '#lib/api/gen/sermon/web/v1/alert_pb.js';
 	import AlertsView from '#lib/components/alerts/AlertsView.svelte';
 	import SilencesPanel, { type SilenceDraft } from '#lib/components/alerts/SilencesPanel.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import RulesPanel from '#lib/components/rules/RulesPanel.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
@@ -26,10 +26,7 @@
 	<title>{m.alerts_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex flex-wrap items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.alerts_title()}</h1>
-	<HelpTip topic="pages/alerts" />
-</div>
+<PageHeader title={m.alerts_title()} topic="pages/alerts" />
 
 <Tabs.Root bind:value={() => tab, show}>
 	<Tabs.List aria-label={m.alerts_title()}>

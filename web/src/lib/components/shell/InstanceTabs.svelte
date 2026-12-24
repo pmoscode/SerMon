@@ -16,12 +16,7 @@
 	<nav aria-label={m.instance_pages()} class="mb-6 flex gap-1 border-b pb-2">
 		{#each tabs as tab (tab.href)}
 			{@const current = page.url.pathname.startsWith(tab.href)}
-			<Button
-				href={tab.href}
-				size="sm"
-				variant={current ? 'secondary' : 'ghost'}
-				aria-current={current ? 'page' : undefined}
-			>
+			<Button href={tab.href} size="sm" variant="ghost" aria-current={current ? 'page' : undefined}>
 				{tab.label()}
 			</Button>
 		{/each}

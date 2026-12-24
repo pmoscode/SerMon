@@ -82,7 +82,7 @@
 						</Button>
 					{/if}
 				</div>
-				{#if r.reason}<p class="text-red-700 dark:text-red-400">
+				{#if r.reason}<p class="text-critical">
 						{displayText(r.reason)}
 					</p>{/if}
 				{#if r.nodes.length > 0}

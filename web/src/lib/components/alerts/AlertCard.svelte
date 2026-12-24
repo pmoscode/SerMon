@@ -143,10 +143,7 @@
 	</dl>
 
 	{#if unverified}
-		<p
-			role="note"
-			class="mt-2 inline-flex items-center gap-1 text-sm text-amber-700 dark:text-amber-400"
-		>
+		<p role="note" class="mt-2 inline-flex items-center gap-1 text-sm text-warning">
 			<ShieldAlert class="size-4 shrink-0" aria-hidden="true" />
 			{m.alert_source_unverified_note()}
 			<HelpTip topic="concepts/unverified-source" />
@@ -168,6 +165,7 @@
 	<div class="mt-3 flex flex-wrap items-center gap-2">
 		{#if alert.canAcknowledge}
 			<Button
+				variant="outline"
 				size="sm"
 				disabled={busy}
 				onclick={acknowledge}
@@ -179,7 +177,7 @@
 		{#if onSilence}
 			<Button
 				size="sm"
-				variant="outline"
+				variant="ghost"
 				onclick={() => onSilence(alert)}
 				aria-label={m.alert_silence_label({ rule: name, host: alert.hostname })}
 			>

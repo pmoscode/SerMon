@@ -7569,6 +7569,29 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   (`from`/`to`, `group`/`module`) gehen wie bisher; Budget je Seite eingehalten.
 - **Abhängig von:** V1.1-12
 
+#### ☑ V1.1-14 – Farben und gemeinsame Bausteine: Indigo, Statusfarben, Knöpfe · W · M
+> Erledigt (2026-12-24): Umgesetzt wie geplant; die Bedeutung der Farben steht als Kommentar über den Tokens in
+> `layout.css`. Dazu behoben: „Löschen“ hatte hell nur 3,99:1 Kontrast auf seiner getönten Fläche, grauer Text auf
+> grauer Fläche 4,39:1. Die Köpfe aller Tabellen kommen aus einer Regel in `layout.css`, die Reihen in „Fehlgeschlagene
+> Logins“ aus den Farben der Diagramme statt aus denen der Zustände. Tests: `lib/theme/theme.test.ts` (neu) rechnet die
+> Kontraste beider Themes aus den Tokens nach und lässt keine Farben der Tailwind-Palette in Komponenten zu;
+> `PageHeader.svelte.spec.ts` (neu), `AlertsView.svelte.spec.ts`; mit dem alten Code rot. KONZEPT §17, Skill
+> `sermon-ui-component`.
+- **Befund (Durchsicht der UI, 2026-12-23):**
+  1. **Keine Hauptfarbe:** `primary` ist Schwarz bzw. Weiß, `secondary`, `muted` und `accent` sind dasselbe Grau. Die
+     offene Seite ist in der Navigation kaum zu sehen, normale Auslastung wird schwarz gezeichnet.
+  2. **Knöpfe ohne Regel:** „Neuer Kanal“ gefüllt, „Neue Regel“ umrandet; „Löschen“ rot nur bei Kanälen; 21-mal ein
+     gefülltes „Quittieren“ auf der Alert-Seite.
+  3. **„Ausgewählt“** sieht je nach Seite anders aus (graue Fläche, schwarzer Ring, grauer Knopf).
+  4. **Statusfarben** stehen fest in 46 Dateien.
+  5. **Seitenköpfe und Tabellen:** Kapazität, Vergleich, Heatmap und Dashboards beginnen 16 px tiefer; 19 Tabellen haben
+     sieben verschiedene Köpfe.
+- **Ziel:** Indigo als Hauptfarbe (klar getrennt von Rot, Gelb und Grün), hell und dunkel. Je Ansicht höchstens eine
+  gefüllte Hauptaktion; Rot nur für Löschen und Kritisches; eine Darstellung für „ausgewählt“ (Tönung der Hauptfarbe);
+  Statusfarben als Tokens; `PageHeader` für alle Seiten, ein Tabellenkopf.
+- **Abnahme:** Kontraste nach WCAG 2.2 AA in beiden Themes, axe und `just e2e` grün, Budget je Seite eingehalten.
+- **Abhängig von:** V1.1-13
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

@@ -62,16 +62,14 @@
 				/>
 				{#if node.lockedAt}
 					<!-- A lock refuses the agent's certificate: visible at once, details in the tab. -->
-					<span
-						class="inline-flex items-center gap-1 text-sm font-medium text-red-700 dark:text-red-400"
-					>
+					<span class="inline-flex items-center gap-1 text-sm font-medium text-critical">
 						<ShieldAlert class="size-4" aria-hidden="true" />
 						{m.node_locked_badge()}
 					</span>
 				{/if}
 				{#if node.deletionDueAt}
 					<!-- M5-29: named in text; the icon stays out of the page's first load (budget). -->
-					<span class="text-sm font-medium text-red-700 dark:text-red-400">
+					<span class="text-sm font-medium text-critical">
 						{m.node_deletion_badge({
 							date: formatTimestamp(Number(node.deletionDueAt.seconds), locale)
 						})}

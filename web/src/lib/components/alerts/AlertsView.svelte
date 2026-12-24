@@ -136,7 +136,7 @@
 				</div>
 			{/if}
 			{#if alerts.stale && alerts.updatedAt}
-				<p role="status" class="ml-auto text-xs text-amber-700 dark:text-amber-400">
+				<p role="status" class="ml-auto text-xs text-warning">
 					{m.alerts_stale({ time: timeFormat.format(alerts.updatedAt) })}
 				</p>
 			{/if}

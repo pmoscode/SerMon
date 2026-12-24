@@ -56,10 +56,10 @@
 {#if pausedSince}
 	{#if part !== 'control'}
 		<div
-			class="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
+			class="flex flex-wrap items-center gap-3 rounded-md border border-warning-solid/50 bg-warning-solid/10 p-3 text-sm"
 			role="status"
 		>
-			<CirclePause class="size-5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+			<CirclePause class="size-5 shrink-0 text-warning" aria-hidden="true" />
 			<div class="flex flex-col gap-1">
 				<p class="font-medium">{m.updates_paused_since({ time: since })}</p>
 				<p class="text-muted-foreground">{m.updates_paused_text()}</p>

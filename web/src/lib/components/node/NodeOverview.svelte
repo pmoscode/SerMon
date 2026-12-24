@@ -74,9 +74,9 @@
 		<h2 id="findings-title" class="text-sm font-semibold">{m.node_findings_title()}</h2>
 		{#if findings === 0}
 			<p
-				class="flex items-center gap-2 rounded-lg border border-l-4 border-l-emerald-600 bg-card px-4 py-3 text-sm"
+				class="flex items-center gap-2 rounded-lg border border-l-4 border-l-ok-solid bg-card px-4 py-3 text-sm"
 			>
-				<CircleCheck class="size-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+				<CircleCheck class="size-4 text-ok" aria-hidden="true" />
 				{m.node_findings_none()}
 			</p>
 		{:else}
@@ -91,7 +91,7 @@
 				{/if}
 				{#if node.lockedAt}
 					<li class={item}>
-						<ShieldAlert class="size-4 text-red-700 dark:text-red-400" aria-hidden="true" />
+						<ShieldAlert class="size-4 text-critical" aria-hidden="true" />
 						{m.node_locked_badge()}
 						<button type="button" class={more} onclick={() => onTab('identity')}>
 							{m.node_tab_identity()}<ChevronRight class="size-4" aria-hidden="true" />
@@ -101,7 +101,7 @@
 				{#each reasons as r (r)}
 					{@const f = figure[r]}
 					<li class={item}>
-						<TriangleAlert class="size-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+						<TriangleAlert class="size-4 text-warning" aria-hidden="true" />
 						<span>{f.label()}</span>
 						<span class="font-mono tabular-nums">{formatPercent(f.value() ?? 0, locale)}</span>
 						<button type="button" class={more} onclick={() => onTab(f.tab)}>
@@ -111,7 +111,7 @@
 				{/each}
 				{#each alerts as a, i (i)}
 					<li class={item}>
-						<Bell class="size-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+						<Bell class="size-4 text-warning" aria-hidden="true" />
 						<span class="sr-only">{m.fleet_attention_alert()}:</span>
 						<span>{ruleName?.(a) ?? a.key?.ruleId}</span>
 						{#if a.since}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ChannelsPanel from '#lib/components/notify/ChannelsPanel.svelte';
 	import DeliveriesPanel from '#lib/components/notify/DeliveriesPanel.svelte';
 	import PoliciesPanel from '#lib/components/notify/PoliciesPanel.svelte';
@@ -19,10 +19,7 @@
 	<title>{m.notifications_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.notifications_title()}</h1>
-	<HelpTip topic="pages/notifications" />
-</div>
+<PageHeader title={m.notifications_title()} topic="pages/notifications" />
 
 {#if !sessionState.current?.orgAdmin}
 	<p role="alert" class="text-sm">{m.admin_error_forbidden()}</p>

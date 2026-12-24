@@ -89,7 +89,7 @@
 		<dd>
 			<span role="status">
 				{#if dueAt}
-					<span class="inline-flex items-center gap-1 text-red-700 dark:text-red-400">
+					<span class="inline-flex items-center gap-1 text-critical">
 						<Trash2 class="size-4" aria-hidden="true" />
 						{m.lifecycle_scheduled({ date: date(dueAt) })}
 					</span>
@@ -123,7 +123,12 @@
 					{m.lifecycle_cancel_deletion()}
 				</Button>
 			{:else}
-				<Button variant="outline" size="sm" disabled={busy} onclick={() => (confirm = 'delete')}>
+				<Button
+					variant="destructive"
+					size="sm"
+					disabled={busy}
+					onclick={() => (confirm = 'delete')}
+				>
 					<Trash2 aria-hidden="true" />
 					{m.lifecycle_delete()}
 				</Button>
@@ -146,11 +151,9 @@
 					<Input id="{id}-host" bind:value={typed} autocomplete="off" class="max-w-xs" />
 				{/if}
 				<div class="flex flex-wrap gap-2">
-					<!-- Darker red than the variant: 4.5:1 on its tinted background (axe). -->
 					<Button
 						variant="destructive"
 						size="sm"
-						class="text-red-800 dark:text-red-300"
 						disabled={busy || (confirm === 'delete' && !matches)}
 						onclick={() => (confirm === 'deactivate' ? deactivate() : remove())}
 					>

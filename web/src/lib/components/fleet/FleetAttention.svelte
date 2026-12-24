@@ -40,7 +40,7 @@
 		{#each visible as a (a.node.nodeId)}
 			{@const href = resolve('/(app)/nodes/[id]', { id: a.node.nodeId })}
 			<li
-				class="flex flex-wrap items-center gap-x-4 gap-y-1 border-l-4 px-4 py-2.5 data-[status=critical]:border-l-red-600 data-[status=offline]:border-l-muted-foreground/40 data-[status=warning]:border-l-amber-500"
+				class="flex flex-wrap items-center gap-x-4 gap-y-1 border-l-4 px-4 py-2.5 data-[status=critical]:border-l-critical-solid data-[status=offline]:border-l-muted-foreground/40 data-[status=warning]:border-l-warning-solid"
 				data-status={a.status}
 				data-testid="fleet-attention"
 			>

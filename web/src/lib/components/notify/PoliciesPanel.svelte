@@ -140,7 +140,7 @@
 						<Button size="sm" variant="ghost" onclick={() => (editing = p)}>
 							{m.channel_edit()}
 						</Button>
-						<Button size="sm" variant="ghost" disabled={busy} onclick={() => remove(p)}>
+						<Button size="sm" variant="ghost-destructive" disabled={busy} onclick={() => remove(p)}>
 							{confirmDelete === p.id ? m.admin_delete_confirm() : m.admin_delete()}
 						</Button>
 					</span>

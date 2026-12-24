@@ -131,7 +131,7 @@
 							{:else}
 								<Button
 									size="sm"
-									variant="ghost"
+									variant="ghost-destructive"
 									disabled={busy || !canUnlink}
 									aria-describedby={canUnlink ? undefined : 'sso-unlink-hint'}
 									onclick={() => (confirm = id.issuer)}

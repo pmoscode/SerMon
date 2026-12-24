@@ -261,19 +261,19 @@
 </svelte:head>
 
 {#if status === 'loading'}
-	<p role="status" class="pt-4 text-muted-foreground">{m.loading()}</p>
+	<p role="status" class="text-muted-foreground">{m.loading()}</p>
 {:else if status === 'missing'}
-	<div class="flex flex-col items-start gap-2 pt-4">
+	<div class="flex flex-col items-start gap-2">
 		<p role="alert">{m.dashboard_missing()}</p>
 		<Button variant="outline" href={resolve('/(app)/dashboards')}>{m.dashboard_back()}</Button>
 	</div>
 {:else if status === 'error' || !dashboard || !spec}
-	<div class="flex flex-col items-start gap-2 pt-4">
+	<div class="flex flex-col items-start gap-2">
 		<p role="alert" class="text-destructive">{m.error_unavailable()}</p>
 		<Button variant="outline" onclick={load}>{m.retry()}</Button>
 	</div>
 {:else}
-	<div class="flex flex-col gap-4 pt-4">
+	<div class="flex flex-col gap-4">
 		<nav aria-label={m.dashboard_breadcrumb()} class="text-sm">
 			<a href={resolve('/(app)/dashboards')} class="text-muted-foreground hover:underline">
 				{m.dashboards_title()}
@@ -324,7 +324,7 @@
 					</Button>
 					{#if dashboard.canEdit}
 						<Button
-							variant={confirmDelete ? 'destructive' : 'ghost'}
+							variant={confirmDelete ? 'destructive' : 'ghost-destructive'}
 							size="sm"
 							disabled={busy}
 							onclick={remove}

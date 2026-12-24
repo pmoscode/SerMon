@@ -180,7 +180,7 @@
 										</Button>
 										{#if setting}
 											<Button
-												variant="ghost"
+												variant="ghost-destructive"
 												size="sm"
 												disabled={busy}
 												aria-label="{m.modules_remove()}: {moduleLabel(id)} ({group.groupName})"

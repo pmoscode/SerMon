@@ -124,7 +124,7 @@
 			{@const status = view.status}
 			{#if status.totpEnabled}
 				<p class="flex items-center gap-2 text-sm">
-					<ShieldCheck class="size-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+					<ShieldCheck class="size-5 text-ok" aria-hidden="true" />
 					{m.security_2fa_on({ left: String(status.recoveryCodesLeft) })}
 				</p>
 				<div class="flex flex-wrap gap-2">
@@ -149,7 +149,7 @@
 				{/if}
 			{:else}
 				<p class="flex items-center gap-2 text-sm">
-					<ShieldAlert class="size-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+					<ShieldAlert class="size-5 text-warning" aria-hidden="true" />
 					{status.requiredByOrganization ? m.security_2fa_required() : m.security_2fa_off()}
 				</p>
 				<Button class="self-start" disabled={busy} onclick={begin}>

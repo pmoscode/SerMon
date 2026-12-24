@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.0-rc.2](https://github.com/pmoscode/SerMon/compare/v1.2.0-rc.1...v1.2.0-rc.2) (2026-12-24)
+
+
+### Features
+
+* alerts as rows by rule, acknowledged together, and each node once in the fleet (V1.1-16) ([#67](https://github.com/pmoscode/SerMon/issues/67)) ([c998037](https://github.com/pmoscode/SerMon/commit/c9980377acf39dfca3ec618e08cd91b3279e8489))
+* **web:** group dense pages into sections and filter bars (V1.1-12) ([#63](https://github.com/pmoscode/SerMon/issues/63)) ([c58618c](https://github.com/pmoscode/SerMon/commit/c58618c4baa8cf2c9cf6771c056f5edaf96cb9db))
+* **web:** indigo as primary colour, tokens for states, one look for buttons (V1.1-14) ([#65](https://github.com/pmoscode/SerMon/issues/65)) ([3e196e6](https://github.com/pmoscode/SerMon/commit/3e196e6c9db1427057ec3478173d43b2a567a4b8))
+* **web:** keep the filters of fleet and alerts in the URL (V1.1-15) ([#66](https://github.com/pmoscode/SerMon/issues/66)) ([d091042](https://github.com/pmoscode/SerMon/commit/d0910427f5c7dc61b80647a133e4b905e61d05b4))
+* **web:** one page per group, muting in one place, clear names, slim node header (V1.1-17) ([#68](https://github.com/pmoscode/SerMon/issues/68)) ([57a9e99](https://github.com/pmoscode/SerMon/commit/57a9e994ed02d9196ca55b19885b479abafe8b2e))
+* **web:** show busy actions and refresh background state (V1.1-10) ([#60](https://github.com/pmoscode/SerMon/issues/60)) ([276677a](https://github.com/pmoscode/SerMon/commit/276677a77375551cb93bdde05946b8522f9b7f26))
+* **web:** show values under the pointer in every chart (V1.1-11) ([#61](https://github.com/pmoscode/SerMon/issues/61)) ([868f104](https://github.com/pmoscode/SerMon/commit/868f1046a2ade5d4e740da7341ba0ef274c136f1))
+
+
+### Bug Fixes
+
+* **web:** fit narrow screens, keep the tab in the URL, local time in alerts (V1.1-13) ([#64](https://github.com/pmoscode/SerMon/issues/64)) ([bbdc684](https://github.com/pmoscode/SerMon/commit/bbdc684aaaed420a002b753ec4a86c7511431f51))
+
 ## [1.2.0-rc.1](https://github.com/pmoscode/SerMon/compare/v1.1.1...v1.2.0-rc.1) (2026-12-21)
 
 

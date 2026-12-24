@@ -46,8 +46,13 @@ test('a sign-in over Dex creates the account with the mapped role and the next o
 	expect(session.session?.hasPassword).toBeFalsy();
 	expect(session.session?.enrollGroupIds).toEqual(['*']);
 
-	// The member list shows the role from SSO.
+	// The member list shows the role from SSO; the reload keeps the open tab (V1.1-13).
 	await page.reload();
+	await expect(page.getByRole('tab', { name: 'SSO groups' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await page.getByRole('tab', { name: 'Members' }).click();
 	await expect(page.getByRole('listitem').filter({ hasText: kilgore })).toContainText('SSO');
 
 	// The admin deletes the mapping; Kilgore's next sign-in has no role anymore.

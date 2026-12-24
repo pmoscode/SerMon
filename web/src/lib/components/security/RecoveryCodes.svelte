@@ -23,7 +23,7 @@
 
 <section class="flex flex-col gap-3" aria-labelledby="recovery-codes-title">
 	<h2 id="recovery-codes-title" class="text-lg font-medium">{m.security_codes_title()}</h2>
-	<p role="alert" class="rounded-md border border-amber-500/50 p-3 text-sm">
+	<p role="alert" class="rounded-md border border-warning-solid/50 p-3 text-sm">
 		{m.security_codes_once()}
 	</p>
 	<ol

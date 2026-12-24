@@ -257,7 +257,7 @@
 					</span>
 					<span class="flex flex-wrap gap-1">
 						<Button size="sm" variant="ghost" onclick={() => edit(w)}>{m.channel_edit()}</Button>
-						<Button size="sm" variant="ghost" disabled={busy} onclick={() => remove(w)}>
+						<Button size="sm" variant="ghost-destructive" disabled={busy} onclick={() => remove(w)}>
 							{confirmDelete === w.id ? m.admin_delete_confirm() : m.admin_delete()}
 						</Button>
 					</span>

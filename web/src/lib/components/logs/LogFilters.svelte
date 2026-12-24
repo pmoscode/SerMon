@@ -113,7 +113,7 @@
 					{@const active = !absolute && filter.preset === p}
 					<Button
 						type="button"
-						variant={active ? 'secondary' : 'ghost'}
+						variant="ghost"
 						size="sm"
 						aria-pressed={active}
 						onclick={() => preset(p)}

@@ -17,7 +17,18 @@
 @custom-variant data-horizontal (&[data-orientation='horizontal']);
 @custom-variant data-vertical (&[data-orientation='vertical']);
 
-/* shadcn-svelte theme tokens (zinc). */
+/*
+ * Theme tokens (V1.1-14). Greys are zinc; what a colour means is fixed:
+ *   primary      indigo: the main action of a view (one per view), links, normal meters
+ *   accent       tint of primary: what is chosen (navigation, tabs, toggles, rows)
+ *   muted        grey: hover, quiet areas, table heads
+ *   destructive  red: deleting, and errors of a form
+ *   critical, warning, ok, info    states of nodes, alerts and events, for text and icons;
+ *                                  the same with -solid for areas (meters, bars, borders, tints)
+ *   chart-*      series of a chart, never a state
+ * Components use these only, never the palette of Tailwind; src/lib/theme/theme.test.ts checks
+ * that and the contrast of both themes.
+ */
 :root {
 	--radius: 0.625rem;
 	--background: oklch(1 0 0);
@@ -26,24 +37,33 @@
 	--card-foreground: oklch(0.141 0.005 285.823);
 	--popover: oklch(1 0 0);
 	--popover-foreground: oklch(0.141 0.005 285.823);
-	--primary: oklch(0.21 0.006 285.885);
+	--primary: oklch(0.511 0.262 276.966);
 	--primary-foreground: oklch(0.985 0 0);
 	--secondary: oklch(0.967 0.001 286.375);
 	--secondary-foreground: oklch(0.21 0.006 285.885);
 	--muted: oklch(0.967 0.001 286.375);
-	--muted-foreground: oklch(0.552 0.016 285.938);
-	--accent: oklch(0.967 0.001 286.375);
-	--accent-foreground: oklch(0.21 0.006 285.885);
-	--destructive: oklch(0.577 0.245 27.325);
+	--muted-foreground: oklch(0.52 0.016 285.938);
+	--accent: oklch(0.962 0.018 272.314);
+	--accent-foreground: oklch(0.457 0.24 277.023);
+	--destructive: oklch(0.505 0.213 27.518);
+	--critical: oklch(0.505 0.213 27.518);
+	--critical-solid: oklch(0.577 0.245 27.325);
+	--warning: oklch(0.555 0.163 48.998);
+	--warning-solid: oklch(0.769 0.188 70.08);
+	--ok: oklch(0.508 0.118 165.612);
+	--ok-solid: oklch(0.596 0.145 163.225);
+	--info: oklch(0.5 0.134 242.749);
+	--info-solid: oklch(0.588 0.158 241.966);
 	--border: oklch(0.92 0.004 286.32);
 	--input: oklch(0.92 0.004 286.32);
-	--ring: oklch(0.705 0.015 286.067);
+	--ring: oklch(0.585 0.233 277.117);
 	/* Chart series: distinguishable with common color vision deficiencies (Okabe-Ito based). */
 	--chart-1: oklch(0.55 0.15 250);
 	--chart-2: oklch(0.65 0.17 55);
 	--chart-3: oklch(0.58 0.12 165);
 	--chart-4: oklch(0.55 0.15 330);
 	--chart-5: oklch(0.6 0.1 95);
+	--chart-6: oklch(0.52 0.105 223.128);
 }
 
 .dark {
@@ -53,23 +73,32 @@
 	--card-foreground: oklch(0.985 0 0);
 	--popover: oklch(0.21 0.006 285.885);
 	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.92 0.004 286.32);
-	--primary-foreground: oklch(0.21 0.006 285.885);
+	--primary: oklch(0.673 0.182 276.935);
+	--primary-foreground: oklch(0.141 0.005 285.823);
 	--secondary: oklch(0.274 0.006 286.033);
 	--secondary-foreground: oklch(0.985 0 0);
 	--muted: oklch(0.274 0.006 286.033);
 	--muted-foreground: oklch(0.705 0.015 286.067);
-	--accent: oklch(0.274 0.006 286.033);
-	--accent-foreground: oklch(0.985 0 0);
+	--accent: oklch(0.3 0.075 277.5);
+	--accent-foreground: oklch(0.87 0.065 274.039);
 	--destructive: oklch(0.704 0.191 22.216);
+	--critical: oklch(0.704 0.191 22.216);
+	--critical-solid: oklch(0.704 0.191 22.216);
+	--warning: oklch(0.828 0.189 84.429);
+	--warning-solid: oklch(0.828 0.189 84.429);
+	--ok: oklch(0.765 0.177 163.223);
+	--ok-solid: oklch(0.765 0.177 163.223);
+	--info: oklch(0.746 0.16 232.661);
+	--info-solid: oklch(0.746 0.16 232.661);
 	--border: oklch(1 0 0 / 10%);
 	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.552 0.016 285.938);
+	--ring: oklch(0.673 0.182 276.935);
 	--chart-1: oklch(0.72 0.13 250);
 	--chart-2: oklch(0.78 0.15 60);
 	--chart-3: oklch(0.75 0.12 165);
 	--chart-4: oklch(0.72 0.14 330);
 	--chart-5: oklch(0.82 0.12 95);
+	--chart-6: oklch(0.789 0.154 211.53);
 }
 
 @theme inline {
@@ -78,6 +107,7 @@
 	--color-chart-3: var(--chart-3);
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
+	--color-chart-6: var(--chart-6);
 	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--radius-sm: calc(var(--radius) - 4px);
@@ -99,6 +129,14 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-destructive: var(--destructive);
+	--color-critical: var(--critical);
+	--color-critical-solid: var(--critical-solid);
+	--color-warning: var(--warning);
+	--color-warning-solid: var(--warning-solid);
+	--color-ok: var(--ok);
+	--color-ok-solid: var(--ok-solid);
+	--color-info: var(--info);
+	--color-info-solid: var(--info-solid);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
@@ -118,5 +156,12 @@
 	.overflow-x-auto,
 	.overflow-auto {
 		position: relative;
+	}
+	/* One look for the heads of all tables; one that sticks sets its own opaque background. */
+	thead {
+		@apply bg-muted/50 text-left text-xs text-muted-foreground;
+	}
+	th {
+		@apply font-medium;
 	}
 }

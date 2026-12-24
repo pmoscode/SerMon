@@ -1,8 +1,8 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import SecurityDashboard from '#lib/components/securityevents/SecurityDashboard.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
@@ -25,9 +25,6 @@
 	<title>{m.secdash_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex flex-wrap items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.secdash_title()}</h1>
-	<HelpTip topic="pages/security_events" />
-</div>
+<PageHeader title={m.secdash_title()} topic="pages/security_events" />
 
 <SecurityDashboard {filter} onFilter={apply} />

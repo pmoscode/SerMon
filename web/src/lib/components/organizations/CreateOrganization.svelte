@@ -82,7 +82,7 @@
 	{/if}
 	{#if link}
 		<div
-			class="flex flex-col gap-2 rounded-md border border-amber-500/50 p-3 text-sm"
+			class="flex flex-col gap-2 rounded-md border border-warning-solid/50 p-3 text-sm"
 			role="status"
 		>
 			<p>{m.orgs_invite_link()}</p>

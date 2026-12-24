@@ -68,7 +68,7 @@
 	{/if}
 {:else}
 	{#if failed}
-		<p role="alert" class="mb-1 text-xs text-amber-700 dark:text-amber-400">{m.widget_stale()}</p>
+		<p role="alert" class="mb-1 text-xs text-warning">{m.widget_stale()}</p>
 	{/if}
 	{#if result.kind === 'metrics'}
 		{#if widget.kind === WidgetKind.TIMESERIES}

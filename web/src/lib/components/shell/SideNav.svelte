@@ -101,13 +101,13 @@
 							href={resolve(item.route)}
 							aria-current={current === item.id ? 'page' : undefined}
 							onclick={() => onNavigate?.()}
-							class="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-secondary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+							class="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"
 						>
 							<Icon class="size-4 shrink-0" aria-hidden="true" />
 							<span class="truncate">{labels[item.id]()}</span>
 							{#if count > 0}
 								<span
-									class="ml-auto rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white tabular-nums dark:bg-red-500"
+									class="ml-auto rounded-full bg-critical-solid px-1.5 text-xs font-semibold text-background tabular-nums"
 								>
 									{count}<span class="sr-only">{` ${m.nav_badge_firing()}`}</span>
 								</span>

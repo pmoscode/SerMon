@@ -49,7 +49,7 @@
 <div class="overflow-x-auto rounded-md border border-border">
 	<table class="w-full min-w-[56rem] text-sm">
 		<caption class="sr-only">{m.secdash_table_title()}</caption>
-		<thead class="bg-muted text-left text-xs">
+		<thead>
 			<tr>
 				<th scope="col" class="px-2 py-1.5 font-medium">{m.secdash_col_time()}</th>
 				{#if showNode}<th scope="col" class="px-2 py-1.5 font-medium">
@@ -80,9 +80,7 @@
 					{/if}
 					<td class="px-2 py-1.5 whitespace-nowrap">
 						<span
-							class="inline-flex items-center gap-1 {failureKind(e.kind)
-								? 'text-red-700 dark:text-red-400'
-								: ''}"
+							class="inline-flex items-center gap-1 {failureKind(e.kind) ? 'text-critical' : ''}"
 						>
 							{#if failureKind(e.kind)}<CircleAlert
 									class="size-3.5"
@@ -116,14 +114,12 @@
 					<td class="px-2 py-1.5">
 						<span class="flex flex-col gap-0.5 text-xs">
 							{#if e.newSource}
-								<span
-									class="inline-flex items-center gap-0.5 font-medium text-sky-700 dark:text-sky-400"
-								>
+								<span class="inline-flex items-center gap-0.5 font-medium text-info">
 									<Sparkles class="size-3" aria-hidden="true" />{m.secdash_mark_new()}
 								</span>
 							{/if}
 							{#if e.unverified}
-								<span class="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400">
+								<span class="inline-flex items-center gap-0.5 text-warning">
 									<TriangleAlert class="size-3" aria-hidden="true" />{m.secdash_mark_unverified()}
 								</span>
 							{/if}

@@ -106,7 +106,7 @@
 		<Button type="submit" {busy} disabled={busy || !name.trim()}>{m.kiosk_token_create()}</Button>
 	</form>
 	{#if address}
-		<div class="flex flex-col gap-1 rounded-md border border-amber-500 p-3" role="status">
+		<div class="flex flex-col gap-1 rounded-md border border-warning-solid p-3" role="status">
 			<p class="text-sm">{m.kiosk_token_created()}</p>
 			<Label for="kiosk-address">{m.kiosk_token_address()}</Label>
 			<div class="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@
 					</span>
 					{#if open(t)}
 						<Button
-							variant="ghost"
+							variant="ghost-destructive"
 							size="icon-sm"
 							class="ml-auto"
 							disabled={busy}

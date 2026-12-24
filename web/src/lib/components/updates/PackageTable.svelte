@@ -15,7 +15,7 @@
 <div class="max-h-80 overflow-auto rounded-md border">
 	<table class="w-full text-sm">
 		<caption class="sr-only">{caption}</caption>
-		<thead class="sticky top-0 bg-muted text-left">
+		<thead class="sticky top-0 bg-muted">
 			<tr>
 				<th scope="col" class="px-2 py-1">{m.updates_package()}</th>
 				<th scope="col" class="px-2 py-1">{m.updates_installed()}</th>
@@ -30,7 +30,7 @@
 					<td class="px-2 py-1 font-mono break-all">
 						{displayText(p.name)}
 						{#if p.security}
-							<span class="ml-1 inline-flex items-center gap-0.5 text-red-700 dark:text-red-400">
+							<span class="ml-1 inline-flex items-center gap-0.5 text-critical">
 								<ShieldAlert class="size-3.5" aria-hidden="true" />
 								{m.updates_security()}
 							</span>

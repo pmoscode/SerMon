@@ -143,7 +143,7 @@
 				</Button>
 			{/if}
 			<Button
-				variant={explorer.live === 'off' ? 'outline' : 'secondary'}
+				variant="outline"
 				size="sm"
 				aria-pressed={explorer.live !== 'off'}
 				onclick={toggleLive}
@@ -157,10 +157,10 @@
 		<div aria-live="polite" class="flex flex-col gap-1 text-sm">
 			{#if liveText}<p class="text-muted-foreground">{liveText}</p>{/if}
 			{#if explorer.live !== 'off' && explorer.throttled}
-				<p class="text-amber-700 dark:text-amber-400">{m.logs_live_throttled()}</p>
+				<p class="text-warning">{m.logs_live_throttled()}</p>
 			{/if}
 			{#if explorer.live !== 'off' && explorer.storeDown}
-				<p class="text-amber-700 dark:text-amber-400">{m.logs_error_unavailable()}</p>
+				<p class="text-warning">{m.logs_error_unavailable()}</p>
 			{/if}
 		</div>
 		{#if explorer.liveError}

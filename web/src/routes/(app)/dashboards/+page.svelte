@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { ConnectError } from '@connectrpc/connect';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -8,7 +9,6 @@
 	import { resolve } from '$app/paths';
 	import { dashboardsApi } from '#lib/api/dashboards.js';
 	import type { Dashboard } from '#lib/api/gen/sermon/web/v1/dashboard_pb.js';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -97,11 +97,9 @@
 	<title>{m.dashboards_title()} · SerMon</title>
 </svelte:head>
 
-<div class="flex flex-col gap-4 pt-4">
-	<div class="flex flex-wrap items-baseline gap-2">
-		<h1 class="text-2xl font-semibold tracking-tight">{m.dashboards_title()}</h1>
-		<HelpTip topic="pages/dashboards" />
-	</div>
+<PageHeader title={m.dashboards_title()} topic="pages/dashboards" />
+
+<div class="flex flex-col gap-4">
 	<p class="max-w-3xl text-sm text-muted-foreground">{m.dashboards_intro()}</p>
 
 	<div class="flex flex-wrap items-end gap-3">

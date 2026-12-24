@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import type { Invitation, Member, NodeGroup } from '#lib/api/gen/sermon/web/v1/access_pb.js';
 	import { adminApi } from '#lib/api/admin.js';
 	import { adminError } from '#lib/admin/admin.js';
@@ -8,7 +9,6 @@
 	import MembersPanel from '#lib/components/admin/MembersPanel.svelte';
 	import QuotaPanel from '#lib/components/admin/QuotaPanel.svelte';
 	import SecurityPolicyPanel from '#lib/components/admin/SecurityPolicyPanel.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { page } from '$app/state';
 	import { openingOf } from '#lib/modules/link.js';
@@ -106,10 +106,7 @@
 	<title>{m.admin_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.admin_title()}</h1>
-	<HelpTip topic="pages/admin" />
-</div>
+<PageHeader title={m.admin_title()} topic="pages/admin" />
 
 {#if !sessionState.current?.orgAdmin}
 	<p role="alert" class="text-sm">{m.admin_error_forbidden()}</p>

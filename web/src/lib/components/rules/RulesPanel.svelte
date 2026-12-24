@@ -154,10 +154,7 @@ spec:
 					<Input id="rules-search" type="search" class="w-64" bind:value={search} />
 				</div>
 				{#if admin}
-					<Button
-						variant="outline"
-						onclick={() => (editing = { title: m.rules_new(), yaml: template, file: false })}
-					>
+					<Button onclick={() => (editing = { title: m.rules_new(), yaml: template, file: false })}>
 						{m.rules_new()}
 					</Button>
 					<Button
@@ -209,7 +206,12 @@ spec:
 									{m.channel_edit()}
 								</Button>
 								{#if r.origin !== AlertRuleOrigin.DEFAULT}
-									<Button size="sm" variant="ghost" disabled={busy} onclick={() => reset(r)}>
+									<Button
+										size="sm"
+										variant={r.origin === AlertRuleOrigin.OWN ? 'ghost-destructive' : 'ghost'}
+										disabled={busy}
+										onclick={() => reset(r)}
+									>
 										{confirmReset === r.id
 											? m.admin_delete_confirm()
 											: r.origin === AlertRuleOrigin.OWN

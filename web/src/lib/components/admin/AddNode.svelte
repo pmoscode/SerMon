@@ -236,14 +236,14 @@
 					{m.addnode_view_script()}
 				</a>
 			</div>
-			<p class="rounded-md border border-amber-500/50 p-3 text-sm">{m.addnode_secret_once()}</p>
+			<p class="rounded-md border border-warning-solid/50 p-3 text-sm">{m.addnode_secret_once()}</p>
 		</section>
 		<section class="flex flex-col gap-2" aria-labelledby="addnode-status" aria-live="polite">
 			<h2 id="addnode-status" class="text-lg font-medium">{m.addnode_status()}</h2>
 			<ul class="flex flex-col gap-1 text-sm">
 				<li class="flex items-center gap-2">
 					{#if connected}<CircleCheck
-							class="size-4 text-emerald-600"
+							class="size-4 text-ok"
 							aria-hidden="true"
 						/>{:else}<LoaderCircle
 							class="size-4 animate-spin text-muted-foreground"
@@ -253,7 +253,7 @@
 				</li>
 				<li class="flex items-center gap-2">
 					{#if delivering}<CircleCheck
-							class="size-4 text-emerald-600"
+							class="size-4 text-ok"
 							aria-hidden="true"
 						/>{:else}<LoaderCircle
 							class="size-4 animate-spin text-muted-foreground"

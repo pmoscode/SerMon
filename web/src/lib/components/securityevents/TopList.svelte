@@ -70,9 +70,7 @@
 							</span>
 						{/if}
 						{#if item.unverified > 0n}
-							<span
-								class="inline-flex shrink-0 items-center gap-0.5 text-xs text-amber-700 dark:text-amber-400"
-							>
+							<span class="inline-flex shrink-0 items-center gap-0.5 text-xs text-warning">
 								<TriangleAlert class="size-3" aria-hidden="true" />
 								{m.secdash_unverified_count({
 									count: formatNumber(Number(item.unverified), locale)

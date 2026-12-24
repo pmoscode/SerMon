@@ -54,11 +54,11 @@
 	</p>
 {/if}
 {#if lost.length > 0}
-	<p class="flex items-start gap-2 rounded-md border border-amber-500/50 p-3 text-sm" role="note">
-		<TriangleAlert
-			class="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
-			aria-hidden="true"
-		/>
+	<p
+		class="flex items-start gap-2 rounded-md border border-warning-solid/50 p-3 text-sm"
+		role="note"
+	>
+		<TriangleAlert class="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
 		<span>
 			{m.logs_notice_lost({
 				hosts: lost

@@ -12,7 +12,7 @@
 	<span class="flex flex-wrap gap-1 text-xs {className}">
 		{#if node.securityUpdates > 0}
 			<span
-				class="inline-flex items-center gap-0.5 rounded-sm border border-red-600/40 px-1 text-red-700 dark:text-red-400"
+				class="inline-flex items-center gap-0.5 rounded-sm border border-critical-solid/40 px-1 text-critical"
 			>
 				<ShieldAlert class="size-3" aria-hidden="true" />
 				{m.fleet_badge_security({ count: node.securityUpdates })}

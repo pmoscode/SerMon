@@ -1,8 +1,8 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import LogExplorer from '#lib/components/logs/LogExplorer.svelte';
 	import { filterParams, parseFilter, type LogFilter } from '#lib/logs/filter.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -23,9 +23,6 @@
 	<title>{m.logs_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex flex-wrap items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.logs_title()}</h1>
-	<HelpTip topic="pages/logs" />
-</div>
+<PageHeader title={m.logs_title()} topic="pages/logs" />
 
 <LogExplorer {filter} onFilter={apply} />

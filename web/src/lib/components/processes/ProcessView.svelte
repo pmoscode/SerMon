@@ -135,9 +135,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<p
 			aria-live="polite"
-			class="text-sm {view.status === 'offline'
-				? 'text-amber-700 dark:text-amber-400'
-				: 'text-muted-foreground'}"
+			class="text-sm {view.status === 'offline' ? 'text-warning' : 'text-muted-foreground'}"
 		>
 			{statusText}
 		</p>

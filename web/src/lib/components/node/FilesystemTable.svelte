@@ -19,7 +19,7 @@
 <div class="overflow-x-auto rounded-lg border">
 	<table class="w-full text-sm">
 		<caption class="sr-only">{m.node_filesystems()}</caption>
-		<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+		<thead>
 			<tr>
 				<th scope="col" class="px-3 py-2 font-medium">{m.node_fs_mountpoint()}</th>
 				<th scope="col" class="w-48 px-3 py-2 font-medium">
@@ -48,9 +48,7 @@
 					<th scope="row" class="px-3 py-2 text-left font-mono font-normal">
 						{fs.mountpoint}
 						{#if fs.readonly}
-							<span
-								class="ml-1 inline-flex items-center gap-0.5 font-sans text-xs text-amber-700 dark:text-amber-400"
-							>
+							<span class="ml-1 inline-flex items-center gap-0.5 font-sans text-xs text-warning">
 								<Lock class="size-3" aria-hidden="true" />{m.node_fs_readonly()}
 							</span>
 						{/if}
@@ -67,7 +65,7 @@
 					</td>
 					<td class="px-3 py-2">
 						{#if fs.fullAt}
-							<span class="text-amber-700 dark:text-amber-400">
+							<span class="text-warning">
 								{m.node_fs_full_in({ when: formatIn(timestampDate(fs.fullAt), now, locale) })}
 							</span>
 						{:else}

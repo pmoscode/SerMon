@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -6,7 +7,6 @@
 	import type { NodeSummary } from '#lib/api/gen/sermon/web/v1/fleet_pb.js';
 	import CompareCharts from '#lib/components/compare/CompareCharts.svelte';
 	import NodePicker from '#lib/components/compare/NodePicker.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import TimeRangePicker from '#lib/components/time/TimeRangePicker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { CompareState } from '#lib/compare/compare.svelte.js';
@@ -81,11 +81,9 @@
 	<title>{m.compare_title()} · SerMon</title>
 </svelte:head>
 
-<div class="flex flex-col gap-4 pt-4">
-	<div class="flex flex-wrap items-baseline gap-2">
-		<h1 class="text-2xl font-semibold tracking-tight">{m.compare_title()}</h1>
-		<HelpTip topic="pages/compare" />
-	</div>
+<PageHeader title={m.compare_title()} topic="pages/compare" />
+
+<div class="flex flex-col gap-4">
 	<p class="text-sm text-muted-foreground">{m.compare_intro()}</p>
 
 	{#if status === 'loading'}
@@ -119,7 +117,6 @@
 						variant="outline"
 						size="sm"
 						aria-pressed={selection.view === v.view}
-						class="aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
 						onclick={() => apply({ ...selection, view: v.view })}
 					>
 						{v.label()}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import ShieldBan from '@lucide/svelte/icons/shield-ban';
 	import { timestampDate } from '@bufbuild/protobuf/wkt';
@@ -8,7 +9,6 @@
 	} from '#lib/api/gen/sermon/web/v1/organization_pb.js';
 	import { adminApi } from '#lib/api/admin.js';
 	import { adminError } from '#lib/admin/admin.js';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import InstanceTabs from '#lib/components/shell/InstanceTabs.svelte';
 	import CreateOrganization from '#lib/components/organizations/CreateOrganization.svelte';
 	import OrganizationEditor from '#lib/components/organizations/OrganizationEditor.svelte';
@@ -93,10 +93,7 @@
 
 <InstanceTabs />
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.orgs_title()}</h1>
-	<HelpTip topic="pages/organizations" />
-</div>
+<PageHeader title={m.orgs_title()} topic="pages/organizations" />
 
 {#if !sessionState.current?.superadmin}
 	<p role="alert" class="text-sm">{m.orgs_forbidden()}</p>
@@ -117,7 +114,7 @@
 		{:else}
 			<div class="overflow-x-auto rounded-lg border">
 				<table class="w-full text-sm">
-					<thead class="bg-muted/50 text-left">
+					<thead>
 						<tr>
 							<th scope="col" class="px-3 py-2 font-medium">{m.orgs_col_name()}</th>
 							<th scope="col" class="px-3 py-2 font-medium">{m.orgs_col_created()}</th>

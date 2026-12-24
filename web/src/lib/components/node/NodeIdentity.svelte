@@ -89,7 +89,7 @@
 		<dd>
 			<span role="status">
 				{#if lockedAt}
-					<span class="inline-flex items-center gap-1 text-red-700 dark:text-red-400">
+					<span class="inline-flex items-center gap-1 text-critical">
 						<ShieldAlert class="size-4" aria-hidden="true" />
 						{m.identity_locked({ ago: formatAgo(lockedAt, now, locale) })}
 					</span>
@@ -124,7 +124,7 @@
 				<KeyRound aria-hidden="true" />
 				{m.identity_rotate()}
 			</Button>
-			<Button variant="outline" size="sm" disabled={busy} onclick={() => (confirm = 'revoke')}>
+			<Button variant="destructive" size="sm" disabled={busy} onclick={() => (confirm = 'revoke')}>
 				{m.identity_revoke()}
 			</Button>
 			{#if lockedAt}

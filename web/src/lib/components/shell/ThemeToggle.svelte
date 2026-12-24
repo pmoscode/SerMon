@@ -16,7 +16,7 @@
 <div role="group" aria-label={m.theme_label()} class="inline-flex gap-1">
 	{#each options as option (option.theme)}
 		<Button
-			variant={themeState.current === option.theme ? 'secondary' : 'ghost'}
+			variant="ghost"
 			size="icon-sm"
 			aria-label={option.label()}
 			title={option.label()}

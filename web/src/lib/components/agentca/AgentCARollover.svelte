@@ -124,9 +124,9 @@
 				data-level={view.level}
 				class="flex max-w-prose items-start gap-2 rounded-md border p-3 text-sm {view.level ===
 				'critical'
-					? 'border-red-300 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'
+					? 'border-critical-solid/40 bg-critical-solid/10 text-critical'
 					: view.level === 'warning'
-						? 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+						? 'border-warning-solid/50 bg-warning-solid/10 text-warning'
 						: ''}"
 			>
 				{#if view.level === 'ok'}
@@ -201,7 +201,7 @@
 		<div class="overflow-x-auto rounded-lg border">
 			<table class="w-full text-sm">
 				<caption class="sr-only">{m.agentca_table()}</caption>
-				<thead class="bg-muted/50 text-left">
+				<thead>
 					<tr>
 						<th scope="col" class="px-3 py-2 font-medium">{m.agentca_col_role()}</th>
 						<th scope="col" class="px-3 py-2 font-medium">{m.agentca_col_created()}</th>

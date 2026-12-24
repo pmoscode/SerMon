@@ -1,6 +1,6 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import AccountSettings from '#lib/components/account/AccountSettings.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 </script>
 
@@ -8,9 +8,6 @@
 	<title>{m.account_title()} · SerMon</title>
 </svelte:head>
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.account_title()}</h1>
-	<HelpTip topic="pages/account" />
-</div>
+<PageHeader title={m.account_title()} topic="pages/account" />
 
 <AccountSettings />

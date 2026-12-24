@@ -1438,6 +1438,11 @@ Spätere Kandidaten: Fail2ban, WireGuard, ZFS, Proxmox, Kubernetes (Node-Level),
 - **Design:** Light/Dark/System, klare Typografie, Statusfarben **nicht nur über Farbe** (zusätzlich Icon oder Text),
   responsive bis Tablet; das Smartphone wird für Alerts und die Übersicht optimiert. Ab 320 px scrollt keine Seite
   seitwärts, breite Tabellen scrollen in ihrem Rahmen (V1.1-13, geprüft in den E2E-Tests jeder Seite).
+- **Farben (V1.1-14):** Jede Farbe hat eine Bedeutung (Tokens in `web/src/routes/layout.css`): Indigo (`primary`) für die
+  Hauptaktion einer Ansicht (höchstens eine), Links und normale Auslastung, seine Tönung (`accent`) für alles
+  Ausgewählte, Grau (`muted`) für Hover und ruhige Flächen, Rot (`destructive`) nur zum Löschen und für Fehler. Zustände
+  haben eigene Farben (`critical`, `warning`, `ok`, `info`), Reihen in Diagrammen die der Diagramme (`chart-*`).
+  Komponenten nutzen nur diese Tokens; ein Test prüft das und die Kontraste beider Themes (WCAG 2.2 AA).
 - **Rückmeldung (V1.1-10):** Jede Schaltfläche, die eine Anfrage auslöst, zeigt einen Spinner, solange sie läuft
   (`Button` mit `busy`, von selbst bei einem `onclick`, der ein Promise liefert; `aria-busy`). Ansichten mit Zuständen,
   die sich im Hintergrund ändern (Rollouts, Zustellungen, Module, Agent-CA, Security-Events), laden von selbst nach

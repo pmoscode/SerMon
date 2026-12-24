@@ -108,7 +108,7 @@
 		<div class="overflow-x-auto">
 			<table class="w-full text-sm">
 				<caption class="sr-only">{m.unusual_title()}</caption>
-				<thead class="text-left text-xs text-muted-foreground">
+				<thead>
 					<tr>
 						{#if !nodeId}<th scope="col" class="py-1 pr-3 font-normal">{m.unusual_node()}</th>{/if}
 						<th scope="col" class="py-1 pr-3 font-normal">{m.unusual_metric()}</th>

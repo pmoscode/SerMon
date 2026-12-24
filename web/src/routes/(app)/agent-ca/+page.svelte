@@ -1,6 +1,6 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import AgentCARollover from '#lib/components/agentca/AgentCARollover.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import InstanceTabs from '#lib/components/shell/InstanceTabs.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sessionState } from '#lib/stores/session.svelte.js';
@@ -14,10 +14,7 @@
 
 <InstanceTabs />
 
-<div class="mb-6 flex items-center gap-2">
-	<h1 class="text-2xl font-semibold tracking-tight">{m.agentca_title()}</h1>
-	<HelpTip topic="pages/agent_ca" />
-</div>
+<PageHeader title={m.agentca_title()} topic="pages/agent_ca" />
 
 {#if !sessionState.current?.superadmin}
 	<p role="alert" class="text-sm">{m.orgs_forbidden()}</p>

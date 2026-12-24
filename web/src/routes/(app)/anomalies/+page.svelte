@@ -1,9 +1,9 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { resolve } from '$app/paths';
 	import { fleetRate, loadRates, type NodeRate } from '#lib/anomalies/fleet.js';
 	import UnusualPanel from '#lib/components/anomalies/UnusualPanel.svelte';
-	import HelpTip from '#lib/components/help/HelpTip.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { FleetState } from '#lib/fleet/fleet.svelte.js';
 	import { displayText } from '#lib/logs/text.js';
@@ -65,17 +65,15 @@
 	<title>{m.anomalies_title()} · SerMon</title>
 </svelte:head>
 
-<div class="flex flex-col gap-6">
-	<div class="flex flex-wrap items-baseline gap-3">
-		<h1 class="text-2xl font-semibold tracking-tight">{m.anomalies_title()}</h1>
-		<HelpTip topic="metrics/sermon_anomaly_rate_ratio" />
-		{#if total !== undefined}
-			<p class="text-sm text-muted-foreground">
-				{m.anomalies_fleet_rate({ rate: percent.format(total) })}
-			</p>
-		{/if}
-	</div>
+<PageHeader title={m.anomalies_title()} topic="metrics/sermon_anomaly_rate_ratio">
+	{#if total !== undefined}
+		<p class="text-sm text-muted-foreground">
+			{m.anomalies_fleet_rate({ rate: percent.format(total) })}
+		</p>
+	{/if}
+</PageHeader>
 
+<div class="flex flex-col gap-6">
 	{#if status === 'loading'}
 		<p role="status" class="text-muted-foreground">{m.loading()}</p>
 	{:else if status === 'error'}
@@ -89,7 +87,7 @@
 		<div class="overflow-x-auto">
 			<table class="w-full max-w-3xl text-sm">
 				<caption class="sr-only">{m.anomalies_by_rate()}</caption>
-				<thead class="text-left text-xs text-muted-foreground">
+				<thead>
 					<tr>
 						<th scope="col" class="py-1 pr-3 font-normal">{m.unusual_node()}</th>
 						<th scope="col" class="py-1 pr-3 font-normal">{m.anomalies_rate_now()}</th>

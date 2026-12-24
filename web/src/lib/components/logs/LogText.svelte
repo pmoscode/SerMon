@@ -12,7 +12,7 @@
 
 <span class="[overflow-wrap:anywhere] break-words whitespace-pre-wrap">
 	{#each parts as part, i (i)}{#if part.marker}<span
-				class="rounded-sm bg-muted px-0.5 text-amber-700 dark:text-amber-400"
+				class="rounded-sm bg-muted px-0.5 text-warning"
 			>
 				{part.text}
 			</span>{:else}{part.text}{/if}{/each}

@@ -49,12 +49,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<div role="group" aria-label={m.range_label()} class="inline-flex flex-wrap gap-1">
 			{#each [7, 30] as const as d (d)}
-				<Button
-					variant={days === d ? 'secondary' : 'ghost'}
-					size="sm"
-					aria-pressed={days === d}
-					onclick={() => (days = d)}
-				>
+				<Button variant="ghost" size="sm" aria-pressed={days === d} onclick={() => (days = d)}>
 					{d === 7 ? m.range_7d() : m.range_30d()}
 				</Button>
 			{/each}
@@ -99,7 +94,7 @@
 			</div>
 		</dl>
 		{#if data.truncated}
-			<p class="text-sm text-amber-700 dark:text-amber-400">{m.alertstats_truncated()}</p>
+			<p class="text-sm text-warning">{m.alertstats_truncated()}</p>
 		{/if}
 
 		<section class="flex flex-col gap-2" aria-labelledby="alertstats-rules">
@@ -111,7 +106,7 @@
 			{:else}
 				<div class="overflow-x-auto rounded-md border border-border">
 					<table class="w-full min-w-[40rem] text-sm">
-						<thead class="bg-muted text-left text-xs">
+						<thead>
 							<tr>
 								<th scope="col" class="px-2 py-1.5 font-medium">{m.alertstats_col_rule()}</th>
 								<th scope="col" class="px-2 py-1.5 text-right font-medium">

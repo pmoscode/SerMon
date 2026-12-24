@@ -44,8 +44,8 @@
 	<div
 		role="status"
 		class="border-b px-4 py-2 text-sm {critical
-			? 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'
-			: 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200'}"
+			? 'border-critical-solid/40 bg-critical-solid/10 text-critical'
+			: 'border-warning-solid/50 bg-warning-solid/10 text-warning'}"
 	>
 		<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1">
 			<span class="inline-flex items-center gap-1 font-medium">

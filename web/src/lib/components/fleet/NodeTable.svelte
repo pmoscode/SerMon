@@ -32,7 +32,7 @@
 <div class="overflow-x-auto rounded-lg border">
 	<table class="w-full text-sm">
 		<caption class="sr-only">{m.fleet_table_caption()}</caption>
-		<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
+		<thead>
 			<tr>
 				<th scope="col" class="px-3 py-2 font-medium">{m.fleet_col_node()}</th>
 				<th scope="col" class="px-3 py-2 font-medium">{m.fleet_col_status()}</th>

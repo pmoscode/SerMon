@@ -7,7 +7,7 @@
 <div role="group" aria-label={m.language_label()} class="inline-flex gap-1">
 	{#each locales as locale (locale)}
 		<Button
-			variant={localeState.current === locale ? 'secondary' : 'ghost'}
+			variant="ghost"
 			size="sm"
 			lang={locale}
 			aria-pressed={localeState.current === locale}

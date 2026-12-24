@@ -19,7 +19,7 @@
 		{#each presets as preset (preset)}
 			{@const active = timeRange.live && timeRange.preset === preset}
 			<Button
-				variant={active ? 'secondary' : 'ghost'}
+				variant="ghost"
 				size="sm"
 				aria-pressed={active}
 				onclick={() => timeRange.setPreset(preset)}

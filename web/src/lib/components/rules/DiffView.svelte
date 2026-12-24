@@ -12,9 +12,9 @@
 	<pre class="font-mono"><code
 			>{#each lines as l, i (i)}<span
 					class={l.kind === 'add'
-						? 'block bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
+						? 'block bg-ok-solid/15 text-foreground'
 						: l.kind === 'del'
-							? 'block bg-red-500/15 text-red-900 line-through decoration-red-700/40 dark:text-red-200'
+							? 'block bg-critical-solid/15 text-foreground line-through decoration-critical/40'
 							: 'block text-muted-foreground'}
 					><span aria-hidden="true">{l.kind === 'add' ? '+ ' : l.kind === 'del' ? '- ' : '  '}</span
 					><span class="sr-only"

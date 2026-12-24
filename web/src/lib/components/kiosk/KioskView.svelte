@@ -49,10 +49,7 @@
 				</span>
 			{/if}
 			{#if board.staleSince !== undefined}
-				<p
-					role="status"
-					class="rounded-md border border-amber-500 px-2 text-sm text-amber-700 dark:text-amber-400"
-				>
+				<p role="status" class="rounded-md border border-warning-solid px-2 text-sm text-warning">
 					{m.kiosk_stale({ time: clock.format(board.staleSince) })}
 				</p>
 			{/if}

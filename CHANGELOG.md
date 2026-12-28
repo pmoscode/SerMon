@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1-rc.1](https://github.com/pmoscode/SerMon/compare/v1.2.0...v1.2.1-rc.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **helper:** do not report a run that just ended as lost (V1.1-18) ([#74](https://github.com/pmoscode/SerMon/issues/74)) ([3f748b5](https://github.com/pmoscode/SerMon/commit/3f748b59e6c6a2291c6e3690ffc5ec1040cac3c2))
+
 ## [1.2.0](https://github.com/pmoscode/SerMon/compare/v1.2.0-rc.2...v1.2.0) (2026-12-28)
 
 

@@ -74,6 +74,11 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Upgrade
 
+- Von 1.1.1 direkt auf 1.2.0; die Kandidaten 1.2.0-rc.1 und -rc.2 müssen nicht dazwischen. Wer schon 1.2.0-rc.2 betreibt,
+  hat nichts weiter zu tun.
+- Breaking Changes: keine. Umgezogen sind nur Orte in der Oberfläche: Wartungsfenster stehen unter „Alerts →
+  Stummschalten“, Module, Logs und Updates einer Gruppe unter „Organisation → Gruppen → Einstellungen“.
+- Neue Secrets oder Einstellungen: keine. Neu ist das Recht `schedule_nodes` (haben Admins) für die Online-Zeiten.
 - Das Image der Datenbank wechselt auf TimescaleDB 2.32.3. Nach `docker compose pull && docker compose up -d` hebt der
   Health-Check von `postgres` die Erweiterung an und übergibt die Jobs von Superusern an `sermon_owner`; das dauert
   Sekunden, `migrate` und der Server warten darauf. Wer eine eigene Compose betreibt, übernimmt vorher das neue
@@ -81,3 +86,7 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 - Die Migration 00088 ergänzt die Tabelle `nodes` um zwei Spalten (`online_windows`, `online_windows_set_at`); der
   Service `migrate` spielt sie wie gewohnt vor dem Start des Servers ein. Bestehende Nodes haben keine Online-Zeiten,
   für sie ändert sich nichts.
+- Agents: Ein Server 1.2 arbeitet mit Agents 1.1.x; am Agent-Protokoll ändert sich nichts.
+- Rollback: den vorigen Digest in `.env` (`use-release.sh` notiert ihn); der Server 1.1.1 läuft gegen die migrierte
+  Datenbank. Deren Image bleibt dabei auf TimescaleDB 2.32.3, die angehobene Erweiterung lässt sich nicht zurückstufen;
+  ganz zurück nur mit dem Backup von vor dem Upgrade.

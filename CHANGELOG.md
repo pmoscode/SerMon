@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/pmoscode/SerMon/compare/v1.2.0-rc.2...v1.2.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **release:** ship the candidates of 1.2.0 as 1.2.0 ([#71](https://github.com/pmoscode/SerMon/issues/71)) ([0f52d05](https://github.com/pmoscode/SerMon/commit/0f52d05704ef963f8c49d771ce6303252c4ebdd9))
+
 ## [1.2.0-rc.2](https://github.com/pmoscode/SerMon/compare/v1.2.0-rc.1...v1.2.0-rc.2) (2026-12-24)
 
 

@@ -812,16 +812,22 @@ test('a fresh installation monitors seven hosts within two minutes, packages ins
 		 SELECT pg_notify('sermon_node_commands', id::text) FROM nodes WHERE id IN (${pkgIds.join(',')});`
 	);
 	const upgradeStarted = Date.now();
+	const packageRuns = (columns: string) =>
+		ownerSQL(
+			`SELECT string_agg(n.hostname || ':' || ${columns}, ',' ORDER BY n.hostname)
+			 FROM node_commands c JOIN nodes n ON n.id = c.node_id WHERE c.kind = 2 AND n.hostname LIKE 'pkg-%'`
+		).trim();
+	// Until every run has ended (phase 2 and up); a failed one says why at once (V1.1-18).
 	await expect
-		.poll(
-			() =>
-				ownerSQL(
-					`SELECT string_agg(n.hostname || ':' || coalesce(c.phase, 0) || ':' || coalesce(c.exit_code, -9), ',' ORDER BY n.hostname)
-					 FROM node_commands c JOIN nodes n ON n.id = c.node_id WHERE c.kind = 2 AND n.hostname LIKE 'pkg-%'`
-				).trim(),
-			{ timeout: 300_000, intervals: [5_000] }
-		)
-		.toBe('pkg-01:2:0,pkg-02:2:0,pkg-03:2:0');
+		.poll(() => packageRuns('(coalesce(c.phase, 0) >= 2)'), {
+			timeout: 300_000,
+			intervals: [5_000]
+		})
+		.toBe('pkg-01:true,pkg-02:true,pkg-03:true');
+	expect(
+		packageRuns("coalesce(c.phase, 0) || ':' || coalesce(c.exit_code, -9)"),
+		packageRuns("coalesce(c.result_reason, '') || ' ' || right(coalesce(c.output, ''), 2000)")
+	).toBe('pkg-01:2:0,pkg-02:2:0,pkg-03:2:0');
 	for (const host of packageHosts) {
 		expect(versionsOf(host), host.service).toEqual(Array(2).fill(`0.0.2-${host.release}`));
 		expect(serviceState(host)).toBe('running');

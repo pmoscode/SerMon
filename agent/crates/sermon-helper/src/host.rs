@@ -799,9 +799,6 @@ impl Executor for Host {
 
     fn result(&self, id: &str) -> RunState {
         let dir = self.run_dir(id);
-        if let Ok(bytes) = fs::read(dir.join("result")) {
-            return RunState::decode(bytes.as_slice()).unwrap_or_default();
-        }
         let Ok(meta) = fs::metadata(dir.join("request")) else {
             return RunState {
                 run_id: id.into(),
@@ -812,7 +809,13 @@ impl Executor for Host {
             .ok()
             .and_then(|s| s.trim().parse().ok());
         let launching = started.is_none() && meta.modified().is_ok_and(|t| !older(t, LAUNCH_TIME));
-        if launching || self.running().as_deref() == Some(id) {
+        let running = launching || self.running().as_deref() == Some(id);
+        // Last: a run stores its result before it frees the lock, so a free lock without a result
+        // afterwards means lost. The other way round a run that just ended looked lost (V1.1-18).
+        if let Ok(bytes) = fs::read(dir.join("result")) {
+            return RunState::decode(bytes.as_slice()).unwrap_or_default();
+        }
+        if running {
             let phase = RunPhase::Running.into();
             return RunState {
                 run_id: id.into(),
@@ -1585,6 +1588,28 @@ mod tests {
         fake.program("usr/sbin/shutdown", "exit 1");
         fake.host.execute(ID).unwrap();
         assert_ne!(fake.host.result(ID).result.unwrap().exit_code, 0);
+    }
+
+    // V1.1-18: a run stores its result and frees the lock while its state is asked for. The pipe
+    // instead of the file "started" stops `result` between its look at the result and at the lock.
+    #[test]
+    fn a_run_that_ends_during_the_question_is_not_lost() {
+        let fake = Fake::new("ID=debian\n");
+        let dir = fake.host.run_dir(ID);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("request"), "updates all").unwrap();
+        let started = dir.join("started");
+        let made = std::process::Command::new("mkfifo").arg(&started).status();
+        assert!(made.unwrap().success());
+        let run = std::thread::spawn(move || {
+            let mut pipe = OpenOptions::new().write(true).open(&started).unwrap();
+            store(&dir, &done(ID, 1_795_000_000, Output::default())).unwrap();
+            pipe.write_all(b"1795000000").unwrap();
+        });
+        let state = fake.host.result(ID);
+        run.join().unwrap();
+        assert_eq!(state.phase(), RunPhase::Done);
+        assert_eq!(state.result.unwrap(), Output::default());
     }
 
     #[test]

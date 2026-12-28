@@ -7668,6 +7668,20 @@ Release möglich: V1-05 → V1-07, V1-08, V1-10, V1-11 → V1-17, V1-13; V1-09 n
   Module führen dorthin; axe grün, Budget eingehalten.
 - **Abhängig von:** V1.1-16
 
+#### ☑ V1.1-18 – Root-Helper: Ein beendeter Lauf gilt nicht als verloren · A · S · 🔒
+> Erledigt (2026-12-28): `Host::result` liest das Ergebnis zuletzt, nach `started` und der Sperre. Ein Lauf speichert
+> sein Ergebnis, bevor er die Sperre freigibt; ist sie frei und danach kein Ergebnis da, ist er wirklich verloren. Test:
+> `a_run_that_ends_during_the_question_is_not_lost` hält die Abfrage mit einer Pipe genau dazwischen an (vorher rot).
+> Der Demo-Test nennt bei einem gescheiterten Paket-Update sofort Grund und Ausgabe, statt 5 Minuten zu warten.
+> 1 797 von 1 800 Zeilen.
+- **Befund (CI auf `main`, 2026-12-28):** Die E2E-Demo scheiterte, weil `pkg-01` das Update des Agents über apt mit
+  Exit-Code -1 meldete. `result` suchte erst das Ergebnis und prüfte dann die Sperre; endete der Lauf dazwischen, hieß
+  es „ended without a result“, und der Agent übernahm das als endgültig. Wahrscheinlich ist das bei Paketen, die den Agent
+  selbst aktualisieren: Er startet mitten im Lauf neu und fragt sofort nach. Unter Dauerabfrage traf es 716 von 2 800
+  Läufen. Den Grund des CI-Laufs selbst hielt nichts fest, der Zeitablauf passt.
+- **Ziel:** Ein erfolgreiches Update wird nie als gescheitert gemeldet.
+- **Abhängig von:** –
+
 ## 10. Risiken für den Plan
 
 | Risiko | Auswirkung | Gegenmaßnahme |

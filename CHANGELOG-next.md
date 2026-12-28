@@ -12,4 +12,9 @@ Stammt sie aus `IMPROVEMENTS.md`, verschwindet sie dort. Nach dem Release wird d
 
 ## Behoben
 
+- **Erfolgreiche Updates nicht mehr als gescheitert gemeldet** (V1.1-18): Endete ein Update genau in dem Moment, in dem
+  der Agent danach fragte, meldete der Root-Helper „ended without a result“ mit Exit-Code -1, obwohl alles installiert
+  war. Am ehesten traf es Updates über apt, dnf oder apk, die den Agent selbst mit aktualisieren. Der Fix steckt im
+  Helper und wirkt, sobald er auf dem Host aktualisiert ist.
+
 ## Upgrade

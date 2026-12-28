@@ -202,7 +202,8 @@ fehl.
   als Protobuf, atomar geschrieben); nach 7 Tagen gelöscht. Unter systemd startet `systemd-run` die Unit
   `sermon-helper-run-<run_id>`, sonst ein eigener Prozess in eigener Prozessgruppe; beide führen
   `sermon-helper run <run_id>` aus. Eine schon bekannte `run_id` startet nichts mehr. Ein Lauf ohne Ergebnis,
-  dessen Sperre niemand hält, gilt als verloren (Exit -1).
+  dessen Sperre niemand hält, gilt als verloren (Exit -1). Das Ergebnis wird nach der Sperre gelesen: Ein Lauf
+  speichert es, bevor er sie freigibt (V1.1-18).
 - **Sperre:** `/var/lib/sermon-helper/lock` (`flock`), darin die `run_id` des laufenden Laufs für `GetStatus`. Ein
   Start prüft sie; zwei Starts kurz nacheinander kann nur der Lauf selbst trennen: Der zweite endet dann mit
   „another run holds the lock“, es laufen nie zwei Paketmanager.
